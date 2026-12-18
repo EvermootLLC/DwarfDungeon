@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Dwarf Dungeon 3.7</title>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Dwarf Dungeon 3.8</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#101519;color:#eee2c4;font:14px "Segoe UI",sans-serif;overflow:hidden;--gold:#f5bf65;--line:#384044;--dark:#141b1f}button,select{font:inherit;color:inherit;background:#222b30;border:1px solid #424b4c;border-radius:5px;padding:7px 11px;cursor:pointer}button:hover,button.active{background:#443827;border-color:#db9d4c;color:#ffcf78}button:disabled{opacity:.45;cursor:default}header,footer,.row,#stocks,.group{display:flex;align-items:center;gap:8px}header,footer{height:72px;padding:0 20px;background:#151b1e;border-bottom:1px solid #554630;justify-content:space-between}h1,h2,h3,p{margin:0}h1,h2{font: bold 24px Georgia;color:#ffcf7c}h1{font-size:21px;letter-spacing:1px}small,h3{display:block;font:bold 10px "Segoe UI";letter-spacing:1.5px;text-transform:uppercase;color:#a9ada6}h3{color:#d8b477;font-size:11px;margin-bottom:12px}#stocks{gap:clamp(8px,2vw,38px)}#stocks b{font: bold 17px Georgia}canvas{image-rendering:pixelated}main{display:grid;grid-template-columns:1fr 302px;height:calc(100vh - 158px)}#field{position:relative;overflow:hidden}#map{display:block;width:100%;height:100%;cursor:crosshair;touch-action:none}aside{background:#161d21;overflow:auto;border-left:1px solid #554630;scrollbar-width:thin;scrollbar-color:#504a3f transparent}section{padding:17px 18px;border-bottom:1px solid var(--line)}p{line-height:1.5;color:#c1c7c3;margin-top:6px}.split{justify-content:space-between}.person{display:flex;width:100%;align-items:center;text-align:left;padding:4px;background:none;border:1px solid transparent;gap:9px}.person span{flex:1}.person em{font:12px "Segoe UI";color:#acbdbd}.meter{height:5px;background:#343c40;margin:10px 0 0}.meter div{background:#88b586;height:100%}.person i{width:7px;height:7px;background:#9ac581;border-radius:50%}#history p{font-size:13px}#history b{color:#cea66c;margin-right:7px}.float{position:absolute;background:#10171bee;padding:8px;box-shadow:0 4px 14px #0006;border:1px solid #635439;border-radius:6px}#depth{top:16px;left:16px}#where{bottom:12px;left:16px;color:#e2d7ba;pointer-events:none}#zoom{right:16px;top:16px}footer{height:86px;border-top:1px solid #554630;padding:0 16px}#bar{display:flex;gap:6px;flex:1}#bar button{position:relative;width:90px;padding:4px;font-size:12px}#bar canvas{display:block;margin:auto}kbd{position:absolute;top:4px;left:6px;color:#aaa;font-size:10px}#tip{width:24%;font-size:13px;color:#bfcbc7}dialog{color:inherit;background:#182025;border:1px solid #ba9054;border-radius:8px;width:min(500px,95vw);padding:24px}dialog::backdrop{background:#060a10aa}dialog button{margin-top:12px}dialog h3{margin-top:20px}#notice{position:absolute;bottom:52px;left:50%;transform:translateX(-50%);background:#101519ee;color:#ffd593;padding:9px;pointer-events:none}#notice:empty{display:none}strong{color:var(--gold)}@media(max-width:1150px){#tip,#brand small,#stocks small{display:none}main{grid-template-columns:1fr 250px}#bar button{flex:1}header{padding:0 8px}#stocks{gap:7px}h1{font-size:16px}}@media(max-width:800px){aside,#brand,#stocks canvas{display:none}main{grid-template-columns:1fr}button{padding:5px}footer{overflow:auto}#bar button{min-width:60px}#stocks small{display:block;font-size:8px}}
 dialog:has(#atlas){width:min(700px,96vw)}#atlas{display:block;width:100%;margin-top:14px;background:#102331}input{background:#0d151a;color:#ffcf7c;padding:9px;width:130px;border:1px solid #635439}.scroll{max-height:220px;overflow:auto}.warn{color:#ff9579}#raid{top:70px;left:16px;color:#ffba92}#raid[hidden]{display:none}@media(max-width:800px){aside{display:block;position:absolute;right:0;top:128px;max-height:42vh;width:210px}}#bar{min-width:0}#bar button{flex:1;max-width:90px}#bar{overflow-x:auto}#bar button{min-width:60px}#tip{padding-left:8px}@media(max-width:1080px){aside section button{padding:6px}} dialog:has(#blueprints){width:min(670px,96vw)}.bluecard{border-top:1px solid var(--line);margin:14px 0;padding:0 0 10px}.blueprint{display:grid;gap:2px;line-height:21px;font-family:monospace;text-align:center}.planbody{display:flex;gap:20px;flex-wrap:wrap;align-items:center;margin:15px 0}
@@ -451,6 +451,21 @@ body:has(#tileCard:not([hidden])) #commandName{visibility:hidden}
 #designer summary{cursor:pointer;color:#ffda91;padding:12px 0}
 #designer .blueprints canvas{max-width:100%;max-height:330px;object-fit:contain}
 @media(max-width:550px){.draftStrip{gap:8px;padding:6px}.draftStrip canvas{width:60px;height:60px}#designer button{min-height:42px}}
+.moneyMetrics,.moneyGrid{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(min(265px,100%),1fr))}
+.moneyMetrics{grid-template-columns:repeat(4,minmax(0,1fr));margin:14px 0}
+.moneyMetrics div,.moneyCard{min-width:0;overflow-wrap:anywhere;background:linear-gradient(125deg,#22363a,#152128);border:1px solid #486360;border-radius:7px;padding:13px;color:#c7dbd6}
+.moneyMetrics div{border-top:2px solid #d6a961;font-size:13px}
+.moneyMetrics strong{display:block;font:bold 24px Georgia;color:#ffda91}
+.moneyCard canvas{float:right;image-rendering:pixelated;width:78px;height:78px;margin:0 0 6px 8px}
+.moneyCard h3{margin:0 0 5px;color:#ffdb93}.moneyCard p{margin:9px 0;font-size:14px;line-height:1.5}
+.moneyCard progress{width:42%;accent-color:#82cbae}.moneyCard details{clear:both;border-top:1px solid #50615b;padding-top:9px}
+.moneyCard summary,.retailGold{cursor:pointer;color:#f5cb85}.moneyCard select{max-width:100%;margin-top:5px}
+@media(max-width:600px){.moneyMetrics{grid-template-columns:repeat(2,minmax(0,1fr))}.moneyCard{padding:10px}}
+#economyView:has(#tradeDesk) #realmStats{display:none}
+#economyView .realmTabs{display:flex!important;flex-wrap:nowrap!important;overflow-x:auto;gap:5px;padding:6px 0 10px;scrollbar-color:#93784e #192026;scrollbar-width:thin;max-width:100%}
+#economyView .realmTabs button{flex:0 0 auto!important;width:auto!important;min-height:42px}
+#tradeDesk .moneyCard button{min-height:42px}
+#tradeDesk .econTable{overflow-x:auto}
 </style><style>#panel:has(#sheet36){width:min(790px,96vw);padding:16px 20px;max-height:92dvh}
 #panel:has(#sheet36)>.row:first-child{position:sticky;top:-16px;background:#182025;z-index:6;padding:8px 0;border-bottom:1px solid #45545b}
 #sheet36{--line36:#40515b;overflow-wrap:anywhere;line-height:1.45}
@@ -2828,6 +2843,7 @@ function casualties(){
 function tickLocal(){
  if(s.over)return;
  s.t++;waterTick();
+ if(s.t%120===54&&s.economy?.firms.some(f=>!f.closed&&f.inventory.length))retailMorning(true);
  if(!s.mountain&&!s.sealed&&s.t%120===0)formMountain();
  if(s.mountain?.climber!=null&&(s.recall||s.enemies.length||!resident(s.mountain.climber)||confined(resident(s.mountain.climber))))delete s.mountain.climber;
  if(s.autoClose&&s.t%12===0)provisionHold();
@@ -5009,6 +5025,282 @@ function conversationsView(){
  return socialDirectory()+'<h3>Nearby conversations</h3><p>Neighbors stop to talk or chat while walking in the same direction or working side by side. Children join in, too. Urgent needs, sleep and danger interrupt exchanges.</p><button id="pauseChats">'+(c.pauseChats?'Resume conversations':'Pause conversations')+'</button> '+
  queue.map(j=>'<p>'+j.subject+' · speaking at '+j.facts.place+'</p>').join('')+
  ((c.chats||[]).map(e=>'<article class="lifeCard"><strong>'+e.result+'</strong><p>Day '+e.day+' · '+e.place+' · '+e.before+(e.after!==e.before?' → '+e.after:'')+'</p>'+e.lines.map(line).join('')+'</article>').join('')||'<p>Start the clock to hear nearby residents.</p>')
+}
+
+</script><script>
+"use strict";
+// Household policy shares a spending ceiling. Each person retains their own wallet.
+const shopTrade={Bakery:'Farmer',Cellar:'Brewer',Foundry:'Smith',Kiln:'Builder'};
+function retailFamily(d){
+ const mate=resident(d.partner),adults=mate&&mate!==d?[d,mate]:[d];
+ const kids=childrenOf().filter(v=>v.parents?.some(id=>adults.some(a=>a.id===id)));
+ return {adults,kids,key:Math.min(...adults.map(v=>v.id))}
+}
+function spendingPlan(d){
+ const {adults,kids,key}=retailFamily(d),e=s.economy;
+ const cash=adults.reduce((n,a)=>n+balance(account(a)),0),saved=adults.reduce((n,a)=>n+balance(savingsKey(a.id)),0);
+ const style=e.allowance?.[key]||'Automatic',value=leadingValue(resident(key)||d);
+ const rate=({Thrifty:.6,Balanced:.35,Generous:.15})[style]??(value==='Security'?.55:value==='Fellowship'?.2:.35);
+ const need=(kids.length+adults.length)*Math.min(marketQuote('Food'),marketQuote('Meal'));
+ const spent=adults.reduce((n,a)=>n+(a.purseDay===day()?a.retailSpent||0:0),0);
+ const reserve=Math.max(0,Math.ceil((cash+spent)*rate)+kids.length*2-saved);
+ const limit=Math.max(0,Math.floor((cash+spent-reserve)*.65));
+ const held=adults.reduce((n,a)=>n+(a!==d&&a.errand?.until>s.t?a.errand.price:0),0);
+ return {adults,kids,key,style,cash,saved,reserve,need,spent,limit,available:Math.max(0,Math.min(balance(account(d)),limit-spent-held,cash-reserve-held))}
+}
+function shopGoal(d){
+ const e=s.economy,owned=e.firms.find(v=>!v.closed&&v.owner===d.id);
+ const kind=owned?.kind||Object.keys(shopTrade).find(k=>shopTrade[k]===d.role)||d.shopCareer?.kind||({Security:'Bakery',Fellowship:'Cellar',Mastery:'Foundry',Discovery:'Kiln',Accord:'Bakery',Independence:'Foundry'})[leadingValue(d)]||'Bakery';
+ const shifts=d.shopCareer?.shifts||0;
+ if(owned)return {kind,label:'Build a loyal clientele',progress:Object.keys(owned.clients||{}).length,target:5,unit:'customers'};
+ if(shifts<3&&leadingValue(d)!=='Independence')return {kind,label:'Learn the trade',progress:shifts,target:3,unit:'paid shifts'};
+ return {kind,label:'Open a '+kind.toLowerCase(),progress:balance(account(d)),target:e.rules.license+12+(e.parcels.some(p=>p.owner===d.id)?0:e.rules.landPrice),unit:'marks'}
+}
+function retailShift(d,f){
+ const career=d.shopCareer??={shifts:0};career.kind=f.kind;career.shifts++;career.last=day();
+ if(career.shifts===3)episode(d,'Career','I finished my third shop shift. I could run my own business.','Pride',22,resident(f.owner),f.kind,f.shift)
+}
+function counterOpen(f){
+ const e=s.economy,p=f&&e.parcels[f.plot-1];
+ return p&&p.business===f.id&&!f.closed&&e.rules.open&&!s.recall&&!s.front&&!s.enemies.length&&accessiblePlot(p)&&resident(f.owner)&&!confined(resident(f.owner))
+}
+function releaseErrand(d){
+ const a=d.errand;if(!a)return;
+ const f=s.economy.firms[a.firm-1],o=f?.inventory.find(v=>propertyKey(v)===a.item);
+ if(o?.hold?.buyer===d.id)delete o.hold;
+ delete d.errand
+}
+function heldForCounter(o){
+ if(!o.hold)return false;
+ const a=resident(o.hold.buyer)?.errand;
+ if(!a||a.item!==propertyKey(o)||a.until<=s.t){delete o.hold;return false}
+ return true
+}
+function retailWant(d,o){
+ if(personalItem(d,o.k)||d.property.length>=5)return 0;
+ const value=leadingValue(d),taste=householdTaste[value][1]===o.k?23:0;
+ if(o.k==='Meal')return 45+d.hunger*.45+taste;
+ if(o.k==='Ale')return 38+d.thirst*.45+taste;
+ if(o.k==='Tools')return d.toolUse?0:75;
+ if(o.k==='Fiber')return (d.coatUntil||0)>day()?0:57;
+ return ['Builder','Smith','Miner','Forester'].includes(d.role)?55:0
+}
+function counterWindow(d){
+ const dawn=s.t-s.t%120;
+ const home=homeFor(d),supper=home&&!d.hours?.includes('Supper')&&housemates(d,home).length;
+ let from=-1;
+ for(let n=0;n<=120;n++){
+  if(n<120&&activityAt(d,dawn+n)==='Leisure'&&!(n>=55&&n<65&&supper)){if(from<0)from=n}
+  else if(from>=0){
+   const start=Math.max(dawn+from,s.t),end=dawn+n;
+   if(end-start>=4)return {start,end};
+   from=-1
+  }
+ }
+}
+function bookCounter(f,o,d,price,need){
+ const plan=spendingPlan(d),owner=resident(f.owner);
+ if(plan.available<price)return false;
+ const terms={firm:f.id,good:o.k,price,item:propertyKey(o),household:plan.key,reserve:plan.reserve,available:plan.available,reputation:f.reputation||50};
+ if(civicChoice(owner,'market',{offerGoods:80,wait:32},terms,k=>k+' · '+f.kind)!=='offerGoods')return false;
+ const offer=owner.publicChoice.receipt;
+ if(civicChoice(d,'market',{buyGoods:Math.round(need+12+(terms.reputation-50)/4),wait:40},terms,k=>k+' · '+o.k)!=='buyGoods')return false;
+ d.errand={...terms,offer,acceptance:d.publicChoice.receipt,slot:s.slot,until:counterWindow(d).end};
+ o.hold={buyer:d.id};return true
+}
+function retailTile(f){
+ return f.cart?.day===day()?f.cart.tile:s.economy.parcels[f.plot-1].tiles[2]
+}
+function marketCart(f,tile){
+ // A distant workshop can sell from a temporary stall on a public street.
+ const audience=i=>s.folk.filter(d=>d.id!==f.owner&&distance(homeFor(d)?.i??d.i,i)<=9).length;
+ if(audience(tile)>=audience(hub)||(route(hub,tile)?.length??0)<=9)return;
+ const occupied=new Set(s.economy.firms.filter(v=>v.cart?.day===day()).map(v=>v.cart.tile));
+ const sites=[];
+ for(let y=Math.max(0,Y(hub)-4);y<=Math.min(H-1,Y(hub)+4);y++)for(let x=Math.max(0,X(hub)-4);x<=Math.min(W-1,X(hub)+4);x++){
+  const i=at(x,y,Z(hub));
+  if(i===hub||occupied.has(i)||!'.,'.includes(s.map[i])||roomAt(i)||s.piles[i]||s.orders[i]||parcelAt(i)||urbanReserved(i)||waterDepth(i)>5)continue;
+  sites.push(i)
+ }
+ const rank=i=>(roadAt(i)?4:0)+Math.min(5,(s.city?.paths?.[i]||0)/4)-distance(hub,i);
+ return sites.sort((a,b)=>rank(b)-rank(a)).find(i=>route(hub,i)?.length<=6)
+}
+function retailMorning(evening=false){
+ if(!s.autonomy||s.over||s.recall||!s.civic.enabled)return;
+ const e=s.economy;
+ for(const d of s.folk)if(d.errand&&(!evening||d.errand.until<=s.t||spendingPlan(d).available<d.errand.price))releaseErrand(d);
+ // Leave scarce provisions in the immediate market for hungry households.
+ if(s.stock.Food+s.stock.Meal<residents(s)*e.reserve||s.stock.Ale<residents(s))return;
+ // Preserve founding labor for shelter. Direct market clearing remains available.
+ if(!count('B'))return;
+ const windows=new Map();
+ for(const f of e.firms){
+  if(!counterOpen(f)||!f.inventory.length)continue;
+  const shop=e.parcels[f.plot-1].tiles[2];
+  const cart=f.cart?.day===day()?f.cart.tile:marketCart(f,shop),tile=cart??shop;
+  const options=[];
+  for(const o of f.inventory){
+   if(heldForCounter(o)||e.rules.bans[o.k])continue;
+   const price=Math.max(1,Math.min(e.rules.caps[o.k]??Infinity,Math.round(marketQuote(o.k)*(.88+(f.reputation||50)*.001))));
+   for(const d of s.folk){
+    if(d.errand||d.hp<=0||d.id===f.owner||confined(d)||balance(account(d))<price)continue;
+    const need=retailWant(d,o);if(!need)continue;
+    if(!windows.has(d))windows.set(d,counterWindow(d));
+    const window=windows.get(d);if(!window)continue;
+    const start=evening?d.i:homeFor(d)?.i??d.i;
+    if(Z(start)===Z(tile)&&distance(start,tile)>18)continue;
+    const path=route(start,tile);if(!path||path.length*2+3>window.end-window.start)continue;
+    options.push({o,d,price,need,rank:need-path.length+Math.min(8,f.clients?.[d.id]||0)})
+   }
+  }
+  let slots=2-f.inventory.filter(v=>v.hold).length;if(slots<=0)continue;
+  for(const {o,d,price,need} of options.sort((a,b)=>b.rank-a.rank)){
+   if(!d.errand&&!o.hold&&bookCounter(f,o,d,price,need)){if(cart!=null)f.cart={tile:cart,day:day()};slots--;if(!slots)break}
+  }
+ }
+}
+function shoppingStep(d,block){
+ const a=d.errand;if(!a)return false;
+ const e=s.economy,f=e.firms[a.firm-1],o=f?.inventory.find(v=>propertyKey(v)===a.item);
+ if(!s.autonomy||a.slot!==s.slot||a.firm==null||f?.owner===d.id||s.t>=a.until||!counterOpen(f)||!o||o.hold?.buyer!==d.id||e.rules.bans[o.k]||!retailWant(d,o)||d.hunger>105||d.thirst>105){
+  releaseErrand(d);return false
+ }
+ if(block!=='Leisure'||d.plan||d.nextPlan==='sleep'||dutyActive(d))return false;
+ const tile=retailTile(f);
+ if(d.i!==tile){
+  const path=route(d.i,tile);
+  if(!open(tile)||!path||path.length+3>blockLeft(d)){releaseErrand(d);return false}
+  d.action='Shopping · '+f.kind;d.path=[path.at(-1)];move(d);d.path=[];return true
+ }
+ if(f.served===s.t){d.action='Waiting at '+f.kind;return true}
+ if((a.browse=(a.browse||0)+1)<3){d.action='Browsing '+o.k;return true}
+ const price=Math.min(a.price,marketQuote(o.k));
+ if(price<1||spendingPlan(d).available<price||!sellFromFirm(f,d,o,price,a.price)){releaseErrand(d);return false}
+ delete o.hold;o.boughtDay=day();f.served=s.t;
+ const clients=f.clients??={};clients[d.id]=(clients[d.id]||0)+1;
+ f.reputation=Math.min(100,(f.reputation||50)+(price<=a.price?2:0));
+ if(d.purseDay!==day()){d.purseDay=day();d.retailSpent=0}
+ d.retailSpent+=price;
+ Object.assign(e.market[0],{tick:s.t,offer:a.offer,acceptance:a.acceptance,counter:true});
+ d.parcelShow={until:s.t+6,k:o.k,shop:f.kind};d.action='Purchased '+o.k;
+ if(o.k==='Tools'||o.k==='Fiber'){
+  d.property.splice(d.property.indexOf(o),1);
+  if(o.k==='Tools')d.toolUse=(d.toolUse||0)+12;else d.coatUntil=day()+14
+ }
+ episode(d,'Shopping','Bought '+o.k+' for '+price+' marks at the '+f.kind,'Joy',6,resident(f.owner),f.kind,a.acceptance);
+ delete d.errand;return true
+}
+
+function stockCounter(f){
+ const e=s.economy,owner=resident(f.owner);
+ if(!s.autonomy||s.stock.Food+s.stock.Meal<residents(s)*e.reserve||!counterOpen(f)||f.inventory.length>=6||f.restock===day())return;
+ const good=['Foundry','Kiln'].includes(f.kind)?'Tools':'Fiber',cost=e.prices[good].price;
+ if(e.rules.bans[good]||s.stock[good]<=s.folk.length+3||f.inventory.some(o=>o.k===good)||balance(firmKey(f))<cost+8)return;
+ if(!s.folk.some(v=>counterWindow(v)))return;
+ if(civicChoice(owner,'enterprise',{runShop:70,wait:40},{stock:good,cost,customers:s.folk.length},k=>k+' · restock '+good)!=='runShop')return;
+ if(transfer(firmKey(f),treasury(),cost,'Retail stock',f.id)){
+  change(good,-1,f.inventory);f.expenses+=cost;f.restock=day()
+ }
+}
+
+function budgetCard(d){
+ const b=spendingPlan(d),goal=shopGoal(d);
+ const wallet=account(d),lines=mint().entries.filter(v=>v.from===wallet||v.to===wallet),entries=lines.slice(-6).reverse();
+ const today=lines.filter(v=>v.day===day()),income=today.reduce((n,v)=>n+(v.to===wallet?v.n:0),0),out=today.reduce((n,v)=>n+(v.from===wallet?v.n:0),0);
+ return '<article class="moneyCard"><h3>'+sheetText(d.name)+' · '+balance(wallet)+' marks</h3><small>'+sheetText(d.role)+' · '+balance(savingsKey(d.id))+' in savings</small><p>Today · +'+income+' received / −'+out+' paid</p>'+
+ '<p>'+goal.label+' · '+goal.kind+'<br><progress max="'+goal.target+'" value="'+goal.progress+'"></progress> '+goal.progress+' / '+goal.target+' '+goal.unit+'</p>'+
+ '<p>'+b.adults.map(v=>sheetText(v.name)).join(' &amp; ')+' · '+b.kids.length+' children<br>Cash '+b.cash+' · Savings '+b.saved+' · Reserve '+b.reserve+'<br>One meal each · about '+b.need+' marks</p>'+
+ '<label>Household budget <select data-budget="'+b.key+'">'+['Automatic','Thrifty','Balanced','Generous'].map(k=>'<option '+(k===b.style?'selected':'')+'>'+k+'</option>').join('')+'</select></label>'+
+ '<p>Counter purchases today · '+b.spent+' / '+b.limit+' marks<br>Available to '+sheetText(d.name)+' · '+b.available+' marks</p>'+
+ (d.errand?.until>s.t?'<p class="retailGold">Reserved · '+d.errand.good+' for '+d.errand.price+' marks</p>':'')+
+ '<details><summary>Recent payments</summary>'+entries.map(v=>'<p>Day '+v.day+' · '+sheetText(v.reason)+' <b>'+(v.from===wallet?'−':'+')+v.n+'</b></p>').join('')+'</details></article>'
+}
+function shopCard(f){
+ const e=s.economy,p=e.parcels[f.plot-1],held=f.inventory.filter(o=>o.hold&&resident(o.hold.buyer)?.errand?.until>s.t);
+ return '<article class="moneyCard"><canvas width="112" height="112" data-stall="'+f.id+'"></canvas><h3>'+f.kind+' #'+f.id+'</h3><small>'+sheetText(memberName(f.owner))+' · '+(counterOpen(f)?'Open':'Closed')+'</small>'+
+ '<p>Cash '+balance(firmKey(f))+' · Net '+(f.revenue-f.expenses)+'<br>'+f.sales+' sales · '+(f.reputation||50)+' reputation</p>'+
+ '<p>Last hire · '+(f.employee==null?'None':sheetText(memberName(f.employee)))+'<br>Stock · '+(f.inventory.map(v=>v.k).join(', ')||'Sold out')+'</p>'+
+ (held.length?'<p>Pickup · '+held.map(v=>sheetText(memberName(v.hold.buyer))).join(', ')+'</p>':'')+
+ (f.cart?.day===day()?'<button data-cart="'+f.cart.tile+'">Visit cart</button> ':'')+'<button data-plot="'+p.id+'">Locate on '+floorTitles[Z(p.tiles[0])]+'</button></article>'
+}
+function dayTrading(e){
+ if(e.dailyTrade?.day===day())return e.dailyTrade;
+ const sales=e.market.filter(v=>v.day===day());
+ return {day:day(),count:sales.length,total:sales.reduce((n,v)=>n+v.ask,0)}
+}
+function noteTurnover(e,price){
+ const record=e.dailyTrade=dayTrading(e);record.count++;record.total+=price
+}
+function tradeDashboard(e,table){
+ const firms=e.firms.filter(f=>!f.closed),history=dayTrading(e),heads=s.folk.filter(d=>retailFamily(d).key===d.id);
+ const pickup=!s.autonomy?'Autonomous shopping is paused.':!e.rules.open?'Market closed by law.':!count('B')?'Counter pickups begin after the first bed is built.':s.stock.Food+s.stock.Meal<residents(s)*e.reserve||s.stock.Ale<residents(s)?'Low provisions. Shops are keeping goods available for immediate sale.':s.folk.filter(d=>d.errand?.until>s.t).length+' pickups planned · Customers visit during leisure hours.';
+ const metrics=[[history.count,'Sales today'],[history.total,'Marks traded'],[firms.length,'Shops'],[balance(treasury()),'Treasury']];
+ return '<section id="tradeDesk"><div class="moneyMetrics">'+metrics.map(([n,k])=>'<div><strong>'+n+'</strong>'+k+'</div>').join('')+'</div>'+
+ '<h3>Market street</h3><p>'+pickup+'</p><div class="moneyGrid">'+(firms.map(shopCard).join('')||'<p>No stores yet. Residents need a reachable parcel, a license and 12 marks of startup capital. <button data-econ="Land">Survey land</button></p>')+'</div>'+
+ '<h3>Households · '+heads.length+'</h3><p>Automatic spending follows personal values. Partners share a counter budget and pay from individual wallets. Essential market trades can use emergency funds.</p>'+
+ '<div class="moneyGrid">'+heads.map(budgetCard).join('')+'</div>'+
+ '<h3>Goods at dawn</h3>'+table(['Good','Price','In','Out','Demand','Stock','14 days'],Object.entries(e.prices).map(([k,p])=>[k,e.rules.bans[k]?'Banned':marketQuote(k),p.received||0,p.spent||0,p.demand,p.stock,priceLine(p)]))+
+ '<h3>Latest purchases</h3>'+table(['Day','Buyer','Source','Good','Marks'],e.market.slice(0,12).map(v=>[v.day,sheetText(memberName(v.buyer)),v.counter?'Counter':v.firm?'Shop offer':'Private',v.k,v.ask]))+'</section>'
+}
+function wireTradeDesk(){
+ for(const el of $('panel').querySelectorAll('[data-cart]'))el.onclick=()=>locate(+el.dataset.cart);
+ for(const el of $('panel').querySelectorAll('[data-stall]')){
+  const f=s.economy.firms[+el.dataset.stall-1];paintStall(el.getContext('2d'),f,0,0,112,counterOpen(f))
+ }
+ for(const el of $('panel').querySelectorAll('[data-budget]'))el.onchange=()=>{
+  (s.economy.allowance??={})[el.dataset.budget]=el.value;
+  save();economicPanel('Dashboard')
+ }
+}
+function personalLedger(id){
+ const d=resident(id);if(!d)return;
+ modal('Personal finances',budgetCard(d)+'<button id="wholeEconomy">Economy dashboard</button>');
+ wireTradeDesk();$('wholeEconomy').onclick=()=>economicPanel()
+}
+function paintStall(g,f,x,y,w,open){
+ const ink='#241b28',cream='#ffe3a4',oak='#985737',gold='#efac48',color=({Bakery:'#bd4a39',Cellar:'#7c5799',Kiln:'#348679',Foundry:'#46639a'})[f.kind];
+ g.save();g.translate(x,y);g.scale(w/32,w/32);g.imageSmoothingEnabled=false;
+ const box=(a,b,c,d,k)=>{g.fillStyle=k;g.fillRect(a,b,c,d)};
+ box(2,8,28,22,ink);box(4,12,24,15,'#57363b');
+ for(const a of [3,27]){box(a,9,2,17,oak);box(a,9,1,17,gold)}
+ box(3,2,26,4,ink);box(1,5,30,5,ink);box(0,9,32,5,ink);
+ for(let j=0;j<6;j++){
+  const k=j%2?cream:color;
+  box(4+j*4,3,4,4,k);box(1+j*5,6,5,6,k);box(2+j*5,12,3,1,k)
+ }
+ box(1,22,30,7,ink);box(2,23,28,5,oak);box(2,23,28,1,cream);
+ for(let i=0;i<4;i++)box(5+i*7,25,2,2,gold);
+ for(let j=0;j<Math.min(3,f.inventory.length);j++){
+  const a=6+7*j;
+  if(f.kind==='Bakery'){
+   box(a,17,6,4,gold);box(a+1,16,4,1,gold);box(a+1,17,1,2,cream);box(a+3,17,1,2,cream)
+  }else if(f.kind==='Cellar'){
+   box(a+2,14,2,4,'#8bb97e');box(a+1,17,4,5,'#549278');box(a+1,18,4,2,cream)
+  }else if(f.kind==='Kiln'){
+   box(a,17,6,4,'#d57745');box(a+1,16,4,6,'#d57745');box(a,15,6,1,cream);box(a,18,6,1,gold)
+  }else{box(a,19,6,3,'#83a1b7');box(a+1,18,4,1,'#e7edf4');box(a+2,15,3,3,'#afbed3')}
+ }
+ if(!open){box(4,14,24,8,oak);for(let j=0;j<3;j++)box(4,15+j*3,24,1,ink)}
+ box(12,0,8,8,ink);box(13,1,6,6,gold);box(15,2,2,4,color);box(14,3,4,2,color);
+ g.restore()
+}
+function shoppingArt(g,d,x,y){
+ const sale=d.parcelShow,paid=sale?.until>s.t,checking=d.errand?.browse&&d.action?.startsWith('Browsing');
+ if(!paid&&!checking&&!d.action?.startsWith('Shopping ·')&&!(d.coatUntil>day()))return;
+ const t=motionTime/155;
+ g.save();g.translate(x,y);g.scale(size/24,size/24);
+ const rect=(x,y,w,h,c)=>{g.fillStyle=c;g.fillRect(x,y,w,h)};
+ if(d.coatUntil>day()){rect(5,13,14,2,'#65c5c2');rect(16,14,2,6,'#26818b')}
+ if(paid||d.errand){
+  const b=13+Math.round(Math.sin(t)*2);
+  rect(17,b,5,4,'#321f24');rect(18,b+1,3,3,'#eac582');rect(15,b+3,9,7,'#37232a');rect(16,b+4,7,5,paid?'#e6a757':'#ab6842');
+  rect(17,b+4,2,4,'#ffe59f');
+  if(checking||paid&&sale.until-s.t>3){
+   const a=2+Math.round(5*Math.sin(t)),v=Math.round(5*Math.cos(t));
+   rect(15+a,v,5,6,'#613129');rect(16+a,v,3,5,'#ffd050');rect(17+a,v,1,3,'#fff5c2')
+  }
+ }
+ g.restore()
 }
 
 </script><script>
@@ -7525,13 +7817,14 @@ function familyEligible(a,b){
 }
 function childCount(){return childrenOf().length}
 function households(){
+ const provisions=s.stock.Food+s.stock.Meal+s.folk.reduce((n,d)=>n+(d.property||[]).filter(o=>!o.lien&&(o.k==='Food'||o.k==='Meal')).length,0);
  const c=s.civic;
  for(const h of c.families){
   const members=h.parents.map(resident).filter(Boolean);
   if(!members.length&&resident(h.guardian))members.push(resident(h.guardian));
-  if(members.length!==2||h.children.length>=2||h.children.length&&(day()-h.children.at(-1).born<16||s.stock.Food<residents(s)*4||count('B')<=residents(s))||s.folk.length+childCount()>=16||day()-h.since<4||s.stock.Food+s.stock.Meal<s.folk.length*2||s.autoClose||s.recall)continue;
+  if(members.length!==2||h.children.length>=2||h.children.length&&(day()-h.children.at(-1).born<16||s.stock.Food<residents(s)*4||count('B')<=residents(s))||s.folk.length+childCount()>=16||day()-h.since<4||provisions<s.folk.length*2||s.autoClose||s.recall)continue;
   const parent=members[0];
-  civicChoice(parent,'household',{raise:50+50*traits(parent)[1],wait:40+traits(parent)[3]*20},{partner:members[1].name,provisions:s.stock.Food},k=>{
+  civicChoice(parent,'household',{raise:50+50*traits(parent)[1],wait:40+traits(parent)[3]*20},{partner:members[1].name,provisions},k=>{
    if(k==='wait')return 'Delayed raising a child';
    const name=names[(h.id*7+3+h.children.length*5)%names.length]+' of House '+h.id;
    h.children.push({person:nextPerson(),name,people:inheritPeople(members),born:day(),progress:0});householdChild(h.children.at(-1),h);lifeEvent('Welcome','Naming day · '+name,h.parents);chronicle('Family',name+' joined '+h.names.join(' and ')+'.',members);return 'Welcomed '+name
@@ -8528,6 +8821,7 @@ function closeFirm(f,reason){
  if(!f||f.closed)return;
  const p=s.economy.parcels[f.plot-1];
  const owner=s.folk.find(d=>d.id===f.owner);
+ for(const o of f.inventory)if(o.hold){const d=resident(o.hold.buyer);if(d)releaseErrand(d);delete o.hold}
  if(owner)owner.property.push(...f.inventory);
  else for(const o of f.inventory){change(o.k,1);Object.assign(s.items.at(-1),o)}
  f.inventory=[];transfer(firmKey(f),owner?account(owner):treasury(),balance(firmKey(f)),'Liquidation',f.id);
@@ -8551,7 +8845,7 @@ function produceBatch(f){
  transfer(key,treasury(),cost,'Material purchase',f.id);change(input,-1);
  taxedPayment(key,worker,pay,'Shop wages',f.id);
  f.employee=worker.id;f.expenses+=cost+pay;f.batchDay=day();f.batches++;f.shift=worker.publicChoice.receipt;
- worker.marketWork=(worker.marketWork||0)+1;
+ retailShift(worker,f);worker.marketWork=(worker.marketWork||0)+1;
  for(let n=0;n<units;n++)f.inventory.push({k:output,origin:s.slot,serial:++s.serial});
  return true
 }
@@ -8598,7 +8892,7 @@ function businessDay(){
   for(const [kind,r] of Object.entries(crafts)){
    if(e.rules.bans[r.output]||e.rules.bans[r.input])continue;
    const competition=e.firms.filter(f=>!f.closed&&f.kind===kind).length;
-   scores[kind]=Math.max(1,64+marketQuote(r.output)*r.yield-e.prices[r.input].price-competition*32+(s.stock[r.input]>1?15:0))
+   scores[kind]=Math.max(1,64+(d.shopCareer?.shifts>=3&&counterWindow(d)&&shopGoal(d).kind===kind?35:0)+marketQuote(r.output)*r.yield-e.prices[r.input].price-competition*32+(s.stock[r.input]>1?15:0))
   }
   civicChoice(d,'enterprise',scores,{plot:plot.id,marks:balance(account(d)),license:e.rules.license},k=>k==='wait'?'Saved capital':openFirm(plot,d,k)&&'Opened '+k)
  }
@@ -8606,7 +8900,8 @@ function businessDay(){
   const key=firmKey(f),owner=resident(f.owner);
   if(!owner)continue;
   if(balance(key)>20)transfer(key,account(owner),balance(key)-16,'Dividend',f.id);
-  if(produceBatch(f)||f.inventory.length)f.idle=0;
+  const made=produceBatch(f);stockCounter(f);
+  if(made||f.inventory.length)f.idle=0;
   else if((f.idle=(f.idle||0)+1)>=5)closeFirm(f,'Five idle days')
  }
 }
@@ -8624,7 +8919,7 @@ function sellFromFirm(f,buyer,o,ask,bid){
  transfer(firmKey(f),treasury(),tax,'Tax',f.id);e.taxes+=tax;
  f.inventory.splice(f.inventory.indexOf(o),1);buyer.property.push(o);f.sales++;f.revenue+=ask;f.expenses+=tax;
  e.prices[o.k].volume++;
- e.market.unshift({day:day(),seller:f.owner,firm:f.id,buyer:buyer.id,k:o.k,item:propertyKey(o),ask,bid,tax:e.tax});
+ noteTurnover(e,ask);e.market.unshift({day:day(),seller:f.owner,firm:f.id,buyer:buyer.id,k:o.k,item:propertyKey(o),ask,bid,tax:e.tax});
  e.market.length=Math.min(120,e.market.length);return true
 }
 function clearMarket(){
@@ -8633,12 +8928,13 @@ function clearMarket(){
  e.cleared=s.t;
  const offers=[],orderBook=new Map(),demand=new Map();
  function list(seller,o,firm){
-  if(!seller||o.lien||o.boughtDay===day()||e.rules.bans[o.k])return;
+  if(!seller||heldForCounter(o)||o.lien||o.boughtDay===day()||e.rules.bans[o.k])return;
   const food=['Food','Meal'].includes(o.k);
   if(!firm&&((food&&seller.hunger>=80)||(o.k==='Ale'&&seller.thirst>=80)))return;
   const quote=marketQuote(o.k),ask=Math.min(e.rules.caps[o.k]??Infinity,Math.max(1,Math.round(quote*(firm?.94:.8+traits(seller)[2]*.35))));
   orderBook.set(propertyKey(o),o.k);
   for(const buyer of s.folk){
+   if(buyer.errand?.until>s.t&&buyer.errand.good===o.k&&buyer.hunger<90&&buyer.thirst<90)continue;
    if(confined(buyer)||confined(seller)||buyer===seller||personalItem(buyer,o.k)||buyer.property.length>=5)continue;
    const taste=householdTaste[leadingValue(buyer)][1]===o.k?8:0;
    const need=food?buyer.hunger+taste:o.k==='Ale'?buyer.thirst+taste:guildFor(buyer)?.name==='Artisans'&&['Wood','Stone','Steel','Ore','Fuel'].includes(o.k)?70:0;
@@ -8661,6 +8957,7 @@ function clearMarket(){
    approvals.set(o,vote==='offerGoods'?seller.publicChoice.receipt:null)
   }
   if(!approvals.get(o))continue;
+  if(buyer.errand?.until>s.t&&balance(account(buyer))-ask<buyer.errand.price+buyer.errand.reserve&&buyer.hunger<90&&buyer.thirst<90)continue;
   if(balance(account(buyer))<ask){
    const needed=ask-balance(account(buyer));
    if(needed<=balance(savingsKey(buyer.id)))moveSavings(buyer,-needed);
@@ -8827,7 +9124,7 @@ function exchangePrivate(seller,buyer,o,ask,bid){
  const e=s.economy,row=e.prices[o.k];if(!row)return false;
  if(!taxedPayment(account(buyer),seller,ask,'Market sale',propertyKey(o)))return false;
  transferProperty(seller,buyer,o);row.volume++;
- e.market.unshift({day:day(),seller:seller.id,buyer:buyer.id,k:o.k,item:propertyKey(o),ask,bid,tax:e.tax});
+ noteTurnover(e,ask);e.market.unshift({day:day(),seller:seller.id,buyer:buyer.id,k:o.k,item:propertyKey(o),ask,bid,tax:e.tax});
  if(e.market.length>120)e.market.pop();
  return true
 }
@@ -8890,6 +9187,7 @@ function settleContract(c,d,leaving=false){
  closeContract(c,leaving?'Cancelled':'Expired')
 }
 function withdrawCitizen(d,where){
+ releaseErrand(d);
  if(!s.economy)return;
  const e=s.economy;
  for(const c of e.contracts)if(!c.closed&&c.party===d.id)settleContract(c,d,true);
@@ -8946,7 +9244,7 @@ function marketDay(){
 function economyDay(){
  const e=initEconomy();
  if(!s.civic.enabled||!steward()||s.over||e.turn===day())return;
- e.turn=day();offices();organizeGuilds();priceMarket();caucuses();legislate();publicWork();courtDay();bankDay();businessDay();marketDay();propertyDay();guildIndustry();
+ e.turn=day();offices();organizeGuilds();priceMarket();caucuses();legislate();publicWork();courtDay();bankDay();businessDay();retailMorning();marketDay();propertyDay();guildIndustry();
  for(const d of s.folk)belief(d,'market-'+s.slot,{marks:balance(account(d)),property:d.property.length,tax:e.tax,foodPrice:e.prices.Food.price,alePrice:e.prices.Ale.price},s.title,1);
  const cash=s.folk.map(d=>balance(account(d))),total=cash.reduce((a,b)=>a+b,0);
  e.series.push({day:day(),concentration:Math.round(100*Math.max(...cash)/Math.max(1,total)),poor:cash.filter(n=>n<6).length,
@@ -10779,9 +11077,9 @@ function priceLine(row){
  const pts=data.map((p,j)=>[2+j*86/(data.length-1),max===min?13:22-18*(p-min)/diff].join(',')).join(' ');
  return '<svg width="90" height="26" viewBox="0 0 90 26" role="img" aria-label="Prices '+data.join(', ')+'"><polyline points="'+pts+'" fill="none" stroke="'+(row.price>row.previous?'#eaba77':'#88d9b2')+'" stroke-width="2"/></svg>'
 }
-function economicPanel(tab='Market'){
+function economicPanel(tab='Dashboard'){
  const e=s.economy,ledger=mint(),last=e.series.at(-1),all=forts();
- const tabs=['Market','Bank','Loans','Property','Land','Businesses','Contracts','Guilds','Government','Campaigns','Politics','Draft','Court','Prison','Appeals','Crime','Ledger'];
+ const tabs=['Dashboard','Market','Bank','Loans','Property','Land','Businesses','Contracts','Guilds','Government','Campaigns','Politics','Draft','Court','Prison','Appeals','Crime','Ledger'];
  const table=(heads,rows)=>'<div class="econTable"><table><thead><tr>'+heads.map(x=>'<th>'+x+'</th>').join('')+'</tr></thead><tbody>'+
  rows.map(cells=>'<tr>'+cells.map(v=>'<td>'+v+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>';
  const person=n=>realmState().people[AMPBridge.actor({id:n})]?.name||memberName(n);
@@ -10800,6 +11098,7 @@ function economicPanel(tab='Market'){
  if(['Prison','Appeals','Crime'].includes(tab))body=justicePage(tab,e,person,table);
  else if(['Bank','Loans','Court','Campaigns'].includes(tab))body=institutionPage(tab,e,person,table);
  else if(['Politics','Draft','Land','Businesses'].includes(tab))body=civicPages(tab,e,person,table);
+ else if(tab==='Dashboard')body=tradeDashboard(e,table);
  else if(tab==='Market'){
   body='<p>The market is '+(e.rules.open?'open':'closed')+'. Three sessions a day adjust prices in marks. Supply includes stored goods and available private offers. Demand reflects needs, active projects and recent withdrawals.</p>'+
    table(['Good','Price','Change','Supply','Demand','Sold','14 days'],Object.entries(e.prices).map(([k,p])=>[k,'<strong>'+(e.rules.bans[k]?'Banned':marketQuote(k))+'</strong>',(p.price>p.previous?'+':'')+(p.price-p.previous),p.stock,p.demand,p.volume,priceLine(p)]))+
@@ -10832,7 +11131,9 @@ function economicPanel(tab='Market'){
  modal(s.title+' · Economy',`<div id="economyView"><div id="realmStats">${badge(balance(treasury()),'Treasury')}${badge(e.tax+'%','Tax')}${badge(e.wage,'Wage')}${badge(e.contracts.filter(c=>!c.closed).length,'Open contracts')}${badge(e.shortages,'Shortages')}</div>
  <div class="realmTabs">${tabs.map(k=>'<button data-econ="'+k+'" class="'+(tab===k?'active':'')+'">'+k+'</button>').join('')}</div>${body}</div>`);
  for(const el of $('panel').querySelectorAll('[data-econ]'))el.onclick=()=>economicPanel(el.dataset.econ);
- bindCivicPages(tab);
+ bindCivicPages(tab);if(tab==='Dashboard')wireTradeDesk();
+ const strip=$('economyView').querySelector('.realmTabs'),active=strip.querySelector('.active');
+ if(active)strip.scrollLeft=active.offsetLeft-strip.offsetLeft-12;
  for(const el of $('panel').querySelectorAll('[data-owner]'))el.onclick=()=>citizen(resident(+el.dataset.owner))
 }
 
@@ -11291,7 +11592,7 @@ function citizen(d,tab='Overview'){
 <div data-pane="Memories">${sheetJournal(d,m)}</div>
 <div data-pane="Relationships"><button onclick="communityPanel('Families')">Families</button> <button onclick="socialPanel(${d.id})">Social life &amp; memories</button>${sheetNetwork(d)}</div>
 <div data-pane="Ambitions">${sheetAmbitions(d,m)}</div>
-<div data-pane="Possessions"> <p>${balance(account(d))} marks · ${guildFor(d)?.name||'Independent'} · ${d.property.length} private items <button onclick="economicPanel('Property')">Property</button></p>
+<div data-pane="Possessions"> <p>${balance(account(d))} marks · ${guildFor(d)?.name||'Independent'} · ${d.property.length} private items <button id="wallet38" onclick="personalLedger(${d.id})">Finances</button> <button onclick="economicPanel('Property')">Property</button></p>
 <p>${d.property.map(o=>sheetText(o.k)+(o.lien?" (pledged)":"")).join(" · ")||"No private goods yet."}</p><p>${s.economy.parcels.filter(p=>p.owner===d.id).length} plots · ${balance(savingsKey(d.id))} marks saved</p>
 ${m.purchase?"<p>Bought a "+sheetText(m.purchase.piece)+" for "+m.purchase.price+" marks in "+sheetText(m.purchase.site)+".</p>":""}
 <h3>Equipment</h3><div id="gearInventory"></div>
@@ -12188,7 +12489,7 @@ function mainMenu(page='home'){
  panel.innerHTML=`<div id="expedition"><div id="court">
  <canvas id="dusk" width="640" height="360" aria-hidden="true"></canvas>
  <div id="courtLayout"><div id="courtNav">
- <small>Fortress chronicles &nbsp; ◆ &nbsp; 3.7</small>
+ <small>Fortress chronicles &nbsp; ◆ &nbsp; 3.8</small>
  <h1>Dwarf<br>Dungeon</h1>
  <nav>${running?'<button id="livingWorld" onclick="livingPanel()">Living world</button><button id="continueGame">'+(s.over?'Inspect ruins · ':'Continue · ')+escapeTitle(s.title)+'</button>':''}
  <button id="beginDungeon">New Dungeon</button>
@@ -12534,6 +12835,7 @@ function drawActors(){
   }
   else if(d.enemy)g.drawImage(sprite('enemy',d.id),x,y,size,size);
   else drawResident(g,d,x,y,motionTime,visibleTask(d));
+  if(!d.enemy)shoppingArt(g,d,x,y);
   if(d.enemy||d.hp<100){g.fillStyle='#351719';g.fillRect(x,y,size,3);g.fillStyle=d.enemy?'#ff745e':'#91d08b';g.fillRect(x,y,size*d.hp/(d.enemy?(d.armor?55:36):100),3)}
   if(d.flash>s.t){g.fillStyle='#ff685374';g.fillRect(x,y,size,size)}
  }
@@ -13250,7 +13552,9 @@ function shiftStep(d){
   return true
  }
  if(!d.plan&&d.nextPlan!=='sleep'&&familyTable(d))return true;
- if(diningPause(d)||personalTime(d))return true;
+ if(diningPause(d))return true;
+ if(block==='Leisure'&&d.errand&&shoppingStep(d,block))return true;
+ if(personalTime(d))return true;
  if(block==='Leisure'&&attendActivity(d))return true;
  if(block==='Leisure'&&routineStep(d))return true;
  if(['Leisure','Temple','Tavern'].includes(block)&&leisureTrip(d))return true;
@@ -14567,15 +14871,17 @@ for(const p of s.economy?.parcels||[]){
  ctx.strokeStyle=p.owner==null?'#aec2c6':'#fed581';ctx.setLineDash([5,3]);ctx.lineWidth=2;
  ctx.strokeRect(x+2,y+2,size*2-4,size*2-4);
  if(p.business){
-  const rect=(a,b,w,h,color)=>{ctx.fillStyle=color;ctx.fillRect(x+a*size/16,y+b*size/16,w*size/16,h*size/16)};
-  rect(6,10,20,15,'#392b25');rect(7,20,18,4,'#b38052');
-  for(let a=0;a<6;a++)rect(4+a*4,7,4,8,a%2?'#eeb956':'#ad5346');
-  rect(4,6,24,2,'#603b31')
+  const shop=s.economy.firms[p.business-1];
+  if(shop)paintStall(ctx,shop,x,y,size*2,counterOpen(shop))
  }
 }
 ctx.restore();
 const seen=new Set();for(let o of s.items){let i=o.i;if(Z(i)!=z||seen.has(i)||o.owner!=null&&s.folk.find(d=>d.id==o.owner)?.carrying)continue;seen.add(i);let x=ox+X(i)*size,y=oy+Y(i)*size;ctx.drawImage(sprite(o.k),x+size*.22,y+size*.22,size*.56,size*.56)}
-cityRoofs();collectLights();drawWorkMeters();drawActors();
+cityRoofs();
+for(const f of s.economy?.firms||[])if(f.cart?.day===day()&&Z(f.cart.tile)===z&&counterOpen(f)){
+ const j=f.cart.tile;paintStall(ctx,f,ox+X(j)*size,oy+Y(j)*size,size,true)
+}
+collectLights();drawWorkMeters();drawActors();
 window.commandHUD?.paint();
 if(!window.commandHUD?.planning()&&hover>=0){for(let i of region(drag??hover,hover)){let x=ox+X(i)*size,y=oy+Y(i)*size;ctx.strokeStyle='#ffe59b';ctx.strokeRect(x+.5,y+.5,size-1,size-1);ctx.fillStyle='#ffdf8033';ctx.fillRect(x,y,size,size)}}
 $('floor').textContent=floorTitles[z];
@@ -14798,12 +15104,13 @@ window.commandHUD=(()=>{
   }
   for(const d of childrenOf().filter(d=>d.i===i))go(d.name,()=>childPanel(d.id));
   if(s.enemies.some(d=>d.i===i))go('Battle report',forces);
+  if(s.economy.firms.some(f=>f.cart?.day===day()&&f.cart.tile===i&&counterOpen(f)))go('Market cart',()=>economicPanel());
   if(r)go('Building',()=>inspectBuilding(r));
   if(o)go('Cancel order',()=>{tell(s.orders[i]===o&&order(i,9)?'Order canceled':'Order no longer available');update()});
   else if(r)go('Rooms',()=>communityPanel('Rooms'));
   else if(venueAt(i))go('Venues',()=>communityPanel('Venues'));
   else if(prisonAt(i))go('Prison',()=>economicPanel('Prison'));
-  else if(parcelAt(i))go('Land',()=>economicPanel('Land'));
+  else if(parcelAt(i)){if(parcelAt(i).business)go('Economy',()=>economicPanel());go('Land',()=>economicPanel('Land'))}
   else if('HJ'.includes(tile))go(tile==='H'?'Open to all':'Citizens only',()=>{if(s.map[i]===tile)s.map[i]=tile==='H'?'J':'H'});
   else if('SUR'.includes(tile))go('Use stairs',()=>{z=z===0?(tile==='S'?1:2):0;cx=X(i)+.5;cy=Y(i)+.5;hover=-1});
   else if(tile==='~')go('Fish',()=>{select(0);frontierCursor={fort:s,kind:'Fish'};submit(i,i);select(0)});
