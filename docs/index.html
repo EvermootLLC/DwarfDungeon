@@ -9743,6 +9743,10 @@ function confirmWork(d,action,outcome){
  characterPolicy.learn(d,action=='haul'?1:0,.25,id)
 }
 function assignWork(d){
+ // Give farmers a chance to tend existing crops even during a construction backlog.
+ if(s.autonomy&&d.role==='Farmer'&&d.resumeJob==null&&d.requestedJob==null){
+  farmDuty(d);if(d.tending!=null)return
+ }
  if(!s.factory?.requests?.length&&!Object.values(s.orders).some(o=>o.owner==null)&&!s.items.some(o=>!o.offsite&&!o.stored&&!o.freight&&o.owner==null)){if(s.autonomy)farmDuty(d);return}
  const c=ARK.observe(d);
  const resume=s.orders[d.resumeJob];
@@ -13532,7 +13536,9 @@ function pioneerTurn(){
  if(a.Stone<12&&pending(1)<2)offer('mine','Miner',a.Stone<4?115:62,near.filter(i=>'#og'.includes(s.map[i])&&!r.reserved.has(i)),1);
  if(lacks('F',3,Math.ceil(n*.55))&&a.Wood>=2)offer('fields','Farmer',a.Food<2*n?136:93,floor,3);
  if(lacks('A',5,1)&&a.Wood>=3)offer('brew','Brewer',a.Ale<2*n?138:94,floor,5);
- if(lacks('B',4,n)&&a.Wood)offer('beds','Builder',75,floor,4);
+ // A small outpost needs a free bed before it can receive its next resident.
+ const bedsNeeded=Math.min(16,n+childCount()+reservedBeds()+Number(n<7));
+ if(lacks('B',4,bedsNeeded)&&a.Wood)offer('beds','Builder',75,floor,4);
  if(lacks('K',6,1)&&a.Stone>=5)offer('forge','Smith',57,floor,6);
  if(s.land?.auto!==false&&a.Food<n*5+1&&!jobs.some(o=>o.fishing)&&s.frontier.lastFish!==day())
   offer('fish','Farmer',a.Food<2*n?145:84,floor.filter(i=>around(i).some(j=>s.map[j]==='~')),'fish');
