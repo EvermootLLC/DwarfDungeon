@@ -11763,9 +11763,9 @@ function mainMenu(page='home'){
   b.onclick=()=>{mainMenu(b.dataset.page);if(innerWidth<830)$('courtPane').scrollIntoView({block:'start'})}
  }
  if(page==='home'){
-  pane.innerHTML=running?`<div class="resumeArt">${bannerArt(s.banner||standard(s.slot))}<div><small>Current dungeon &nbsp; · &nbsp; Day ${day()}</small><h2>${escapeTitle(s.title)}</h2><div>${escapeTitle(s.world.name)} · ${forts().length} fortress${forts().length===1?'':'es'} · ${s.folk.length} adults here</div><p>Autosave &nbsp; ${escapeTitle(meta?.label||s.title)}</p></div></div>`:
-   '<small>First expedition</small><h2>Seven founders await</h2><p>Choose New Dungeon to survey a world, raise your banner and equip your settlers.</p>';
-  if(typeof webQwen!=='undefined')pane.insertAdjacentHTML('beforeend',webQwen.control());
+  pane.hidden=!running;
+  if(running)pane.innerHTML=`<div class="resumeArt">${bannerArt(s.banner||standard(s.slot))}<div><small>Current dungeon &nbsp; · &nbsp; Day ${day()}</small><h2>${escapeTitle(s.title)}</h2><div>${escapeTitle(s.world.name)} · ${forts().length} fortress${forts().length===1?'':'es'} · ${s.folk.length} adults here</div><p>Autosave &nbsp; ${escapeTitle(meta?.label||s.title)}</p></div></div>`;
+  if(typeof webQwen!=='undefined')(running?pane:$('courtNav')).insertAdjacentHTML('beforeend',webQwen.control());
   return
  }
  if(page==='crest')return renameFort();
