@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Dwarf Dungeon 4.0</title>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Dwarf Dungeon 4.1</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#101519;color:#eee2c4;font:14px "Segoe UI",sans-serif;overflow:hidden;--gold:#f5bf65;--line:#384044;--dark:#141b1f}button,select{font:inherit;color:inherit;background:#222b30;border:1px solid #424b4c;border-radius:5px;padding:7px 11px;cursor:pointer}button:hover,button.active{background:#443827;border-color:#db9d4c;color:#ffcf78}button:disabled{opacity:.45;cursor:default}header,footer,.row,#stocks,.group{display:flex;align-items:center;gap:8px}header,footer{height:72px;padding:0 20px;background:#151b1e;border-bottom:1px solid #554630;justify-content:space-between}h1,h2,h3,p{margin:0}h1,h2{font: bold 24px Georgia;color:#ffcf7c}h1{font-size:21px;letter-spacing:1px}small,h3{display:block;font:bold 10px "Segoe UI";letter-spacing:1.5px;text-transform:uppercase;color:#a9ada6}h3{color:#d8b477;font-size:11px;margin-bottom:12px}#stocks{gap:clamp(8px,2vw,38px)}#stocks b{font: bold 17px Georgia}canvas{image-rendering:pixelated}main{display:grid;grid-template-columns:1fr 302px;height:calc(100vh - 158px)}#field{position:relative;overflow:hidden}#map{display:block;width:100%;height:100%;cursor:crosshair;touch-action:none}aside{background:#161d21;overflow:auto;border-left:1px solid #554630;scrollbar-width:thin;scrollbar-color:#504a3f transparent}section{padding:17px 18px;border-bottom:1px solid var(--line)}p{line-height:1.5;color:#c1c7c3;margin-top:6px}.split{justify-content:space-between}.person{display:flex;width:100%;align-items:center;text-align:left;padding:4px;background:none;border:1px solid transparent;gap:9px}.person span{flex:1}.person em{font:12px "Segoe UI";color:#acbdbd}.meter{height:5px;background:#343c40;margin:10px 0 0}.meter div{background:#88b586;height:100%}.person i{width:7px;height:7px;background:#9ac581;border-radius:50%}#history p{font-size:13px}#history b{color:#cea66c;margin-right:7px}.float{position:absolute;background:#10171bee;padding:8px;box-shadow:0 4px 14px #0006;border:1px solid #635439;border-radius:6px}#depth{top:16px;left:16px}#where{bottom:12px;left:16px;color:#e2d7ba;pointer-events:none}#zoom{right:16px;top:16px}footer{height:86px;border-top:1px solid #554630;padding:0 16px}#bar{display:flex;gap:6px;flex:1}#bar button{position:relative;width:90px;padding:4px;font-size:12px}#bar canvas{display:block;margin:auto}kbd{position:absolute;top:4px;left:6px;color:#aaa;font-size:10px}#tip{width:24%;font-size:13px;color:#bfcbc7}dialog{color:inherit;background:#182025;border:1px solid #ba9054;border-radius:8px;width:min(500px,95vw);padding:24px}dialog::backdrop{background:#060a10aa}dialog button{margin-top:12px}dialog h3{margin-top:20px}#notice{position:absolute;bottom:52px;left:50%;transform:translateX(-50%);background:#101519ee;color:#ffd593;padding:9px;pointer-events:none}#notice:empty{display:none}strong{color:var(--gold)}@media(max-width:1150px){#tip,#brand small,#stocks small{display:none}main{grid-template-columns:1fr 250px}#bar button{flex:1}header{padding:0 8px}#stocks{gap:7px}h1{font-size:16px}}@media(max-width:800px){aside,#brand,#stocks canvas{display:none}main{grid-template-columns:1fr}button{padding:5px}footer{overflow:auto}#bar button{min-width:60px}#stocks small{display:block;font-size:8px}}
 dialog:has(#atlas){width:min(700px,96vw)}#atlas{display:block;width:100%;margin-top:14px;background:#102331}input{background:#0d151a;color:#ffcf7c;padding:9px;width:130px;border:1px solid #635439}.scroll{max-height:220px;overflow:auto}.warn{color:#ff9579}#raid{top:70px;left:16px;color:#ffba92}#raid[hidden]{display:none}@media(max-width:800px){aside{display:block;position:absolute;right:0;top:128px;max-height:42vh;width:210px}}#bar{min-width:0}#bar button{flex:1;max-width:90px}#bar{overflow-x:auto}#bar button{min-width:60px}#tip{padding-left:8px}@media(max-width:1080px){aside section button{padding:6px}} dialog:has(#blueprints){width:min(670px,96vw)}.bluecard{border-top:1px solid var(--line);margin:14px 0;padding:0 0 10px}.blueprint{display:grid;gap:2px;line-height:21px;font-family:monospace;text-align:center}.planbody{display:flex;gap:20px;flex-wrap:wrap;align-items:center;margin:15px 0}
@@ -527,6 +527,15 @@ body:has(#tileCard:not([hidden])) #commandName{visibility:hidden}
 .knowledge40 progress{max-width:45%;accent-color:#92d1ae}
 #sheet36 nav [data-sheet^="Knowledge"]{flex:1 0 148px}
 @media(max-width:630px){#sheet36 nav button:nth-child(8){grid-column:span 6}.knowledge40 .tally40{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+#library41{overflow-wrap:anywhere}
+#library41 .actions41{display:flex;align-items:center;flex-wrap:wrap;gap:6px;margin:10px 0}
+#library41 .actions41 select{min-width:0;width:min(100%,210px);height:40px}
+#library41 button,#library41 summary{min-height:40px;white-space:normal}
+#library41 summary{color:#9cdcc4;line-height:40px;cursor:pointer}
+#library41 progress{accent-color:#89d9b2;max-width:100%}
+
+#panel:has(#library41)>.row.split>button{flex-shrink:0;white-space:nowrap}
 </style></head><body>
 <header><div class="row" id="brand"><span id="logo"></span><div><h1>DWARF DUNGEON</h1><small>Fortress chronicles</small></div></div><div id="stocks"></div><div class="group" id="speed"></div><div id="hudActions"><button id="sideToggle" aria-controls="fortPanel">Fortress</button><button id="more" aria-controls="extras">More</button><div id="extras"><button id="mainMenu" onclick="visitMenu()">Menu</button> <button id="newDungeon" onclick="save();worldOpening()">New Dungeon</button> <button onclick="save(true)">Save</button> <button onclick="guide()">Guide</button></div></div></header>
 <main><div id="field"><canvas id="map"></canvas><canvas id="actors" aria-hidden="true" style="position:absolute;inset:0;width:100%;height:100%;pointer-events:none"></canvas>
@@ -1373,7 +1382,7 @@ function researchDay(){
  }
  const scholars=s.folk.filter(d=>!confined(d)&&d.hp>0);
  if(!scholars.length)return;
- p.progress+=1+Number(scholars.some(d=>d.role===s.world.peoples[p.people].trade||d.specialty===s.world.peoples[p.people].trade));
+ p.progress+=1+Number(!!s.scholarship?.studies.some(v=>v.topic===s.world.peoples[p.people].trade))+Number(scholars.some(d=>d.role===s.world.peoples[p.people].trade||d.specialty===s.world.peoples[p.people].trade));
  if(p.progress>=8){
   p.known.push(name);p.progress=0;delete p.project;
   landmark('Technology',s.title+' discovered '+name,[head]);log('Discovered '+name+'. '+desc)
@@ -2555,7 +2564,7 @@ recordJob(d,j,o);if(d.requestedJob===j)delete d.requestedJob;confirmWork(d,'work
 function count(c){return s.map.reduce((n,x)=>n+(x==c),0)}
 function dawn(){
 let a=s.stock,n=s.folk.length,b=count('B');
-youthDawn();if(s.over)return;workshops();armoryDay();dialogueDay();if(!s.slot)civilization();civicDay();economyDay();polityDay();communityDawn();assignHomes();planVenue();historyDawn();
+youthDawn();if(s.over)return;workshops();armoryDay();dialogueDay();if(!s.slot)civilization();civicDay();economyDay();polityDay();communityDawn();assignHomes();planVenue();historyDawn();scholarshipDawn();
 if(a.Food<n||a.Ale<n)log('Supplies low. Expand farms and stills.');
 
 if(!s.sealed&&!s.recall&&!s.autoClose&&day()%4==0&&b>s.folk.length+childCount()+reservedBeds()&&a.Food>=n&&s.folk.length+childCount()<16){recruit();log(s.folk.at(-1).name+' joined the settlement.')}
@@ -4194,10 +4203,10 @@ function childhoodTick(){
   if(c.action==='Studying'&&(c.hours||t>=14)&&edu.lastLesson!==day()){
    edu.lastLesson=day();edu.lessons++;
    const subject=edu.subject==='Auto'||!edu.subject?(day()%2?'math':'reading'):edu.subject;
-   edu[subject]+=s.map[c.i]==='s'?3:1;remember(c,'Studied '+(subject==='math'?'arithmetic':'reading'),3)
+   edu[subject]+=s.map[c.i]==='s'?3:1;classLearning(c,subject);remember(c,'Studied '+(subject==='math'?'arithmetic':'reading'),3)
   }
   if(tutorial&&tutorial.i===c.i&&tutorial.action==='Teaching '+c.name&&edu.lastPractice!==day()){
-   edu.lastPractice=day();edu.sessions++;c.craft[edu.trade]=(c.craft[edu.trade]||0)+3;
+   edu.lastPractice=day();edu.sessions++;shareLesson(tutorial,c,"Apprenticeship",edu.trade);c.craft[edu.trade]=(c.craft[edu.trade]||0)+3;
    c.bonds[tutorial.id]=(c.bonds[tutorial.id]||0)+1;practice(tutorial,edu.trade);remember(c,'Practiced '+edu.trade+' with '+tutorial.name,5)
   }
   const playmate=kids.find(k=>k!==c&&k.i===c.i)||s.folk.find(d=>d.i===c.i);
@@ -4225,7 +4234,14 @@ function venueEffects(e,here){
 function generationGraph({id,node,edge,person,site}){
  cityGraph({id,node,edge,person,site});
  for(const f of forts()){
+  for(const b of f.scholarship?.books||[]){
+   const key=id(960+f.slot,b.id);
+   node(key,'book',b.title,{trade:b.lesson.topic,day:b.day,readings:b.reads,confidence:b.lesson.confidence});
+   edge(key,'located_in',site(f.slot));edge(person(b.author),'authored',key);
+   if(b.citation)edge(key,'cites',id(960+f.slot,b.citation))
+  }
   for(const d of [...f.folk,...childrenOf(f)]){
+   for(const l of d.scholar?.lessons||[])edge(person(d.id),'learned_from',person(l.origin),{trade:l.topic,via:l.via,depth:l.depth});
    if(d.school?.mentor!=null)edge(person(d.id),'apprenticed_to',person(d.school.mentor),{trade:d.school.trade,sessions:d.school.sessions});
    for(const n of willIds(d))edge(person(d.id),'named_heir',person(n))
   }
@@ -5053,6 +5069,230 @@ function conversationsView(){
 
 </script><script>
 "use strict";
+// Each settlement keeps its own catalogue. Individuals carry attributed lessons when they move.
+function libraryState(){
+ return s.scholarship??={books:[],studies:[],next:1,auto:true}
+}
+function librarySites(){
+ const sites=[{i:hub,capacity:3,name:'Expedition chest'}];
+ for(const r of s.rooms||[]){
+  if(!r.built||r.type!==3)continue;
+  const shelves=roomTiles(r).filter(i=>furnitureAt(r,i)==='shelf').length;
+  if(shelves)sites.push({i:r.i,capacity:6*shelves,name:'School library · '+X(r.i)+', '+Y(r.i)})
+ }
+ return sites.length>1?[...sites.slice(1),sites[0]]:sites
+}
+function bookSite(index,sites=librarySites()){
+ if(index<0)return;
+ for(const v of sites){if(index<v.capacity)return v;index-=v.capacity}
+}
+function scholarshipNotes(d){return d.scholar??={lessons:[],read:[],taught:0}}
+function lessonTrust(l){return l.confidence*Math.pow(.5,Math.max(0,s.t-l.tick)/6720)}
+function taughtModel(d,k){
+ return d.scholar?.lessons.find(l=>l.key===k)
+}
+function taughtBias(d,domain,key,scale){
+ const l=taughtModel(d,evidenceKey(domain,key));
+ return l?Math.round(lessonTrust(l)*scale*bound(1-l.mean,-.4,.4)):0
+}
+function sourceLesson(a,topic){
+ const domain=topic==='Farmer'?'Growing':topic==='Hauler'?'Labor':null;
+ const [key,m]=Object.entries(a.learning?.models||{}).filter(([k,v])=>domain&&v.domain===domain&&v.count>=2&&v.site===s.slot)
+ .sort((x,y)=>lessonConfidence(y[1])-lessonConfidence(x[1]))[0]||[];
+ return {topic,origin:a.id,author:a.name,tick:s.t,depth:0,key,mean:m?.mean,
+  evidence:m?m.label+' · '+m.count+' observations · '+Math.round(m.mean*100)+'% of expected time':(a.craft?.[topic]||0)+' practice points',
+  confidence:m?lessonConfidence(m):Math.min(.87,.44+(a.craft?.[topic]||0)*.018)}
+}
+function acceptsLesson(d,l){
+ return l&&l.origin!==d.id&&l.depth<5&&!d.scholar?.lessons.some(v=>v.origin===l.origin&&v.topic===l.topic&&v.key===l.key&&v.tick>=l.tick&&v.depth<=l.depth+1)
+}
+function receiveLesson(d,l,via,from,factor,receipt){
+ if(!acceptsLesson(d,l))return false;
+ const notes=scholarshipNotes(d),old=notes.lessons.find(v=>v.origin===l.origin&&v.topic===l.topic&&v.key===l.key);
+ const entry={...l,depth:l.depth+1,via,from,day:day(),confidence:l.confidence*factor,receipt};
+ if(old&&lessonTrust(old)>=lessonTrust(entry))return false;
+ if(via!=="Conversation"&&!old&&!notes.lessons.some(v=>v.topic===l.topic)){
+  d.craft??={};d.craft[l.topic]=(d.craft[l.topic]||0)+1
+ }
+ if(old)notes.lessons.splice(notes.lessons.indexOf(old),1);
+ notes.lessons.unshift(entry);notes.lessons.length=Math.min(24,notes.lessons.length);
+ return true
+}
+function shareLesson(a,b,via,trade){
+ if(!a||!b||a===b||a.enemy||b.enemy)return;
+ const known=a.scholar?.lessons.find(l=>acceptsLesson(b,l)&&(!trade||trade===l.topic));
+ const topic=trade||a.specialty||a.role;
+ const lesson=known&&(a.minor||known.topic===b.role||known.topic===b.school?.preferred||b.parents?.includes(a.id))?known:
+  Object.hasOwn(craftTitle,topic)?sourceLesson(a,topic):known;
+ const trust=bound(.72+(b.bonds?.[a.id]||0)*.012,.4,.93);
+ if(receiveLesson(b,lesson,via,a.name,via==='Apprenticeship'?.94:trust,a.publicChoice?.receipt)){
+  scholarshipNotes(a).taught++;return true
+ }
+}
+const craftPages={
+ Farmer:'Mark the planting season and count days to maturity. Compare harvests under similar moisture.',
+ Hauler:'Compare the loaded return journey with the empty approach before choosing a stockpile.',
+ Builder:'Lay out doors and stairs before sealing the last wall. Leave a route for supplies.',
+ Miner:'Open a narrow approach first. Check for water before widening the cut.',
+ Forester:'Leave young trees standing and replant close to the harvest site.',
+ Smith:'Inspect worn edges before forging replacements. Reserve good metal for the busiest tools.',
+ Brewer:'Check household grain reserves before committing the next batch.',
+ Warden:'Watch the approaches to homes and keep a retreat open for civilians.',
+ Healer:'Check breathing and bleeding before tending a damaged limb.'
+};
+function writeVolume(a,study=null){
+ const lib=libraryState(),topic=study?.topic||a.specialty||a.role;
+ if(!Object.hasOwn(craftTitle,topic)||!bookSite(lib.books.length)||lib.books.length>=60||!a.hp||confined(a))return false;
+ if(!study&&lib.project&&(!bookSite(lib.books.length+1)||lib.books.length>=59))return false;
+ if(!study&&lib.books.some(v=>v.author===a.id&&v.lesson.topic===topic))return false;
+ if(!study&&civicChoice(a,'education',{mentor:76+Math.min(15,a.craft?.[topic]||0),wait:26+a.fatigue*.3},{craft:topic,volumes:lib.books.length},k=>k+' · Write '+topic)!=='mentor')return false;
+ const lesson=sourceLesson(a,topic);
+ if(study)lesson.confidence=Math.min(.95,lesson.confidence+.18);
+ lib.books.push({id:lib.next++,author:a.id,day:day(),title:craftTitle[topic]+(study?' · Research notes':' · Field guide'),
+  lesson,text:craftPages[topic]+(study?" Compared with volume "+study.citation+", our team recorded "+study.progress+" research points over "+(day()-study.started+1)+" days. "+study.contributors.length+" contributors trained in this trade.":""),citation:study?.citation,receipt:a.publicChoice?.receipt,reads:0});
+ return true
+}
+function canStudy(d,b){
+ return acceptsLesson(d,b.lesson)&&!d.scholar?.read.includes(s.slot+'-'+b.id)
+}
+function readVolume(d,b,via,receipt){
+ const lib=libraryState(),site=bookSite(lib.books.indexOf(b));
+ if(!site||!b||site.i!==d.i||!canStudy(d,b))return false;
+ if(!receiveLesson(d,b.lesson,via,b.title,d.minor?Math.min(.91,.58+d.school.reading*.03):.86,receipt))return false;
+ const notes=scholarshipNotes(d);notes.read.unshift(s.slot+'-'+b.id);notes.read.length=Math.min(60,notes.read.length);
+ b.reads++;if(d.minor)d.school.reading++;
+ return true
+}
+function bookAffinity(d,b){
+ return Number([d.role,d.specialty,d.school?.trade,d.school?.preferred].includes(b.lesson.topic))*50+
+ Number(d.parents?.includes(b.author))*22+bound(d.bonds?.[b.author]||0,-10,10)+lessonTrust(b.lesson)*15
+}
+function classLearning(c,subject){
+ const lib=s.scholarship;if(!lib)return;
+ const sites=librarySites();
+ const book=lib.books.filter((b,i)=>bookSite(i,sites)?.i===c.i&&canStudy(c,b)).sort((a,b)=>bookAffinity(c,b)-bookAffinity(c,a))[0];
+ if(book&&readVolume(c,book,'Classroom',c.publicChoice?.receipt)&&subject==='math')c.school.math++;
+}
+function requestReading(d,b){
+ if(!b||!canStudy(d,b)||confined(d)||!d.hp)return false;
+ const site=bookSite(libraryState().books.indexOf(b));
+ if(!site||s.sealed&&Z(site.i)!==1||!route(d.i,site.i)&&site.i!==d.i)return false;
+ if(civicChoice(d,'education',{study:62+bookAffinity(d,b),wait:24+d.fatigue*.4},{craft:b.lesson.topic,author:b.lesson.author},k=>k+' · '+b.title)!=='study')return false;
+ scholarshipNotes(d).visit={book:b.id,site:s.slot,count:0,receipt:d.publicChoice.receipt};return true
+}
+function libraryVisit(d){
+ const v=d.scholar?.visit;
+ if(!v||d.load||d.plan||d.job!=null||s.enemies.length||s.recall||s.front||confined(d)||d.hunger>85||d.thirst>85||d.fatigue>90)return false;
+ const books=s.scholarship?.books||[],j=books.findIndex(b=>b.id===v.book),b=books[j],site=j>=0&&bookSite(j);
+ if(v.site!==s.slot||!site||!canStudy(d,b)){delete d.scholar.visit;return false}
+ if(s.sealed&&Z(site.i)!==1)return false;
+ if(d.i!==site.i){
+  const path=route(d.i,site.i);
+  if(!path?.length){delete d.scholar.visit;return false}
+  d.action='Walking to the library';if(s.t%walkInterval(d)===0)d.i=path.pop();return true
+ }
+ d.action='Reading '+b.title;
+ if(++v.count>=4){readVolume(d,b,'Library',v.receipt);delete d.scholar.visit}
+ return true
+}
+
+function beginStudy(b){
+ const lib=libraryState(),topic=b?.lesson.topic;
+ if(!b||lib.books.length>=60||lib.project||lib.studies.some(v=>v.topic===topic)||!bookSite(lib.books.length)||!bookSite(lib.books.indexOf(b)))return false;
+ lib.project={topic,citation:b.id,progress:0,started:day(),contributors:[]};return true
+}
+function researchLibrary(lib,people){
+ const p=lib.project;if(!p||p.last===day()||!bookSite(lib.books.length))return;
+ const reference=lib.books.find(b=>b.id===p.citation);
+ if(!reference||lib.books.length>=60)return;
+ const score=d=>(d.craft?.[p.topic]||0)+Number(d.role===p.topic)*6+(d.school?.math||0)*.25+
+  Number(d.scholar?.read.includes(s.slot+'-'+reference.id))*8;
+ const a=people.filter(d=>score(d)>0).sort((a,b)=>score(b)-score(a))[0];if(!a)return;
+ if(civicChoice(a,'research',{invent:65+Math.min(25,score(a)),wait:28+a.fatigue*.28},{technology:p.topic,volume:p.citation,progress:p.progress},k=>k+' · '+p.topic)!=='invent')return;
+ p.last=day();p.receipt=a.publicChoice.receipt;p.researcher=a.name;
+ if(!p.contributors.includes(a.id))p.contributors.push(a.id);
+ p.progress+=1+Number(score(a)>=12)+Number(reference.reads>0);
+ if(p.progress>=8&&writeVolume(a,p)){
+  lib.studies.push({...p,finished:day()});delete lib.project;
+  for(const d of people)if(p.contributors.includes(d.id))practice(d,p.topic,3)
+ }
+}
+function scholarshipDawn(){
+ if(!s.civic?.enabled||s.over||s.front||s.recall||s.enemies.length)return;
+ if(!s.scholarship?.books.length&&librarySites().length===1)return;
+ const lib=libraryState();if(lib.last===day())return;lib.last=day();
+ const people=s.folk.filter(d=>d.hp>0&&!confined(d));
+ if(!people.length)return;
+ const auto=s.autonomy&&lib.auto;
+ if(auto){
+  for(const c of childrenOf()){
+   const parent=caregiver(c);
+   if(c.minor&&parent&&ageYears(c)>=4&&distance(c.i,parent.i)<=3&&Z(c.i)===Z(parent.i)&&!confined(parent)&&
+    civicChoice(parent,'education',{mentor:64+Math.min(20,parent.bonds?.[c.id]||0),wait:35+parent.fatigue*.3},{student:c.name,craft:parent.role},k=>k+' · Family lesson')==='mentor')shareLesson(parent,c,'Family')
+  }
+  const expert=people.filter(d=>!lib.books.some(b=>b.author===d.id&&b.lesson.topic===d.role))
+   .sort((a,b)=>(b.craft?.[b.role]||0)-(a.craft?.[a.role]||0))[0];
+  const room=bookSite(lib.books.length+1);
+  if(expert&&room&&!lib.project)writeVolume(expert);
+  if(!lib.project){
+   const source=lib.books.find(b=>b.reads&&!lib.studies.some(v=>v.topic===b.lesson.topic));
+   if(source)beginStudy(source)
+  }
+  const sites=librarySites();
+  for(let j=0;j<Math.min(3,people.length);j++){
+   const d=people[(day()*3+j)%people.length];if(d.scholar?.visit)continue;
+   const b=lib.books.filter((v,i)=>bookSite(i,sites)&&canStudy(d,v)).sort((a,b)=>bookAffinity(d,b)-bookAffinity(d,a))[0];
+   if(b)requestReading(d,b)
+  }
+ }
+ if(lib.project&&s.autonomy)researchLibrary(lib,people)
+}
+
+function scholarPane(d){
+ const n=d.scholar;
+ return '<h3>Shared knowledge</h3><p>'+(n?.taught||0)+' lessons given · '+(n?.read.length||0)+' books read'+(n?.visit?' · Library visit planned':'')+'</p>'+
+ (n?.lessons.map(l=>'<article><b>'+sheetText(l.topic)+' · '+Math.round(lessonTrust(l)*100)+'% confidence</b><p>'+sheetText(l.via)+' · '+sheetText(l.from)+' · Day '+l.day+'</p><small>Original source · '+sheetText(l.author)+' · '+l.depth+' transfer'+(l.depth===1?'':'s')+'<br>'+sheetText(l.evidence)+'</small></article>').join('')||'<p>Residents learn from family, teachers, conversations and books. Visit Build → Library to arrange a reading.</p>')
+}
+function libraryView(){
+ const lib=libraryState(),sites=librarySites(),cap=Math.min(60,sites.reduce((n,v)=>n+v.capacity,0)),p=lib.project;
+ const options=people=>people.map(d=>'<option value="'+d.id+'">'+sheetText(d.name)+' · '+sheetText(d.role)+'</option>').join('');
+ const authors=s.folk.filter(d=>!confined(d)&&!lib.books.some(b=>b.author===d.id&&b.lesson.topic===(d.specialty||d.role)));
+ const queue=s.folk.filter(d=>d.scholar?.visit?.site===s.slot).map(d=>sheetText(d.name)+' · '+sheetText(lib.books.find(b=>b.id===d.scholar.visit.book)?.title)).join('<br>');
+ return '<section id="library41"><h3>Library · '+lib.books.length+' / '+cap+' volumes</h3>'+
+ '<p>Each school bookcase holds six volumes. The expedition chest holds three. Commission a guide or build a furnished school to start automatic study. Readers visit during leisure. Children study books at their classroom.</p>'+
+ '<div class="actions41"><button data-life="Rooms">Build a school</button><button data-life="Education">Students</button><button id="auto41">Automatic study · '+(lib.auto?'On':'Off')+'</button></div>'+
+ (authors.length&&cap>lib.books.length?'<article class="lifeCard"><strong>Commission a field guide</strong><div class="actions41"><select aria-label="Author" id="author41">'+options(authors)+'</select><button id="write41">Ask to write</button></div></article>':'<p>Find another author or add more school shelving for new work.</p>')+
+ (queue?'<details open><summary>Planned reading</summary><p>'+queue+'</p></details>':'')+
+ '<h3>Research · '+lib.studies.length+' completed</h3>'+
+ (p?'<p>'+sheetText(p.topic)+' · '+p.progress+' / 8 · '+sheetText(p.researcher||'Awaiting a scholar')+'</p><progress value="'+p.progress+'" max="8"></progress> <button id="cancel41">Cancel study</button>':'<p>Choose a book below. Scholars compare its lessons with their practice each dawn and publish their findings. Leave one space for the new volume.</p>')+
+ lib.studies.map(v=>'<p>'+sheetText(v.topic)+' · '+sheetText(v.researcher)+' · Day '+v.finished+' · +3 practice for contributors</p>').join('')+
+ '<h3>Catalogue</h3>'+ (lib.books.map((b,i)=>{
+  const site=bookSite(i,sites),readers=s.folk.filter(d=>!confined(d)&&canStudy(d,b)&&!d.scholar?.visit);
+  return '<article class="lifeCard"><strong>'+sheetText(b.title)+'</strong><p>'+sheetText(b.lesson.author)+' · Day '+b.day+' · '+b.reads+' readings</p>'+
+  '<details><summary>Read volume '+b.id+'</summary><p>'+sheetText(b.text)+'</p><small>'+sheetText(b.lesson.evidence)+(b.citation?' · Cites volume '+b.citation:'')+' · '+Math.round(lessonTrust(b.lesson)*100)+'% confidence</small></details>'+
+  (site?'<div class="actions41"><button data-shelf="'+site.i+'">'+site.name+'</button>'+
+  (!p&&cap>lib.books.length&&!lib.studies.some(v=>v.topic===b.lesson.topic)?'<button data-study="'+b.id+'">Research</button>':'')+'</div>'+
+  (readers.length?'<div class="actions41"><select aria-label="Reader for volume '+b.id+'" id="reader41-'+b.id+'">'+options(readers)+'</select><button data-readbook="'+b.id+'">Invite reader</button></div>':''):'<p>In storage · Restore a bookcase for access.</p>')+'</article>'
+ }).join('')||'<p>The shelves are empty. Invite an author to write the first guide.</p>')+'</section>'
+}
+function wireLibrary(){
+ $('library41').onclick=e=>{
+  const button=e.target.closest('button');if(!button||button.dataset.life)return;
+  const v=button.dataset,lib=libraryState(),book=lib.books.find(b=>b.id===+(v.study||v.readbook));
+  let note;
+  if(v.shelf!=null)return locate(+v.shelf);
+  if(button.id==='auto41'){lib.auto=!lib.auto;note=lib.auto?'Automatic study enabled.':'Automatic requests paused. Existing studies and visits continue.'}
+  else if(button.id==='write41')note=writeVolume(resident(+$('author41').value))?'The new guide is on the shelf.':'The author declined today.';
+  else if(button.id==='cancel41'){delete lib.project;note='Research cancelled.'}
+  else if(v.study)note=beginStudy(book)?'Study scheduled for dawn.':'No space available.';
+  else if(v.readbook)note=requestReading(resident(+$('reader41-'+v.readbook).value),book)?'Reading planned for leisure time.':'The reader declined or cannot reach the book.';
+  else return;
+  save();communityPanel('Library',note)
+ }
+}
+
+</script><script>
+"use strict";
 // Evidence belongs to the resident and travels in the existing local world save.
 // Binary trials estimate event probability. Timed trials learn actual / baseline.
 function experienceBook(d){
@@ -5076,8 +5316,9 @@ function beginExperience(d,domain,key,label,unit,base,receipt,context='',site=s.
  const outstanding=Object.keys(book.pending);
  if(outstanding.length>=48)delete book.pending[outstanding[0]];
  const id=++book.seq,k=evidenceKey(domain,key,site),model=book.models[k];
- const confidence=lessonConfidence(model),binary=unit==='chance';
- const estimate=model?(binary?model.mean:base*model.mean):base;
+ const advice=!model&&taughtModel(d,k);
+ const confidence=advice?lessonTrust(advice):lessonConfidence(model),binary=unit==='chance';
+ const estimate=model?(binary?model.mean:base*model.mean):advice?base*advice.mean:base;
  const expected=base+(estimate-base)*confidence;
  book.pending[id]={id,k,domain,label,unit,base,expected,confidence,receipt,context,tick:s.t,site,day:day()};
  return id
@@ -5102,7 +5343,7 @@ function endExperience(d,id,actual,outcome){
 }
 function learnedBias(d,domain,key,scale=12){
  const m=d.learning?.models[evidenceKey(domain,key)];
- if(!m||m.count<2)return 0;
+ if(!m||m.count<2)return taughtBias(d,domain,key,scale);
  const better=m.unit==='chance'?m.mean-.5:bound(1-m.mean,-.5,.5);
  return Math.round(lessonConfidence(m)*scale*better)
 }
@@ -5213,7 +5454,7 @@ function learningPane(d){
  const changes=book?.adjustments||[];
  return '<section class="knowledge40"><div class="tally40">'+[[book?.total||0,'Outcomes'],[pending.length,'Pending'],[models.length,'Lessons'],[beliefs.length,'Beliefs']].map(([n,k])=>'<div><strong>'+n+'</strong>'+k+'</div>').join('')+'</div>'+
  '<p>Saved with this world on this device. Confidence grows with consistent evidence and fades as it ages.</p>'+
- (changes.length?'<h3>How experience influenced decisions</h3>'+changes.slice(0,3).map(c=>'<p>Day '+c.day+' · '+sheetText(c.label)+' <b>'+(c.bias>0?'+':'')+c.bias+' decision weight</b></p>').join(''):'')+
+ scholarPane(d)+(changes.length?'<h3>How experience influenced decisions</h3>'+changes.slice(0,3).map(c=>'<p>Day '+c.day+' · '+sheetText(c.label)+' <b>'+(c.bias>0?'+':'')+c.bias+' decision weight</b></p>').join(''):'')+
  (pending.length?'<h3>Predictions in progress</h3>'+pending.map(trial).join(''):'')+
  '<h3>Experience ledger</h3>'+(events.length?events.slice(0,2).map(trial).join(''):'<p>Keep playing to see the first completed jobs, conversations and purchases here.</p>')+
  (events.length>2?'<details><summary>Earlier outcomes · '+(events.length-2)+'</summary>'+events.slice(2).map(trial).join('')+'</details>':'')+
@@ -11910,7 +12151,7 @@ function campaignsPanel(){
 }
 
 function communityPanel(tab='Calendar',note='',focus){
- const c=community(),tabs=['Calendar','City','Water','Power','Industry','Resources','Jobs','Families','Tree','Education','Rooms','Design','Furniture','Venues','Routines','Conversations','Activities','Estates','Memorials'];
+ const c=community(),tabs=['Calendar','City','Water','Power','Industry','Resources','Jobs','Families','Tree','Education','Library','Rooms','Design','Furniture','Venues','Routines','Conversations','Activities','Estates','Memorials'];
  const name=id=>resident(id)?.name||memberName(id);
  const person=d=>'<button data-citizen="'+d.id+'">'+d.name+'</button>';
  const line=(left,right)=>'<div class="civicRow"><div>'+left+'</div><div>'+right+'</div></div>';
@@ -11925,6 +12166,7 @@ function communityPanel(tab='Calendar',note='',focus){
  else if(tab==='Industry')body=factoryPanel();
  else if(tab==='Resources')body=resourcePanel();
  else if(tab==='Education')body=schoolView();
+ else if(tab==='Library')body=libraryView();
  else if(tab==='Rooms')body=roomsView();
  else if(tab==='Design')body=buildingDesigner();
  else if(tab==='Furniture')body=furnitureView();
@@ -11974,6 +12216,7 @@ function communityPanel(tab='Calendar',note='',focus){
  }
  modal(s.title+' · Community','<div id="lifeView"><div class="realmTabs">'+tabs.map(v=>'<button class="'+(v===tab?'active':'')+'" data-life="'+v+'">'+v+'</button>').join('')+'</div><p>Day '+day()+' · '+s.folk.length+' adults · '+childCount()+(childCount()===1?' child · ':' children · ')+c.queue.length+' upcoming</p>'+(note?'<p class="lifeNote" role="status">'+note+'</p>':'')+body+'</div>');
  for(const canvas of $('lifeView').querySelectorAll('[data-roomart]'))for(let n=0;n<25;n++)roomArt(canvas.getContext('2d'),+canvas.dataset.roomart,n,n%5*32,Math.floor(n/5)*32,32);
+ if(tab==='Library')wireLibrary();
  wireDesigner();drawWardMap();drawWaterMap();drawDriveMap();
  if($('treePerson'))$('treePerson').onchange=ev=>communityPanel('Tree','',+ev.target.value);
  for(const el of $('lifeView').querySelectorAll('[data-heir]'))el.onchange=()=>{
@@ -13029,7 +13272,7 @@ function mainMenu(page='home'){
  panel.innerHTML=`<div id="expedition"><div id="court">
  <canvas id="dusk" width="640" height="360" aria-hidden="true"></canvas>
  <div id="courtLayout"><div id="courtNav">
- <small>Fortress chronicles &nbsp; ◆ &nbsp; 4.0</small>
+ <small>Fortress chronicles &nbsp; ◆ &nbsp; 4.1</small>
  <h1>Dwarf<br>Dungeon</h1>
  <nav>${running?'<button id="livingWorld" onclick="livingPanel()">Living world</button><button id="continueGame">'+(s.over?'Inspect ruins · ':'Continue · ')+escapeTitle(s.title)+'</button>':''}
  <button id="beginDungeon">New Dungeon</button>
@@ -14096,6 +14339,7 @@ function shiftStep(d){
  if(diningPause(d))return true;
  if(block==='Leisure'&&d.errand&&shoppingStep(d,block))return true;
  if(personalTime(d))return true;
+ if(block==='Leisure'&&libraryVisit(d))return true;
  if(block==='Leisure'&&attendActivity(d))return true;
  if(block==='Leisure'&&routineStep(d))return true;
  if(['Leisure','Temple','Tavern'].includes(block)&&leisureTrip(d))return true;
@@ -14479,6 +14723,7 @@ function rememberExchange(a,b,offer,reply,place,lines,receipts=[]){
  const rumor=offer==='gossip'||offer==='news'?shareable(a,b,offer):null;
  if(ok&&rumor)passStory(a,b,rumor);
  if(ok&&offer==='legacy')passTale(a,b);
+ if(ok&&['legacy','mentor','teachWords'].includes(offer))shareLesson(a,b,'Conversation');
  if(ok&&offer==='aspire'&&!b.minor&&!lifeMind(b).promise){
   lifeMind(a).goal.helper=b.id;a.biography.goal.due=day()+4;
   b.biography.promise={to:a.id,name:a.name,until:day()+4}
@@ -14745,6 +14990,7 @@ function familyLegacy(d){
   if(f===d||f.hp<=0||!familyLink(d,f))continue;
   episode(f,'Loss','Lost '+d.name,'Grief',46,d);
   passTale(d,f,nextTale(d,f),true);
+  shareLesson(d,f,'Family legacy');
   const craft=d.biography?.tales.find(t=>t.key==='life-'+AMPBridge.actor(d));
   if(craft)passTale(d,f,craft,true)
  }
@@ -15207,7 +15453,7 @@ function dockMenu(name){
   choose.add(new Option('Maker’s style',-1));
   for(const p of s.world.peoples)choose.add(new Option(p.name,p.id));
   choose.value=s.finishChoice??-1;choose.onchange=()=>{s.finishChoice=+choose.value;for(const b of pop.querySelectorAll('button'))if(b.querySelector('canvas')&&(b.textContent==='Bed'||b.textContent==='Furniture'||suites.some(r=>r.name===b.textContent)))b.firstChild.replaceWith(commandIcon(b.textContent,'B'))};pop.append(choose);
-  basic(4);panel('Furniture','u','Furniture');panel('Design','W','Design');
+  basic(4);panel('Furniture','u','Furniture');panel('Library','s','Library');panel('Design','W','Design');
   suites.forEach((r,j)=>basic(suiteTool+j,r.name));
   heading('Workshops & supplies');basic(5);basic(6);basic(7,'Guard post');item('Stockpiles','Wood','Zone storage',()=>stores());
   panel('Machines','Steel','Industry');panel('Power','K','Power');panel('Water','~','Water');
