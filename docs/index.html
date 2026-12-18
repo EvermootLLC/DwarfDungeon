@@ -349,6 +349,7 @@ function planActivity(kind,house,delay=0){
  e.due+=Math.max(0,Math.min(7,Math.floor(delay)||0));return e
 }
 function mourn(d){
+ familyLegacy(d);
  const book=community();
  const cancelled=e=>['Wedding','Anniversary'].includes(e.kind)?e.guests.includes(d.id):['Majority','Promotion'].includes(e.kind)&&e.guests[0]===d.id;
  book.queue=book.queue.filter(e=>!cancelled(e));
@@ -2321,7 +2322,7 @@ recordJob(d,j,o);if(d.requestedJob===j)delete d.requestedJob;confirmWork(d,'work
 function count(c){return s.map.reduce((n,x)=>n+(x==c),0)}
 function dawn(){
 let a=s.stock,n=s.folk.length,b=count('B');
-youthDawn();if(s.over)return;workshops();armoryDay();dialogueDay();if(!s.slot)civilization();civicDay();economyDay();polityDay();communityDawn();assignHomes();planVenue();
+youthDawn();if(s.over)return;workshops();armoryDay();dialogueDay();if(!s.slot)civilization();civicDay();economyDay();polityDay();communityDawn();assignHomes();planVenue();historyDawn();
 if(a.Food<n||a.Ale<n)log('Supplies low. Expand farms and stills.');
 
 if(!s.sealed&&!s.recall&&!s.autoClose&&day()%4==0&&b>s.folk.length+childCount()+reservedBeds()&&a.Food>=n&&s.folk.length+childCount()<16){recruit();log(s.folk.at(-1).name+' joined the settlement.')}
@@ -2422,6 +2423,7 @@ function upgrade(){
  populatePeoples(s.world);initPolity(s);s.folk.forEach(ancestry);s.folk.forEach(initCitizenCulture);s.folk.forEach(initPerson);initStores();formMountain();initAMP();initAgents();initSociety();s.folk.forEach(anatomy);s.folk.forEach(restoreGear);if(!s.slot)restoreFortresses()
 }
 function remember(d,text,delta){
+ if(Math.abs(delta)>=5&&!text.startsWith('Slept')&&!text.startsWith('Lost '))episode(d,'Experience',text,delta<0?'Fear':'Joy',Math.min(32,Math.abs(delta)*2));
  d.thoughts.unshift([day(),text]);d.thoughts.length=Math.min(5,d.thoughts.length);
  d.mood=Math.min(100,Math.max(0,d.mood+delta))
 }
@@ -2623,7 +2625,7 @@ function tickLocal(){
  if(!s.mountain&&!s.sealed&&s.t%120===0)formMountain();
  if(s.mountain?.climber!=null&&(s.recall||s.enemies.length||!resident(s.mountain.climber)||confined(resident(s.mountain.climber))))delete s.mountain.climber;
  if(s.autoClose&&s.t%12===0)provisionHold();
- for(let d of s.folk){vitals(d);needs(d)}
+ for(let d of s.folk){lifeMind(d);vitals(d);needs(d)}
  gatheringTick();prepareTalks();childhoodTick();routineTick();conversationTick();
  if(s.recall&&!s.enemies.length){recallCrew();casualties();if(s.t%120===0)dawn();return}
  pioneerTurn();cityTick();initiative();
@@ -2806,7 +2808,7 @@ function hauling(d){
   }
   o.i=d.i;o.stored=true;s.stock[o.k]++;recordFlow(o.k,1);delete o.owner;delete o.to;delete o.supplyFor
  }
- practice(d,'Hauler');d.deliveries=(d.deliveries||0)+h.n;
+ practice(d,'Hauler');advanceAspiration(d,'delivery');d.deliveries=(d.deliveries||0)+h.n;
  confirmWork(d,'haul',h.n+' '+h.k+(h.feed?' delivered to machine':' stored'));
  dropLoad(d);d.nextDuty=s.t+3
 }
@@ -3871,7 +3873,7 @@ function youthDawn(){
 function seekApprenticeship(c){
  const edu=c.school;
  const teachers=s.folk.filter(d=>d.hp>0&&!confined(d)&&!childrenOf().some(k=>k!==c&&k.school?.mentor===d.id));
- const score=d=>(d.rank||0)*10+(c.bonds[d.id]||0)+Number((d.specialty||d.role)===edu.preferred)*70+Number(d.id===edu.tutor)*100;
+ const score=d=>familyCraftScore(c,d)+(d.rank||0)*10+(c.bonds[d.id]||0)+Number((d.specialty||d.role)===edu.preferred)*70+Number(d.id===edu.tutor)*100;
  const d=teachers.sort((a,b)=>score(b)-score(a))[0];if(!d)return;
  const skill=d.specialty||d.role;
  if(civicChoice(c,'education',{study:72+Number(edu.preferred===skill)*16,wait:30},{teacher:d.name,craft:skill},k=>k+' · '+skill)!=='study')return;
@@ -3915,6 +3917,7 @@ function childhoodTick(){
  const t=s.t%120;
  for(const c of kids){
   if(!c.minor)householdChild(c,householdFor(c));
+  lifeMind(c);
   if(escapeFlood(c,true)||pauseForTalk(c))continue;
   const edu=c.school,guardian=caregiver(c),e=s.community?.active,age=ageYears(c);
   c.thirst=Math.min(130,c.thirst+.65);c.hunger=Math.min(130,c.hunger+.7);c.fatigue=Math.min(120,c.fatigue+.41);c.lonely=Math.min(120,c.lonely+.35);
@@ -4709,7 +4712,7 @@ function smallTalkOptions(a,b){
  if(a.minor||b.minor)options.play=55;
  return {...options,...socialTopics(a,b)}
 }
-const chatVerbs={news:'shared news',gossip:'passed on a rumor',recall:'recalled a conversation',dispute:'raised a disagreement',reconcile:'offered peace',court:'asked to court',date:'suggested a date',comfort:'offered comfort',mentor:'shared a craft',teachWords:'taught a greeting',prayTogether:'invited a prayer',play:'suggested a game'};
+const chatVerbs={legacy:'told a family story',aspire:'asked for support',news:'shared news',gossip:'passed on a rumor',recall:'recalled a conversation',dispute:'raised a disagreement',reconcile:'offered peace',court:'asked to court',date:'suggested a date',comfort:'offered comfort',mentor:'shared a craft',teachWords:'taught a greeting',prayTogether:'invited a prayer',play:'suggested a game'};
 function exchangeWords(a,b,j,place){
  const before=relation(a,b),weights=smallTalkOptions(a,b),context=socialContext(a,b);
  const offer=civicChoice(a,'conversation',suggest(weights,advice(j,0),56),{listener:b.id,relationship:before,place,trust:context.trust,lastTopic:context.previous?.topic,loneliness:Math.round(b.lonely)},k=>k+' · '+b.name);
@@ -7074,7 +7077,8 @@ function election(){
 }
 function practice(d,role,n=1){
  if(!s.civic?.enabled||d.enemy||d===s.hero)return;
- adult(d);d.craft[role]=(d.craft[role]||0)+n
+ adult(d); d.craft[role]=(d.craft[role]||0)+n;
+ advanceAspiration(d,'practice',role)
 }
 const craftTitle={Miner:'Prospector',Forester:'Arborist',Builder:'Mason',Farmer:'Mycologist',Smith:'Metalsmith',Brewer:'Cellarer',Warden:'Marshal',Healer:'Physician',Hauler:'Quartermaster'};
 function career(d){
@@ -8728,7 +8732,7 @@ function motive(a,k){
  if(['emigrate','campaign','invade','declare'].includes(k))v+=p.risk*.12;
  if(k==='emigrate')v-=Math.min(16,Object.keys(a.bonds||{}).length*1.5+(a.parents?.length||0)*2);
  if(k==='ceasefire'||k==='stay')v+=a.partner!=null?5:0;
- return Math.round(v+(p.lessons[k]||0))
+ return Math.round(v+(p.lessons[k]||0)+lifeWeight(a,k))
 }
 const pathsByAction={
  besiege:['investWalls','closeRoutes','testBreach'],assault:['muster','stormGate','takeHearth'],fortify:['inspectWalls','repairGate','postGuards'],
@@ -9204,7 +9208,7 @@ function realmOntology(snapshot,headers,id){
  const levels=['Main','Underground','Above'];
  const people=(d,f)=>{
   const key=AMPBridge.actor(d);
-  node(key,'agent',d.name,{role:d.role,site:f?.title||'Traveling',location:f?d.i:null,rank:d.rank||0,specialty:d.specialty||'None',born:d.born});
+  node(key,'agent',d.name,{role:d.role,site:f?.title||'Traveling',location:f?d.i:null,rank:d.rank||0,specialty:d.specialty||'None',born:d.born,ambition:d.biography?.goal.title,goalDays:d.biography?.goal.count,feeling:strongestFeeling(d)?.name,episodes:d.biography?.events.length,stories:d.biography?.tales.length});
   for(const p of d.parents||[])edge(key,'child_of',person(p));
   if(d.partner!=null)edge(key,'partner_of',person(d.partner));
   for(const [peer,v] of Object.entries(d.bonds||{}))if(r.people[person(+peer)])edge(key,'knows',person(+peer),{strength:v})
@@ -9697,8 +9701,8 @@ const characterPolicy={
  preferences(a,c){
   const [duty,care,drive,fear]=signals.map(k=>a.profile.values[k]/100);
   if(a.clan!=null)return {harvest:15+fear*8,trade:16+care*10,pressure:drive*20+(a.clan==2?12:0)-fear*5};
-  return {work:16+duty*12+drive*4+(c.policy=='Build'?25:0),
-   haul:10+care*14+(c.role=='Hauler'?35:0)+(c.policy=='Supply'?25:0)+(c.morale<35?fear*4:0)}
+  return {work:16+lifeWeight(a,'work')+duty*12+drive*4+(c.policy=='Build'?25:0),
+   haul:10+lifeWeight(a,'haul')+care*14+(c.role=='Hauler'?35:0)+(c.policy=='Supply'?25:0)+(c.morale<35?fear*4:0)}
  }
 };
 const scenarioEstimates={
@@ -12306,6 +12310,8 @@ function demeanor(d,pose){
  if(bond>=3)return result(bond>=8?'Delighted':'Friendly',bond>=8?'With a close friend':'With a friend');
  if(k==='Eat'||k==='Drink')return result('Content',k==='Eat'?'Enjoying a meal':'Enjoying a drink');
  if(d.lonely>78&&!buddy)return result('Lonely','Missing company');
+ const lingering=strongestFeeling(d);
+ if(lingering?.strength>=18)return result(({Anger:'Irritated',Fear:'Uneasy',Grief:'Mourning',Hope:'Content',Trust:'Friendly',Joy:'Delighted',Pride:'Delighted'})[lingering.name],lingering.cause);
  if(mood<32)return bold>.14?result('Irritated','Low morale'):result('Downcast','Low morale');
  if(k==='Talk'&&outgoing>.55)return result('Friendly','Enjoys company');
  if(k==='Talk'&&(outgoing<.38||fear>.72))return result('Uneasy','Reserved in company');
@@ -12480,7 +12486,7 @@ function thoughtFor(d){
   Harvest:'This should help fill the pantry.',Fish:'Was that a bite?',Build:'I want to get this just right.',
   Haul:'Almost there. Steady now.',Drink:'Just what I needed.',Eat:'I needed that.',Celebrate:'I’ll remember this night.'};
  const aims={Fellowship:'I should check on the others.',Security:'Will our stores last?',Mastery:'There’s always a better technique.',Accord:'I hope we can get along.',Discovery:'What else is out there?',Independence:'I like setting my own pace.'};
- const text=feelings[m.name]||tasks[job]||personalReflection(d)||aims[d.character?.core?.[0]]||(d.minor?'What will I learn today?':m.bold>.1?'I’m ready for another challenge.':'What should I do next?');
+ const text=feelings[m.name]||tasks[job]||biographicalThought(d)||personalReflection(d)||aims[d.character?.core?.[0]]||(d.minor?'What will I learn today?':m.bold>.1?'I’m ready for another challenge.':'What should I do next?');
  return {text,mood:m.name,task:job||d.action||d.role,reason:m.why}
 }
 function onScreenResident(d){
@@ -12875,7 +12881,7 @@ function familyTable(d){
   cue(d,served?'Eat':'Sit',Math.min(5,end-s.t))
  }
  if(present.length&&d.sharedEnd!==end){
-  d.sharedEnd=end;d.lonely=Math.max(0,d.lonely-16);
+  familyReminisce(d,present);d.sharedEnd=end;d.lonely=Math.max(0,d.lonely-16);
   remember(d,label+' with '+present[0].name,4)
  }
  if(!(scenes.get(d)?.end>s.t))cue(d,'Sit',2);
@@ -12999,6 +13005,10 @@ function publicNews(event,actors){
  const present=actors.filter(d=>d&&d.hp>0&&d.clan==null);
  if(!present.length)present.push(steward()||s.folk[0]);
  for(const d of present.filter(Boolean)){
+  if(actors.includes(d)){
+   episode(d,event.kind,event.text,'Pride',16,null,null,event.id);
+   if(['Family','Profession','Victory','Election','Charter'].includes(event.kind))keepTale(d,{key:'event-'+event.id,day:day(),origin:d.name,site:s.title,text:event.text,trade:event.kind==='Profession'?d.specialty||d.role:null,depth:0})
+  }
   storeStory(d,{key:'event-'+event.id,day:day(),kind:'news',text:event.text.slice(0,125),origin:d.name,from:d.name,hops:0,confidence:1})
  }
 }
@@ -13016,6 +13026,7 @@ function passStory(a,b,v){
   const third=talker(v.subject);
   if(third){
    const view=impression(b,third,true);
+   assessNeighbor(b,third,v.tone,false,a.name,confidence,v.text);
    view.respect=bound(view.respect+Math.round(v.tone*confidence*4),-100,100)
   }
  }
@@ -13039,6 +13050,10 @@ function socialTopics(a,b){
  const p=impression(a,b),q=impression(b,a),[duty,care,drive,fear]=traits(a);
  const options={},bond=Math.min(a.bonds[b.id]||0,b.bonds[a.id]||0);
  const last=p?.history[0]?.offer;
+ if(nextTale(a,b)&&last!=='legacy')options.legacy=74;
+ const goal=a.biography?.goal;
+ if(goal&&!goal.finished&&last!=='aspire'&&assessment(a,b)>10&&!goal.helper&&!b.minor&&!b.biography?.promise)options.aspire=57;
+ if(!a.minor&&a.biography?.promise?.to===b.id&&a.biography.promise.until>=day())options.mentor=96;
  if(shareable(a,b,'news'))options.news=last==='news'?37:54+drive*10;
  if(shareable(a,b,'gossip'))options.gossip=last==='gossip'?26:39+drive*25-duty*10;
  if(p?.count&&last!=='recall')options.recall=36+care*12+Math.min(9,p.count);
@@ -13059,10 +13074,14 @@ function responseWeights(a,b,offer){
  if(offer==='gossip'){decline+=duty*34;accept-=fear*8}
  if(offer==='dispute'){accept=19+care*34;decline=26+drive*28+(100-b.mood)*.18}
  if(offer==='reconcile')accept+=care*17;
+ // A peace offer is an opportunity to repair trust, even between rivals.
+ if(offer!=='reconcile')accept+=assessment(b,a)*.36;
+ if(offer==='aspire'&&(b.minor||b.biography?.promise))decline+=55;
  return {accept,decline}
 }
-const topicNames={comfort:'keeping company',mentor:'craft practice',play:'our game',teachWords:'language practice',prayTogether:'our prayer',news:'the news',gossip:'that rumor',dispute:'our disagreement',reconcile:'making peace',court:'our feelings',date:'our time together',perform:'our music',convene:'stone games',recall:'our last talk'};
+const topicNames={legacy:'a family story',aspire:'personal goals',comfort:'keeping company',mentor:'craft practice',play:'our game',teachWords:'language practice',prayTogether:'our prayer',news:'the news',gossip:'that rumor',dispute:'our disagreement',reconcile:'making peace',court:'our feelings',date:'our time together',perform:'our music',convene:'stone games',recall:'our last talk'};
 function socialLines(a,b,offer,context){
+ const personal=historicalWords(a,b,offer,context);if(personal)return personal;
  const last=context.previous;
  const topic=topicNames[last?.topic]||'our talk';
  const earlier=last?.topic!=='recall'&&last?.words?.length<=72?'You said “'+last.words+'” Remember?':'Remember '+topic+(last?.place?' at '+last.place:'')+'?';
@@ -13083,8 +13102,20 @@ function rememberExchange(a,b,offer,reply,place,lines,receipts=[]){
  const attraction=adult&&adultPair(a,b);
  const rumor=offer==='gossip'||offer==='news'?shareable(a,b,offer):null;
  if(ok&&rumor)passStory(a,b,rumor);
+ if(ok&&offer==='legacy')passTale(a,b);
+ if(ok&&offer==='aspire'&&!b.minor&&!lifeMind(b).promise){
+  lifeMind(a).goal.helper=b.id;a.biography.goal.due=day()+4;
+  b.biography.promise={to:a.id,name:a.name,until:day()+4}
+ }
+ if(ok&&offer==='mentor'&&a.biography?.promise?.to===b.id){
+  advanceAspiration(b,'practice',a.specialty||a.role);
+  delete a.biography.promise;delete lifeMind(b).goal.helper;
+  episode(b,'Promise',a.name+' kept a promise to help me','Trust',20,a,place);
+  advanceAspiration(a,'care')
+ }
  for(const [i,d,f] of [[0,a,b],[1,b,a]]){
   const p=impression(d,f,true),[duty,care,drive,fear]=traits(d);
+  livedExchange(d,f,offer,reply,place,receipts[i],i===0);
   const warmth=ok?Math.round(2+care*3+(offer==='comfort'?3:0)):0;
   const harm=fight?Math.round(12+drive*7):!ok&&!courting&&i===0?1:0;
   p.trust=bound(p.trust+warmth-harm+(peace?12:0),-100,100);
@@ -13118,7 +13149,7 @@ function rememberExchange(a,b,offer,reply,place,lines,receipts=[]){
 }
 function socialPreference(a,b){
  const p=impression(a,b);
- return (p?.trust||0)*.06+(p?.respect||0)*.04+(p?.dating?5:0)+(p?.interest||0)*.035
+ return assessment(a,b)*.09+(a.biography?.promise?.to===b.id?14:0)+(p?.trust||0)*.06+(p?.respect||0)*.04+(p?.dating?5:0)+(p?.interest||0)*.035
 }
 function personalReflection(d){
  const book=d.socialLife,entry=book?.recent[0],p=book?.contacts[entry?.uid];
@@ -13149,7 +13180,266 @@ function socialDirectory(){
 }
 function socialPanel(id){
  const d=talker(id);if(!d)return;
- modal(d.name+' · Social life',`<button onclick="communityPanel('Conversations')">All conversations</button>`+socialSummary(d))
+ modal(d.name+' · Social life',`<button onclick="communityPanel('Conversations')">All conversations</button>`+historyView(d)+socialSummary(d))
+}
+
+</script><script>
+"use strict";
+// Personal memories are snapshots, not pointers into the rotating ARK event log.
+const goalGuide={
+ Mastery:'Practice a profession',Independence:'Practice at least two different trades across these days',
+ Fellowship:'Offer comfort, play or teach',Security:'Deliver supplies to storage',
+ Discovery:'Learn, teach or exchange news and family stories',Accord:'Make peace, pray together or share comfort'
+};
+const lifeGoals={
+ Mastery:['Practice a trade','practice',6,['specialize','mentor','work']],
+ Fellowship:['Support neighbors','care',4,['comfort','play','mentor','socialize']],
+ Security:['Stock the settlement','delivery',5,['haul','harvest','provision']],
+ Discovery:['Exchange knowledge','learn',4,['teachWords','news','mentor']],
+ Accord:['Build trust','peace',4,['reconcile','comfort','prayTogether']],
+ Independence:['Broaden my skills','practice',5,['work','specialize','mentor']]
+};
+function lifeMind(d){
+ if(!d.biography){
+  d.biography={events:[],feelings:{},tales:[],achievements:[],started:day()};
+  setAspiration(d);
+  // Older saves already have witnessed milestones. Import just their own, once.
+  if(day()>1&&d.life?.length){
+   const log=realmState().events,ids=new Set(d.life.slice(-24));
+   const prior=log.filter(e=>ids.has(e.id)&&e.tick<s.t&&['Foundation','Family','Profession','Election','Victory','Charter','Courtship'].includes(e.kind)).slice(-5);
+   for(const e of prior){
+    const site=forts()[e.site]?.title||'a former settlement',when=1+Math.floor(e.tick/120);
+    d.biography.events.unshift({day:when,tick:e.tick,site,place:e.kind,kind:e.kind,text:e.text,power:16,receipt:e.id});
+    keepTale(d,{key:'event-'+e.id,day:when,origin:d.name,site,text:e.text,depth:0})
+   }
+  }
+  if(!d.minor&&day()===1)keepTale(d,{key:'first-'+s.slot+'-'+d.id,day:1,origin:d.name,site:s.title,text:d.name+' lived in '+s.title+' on its first day',depth:0})
+ }
+ return d.biography
+}
+function setAspiration(d){
+ const m=d.biography,previous=m.goal?.value;
+ const values=d.character?.core||[];
+ let value=d.minor?'Discovery':values.find(v=>lifeGoals[v]&&v!==previous);
+ if(!value||value===previous)value=previous==='Fellowship'?'Mastery':'Fellowship';
+ const [title,kind,target]=lifeGoals[value];
+ m.goal={value,title,kind,target,start:day(),count:0,last:0,skills:[]}
+}
+function emotionalStrength(f){
+ return f?Math.max(0,Math.round(f.power*Math.pow(.5,Math.max(0,s.t-f.tick)/360))):0
+}
+function strongestFeeling(d){
+ let best;
+ for(const [name,f] of Object.entries(d.biography?.feelings||{})){
+  const strength=emotionalStrength(f);
+  if(strength>=(best?.strength||5))best={name,strength,cause:f.cause}
+ }
+ return best
+}
+function episode(d,kind,text,emotion,power,other,place,receipt){
+ if(!d||d.enemy||d.clan!=null||d.id==null||!s?.folk||!d.name)return;
+ const m=lifeMind(d),last=m.events[0];
+ if(last?.text===text&&last.tick===s.t)return;
+ const e={day:day(),tick:s.t,site:s.title,place:place||suites[roomAt(d.i)?.type]?.name||floorTitles[Z(d.i)],kind,text,emotion,power,person:other?.name,uid:other&&AMPBridge.actor(other),receipt};
+ m.events.unshift(e);
+ if(m.events.length>32){
+  // Retain important memories longer than ordinary exchanges.
+  let drop=32;
+  for(let i=31;i>=8;i--)if(m.events[i].power<m.events[drop].power)drop=i;
+  m.events.splice(drop,1)
+ }
+ if(!emotion)return;
+ const feelings=m.feelings;
+ const counter={Trust:'Anger',Anger:'Trust',Hope:'Fear',Fear:'Hope',Joy:'Grief'}[emotion];
+ if(feelings[counter])feelings[counter]={...feelings[counter],power:Math.max(0,emotionalStrength(feelings[counter])-Math.floor(power/2)),tick:s.t};
+ feelings[emotion]={power:Math.min(90,emotionalStrength(feelings[emotion])+power),tick:s.t,cause:text}
+}
+function advanceAspiration(d,kind,skill){
+ const m=lifeMind(d),g=m.goal;
+ if(g.kind!==kind||g.last===day()||g.finished)return;
+ if(g.value==='Independence'&&skill&&!g.skills.includes(skill))g.skills.push(skill);
+ g.last=day();g.count++;
+ if(g.count<g.target||g.value==='Independence'&&g.skills.length<2)return;
+ g.finished=day();m.achievements.unshift({...g});m.achievements.length=Math.min(6,m.achievements.length);
+ const text=d.name+' spent '+g.count+' days working toward a goal in '+s.title+' — '+g.title.toLowerCase();
+ const event=landmark('Ambition',text,[d]);
+ episode(d,'Ambition',text,'Pride',34,null,null,event.id);
+ keepTale(d,{key:'ambition-'+event.id,day:day(),origin:d.name,site:s.title,text,trade:g.kind==='practice'?skill:null,depth:0});
+ d.mood=bound(d.mood+6)
+}
+function lifeWeight(d,k){
+ const g=d.biography?.goal;
+ if(!g)return 0;
+ let n=!g.finished&&lifeGoals[g.value][3].includes(k)?12:0;
+ if(k==='comfort'||k==='prayTogether')n+=emotionalStrength(d.biography.feelings.Grief)*.25;
+ if(k==='dispute')n+=emotionalStrength(d.biography.feelings.Anger)*.22;
+ if(k==='reconcile')n+=emotionalStrength(d.biography.feelings.Trust)*.15;
+ return Math.round(n)
+}
+function historyDawn(){
+ for(const d of [...s.folk,...childrenOf()]){
+  if(!d.minor&&!d.role)continue;
+  const m=lifeMind(d);
+  if(m.promise&&day()>m.promise.until){
+   const f=talker(m.promise.to);
+   if(f&&f.biography?.goal.helper===d.id){
+    episode(f,'Promise',d.name+' missed a promise to help','Anger',15,d);
+    assessNeighbor(f,d,-1,true,f.name,1,'Missed a promise');
+    delete f.biography.goal.helper
+   }
+   delete m.promise
+  }
+  if(m.goal.helper!=null&&day()>m.goal.due&&!talker(m.goal.helper))delete m.goal.helper;
+  if(m.goal.finished&&m.goal.finished<day())setAspiration(d);
+  const feeling=strongestFeeling(d);
+  if(feeling?.strength>=15)d.mood=bound(d.mood+(['Grief','Anger','Fear'].includes(feeling.name)?-1:1));
+  if(d.minor&&(d.school?.lastLesson===day()-1||d.school?.lastPractice===day()-1))advanceAspiration(d,'learn');
+  if(!d.minor&&day()-m.goal.start>=14&&day()-Math.max(m.goal.start,m.goal.last)>=7){
+   episode(d,'Ambition','Reconsidered my goal — '+m.goal.title,'Hope',10);
+   setAspiration(d)
+  }
+ }
+}
+// Evidence of reliability belongs to the observer. Reports lose weight as they age.
+function assessment(d,f){
+ const b=d.beliefs?.['reliable-'+AMPBridge.actor(f)];
+ return b?b.value.score*certainty(b):0
+}
+function assessNeighbor(d,f,sign,witness,source,confidence,reason){
+ const key='reliable-'+AMPBridge.actor(f),old=d.beliefs?.[key];
+ if(!witness&&old?.value.direct&&certainty(old)>.4)return;
+ const score=bound(Math.round(assessment(d,f)*.6+sign*(witness?45:30)),-100,100);
+ belief(d,key,{name:f.name,score,direct:witness,reason},source,confidence);
+ const entries=Object.values(d.beliefs).filter(b=>b.key.startsWith('reliable-'));
+ if(entries.length>24)delete d.beliefs[entries.sort((a,b)=>a.tick-b.tick)[0].key]
+}
+function livedExchange(d,f,offer,reply,place,receipt,initiator){
+ const ok=reply==='accept',fight=offer==='dispute'&&!ok;
+ const good=ok&&['mentor','comfort','reconcile','prayTogether','legacy','teachWords'].includes(offer);
+ const subject=topicNames[offer]||talkText[offer]||offer;
+ const text=(fight?'Fell out with ':ok?'Shared time with ':'Could not agree with ')+f.name+' · '+subject;
+ episode(d,'Conversation',text,fight?'Anger':good?'Trust':ok?'Joy':null,fight?25:good?10:ok?3:1,f,place,receipt);
+ if(fight||good)assessNeighbor(d,f,fight?-1:1,true,d.name,1,text);
+ if(!ok)return;
+ if(['teachWords','news','legacy','mentor'].includes(offer))advanceAspiration(d,'learn');
+ if(['comfort','mentor','play'].includes(offer)&&initiator)advanceAspiration(d,'care');
+ if(['reconcile','comfort','prayTogether'].includes(offer))advanceAspiration(d,'peace')
+}
+
+function keepTale(d,tale){
+ const tales=lifeMind(d).tales;
+ if(tales.some(t=>t.key===tale.key))return false;
+ tales.unshift(tale);
+ if(tales.length>10){
+  const oldest=tales.findLastIndex(t=>!t.depth);
+  tales.splice(oldest>0?oldest:10,1)
+ }
+ return true
+}
+function familyLink(a,b){
+ return a.partner===b.id||a.parents?.includes(b.id)||b.parents?.includes(a.id)||a.parents?.some(id=>b.parents?.includes(id))||a.minor&&householdFor(a)?.guardian===b.id||b.minor&&householdFor(b)?.guardian===a.id
+}
+function nextTale(a,b){
+ if(!familyLink(a,b))return;
+ const options=a.biography?.tales.filter(t=>!b.biography?.tales.some(v=>v.key===t.key));
+ return options?.find(t=>t.depth>0)||options?.[0]
+}
+function passTale(a,b,t=nextTale(a,b),inherited=false){
+ if(!t||!keepTale(b,{...t,depth:t.depth+1,from:a.name,received:day()}))return;
+ episode(b,'Family',(inherited?'Inherited a story from ':'Heard from ')+a.name+' — '+t.text,'Hope',14,a);
+ advanceAspiration(b,'learn')
+}
+function familyCraftScore(child,teacher){
+ const trade=teacher.specialty||teacher.role;
+ const story=child.biography?.tales.find(t=>t.depth&&t.trade===trade);
+ return (story?12:0)+Math.round(assessment(child,teacher)*.35)
+}
+function familyLegacy(d){
+ if(!d.minor&&d.role){
+  const trade=d.specialty||d.role;
+  keepTale(d,{key:'life-'+AMPBridge.actor(d),day:day(),origin:d.name,site:s.title,trade,depth:0,
+   text:d.name+' worked as a '+trade.toLowerCase()+' in '+s.title})
+ }
+ for(const f of [...s.folk,...childrenOf()]){
+  if(f===d||f.hp<=0||!familyLink(d,f))continue;
+  episode(f,'Loss','Lost '+d.name,'Grief',46,d);
+  passTale(d,f,nextTale(d,f),true);
+  const craft=d.biography?.tales.find(t=>t.key==='life-'+AMPBridge.actor(d));
+  if(craft)passTale(d,f,craft,true)
+ }
+}
+function familyReminisce(d,kin){
+ const m=lifeMind(d);
+ if(m.storyDay===day())return;
+ for(const f of kin){
+  const tale=nextTale(d,f);
+  if(!tale)continue;
+  m.storyDay=day();passTale(d,f,tale);break
+ }
+}
+function historicalWords(a,b,offer,context){
+ const tale=nextTale(a,b),g=a.biography?.goal;
+ const prior=a.biography?.events.find(e=>e.uid===AMPBridge.actor(b)&&e.kind==='Conversation'&&e.day<day());
+ const time=prior&&(prior.day===day()-1?'yesterday':'on day '+prior.day);
+ const name=b.name.split(' ')[0],trade=(a.specialty||a.role||'worker').toLowerCase();
+ if(offer==='legacy'&&tale)return [
+  (tale.from?tale.from+' told me this. ':'Do you know our history? ')+tale.text.replace(/[.!?]+$/,'')+'.',
+  (b.minor&&tale.trade?'Maybe I could learn to be a '+tale.trade.toLowerCase()+' too.':b.minor?'When I grow up, I’ll tell that story.':'I’ll remember what happened in '+tale.site+'.'),
+  'I’d like to hear that story another day.'
+ ];
+ if(offer==='aspire'&&g){
+  const wants={Mastery:'improve my craft',Fellowship:'help more neighbors',Discovery:'learn something new',Accord:'bring people together',Security:'keep our stores full',Independence:'learn another trade'};
+  return [(g.count?'I’m still trying to ':'I want to ')+wants[g.value]+'. Will you help, '+name+'?',
+   assessment(b,a)>15?'You’ve earned my trust. Count me in.':'I can lend a hand, '+a.name.split(' ')[0]+'.',
+   b.fatigue>60?'I need to rest first.':'I have plans of my own today.']
+ }
+ if(offer==='reconcile'&&prior&&prior.emotion==='Anger')return [
+  name+', I regret our argument at '+prior.place+' '+time+'. Can we start over?',
+  'Yes. I don’t want to lose your friendship.',assessment(b,a)<-20?'You hurt me. I still need time.':'Not today, please.'
+ ];
+ if(offer==='mentor'&&a.biography?.promise?.to===b.id)return [
+  'I promised I’d help, '+name+'. Ready to practice?', 'Yes. Thanks for remembering.', 'Could we try later?'
+ ];
+ if(offer==='mentor'&&!a.minor)return [
+  (g?.value==='Mastery'?'Teaching helps me learn. ':'')+'Want to practice with a '+trade+', '+name+'?',
+  b.minor?'Show me how you do it!':'Let’s practice together.',b.fatigue>65?'I’m too tired to focus.':'Perhaps after my next shift.'
+ ];
+ if(offer==='comfort'&&prior&&prior.emotion==='Trust')return [
+  'I remember our talk at '+prior.place+' '+time+'. How are you now?',
+  'Better now that you’re here.','I’d like a little quiet, please.'
+ ];
+ if(offer==='gossip'&&context.gossip){
+  const v=shareable(a,b,'gossip'),third=v&&talker(v.subject);
+  if(third)return [(v.hops?v.from+' thinks ':'I think ')+context.gossip+'.',
+   assessment(b,third)*v.tone<0?'That’s different from what I’ve seen.':'I’ll keep that in mind.',
+   'I’d rather ask '+third.name+' directly.']
+ }
+}
+function biographicalThought(d){
+ const m=d.biography;if(!m)return;
+ const f=strongestFeeling(d),g=m.goal;
+ if(f?.name==='Grief')return 'I keep thinking about '+f.cause.replace(/^Lost /,'')+'.';
+ if(m.tales[0]?.received===day())return 'I’ll remember the story '+m.tales[0].from+' passed on.';
+ if(m.promise)return 'I promised to help '+m.promise.name+' before day '+(m.promise.until+1)+'.';
+ if(g.finished)return 'I did it. What should I try next?';
+ if((Math.floor(s.t/10)+d.id)%3===0)return ['My goal today — ', 'I still want to '][Number(!!g.count)]+g.title.toLowerCase()+'.'
+}
+function historyView(d){
+ const m=d.biography;
+ if(!m)return '<p>Personal history begins when the clock starts.</p>';
+ const esc=v=>String(v??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;');
+ const g=m.goal,progress=Math.min(g.count,g.target);
+ const feelings=Object.entries(m.feelings).filter(([,f])=>emotionalStrength(f)>=5).sort((a,b)=>emotionalStrength(b[1])-emotionalStrength(a[1]));
+ const views=Object.values(d.beliefs||{}).filter(b=>b.key.startsWith('reliable-')).sort((a,b)=>b.tick-a.tick);
+ const section=(title,rows)=>'<details class="lifeCard"><summary style="cursor:pointer;color:#f2d299">'+title+' · '+rows.length+'</summary>'+rows.join('')+'</details>';
+ return '<h3>Personal history</h3><article class="lifeCard"><small>'+esc(g.value)+' · Since day '+g.start+'</small><h3>'+esc(g.title)+'</h3><p>'+goalGuide[g.value]+'. Each day counts once.</p><progress value="'+progress+'" max="'+g.target+'"></progress> '+progress+' / '+g.target+' days'+(g.finished?' · Achieved':'')+
+ (g.value==='Independence'?'<p>Practice two different skills · '+esc(g.skills.join(', '))+'</p>':'')+
+ (m.promise?'<p>Promised to help '+esc(m.promise.name)+' by day '+m.promise.until+'</p>':'')+
+ feelings.slice(0,3).map(([name,f])=>'<p><b>'+esc(name)+'</b> · '+emotionalStrength(f)+'<br>'+esc(f.cause)+'</p>').join('')+'</article>'+
+ section('Memories',m.events.map(e=>'<p><small>Day '+e.day+' · '+esc(e.site)+' · '+esc(e.place)+'</small><br>'+esc(e.text)+'</p>'))+
+ section('Beliefs about others',views.map(b=>'<p><b>'+esc(b.value.name)+'</b> · '+(b.value.score>=0?'Dependable':'Unreliable')+' · '+Math.round(certainty(b)*100)+'% confidence<br>'+esc(b.value.reason)+'<br><small>'+(b.value.direct?'Firsthand':'Reported by '+esc(b.source))+(b.previous&&b.previous.value.score*b.value.score<0?' · Changed my mind':'')+'</small></p>'))+
+ section('Family stories',m.tales.map(t=>'<p>'+esc(t.text)+'<br><small>Day '+t.day+' · '+esc(t.site)+(t.from?' · Passed on by '+esc(t.from)+' · '+t.depth+' handoffs':' · Firsthand')+'</small></p>'))+
+ section('Goals achieved',m.achievements.map(g=>'<p>Day '+g.finished+' · '+esc(g.title)+'</p>'))
 }
 
 </script><script>
