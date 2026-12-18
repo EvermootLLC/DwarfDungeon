@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Dwarf Dungeon 4.1</title>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Dwarf Dungeon 4.2</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#101519;color:#eee2c4;font:14px "Segoe UI",sans-serif;overflow:hidden;--gold:#f5bf65;--line:#384044;--dark:#141b1f}button,select{font:inherit;color:inherit;background:#222b30;border:1px solid #424b4c;border-radius:5px;padding:7px 11px;cursor:pointer}button:hover,button.active{background:#443827;border-color:#db9d4c;color:#ffcf78}button:disabled{opacity:.45;cursor:default}header,footer,.row,#stocks,.group{display:flex;align-items:center;gap:8px}header,footer{height:72px;padding:0 20px;background:#151b1e;border-bottom:1px solid #554630;justify-content:space-between}h1,h2,h3,p{margin:0}h1,h2{font: bold 24px Georgia;color:#ffcf7c}h1{font-size:21px;letter-spacing:1px}small,h3{display:block;font:bold 10px "Segoe UI";letter-spacing:1.5px;text-transform:uppercase;color:#a9ada6}h3{color:#d8b477;font-size:11px;margin-bottom:12px}#stocks{gap:clamp(8px,2vw,38px)}#stocks b{font: bold 17px Georgia}canvas{image-rendering:pixelated}main{display:grid;grid-template-columns:1fr 302px;height:calc(100vh - 158px)}#field{position:relative;overflow:hidden}#map{display:block;width:100%;height:100%;cursor:crosshair;touch-action:none}aside{background:#161d21;overflow:auto;border-left:1px solid #554630;scrollbar-width:thin;scrollbar-color:#504a3f transparent}section{padding:17px 18px;border-bottom:1px solid var(--line)}p{line-height:1.5;color:#c1c7c3;margin-top:6px}.split{justify-content:space-between}.person{display:flex;width:100%;align-items:center;text-align:left;padding:4px;background:none;border:1px solid transparent;gap:9px}.person span{flex:1}.person em{font:12px "Segoe UI";color:#acbdbd}.meter{height:5px;background:#343c40;margin:10px 0 0}.meter div{background:#88b586;height:100%}.person i{width:7px;height:7px;background:#9ac581;border-radius:50%}#history p{font-size:13px}#history b{color:#cea66c;margin-right:7px}.float{position:absolute;background:#10171bee;padding:8px;box-shadow:0 4px 14px #0006;border:1px solid #635439;border-radius:6px}#depth{top:16px;left:16px}#where{bottom:12px;left:16px;color:#e2d7ba;pointer-events:none}#zoom{right:16px;top:16px}footer{height:86px;border-top:1px solid #554630;padding:0 16px}#bar{display:flex;gap:6px;flex:1}#bar button{position:relative;width:90px;padding:4px;font-size:12px}#bar canvas{display:block;margin:auto}kbd{position:absolute;top:4px;left:6px;color:#aaa;font-size:10px}#tip{width:24%;font-size:13px;color:#bfcbc7}dialog{color:inherit;background:#182025;border:1px solid #ba9054;border-radius:8px;width:min(500px,95vw);padding:24px}dialog::backdrop{background:#060a10aa}dialog button{margin-top:12px}dialog h3{margin-top:20px}#notice{position:absolute;bottom:52px;left:50%;transform:translateX(-50%);background:#101519ee;color:#ffd593;padding:9px;pointer-events:none}#notice:empty{display:none}strong{color:var(--gold)}@media(max-width:1150px){#tip,#brand small,#stocks small{display:none}main{grid-template-columns:1fr 250px}#bar button{flex:1}header{padding:0 8px}#stocks{gap:7px}h1{font-size:16px}}@media(max-width:800px){aside,#brand,#stocks canvas{display:none}main{grid-template-columns:1fr}button{padding:5px}footer{overflow:auto}#bar button{min-width:60px}#stocks small{display:block;font-size:8px}}
 dialog:has(#atlas){width:min(700px,96vw)}#atlas{display:block;width:100%;margin-top:14px;background:#102331}input{background:#0d151a;color:#ffcf7c;padding:9px;width:130px;border:1px solid #635439}.scroll{max-height:220px;overflow:auto}.warn{color:#ff9579}#raid{top:70px;left:16px;color:#ffba92}#raid[hidden]{display:none}@media(max-width:800px){aside{display:block;position:absolute;right:0;top:128px;max-height:42vh;width:210px}}#bar{min-width:0}#bar button{flex:1;max-width:90px}#bar{overflow-x:auto}#bar button{min-width:60px}#tip{padding-left:8px}@media(max-width:1080px){aside section button{padding:6px}} dialog:has(#blueprints){width:min(670px,96vw)}.bluecard{border-top:1px solid var(--line);margin:14px 0;padding:0 0 10px}.blueprint{display:grid;gap:2px;line-height:21px;font-family:monospace;text-align:center}.planbody{display:flex;gap:20px;flex-wrap:wrap;align-items:center;margin:15px 0}
@@ -536,6 +536,24 @@ body:has(#tileCard:not([hidden])) #commandName{visibility:hidden}
 #library41 progress{accent-color:#89d9b2;max-width:100%}
 
 #panel:has(#library41)>.row.split>button{flex-shrink:0;white-space:nowrap}
+
+#culture42{overflow-wrap:anywhere}
+#culture42 .standard42,#culture42 article{display:flex;align-items:flex-start;gap:12px;padding:14px;border:1px solid #455861;border-left:3px solid var(--ink42,#d6ae68);background:#101f28;border-radius:5px}
+#culture42 .standard42{background:linear-gradient(115deg,#234343,#152632);align-items:center}
+#culture42 h2{margin:5px 0;color:#ffdc9b;font:700 23px Georgia}
+#culture42 nav{display:flex;gap:6px;flex-wrap:wrap;margin-top:12px}
+#culture42 .grid42{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:8px}
+#culture42 canvas{image-rendering:pixelated;flex-shrink:0;width:45px;height:57px}
+#culture42 .standard42 canvas{width:60px;height:76px}
+#culture42 article div{min-width:0;flex:1}
+#culture42 strong{font:700 17px Georgia;color:var(--ink42)}
+#culture42 p{margin:7px 0;line-height:1.45}
+#culture42 small{display:block;color:#b7ceca;margin:4px 0}
+#culture42 meter{display:block;width:100%;height:16px}
+#culture42 meter::-webkit-meter-optimum-value{background:var(--ink42)}
+#culture42 button{min-height:42px;white-space:normal}
+#panel:has(#culture42)>.row.split>button{flex-shrink:0;white-space:nowrap}
+@media(max-width:480px){#culture42 .standard42,#culture42 article{gap:7px;padding:9px}#culture42 .standard42 canvas{width:45px;height:57px}#culture42 h2{font-size:18px}}
 </style></head><body>
 <header><div class="row" id="brand"><span id="logo"></span><div><h1>DWARF DUNGEON</h1><small>Fortress chronicles</small></div></div><div id="stocks"></div><div class="group" id="speed"></div><div id="hudActions"><button id="sideToggle" aria-controls="fortPanel">Fortress</button><button id="more" aria-controls="extras">More</button><div id="extras"><button id="mainMenu" onclick="visitMenu()">Menu</button> <button id="newDungeon" onclick="save();worldOpening()">New Dungeon</button> <button onclick="save(true)">Save</button> <button onclick="guide()">Guide</button></div></div></header>
 <main><div id="field"><canvas id="map"></canvas><canvas id="actors" aria-hidden="true" style="position:absolute;inset:0;width:100%;height:100%;pointer-events:none"></canvas>
@@ -626,7 +644,7 @@ function beginGathering(){
  const e=c.queue.filter(v=>v.due<=day()).sort((a,b)=>Number(b.kind==='Funeral')-Number(a.kind==='Funeral')||a.due-b.due||a.id-b.id)[0];
  if(!e)return;
  c.queue.splice(c.queue.indexOf(e),1);
- const candidates=s.folk.filter(d=>d.hp>0&&!confined(d)&&(!e.house||e.guests.includes(d.id)));
+ const candidates=s.folk.filter(d=>d.hp>0&&!confined(d)&&(!(e.house||e.rite42!=null)||e.guests.includes(d.id)));
  const weight=d=>Number(e.guests.includes(d.id))*100+(e.kind==='Lesson'?(d.rank||0)*20:0)+traits(d)[1]*10+d.lonely/8;
  e.venue=eventVenue(e);e.place=venueAt(e.venue)?.[0]||'Hearth';e.places={};e.mourners={};e.young={};e.start=s.t;e.end=s.t+24;e.invited=[];e.receipts=[];
  for(const d of candidates.sort((a,b)=>weight(b)-weight(a))){
@@ -676,6 +694,7 @@ function endGathering(interrupt=false){
  const solemn=e.kind==='Funeral'||e.kind==='Vigil';
  const choice=host&&civicChoice(host,'gathering',suggest(solemn?{honor:60,comfort:45+(host.grief||0)}:{toast:62,mentor:42+(host.rank||0)*10},hint,60),{occasion:e.kind,attendance:here.length},k=>k+' · '+e.title);
  if(choice){e.receipts.push(host.publicChoice.receipt);e.hostName=host.name;e.host=host.id;e.address=choice}
+ if(e.rite42!=null)observeRite(e,here);
  e.day=day();e.attendees=here.map(d=>d.name);e.ids=here.map(d=>d.id);e.food=food;e.ale=ale;
  if(hint&&choice===hint)e.words=j.lines[0].statement;
  const other=here.find(d=>d.id===j?.cast[1]?.id);
@@ -2054,7 +2073,7 @@ function wearGear(d,item,extra=0){
 }
 function gearCostText(cost){return Object.entries(cost).map(([k,n])=>n+' '+k).join(' + ')}
 function gearGrade(maker){
- const xp=(maker.craft?.Smith||0)+(maker.role==='Smith'?6:0)+Math.round(craftBonus(maker,'Smith')*6);
+ const xp=(maker.craft?.Smith||0)+(maker.role==='Smith'?6:0)+Math.round(craftBonus(maker,'Smith')*6)+(hasMethod(3)?6:0);
  return xp>=45?3:xp>=22?2:xp>=8?1:0
 }
 function gearJob(d,slot,kind,spec){
@@ -2564,7 +2583,7 @@ recordJob(d,j,o);if(d.requestedJob===j)delete d.requestedJob;confirmWork(d,'work
 function count(c){return s.map.reduce((n,x)=>n+(x==c),0)}
 function dawn(){
 let a=s.stock,n=s.folk.length,b=count('B');
-youthDawn();if(s.over)return;workshops();armoryDay();dialogueDay();if(!s.slot)civilization();civicDay();economyDay();polityDay();communityDawn();assignHomes();planVenue();historyDawn();scholarshipDawn();
+youthDawn();if(s.over)return;workshops();armoryDay();dialogueDay();if(!s.slot)civilization();civicDay();economyDay();polityDay();communityDawn();assignHomes();planVenue();historyDawn();scholarshipDawn();evolve42();
 if(a.Food<n||a.Ale<n)log('Supplies low. Expand farms and stills.');
 
 if(!s.sealed&&!s.recall&&!s.autoClose&&day()%4==0&&b>s.folk.length+childCount()+reservedBeds()&&a.Food>=n&&s.folk.length+childCount()<16){recruit();log(s.folk.at(-1).name+' joined the settlement.')}
@@ -3045,7 +3064,7 @@ function takeLoad(d){
    reachable=flood(new Set(),d.i);to=storeFor(item.k,item.i,reachable)
   }
   if(to==null){tried.add(item.k);continue}
-  let batch=list.filter(o=>o.i===item.i&&o.k===item.k).slice(0,Math.min(room(to),(d.role=='Hauler'?12:6)+craftBonus(d,'Hauler')*2+(hasDiscovery('Glider harness')?4:0)));
+  let batch=list.filter(o=>o.i===item.i&&o.k===item.k).slice(0,Math.min(room(to),(d.role=='Hauler'?12:6)+craftBonus(d,'Hauler')*2+(hasMethod(2)?2:0)+(hasDiscovery('Glider harness')?4:0)));
   for(let o of batch){o.owner=d.id;o.to=to}
   d.load={to,k:item.k,n:batch.length,from:item.i};d.path=p;return true
  }
@@ -4234,6 +4253,7 @@ function venueEffects(e,here){
 function generationGraph({id,node,edge,person,site}){
  cityGraph({id,node,edge,person,site});
  for(const f of forts()){
+  cultureGraph42(f,{node,edge,id,person,site});
   for(const b of f.scholarship?.books||[]){
    const key=id(960+f.slot,b.id);
    node(key,'book',b.title,{trade:b.lesson.topic,day:b.day,readings:b.reads,confidence:b.lesson.confidence});
@@ -4546,7 +4566,7 @@ function paintRoomTile(i,x,y){
  if(!r.built){drawStage(i,x,y,r,constructionOrder(r));return}
  ctx.save();
  if(r.width)paintPlanCell(ctx,r,i,x,y,size);
- else roomArt(ctx,r.type,12+X(i)-X(r.i)+5*(Y(i)-Y(r.i)),x,y,size,s.map[i]==='J',furnitureAt(r,i),roomCulture(r,i));ctx.restore()
+ else roomArt(ctx,r.type,12+X(i)-X(r.i)+5*(Y(i)-Y(r.i)),x,y,size,s.map[i]==='J',furnitureAt(r,i),roomCulture(r,i));ctx.restore();roomBanner42(r,i,x,y)
 }
 function previewRoom(i,type){
  const ok=clearRoom(i)&&afford(tools[suiteTool+type][2])&&route(hub,i)&&enclosureSafe(i);
@@ -4986,7 +5006,7 @@ function withinEarshot(a,b){
 function smallTalkOptions(a,b){
  const options={comfort:35+(b.grief||0)*.35+Math.max(0,65-b.mood)*.3,teachWords:40+(a.people!==b.people?14:0)};
  if(!a.minor)options.mentor=40+(b.minor?18:0)+(a.rank||0)*3;
- if(a.faith===b.faith)options.prayTogether=roomAt(a.i)?.type===2?75:37;
+ if(a.faith===b.faith)options.prayTogether=(roomAt(a.i)?.type===2?75:37)+(a.order42&&a.order42===b.order42?22:0);
  if(a.minor||b.minor)options.play=55;
  return {...options,...socialTopics(a,b)}
 }
@@ -5017,6 +5037,9 @@ function exchangeWords(a,b,j,place){
   }
   if(offer==='teachWords'){
    const lang=nativeSpeech(a).language;b.languages[lang]=Math.min(100,(b.languages[lang]||0)+4)
+  }
+  if(offer==='prayTogether'&&a.order42&&a.rite42!=null&&!b.order42&&s.culture42?.rites.some(r=>r.order===a.order42)&&livedValue(b,paths42[a.rite42].value)>=50){
+   b.order42=a.order42;b.rite42=a.rite42;learnOutlook(b,paths42[a.rite42].value,1,a.order42)
   }
   if(offer==='prayTogether')for(const d of [a,b])d.devotion=bound((d.devotion||0)+2);
   if(offer==='play')for(const d of [a,b])d.mood=bound(d.mood+2)
@@ -5065,6 +5088,214 @@ function conversationsView(){
  return socialDirectory()+'<h3>Nearby conversations</h3><p>Neighbors stop to talk or chat while walking in the same direction or working side by side. Children join in, too. Urgent needs, sleep and danger interrupt exchanges.</p><button id="pauseChats">'+(c.pauseChats?'Resume conversations':'Pause conversations')+'</button> '+
  queue.map(j=>'<p>'+j.subject+' · speaking at '+j.facts.place+'</p>').join('')+
  ((c.chats||[]).map(e=>'<article class="lifeCard"><strong>'+e.result+'</strong><p>Day '+e.day+' · '+e.place+' · '+e.before+(e.after!==e.before?' → '+e.after:'')+'</p>'+e.lines.map(line).join('')+'</article>').join('')||'<p>Start the clock to hear nearby residents.</p>')
+}
+
+</script><script>
+"use strict";
+// Material constraints, inherited values and local events determine which experiments are attempted.
+const paths42=[
+ {name:'Seed keepers',value:'Security',role:'Farmer',cause:'Low food stores',rite:'Blessing of the Last Seed',tech:'Seed spacing',effect:'12% faster surface crop growth',hue:'#a8d76c'},
+ {name:'River wardens',value:'Fellowship',role:'Builder',cause:'Flooded walkways',rite:'Procession of Reeds',tech:'Frame jigs',effect:'One extra builder skill rank on construction',hue:'#65cfe0'},
+ {name:'Road guilds',value:'Accord',role:'Hauler',cause:'Caravan arrivals',rite:'Lighting of the Ways',tech:'Balanced panniers',effect:'Two more items per hauling trip',hue:'#e6af64'},
+ {name:'Hearth guard',value:'Independence',role:'Smith',cause:'Raids',rite:'Vigil of Embers',tech:'Layered tempering',effect:'Six extra experience points when forging gear',hue:'#fa8865'},
+ {name:'Deep delvers',value:'Mastery',role:'Miner',cause:'Caverns explored',rite:'Echoes of Stone',tech:'Wedge drilling',effect:'One extra miner skill rank on excavation',hue:'#c1a4ff'},
+ {name:'Lore houses',value:'Discovery',role:'Forester',cause:'Research and reading',rite:'Festival of Leaves',tech:'Directional felling',effect:'One extra forester skill rank when cutting wood',hue:'#5addac'}
+];
+function localCulture(){
+ return s.culture42??={scores:paths42.map(()=>0),history:[],rites:[],known:[],inbox:[],auto:true,arrivals:0,trials:[],focus:-1}
+}
+function cultureLog(c,text){
+ c.history.unshift({text,day:day()});if(c.history.length>24)c.history.pop()
+}
+function hasMethod(n){return !!s.culture42?.known.some(k=>k.n===n)}
+function craftMethod(role){
+ const n=role==='Builder'?1:role==='Miner'?4:role==='Forester'?5:-1;
+ return n>=0&&hasMethod(n)?1:0
+}
+function recordCulture(c){
+ const books=s.scholarship?.books||[],reading=books.reduce((n,b)=>n+b.reads,0)+2*(s.scholarship?.studies.length||0);
+ const raw=[Number(s.stock.Food+(s.stock.Meal||0)<s.folk.length),Number(!!s.hydro?.flooded?.some(i=>open(i))),c.arrivals,s.battles||0,s.caves?.filter(v=>v.found).length||0,reading];
+ const signals=raw.map((v,i)=>i<2?v:Math.max(0,v-(c.last?.[i]||0)));
+ c.last=raw;
+ c.scores=c.scores.map((v,i)=>{
+  const p=paths42[i],affinity=s.folk.filter(d=>d.role===p.role||d.character?.core?.includes(p.value)).length/Math.max(1,s.folk.length);
+  if(signals[i])c.witness??={};
+  if(signals[i])c.witness[i]=day();
+  return Math.min(100,v*.94+affinity*2+Math.min(3,signals[i])*(i===5?5:14))
+ });
+ const lead=c.scores.indexOf(Math.max(...c.scores));
+ if(c.lead==null||c.scores[lead]>c.scores[c.lead]+3){
+  c.lead=lead;cultureLog(c,paths42[lead].name+' gained influence through '+(signals[lead]?paths42[lead].cause.toLowerCase():'local trades and values'))
+ }
+}
+function teachMethod(d,k){
+ const list=d.methods42??=[];
+ if(!list.some(v=>v.n===k.n))list.push({...k})
+}
+function receiveMethod(c,k,from){
+ if(!k||hasMethod(k.n)||c.inbox.some(v=>v.n===k.n))return;
+ c.inbox.push({...k,from});cultureLog(c,paths42[k.n].tech+' plans arrived from '+from)
+}
+function sendCulture(a,b,migrant){
+ const known=migrant?.methods42?.length?migrant.methods42:a.culture42?.known;
+ const k=known?.find(v=>!b.culture42?.known.some(w=>w.n===v.n)&&!b.culture42?.inbox.some(w=>w.n===v.n));
+ return k?{...k,from:a.title}:null
+}
+function deliverCulture(r,origin){
+ const c=localCulture();c.arrivals++;
+ if(r.plan42)receiveMethod(c,r.plan42,r.plan42.from);
+ for(const k of r.migrant?.methods42||[])receiveMethod(c,k,origin.title)
+}
+function experiment42(c,people){
+ if(!people.length||c.known.length===paths42.length||c.testDay===day())return;
+ const candidates=paths42.map((p,n)=>({n,weight:c.scores[n]+Number(c.inbox.some(v=>v.n===n))*38+Number(c.focus===n)*150+Number(!!s.scholarship?.studies.some(v=>v.topic===p.role))*18})).filter(v=>!hasMethod(v.n)).sort((a,b)=>b.weight-a.weight);
+ const n=c.project?.n??candidates[0].n,p=paths42[n],plan=c.inbox.find(v=>v.n===n);
+ const aptitude=d=>Number(d.role===p.role)*20+Math.min(25,d.craft?.[p.role]||0)+livedValue(d,p.value)*.25+Number(!!d.scholar?.lessons.some(l=>l.topic===p.role))*10;
+ const a=people.slice().sort((a,b)=>aptitude(b)-aptitude(a))[0];
+ c.testDay=day();
+ if(civicChoice(a,'research',{invent:48+Math.round(aptitude(a)),wait:28+a.fatigue*.35},{technology:p.tech,practice:a.craft?.[p.role]||0,blueprint:Number(!!plan),trials:c.project?.attempts||0},k=>k+' · '+p.tech)!=='invent')return;
+ const t=c.project??={n,attempts:0,passes:0,started:day()};
+ t.attempts++;t.name=a.name;t.receipt=a.publicChoice.receipt;
+ const chance=bound(.28+aptitude(a)/120+Number(!!plan)*.25+Number(!!s.scholarship?.studies.some(v=>v.topic===p.role))*.15+(t.attempts-t.passes-1)*.1,.25,.98);
+ const roll=((Math.imul(s.world.seed+day()*47+a.id*29+n*31+t.attempts,2654435761)>>>0)/4294967296);
+ const success=roll<chance;
+ const id=beginExperience(a,'Invention',n,p.tech,'chance',chance,t.receipt,'Prototype '+t.attempts);
+ endExperience(a,id,Number(success),success?'Passed field trial':'Revised prototype');
+ if(success)t.passes++;
+ c.trials.unshift({n,day:day(),name:a.name,chance,success,receipt:t.receipt});if(c.trials.length>18)c.trials.pop();
+ if(t.passes<(plan?1:3))return;
+ const k={n,author:plan?.author??a.name,inventor:plan?.inventor??a.id,origin:plan?.origin??s.title,day:day(),local:a.name,receipt:t.receipt};
+ c.known.push(k);teachMethod(a,k);c.inbox=c.inbox.filter(v=>v.n!==n);
+ delete c.project;if(c.focus===n)c.focus=-1;
+ cultureLog(c,a.name+(plan?' adapted ':' invented ')+p.tech+(plan?' from '+plan.from:''));
+ remember(a,'Proved '+p.tech,7)
+}
+function localRite(c,people){
+ const n=c.lead,p=paths42[n];
+ if(!c.rites.some(r=>r.n===n)&&c.scores[n]>=12&&c.witness?.[n]){
+  const founder=people.slice().sort((a,b)=>livedValue(b,p.value)+b.devotion-livedValue(a,p.value)-a.devotion)[0];
+  if(founder&&civicChoice(founder,'worship',{worship:50+founder.devotion*.45,wait:38},{faith:founder.faith,rite:p.rite,devotion:founder.devotion},k=>k+' · '+p.rite)==='worship'){
+   const r={n,faith:founder.faith,founder:founder.name,day:day(),cause:c.witness[n],next:day(),held:0,receipt:founder.publicChoice.receipt};
+   c.rites.push(r);cultureLog(c,r.founder+' founded '+p.rite+' within '+r.faith)
+  }
+ }
+ for(const r of c.rites){
+  if(day()<r.next||community().queue.some(e=>e.rite42===r.n)||community().active?.rite42===r.n)continue;
+  const p=paths42[r.n],guests=[];
+  for(const d of people){
+   const score=Number(d.rite42===r.n)*10+d.devotion*.38+livedValue(d,p.value)*.48+Number(d.faith===r.faith)*17+Number(!!d.parents?.some(id=>resident(id)?.rite42===r.n))*12;
+   const decision=civicChoice(d,'worship',{worship:Math.round(score),wait:46},{faith:r.faith,rite:p.rite,devotion:d.devotion},k=>k+' · '+p.rite);
+   if(decision==='worship'){guests.push(d.id);if(d.rite42!==r.n)delete d.order42;d.rite42=r.n}
+   else if(d.rite42===r.n){delete d.rite42;if(d.order42===r.order)delete d.order42}
+  }
+  r.next=day()+28;
+  if(guests.length){lifeEvent('Vigil',p.rite,guests,{rite42:r.n});r.support=guests.length}
+  else{r.support=0;cultureLog(c,p.rite+' drew no participants')}
+ }
+}
+function observeRite(e,here){
+ const r=s.culture42?.rites.find(v=>v.n===e.rite42);if(!r||!here.length)return;
+ const p=paths42[r.n];r.held++;r.last=day();
+ if(!r.order&&r.held>=2&&here.length>=2){
+  r.order='Order of the '+paths42[r.n].name;
+  cultureLog(s.culture42,r.order+' formed within '+r.faith)
+ }
+ for(const d of here){
+  if(r.order&&d.rite42===r.n)d.order42=r.order;
+  learnOutlook(d,p.value,2,p.rite);d.devotion=Math.min(100,d.devotion+2);remember(d,p.rite,5)
+ }
+ cultureLog(s.culture42,here.length+' observed '+p.rite)
+}
+function evolve42(){
+ if(s.over||!s.civic?.enabled)return;
+ const c=localCulture();if(c.day===day())return;c.day=day();recordCulture(c);
+ if(!c.auto||!s.autonomy||!gatheringOpen())return;
+ const people=s.folk.filter(d=>d.hp>0&&!confined(d));
+ if(!people.length)return;
+ if(c.enabled||s.scholarship?.books.length||c.inbox.length)experiment42(c,people);
+ if(s.polity?.observance!==false&&(c.enabled||s.rooms?.some(r=>r.type===2&&r.built)))localRite(c,people)
+}
+
+// Original 11-pixel heraldic motifs for school and temple standards.
+const motifs42=[
+ ['.....+.....','....+++....','..#..+..#..','.###.+.###.','..###+###..','....#+#....','.#...+...#.','.###.+.###.','...##+##...','.....+.....','.....+.....'],
+ ['.....+.....','....+++....','...+++++...','..+++.+++..','..++..+++..','...+++++...','...........','.##..##..##','#..##..##..','.##..##..##','#..##..##..'],
+ ['.....+.....','.....+.....','...#####...','..##.+.##..','..#..+..#..','..#..+..#..','..#..+..#..','..##...##..','...#####...','....+++....','.....+.....'],
+ ['......#....','.....##....','....###....','..#.####...','..######.#.','.####+####.','.###+++###.','.##+++++##.','..##+++##..','...####...','....++.....'],
+ ['...+++++...','..++###++..','.++##.##++.','.+##...##+.','.+#..+..#+.','.#..+++..#.','...++#++...','....+++....','.....+.....','..#.....#..','.#########.'],
+ ['...........','.###...###.','.+###.###+.','.+..#+#..+.','.+##.+.##+.','.+...+...+.','.+##.+.##+.','.+...+...+.','.+###.###+.','....###....','.....+.....']
+];
+function banner42(g,n,x,y,w){
+ g.save();g.translate(x,y);g.scale(w/15,w/15);
+ const fill=(a,b,c,d,h)=>{g.fillStyle=h;g.fillRect(a,b,c,d)};
+ const hue=paths42[n].hue;
+ fill(1,0,13,16,'#101a24');fill(2,1,11,14,hue);fill(3,1,9,13,'#213347');
+ fill(0,0,15,1,'#efa95e');fill(1,0,1,2,'#fff0bd');fill(13,0,1,2,'#fff0bd');
+ for(let j=0;j<4;j++)fill(3+j,15+j,9-2*j,1,hue);
+ motifs42[n].forEach((line,b)=>[...line].forEach((v,a)=>{if(v!=='.')fill(a+2,b+2,1,1,v==='+'?'#ffe3a3':hue)}));g.restore()
+}
+function roomBanner42(r,i,x,y){
+ const c=s.culture42;if(c?.lead==null||![2,3,4].includes(r.type)||i!==r.i-W||r.stairs?.[i])return;
+ const n=r.type===2&&c.rites.length?c.rites[c.rites.length-1].n:c.lead;
+ banner42(ctx,n,x+size*.18,y,size*.64)
+}
+function personalCulture42(d){
+ const p=paths42[d.rite42];
+ return '<h3>Culture and faith</h3><p>'+sheetText(d.faith||'Unaffiliated')+(p?' · '+p.rite:'')+(d.order42?' · '+sheetText(d.order42):'')+'</p>'+
+ (d.methods42?.length?'<p>Can teach · '+d.methods42.map(k=>paths42[k.n].tech).join(', ')+'</p>':'')
+}
+function cultureView42(){
+ const c=localCulture(),p=paths42[c.lead],t=c.project;
+ const icon=n=>'<canvas width="60" height="76" data-icon42="'+n+'" aria-hidden="true"></canvas>';
+ const names=n=>[...s.folk,...childrenOf()].filter(d=>d.methods42?.some(k=>k.n===n)).map(d=>sheetText(d.name));
+ const row=(n,label,body)=>'<article style="--ink42:'+paths42[n].hue+'">'+icon(n)+'<div><strong>'+label+'</strong>'+body+'</div></article>';
+ const plan=n=>c.inbox.find(k=>k.n===n);
+ const summary=p?p.name+' · '+p.value:'Awaiting the first dawn';
+ const methods=paths42.map((v,n)=>{
+  const k=c.known.find(m=>m.n===n),carriers=names(n);
+  const status=k?'Proven · Day '+k.day:t?.n===n?'Testing · '+t.passes+' / '+(plan(n)?1:3)+' passed':c.focus===n?'Next priority':plan(n)?'Imported':'Unproven';
+  return row(n,v.tech,'<small>'+status+'</small><p>'+v.effect+'</p>'+
+   (k?'<p>Invented by '+sheetText(k.author)+' in '+sheetText(k.origin)+'<br>Proved here by '+sheetText(k.local)+'</p><small>Teachers · '+(carriers.join(', ')||'No local carriers')+'</small>':
+   (plan(n)?'<p>Plans from '+sheetText(plan(n).from)+'</p>':'')+(t?.n===n?'<p>'+sheetText(t.name)+' · '+t.attempts+' trials</p>':'<button data-focus42="'+n+'">'+(c.focus===n?'Clear priority':'Prioritize')+'</button>')))
+ }).join('');
+ return '<section id="culture42"><div class="standard42">'+icon(c.lead??5)+'<div><small>Day '+day()+' · '+sheetText(s.title)+'</small><h2>'+summary+'</h2><p>'+c.known.length+(c.known.length===1?' discovery':' discoveries')+' · '+c.rites.length+(c.rites.length===1?' tradition':' traditions')+' · '+c.arrivals+' arrivals</p></div></div>'+
+ '<nav><button id="enable42">'+(!c.auto?'Resume':c.enabled?'Pause':'Convene council')+'</button><button data-life="Library">Library</button><button data-life="Calendar">Calendar</button></nav>'+
+ '<p>Books and imported plans start experiments. Temples foster annual rites. Convene a council to start both without buildings. Pausing stops new trials and rites. Culture still evolves.</p>'+
+ '<h3>Local influences</h3><div class="grid42">'+paths42.map((v,n)=>row(n,v.name,'<meter min="0" max="100" value="'+c.scores[n]+'"></meter><small>'+Math.round(c.scores[n])+' / 100 · '+v.value+'</small><p>'+v.cause+(c.witness?.[n]?' · Day '+c.witness[n]:' · No record')+'</p>')).join('')+'</div>'+
+ '<h3>Traditions and faith</h3>'+(c.rites.map(r=>row(r.n,paths42[r.n].rite,'<p>'+sheetText(r.faith)+(r.order?' · '+sheetText(r.order):'')+' · Founded by '+sheetText(r.founder)+' after '+paths42[r.n].cause.toLowerCase()+' on day '+r.cause+'</p><small>'+r.held+' gatherings · '+(r.support||0)+' supporters · Next vote on day '+r.next+'</small>')).join('')||'<p>A shared experience can inspire a rite when its influence leads and reaches 12. Residents decide whether to join every 28 days.</p>')+
+ '<h3>Inventions</h3><p>Local methods require three successful trials. Imported plans require one. A priority starts after the current project.</p><div class="grid42">'+methods+'</div>'+
+ '<h3>Across the world</h3>'+forts().map(f=>'<p><b>'+sheetText(f.title)+'</b> · '+(paths42[f.culture42?.lead]?.name||'Unsettled')+' · '+(f.culture42?.known.map(k=>paths42[k.n].tech).join(', ')||'No discoveries')+'</p>').join('')+
+ '<h3>Recent trials</h3>'+ (c.trials.slice(0,6).map(v=>'<p>Day '+v.day+' · '+sheetText(v.name)+' · '+paths42[v.n].tech+' · '+Math.round(v.chance*100)+'% forecast · '+(v.success?'Passed':'Revised')+'</p>').join('')||'<p>No trials yet.</p>')+
+ '<h3>Chronicle</h3>'+c.history.map(v=>'<p>Day '+v.day+' · '+sheetText(v.text)+'</p>').join('')+'</section>'
+}
+function wireCulture42(){
+ const panel=$('culture42');
+ for(const a of panel.querySelectorAll('canvas'))banner42(a.getContext('2d'),+a.dataset.icon42,0,0,60);
+ panel.onclick=e=>{
+  const b=e.target.closest('button');if(!b||b.dataset.life)return;
+  const c=localCulture();
+  if(b.id==='enable42'){
+   c.auto=!c.enabled||!c.auto;c.enabled=true
+  }else if(b.dataset.focus42!=null){
+   const n=+b.dataset.focus42;c.focus=c.focus===n?-1:n;
+   if(c.focus!==-1)c.auto=c.enabled=true
+  }else return;
+  const y=$('panel').scrollTop;save();communityPanel('Culture & Knowledge');$('panel').scrollTop=y
+ }
+}
+function cultureGraph42(f,{node,edge,id,person,site}){
+ const c=f.culture42;if(!c)return;
+ for(const k of c.known){
+  const uid=id(990+f.slot,k.n+1);
+  node(uid,'invention',paths42[k.n].tech,{origin:k.origin,day:k.day,trade:paths42[k.n].role});
+  edge(person(k.inventor),'invented',uid);edge(site(f.slot),'uses_method',uid);
+  for(const d of [...f.folk,...childrenOf(f)])if(d.methods42?.some(v=>v.n===k.n))edge(person(d.id),'can_teach',uid)
+ }
+ for(const r of c.rites){
+  const uid=id(990+f.slot,r.n+10);
+  node(uid,'tradition',paths42[r.n].rite,{faith:r.faith,founder:r.founder,held:r.held});
+  edge(site(f.slot),'observes',uid)
+ }
 }
 
 </script><script>
@@ -5120,6 +5351,8 @@ function receiveLesson(d,l,via,from,factor,receipt){
 }
 function shareLesson(a,b,via,trade){
  if(!a||!b||a===b||a.enemy||b.enemy)return;
+ const method=a.methods42?.find(k=>(!trade||paths42[k.n].role===trade)&&!b.methods42?.some(v=>v.n===k.n));
+ if(method)teachMethod(b,method);
  const known=a.scholar?.lessons.find(l=>acceptsLesson(b,l)&&(!trade||trade===l.topic));
  const topic=trade||a.specialty||a.role;
  const lesson=known&&(a.minor||known.topic===b.role||known.topic===b.school?.preferred||b.parents?.includes(a.id))?known:
@@ -5250,7 +5483,7 @@ function scholarshipDawn(){
 
 function scholarPane(d){
  const n=d.scholar;
- return '<h3>Shared knowledge</h3><p>'+(n?.taught||0)+' lessons given · '+(n?.read.length||0)+' books read'+(n?.visit?' · Library visit planned':'')+'</p>'+
+ return personalCulture42(d)+'<h3>Shared knowledge</h3><p>'+(n?.taught||0)+' lessons given · '+(n?.read.length||0)+' books read'+(n?.visit?' · Library visit planned':'')+'</p>'+
  (n?.lessons.map(l=>'<article><b>'+sheetText(l.topic)+' · '+Math.round(lessonTrust(l)*100)+'% confidence</b><p>'+sheetText(l.via)+' · '+sheetText(l.from)+' · Day '+l.day+'</p><small>Original source · '+sheetText(l.author)+' · '+l.depth+' transfer'+(l.depth===1?'':'s')+'<br>'+sheetText(l.evidence)+'</small></article>').join('')||'<p>Residents learn from family, teachers, conversations and books. Visit Build → Library to arrange a reading.</p>')
 }
 function libraryView(){
@@ -5623,7 +5856,7 @@ function soilGrowth(p,wet){
  }
  const pollen=p.pollination>=day()-1?.1:0;
  const climate=p.kind==='Grove'?(w.sky==='Heat'?.8:bed.moisture>=55?1.12:1):cropFit(p.crop,w,bed.moisture);
- bed.rate=bound(climate*(.8+bed.fertility/375)+pollen,.65,1.32);
+ bed.rate=bound(climate*(.8+bed.fertility/375)+pollen,.65,1.32)*(hasMethod(0)?1.12:1);
  return bed.rate
 }
 function rotateField(p){
@@ -8563,7 +8796,7 @@ function career(d){
  if(!d.specialty)return 'Apprentice '+d.role;
  return (d.rank===2?'Master ':'Journeyman ')+craftTitle[d.specialty]
 }
-function craftBonus(d,role){return (d.specialty===role?d.rank:0)+heritageSkill(d,role)}
+function craftBonus(d,role){return (d.specialty===role?d.rank:0)+heritageSkill(d,role)+craftMethod(role)}
 function train(d){
  const [duty,care,drive]=traits(d),known=Object.keys(d.craft);
  const value=r=>Math.min(40,d.craft[r])+heritageSkill(d,r)*8+(d.role===r?10:0)+(!s.folk.some(f=>f.specialty===r)?6:0)-(s.folk.filter(f=>f!==d&&f.specialty===r).length*6);
@@ -10876,7 +11109,7 @@ function newFort(t){
   const pioneer=t.pioneer;
   if(pioneer){
    pioneer.i=campSpawn(0);pioneer.path=[];delete pioneer.nextPlan;delete pioneer.trace;delete pioneer.interlude;
-   pioneer.memory=[];pioneer.known={};pioneer.joined=day();s.folk.push(pioneer);registerCitizen(pioneer);delete t.pioneer
+   pioneer.memory=[];pioneer.known={};pioneer.joined=day();s.folk.push(pioneer);registerCitizen(pioneer);for(const k of pioneer.methods42||[])receiveMethod(localCulture(),k,k.origin);delete t.pioneer
   }else{
    recruit();const first=s.folk[0];
    first.name=t.founder.name;first.role=t.founder.role;adult(first)
@@ -10946,6 +11179,7 @@ function transit(a,b,goods,migrant,patrol=false){
   for(const [k,n] of Object.entries(goods))change(k,-n,manifest)
  });
  const shipment={id:++capital.sent,from:a.slot,to:b.slot,due,goods,migrant,patrol,manifest};
+ if(!patrol)shipment.plan42=sendCulture(a,b,migrant);
  capital.routes.push(shipment);
  landmark('Dispatch',a.title+' → '+b.title,[],{shipment:shipment.id,goods,from:a.slot,to:b.slot});
  const detail=patrol?'Patrol supplies':migrant?migrant.name+' departed':Object.entries(goods).map(([k,n])=>n+' '+k).join(' + ');
@@ -10976,6 +11210,7 @@ function arrive(){
     messageBetween(origin,dest,origin.title+' funded an extra patrol at '+dest.title+'.');
     return
    }
+   deliverCulture(r,origin);
    if(r.migrant){
     const d=r.migrant;d.joined=day();d.i=hub;d.path=[];d.known={};d.memory=[];delete d.nextPlan;
     d.moved=day();s.folk.push(d);registerCitizen(d);landmark("Arrival",d.name+" arrived in "+s.title,[d],{shipment:r.id});remember(d,'Arrived from '+origin.title,8);
@@ -12151,7 +12386,7 @@ function campaignsPanel(){
 }
 
 function communityPanel(tab='Calendar',note='',focus){
- const c=community(),tabs=['Calendar','City','Water','Power','Industry','Resources','Jobs','Families','Tree','Education','Library','Rooms','Design','Furniture','Venues','Routines','Conversations','Activities','Estates','Memorials'];
+ const c=community(),tabs=['Calendar','City','Water','Power','Industry','Resources','Jobs','Families','Tree','Education','Library','Culture & Knowledge','Rooms','Design','Furniture','Venues','Routines','Conversations','Activities','Estates','Memorials'];
  const name=id=>resident(id)?.name||memberName(id);
  const person=d=>'<button data-citizen="'+d.id+'">'+d.name+'</button>';
  const line=(left,right)=>'<div class="civicRow"><div>'+left+'</div><div>'+right+'</div></div>';
@@ -12167,6 +12402,7 @@ function communityPanel(tab='Calendar',note='',focus){
  else if(tab==='Resources')body=resourcePanel();
  else if(tab==='Education')body=schoolView();
  else if(tab==='Library')body=libraryView();
+ else if(tab==='Culture & Knowledge')body=cultureView42();
  else if(tab==='Rooms')body=roomsView();
  else if(tab==='Design')body=buildingDesigner();
  else if(tab==='Furniture')body=furnitureView();
@@ -12217,6 +12453,7 @@ function communityPanel(tab='Calendar',note='',focus){
  modal(s.title+' · Community','<div id="lifeView"><div class="realmTabs">'+tabs.map(v=>'<button class="'+(v===tab?'active':'')+'" data-life="'+v+'">'+v+'</button>').join('')+'</div><p>Day '+day()+' · '+s.folk.length+' adults · '+childCount()+(childCount()===1?' child · ':' children · ')+c.queue.length+' upcoming</p>'+(note?'<p class="lifeNote" role="status">'+note+'</p>':'')+body+'</div>');
  for(const canvas of $('lifeView').querySelectorAll('[data-roomart]'))for(let n=0;n<25;n++)roomArt(canvas.getContext('2d'),+canvas.dataset.roomart,n,n%5*32,Math.floor(n/5)*32,32);
  if(tab==='Library')wireLibrary();
+ if(tab==='Culture & Knowledge')wireCulture42();
  wireDesigner();drawWardMap();drawWaterMap();drawDriveMap();
  if($('treePerson'))$('treePerson').onchange=ev=>communityPanel('Tree','',+ev.target.value);
  for(const el of $('lifeView').querySelectorAll('[data-heir]'))el.onchange=()=>{
@@ -13272,7 +13509,7 @@ function mainMenu(page='home'){
  panel.innerHTML=`<div id="expedition"><div id="court">
  <canvas id="dusk" width="640" height="360" aria-hidden="true"></canvas>
  <div id="courtLayout"><div id="courtNav">
- <small>Fortress chronicles &nbsp; ◆ &nbsp; 4.1</small>
+ <small>Fortress chronicles &nbsp; ◆ &nbsp; 4.2</small>
  <h1>Dwarf<br>Dungeon</h1>
  <nav>${running?'<button id="livingWorld" onclick="livingPanel()">Living world</button><button id="continueGame">'+(s.over?'Inspect ruins · ':'Continue · ')+escapeTitle(s.title)+'</button>':''}
  <button id="beginDungeon">New Dungeon</button>
@@ -15453,7 +15690,7 @@ function dockMenu(name){
   choose.add(new Option('Maker’s style',-1));
   for(const p of s.world.peoples)choose.add(new Option(p.name,p.id));
   choose.value=s.finishChoice??-1;choose.onchange=()=>{s.finishChoice=+choose.value;for(const b of pop.querySelectorAll('button'))if(b.querySelector('canvas')&&(b.textContent==='Bed'||b.textContent==='Furniture'||suites.some(r=>r.name===b.textContent)))b.firstChild.replaceWith(commandIcon(b.textContent,'B'))};pop.append(choose);
-  basic(4);panel('Furniture','u','Furniture');panel('Library','s','Library');panel('Design','W','Design');
+  basic(4);panel('Furniture','u','Furniture');panel('Library','s','Library');panel('Culture','v','Culture & Knowledge');panel('Design','W','Design');
   suites.forEach((r,j)=>basic(suiteTool+j,r.name));
   heading('Workshops & supplies');basic(5);basic(6);basic(7,'Guard post');item('Stockpiles','Wood','Zone storage',()=>stores());
   panel('Machines','Steel','Industry');panel('Power','K','Power');panel('Water','~','Water');
