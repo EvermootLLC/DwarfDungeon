@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Dwarf Dungeon 3.4</title>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Dwarf Dungeon 3.5</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#101519;color:#eee2c4;font:14px "Segoe UI",sans-serif;overflow:hidden;--gold:#f5bf65;--line:#384044;--dark:#141b1f}button,select{font:inherit;color:inherit;background:#222b30;border:1px solid #424b4c;border-radius:5px;padding:7px 11px;cursor:pointer}button:hover,button.active{background:#443827;border-color:#db9d4c;color:#ffcf78}button:disabled{opacity:.45;cursor:default}header,footer,.row,#stocks,.group{display:flex;align-items:center;gap:8px}header,footer{height:72px;padding:0 20px;background:#151b1e;border-bottom:1px solid #554630;justify-content:space-between}h1,h2,h3,p{margin:0}h1,h2{font: bold 24px Georgia;color:#ffcf7c}h1{font-size:21px;letter-spacing:1px}small,h3{display:block;font:bold 10px "Segoe UI";letter-spacing:1.5px;text-transform:uppercase;color:#a9ada6}h3{color:#d8b477;font-size:11px;margin-bottom:12px}#stocks{gap:clamp(8px,2vw,38px)}#stocks b{font: bold 17px Georgia}canvas{image-rendering:pixelated}main{display:grid;grid-template-columns:1fr 302px;height:calc(100vh - 158px)}#field{position:relative;overflow:hidden}#map{display:block;width:100%;height:100%;cursor:crosshair;touch-action:none}aside{background:#161d21;overflow:auto;border-left:1px solid #554630;scrollbar-width:thin;scrollbar-color:#504a3f transparent}section{padding:17px 18px;border-bottom:1px solid var(--line)}p{line-height:1.5;color:#c1c7c3;margin-top:6px}.split{justify-content:space-between}.person{display:flex;width:100%;align-items:center;text-align:left;padding:4px;background:none;border:1px solid transparent;gap:9px}.person span{flex:1}.person em{font:12px "Segoe UI";color:#acbdbd}.meter{height:5px;background:#343c40;margin:10px 0 0}.meter div{background:#88b586;height:100%}.person i{width:7px;height:7px;background:#9ac581;border-radius:50%}#history p{font-size:13px}#history b{color:#cea66c;margin-right:7px}.float{position:absolute;background:#10171bee;padding:8px;box-shadow:0 4px 14px #0006;border:1px solid #635439;border-radius:6px}#depth{top:16px;left:16px}#where{bottom:12px;left:16px;color:#e2d7ba;pointer-events:none}#zoom{right:16px;top:16px}footer{height:86px;border-top:1px solid #554630;padding:0 16px}#bar{display:flex;gap:6px;flex:1}#bar button{position:relative;width:90px;padding:4px;font-size:12px}#bar canvas{display:block;margin:auto}kbd{position:absolute;top:4px;left:6px;color:#aaa;font-size:10px}#tip{width:24%;font-size:13px;color:#bfcbc7}dialog{color:inherit;background:#182025;border:1px solid #ba9054;border-radius:8px;width:min(500px,95vw);padding:24px}dialog::backdrop{background:#060a10aa}dialog button{margin-top:12px}dialog h3{margin-top:20px}#notice{position:absolute;bottom:52px;left:50%;transform:translateX(-50%);background:#101519ee;color:#ffd593;padding:9px;pointer-events:none}#notice:empty{display:none}strong{color:var(--gold)}@media(max-width:1150px){#tip,#brand small,#stocks small{display:none}main{grid-template-columns:1fr 250px}#bar button{flex:1}header{padding:0 8px}#stocks{gap:7px}h1{font-size:16px}}@media(max-width:800px){aside,#brand,#stocks canvas{display:none}main{grid-template-columns:1fr}button{padding:5px}footer{overflow:auto}#bar button{min-width:60px}#stocks small{display:block;font-size:8px}}
 dialog:has(#atlas){width:min(700px,96vw)}#atlas{display:block;width:100%;margin-top:14px;background:#102331}input{background:#0d151a;color:#ffcf7c;padding:9px;width:130px;border:1px solid #635439}.scroll{max-height:220px;overflow:auto}.warn{color:#ff9579}#raid{top:70px;left:16px;color:#ffba92}#raid[hidden]{display:none}@media(max-width:800px){aside{display:block;position:absolute;right:0;top:128px;max-height:42vh;width:210px}}#bar{min-width:0}#bar button{flex:1;max-width:90px}#bar{overflow-x:auto}#bar button{min-width:60px}#tip{padding-left:8px}@media(max-width:1080px){aside section button{padding:6px}} dialog:has(#blueprints){width:min(670px,96vw)}.bluecard{border-top:1px solid var(--line);margin:14px 0;padding:0 0 10px}.blueprint{display:grid;gap:2px;line-height:21px;font-family:monospace;text-align:center}.planbody{display:flex;gap:20px;flex-wrap:wrap;align-items:center;margin:15px 0}
@@ -393,6 +393,56 @@ button,summary,select{touch-action:manipulation}
  #commands{max-height:calc(100dvh - 108px - env(safe-area-inset-bottom) - env(safe-area-inset-top))}
  #panel:has(#trail) #trail{width:48%!important;float:left;margin-right:10px}
  #heroPad{grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+</style><style>#field{--plate:#101d23f7;--rim:#86653d}
+#navigator,#miniBox,#tileCard{position:absolute;background:var(--plate);border:1px solid var(--rim);box-shadow:0 5px 18px #0006;border-radius:8px;color:#eeddbb}
+#navigator{right:14px;bottom:12px;display:flex;gap:4px;padding:4px}
+#field :is(#miniBox,#tileCard,#tracking)[hidden]{display:none}
+#navigator button,#tileCard button,#miniBox button{font-size:13px;min-height:36px;padding:6px 10px;font-weight:600}
+#navigator [aria-expanded=true],#tracking,#tileActions button:first-child{background:#483822;border-color:#cd9952;color:#ffda92}
+#tracking{max-width:145px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+#miniBox{top:78px;right:16px;width:196px;padding:0 7px 7px}
+#miniBox>div,#tileCard>div:first-child{display:flex;justify-content:space-between;align-items:center;gap:6px;color:#ffd391}
+#miniBox small{display:flex;justify-content:space-between;text-transform:none;font:11px system-ui;letter-spacing:0;margin-top:5px}
+#miniBox span:first-child{color:#63f7dc}
+#miniBox span:nth-child(2){color:#ff9488}
+#miniBox span:last-child{color:#ffcf65}
+#miniMap{width:100%;display:block;cursor:crosshair;touch-action:none;border:1px solid #625640}
+#miniBox #miniClose,#tileCard #tileClose{font-size:20px;min-width:36px;background:transparent;border-color:transparent}
+#where{max-width:calc(100% - 350px);max-height:68px;overflow:hidden}
+#tileCard{bottom:69px;left:50%;transform:translateX(-50%);width:min(400px,96%);padding:2px 12px 12px;z-index:3;border-top:2px solid #eaba69;max-height:calc(100% - 80px);overflow:auto;overscroll-behavior:contain}
+#tileTitle{font: bold 17px Georgia;overflow-wrap:anywhere}
+#tileDetail{margin:0 0 10px;font-size:13px;color:#c3d5d5}
+#tileCard.invalid #tileDetail{color:#ff9b8c}
+#tileActions{display:flex;flex-wrap:wrap;gap:5px}
+#tileActions button{flex:1 0 auto}
+#field:has(#tileCard:not([hidden])) #notice{display:none}
+#notice{bottom:74px}
+@media(max-width:920px),(pointer:coarse) and (max-width:1180px){
+ #navigator{right:auto;left:0;bottom:5px;gap:2px;padding:2px}
+ #navigator button,#tileCard button,#miniBox button{min-height:42px;padding:4px 8px}
+ #miniBox{right:0;top:58px;width:min(218px,calc(150dvh - 400px),80vw);z-index:2}
+ #tileCard{bottom:5px;max-height:calc(100% - 12px);padding:0 9px 9px}
+ #field:has(#tileCard:not([hidden])) #navigator{visibility:hidden}
+ #field:has(#tileCard:not([hidden]))+aside:not(.revealed){display:none}
+ #tracking{max-width:calc(100vw - 190px)}
+ #notice{bottom:62px}
+ #commandName{max-width:calc(100vw - 180px)}
+ #tileDetail{margin-bottom:6px}
+ #miniBox #miniClose,#tileCard #tileClose{min-width:42px}
+}
+@media(max-height:460px){
+ #miniBox{top:4px;width:min(190px,45vw);max-height:96%;overflow:auto}
+ #miniBox small{display:none}
+ #tileCard{bottom:4px;width:min(390px,94%);max-height:calc(100% - 10px)}
+ #tileCard:has(#tileActions button:disabled){border-color:#b46a5e}
+}
+
+#field #tileCard.high{top:62px;bottom:auto;max-height:calc(100% - 68px)}
+body:has(#tileCard:not([hidden])) #commandName{visibility:hidden}
+#field:has(#tracking:not([hidden])) #navigator{max-width:100%}
+@media(max-height:480px){
+ #field #tileCard.high{top:3px;max-height:calc(100% - 6px)}
 }
 </style></head><body>
 <header><div class="row" id="brand"><span id="logo"></span><div><h1>DWARF DUNGEON</h1><small>Fortress chronicles</small></div></div><div id="stocks"></div><div class="group" id="speed"></div><div id="hudActions"><button id="sideToggle" aria-controls="fortPanel">Fortress</button><button id="more" aria-controls="extras">More</button><div id="extras"><button id="mainMenu" onclick="visitMenu()">Menu</button> <button id="newDungeon" onclick="save();worldOpening()">New Dungeon</button> <button onclick="save(true)">Save</button> <button onclick="guide()">Guide</button></div></div></header>
@@ -2335,7 +2385,8 @@ if(s.map[i]==='R')a.push(i+(Z(i)?-2*N:2*N));
 if(s.map[i]==='U'){const j=i+(Z(i)?-2*N:2*N);if(s.map[j]==='U')a.push(j)}if(s.drive?.parts[i]?.kind==='Elevator')a.push(...liftLandings(i));return a.filter(open)}
 function afford(cost){return Object.entries(cost||{}).every(([k,v])=>s.stock[k]>=v)}
 function pay(cost,m=1){for(let k in cost)change(k,-cost[k]*m)}
-function order(i,k){
+function order(i,k,preview=false){
+if(preview&&(k===9||k>=suiteTool))return false;
 if(k===9&&!s.orders[i]&&s.finishes?.[i]){
  const base=finishTypes[s.finishes[i]][2];delete s.finishes[i];if(!base)return true
 }
@@ -2368,6 +2419,7 @@ if(k==8&&(fieldAt(i+N)||Z(i)!==0||prisonAt(i+N)||parcelAt(i+N)||s.piles[i+N]||!'
 if(k===13&&(Z(i)!==0||s.map[i+2*N]!==' '||s.orders[i+2*N]))return false;
 if((k==10||k==11)&&(s.piles[i]||s.items.some(o=>o.i==i)))return false;
 if(!afford(cost))return false;
+if(preview)return true;
 pay(cost);s.orders[i]={k,left:k==1?12:9};if(k===4&&s.finishChoice>=0)s.orders[i].culture=s.finishChoice;return true
 }
 function search(d){
@@ -10877,6 +10929,7 @@ function citizen(d){
  cx=X(d.i)+.5;cy=Y(d.i)+.5;z=Z(d.i);hover=-1;draw();
  const bars=[['Health',d.hp],['Morale',d.mood],['Fullness',100-d.hunger],['Hydration',100-d.thirst],['Energy',100-d.fatigue],['Company',100-d.lonely]];
  modal(d.name+' · '+d.trait,`
+ <button id="followResident" onclick="commandHUD.follow(${d.id})">Follow on map</button>
  <span id="citizenPortrait">${expressiveBadge(peopleOf(d),d,96)}</span><p><strong>${moodCaption(d)}</strong></p><p>Age ${ageYears(d)} · ${ageYears(d)>=60?'Elder':'Adult'} · <button onclick="communityPanel('Tree','',${d.id})">Family tree</button> <button onclick="communityPanel('Estates')">Will</button></p><p>${peopleOf(d)?.name} · ${peopleOf(d)?.origin} · ${peopleOf(d)?.custom}<br>${d.faith} · Devotion ${d.devotion}<br>${Object.entries(d.languages).map(([k,n])=>k+' '+n+'%').join(' · ')}</p><p>${activity(d)} · ${d.xp} jobs completed · ${d.kills} victories · Combat ${Math.min(4,Math.floor(d.skill/3))} · ${d.warAxe?"War axe · ":""}${d.toolUse||0} tool uses left</p>
  <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px 18px;margin-top:14px">${bars.map(([k,v])=>`<div>${k} · ${Math.max(0,Math.round(v))}%<div class="meter"><div style="width:${Math.max(0,v)}%;background:${v<30?'#da795a':'#8db782'}"></div></div></div>`).join('')}</div>
  <h3>${career(d)}${steward()===d?' · Steward':''}</h3>
@@ -11779,7 +11832,7 @@ function mainMenu(page='home'){
  panel.innerHTML=`<div id="expedition"><div id="court">
  <canvas id="dusk" width="640" height="360" aria-hidden="true"></canvas>
  <div id="courtLayout"><div id="courtNav">
- <small>Fortress chronicles &nbsp; ◆ &nbsp; 3.4</small>
+ <small>Fortress chronicles &nbsp; ◆ &nbsp; 3.5</small>
  <h1>Dwarf<br>Dungeon</h1>
  <nav>${running?'<button id="livingWorld" onclick="livingPanel()">Living world</button><button id="continueGame">'+(s.over?'Inspect ruins · ':'Continue · ')+escapeTitle(s.title)+'</button>':''}
  <button id="beginDungeon">New Dungeon</button>
@@ -13669,7 +13722,8 @@ const finishTypes={
  Palisade:['Timber wall',{Wood:1},10],Gate:['Iron door',{Steel:1},11]
 };
 let frontierCursor=null;
-function designate(i,kind){
+function designate(i,kind,preview=false){
+ if(preview&&!finishTypes[kind])return false;
  if(kind==='Fish')return fishOrder(i);
  if(crops[kind])return localCrops(i).includes(kind)&&fieldOrder(i,'Grain',null,kind);
  if(kind==='Gather'||kind==='Grove'||kind==='Mine')return fieldOrder(i,kind);
@@ -13678,9 +13732,10 @@ function designate(i,kind){
  if(!'.,'.includes(s.map[i])||s.finishes?.[i])return false;
  if(base){
   if(s.items.some(o=>o.i===i))return false;
+  if(preview)return true;
   pay(cost);s.orders[i]={k:base,left:10,variant:kind,cost};return true
  }
- return cityJob(i,landTool,cost,6,{fixture:kind})
+ return preview||cityJob(i,landTool,cost,6,{fixture:kind})
 }
 function finishFixture(d,i,o){
  if(!'.,'.includes(s.map[i])||roomAt(i)){cancelCityJob(i);return false}
@@ -13691,11 +13746,10 @@ function finishLabel(i){
  const name=finishTypes[s.finishes?.[i]]?.[0];
  return name?' · '+name:''
 }
-function paintFinishes(i,x,y){
- const f=s.finishes?.[i],tile=s.map[i];
+function paintFinishes(i,x,y,f=s.finishes?.[i],tile=s.map[i],culture=s.bedCulture?.[i]){
  if(!f&&tile!=='F'&&tile!=='B')return;
  if(tile==='B'&&!roomAt(i)){
-  roomArt(ctx,0,12,x,y,size,false,'bed',s.bedCulture?.[i]);return
+  roomArt(ctx,0,12,x,y,size,false,'bed',culture);return
  }
  ctx.save();ctx.translate(x,y);ctx.scale(size/16,size/16);
  const box=(a,b,w,h,color)=>{ctx.fillStyle=color;ctx.fillRect(a,b,w,h)};
@@ -13749,6 +13803,7 @@ function closeDock(){
  for(const b of $('bar').children)b.setAttribute('aria-expanded','false')
 }
 function dockMenu(name){
+ window.commandHUD?.dismiss();
  const pop=$('commands');
  if(!pop.hidden&&pop.dataset.menu===name){closeDock();return}
  closeDock();pop.hidden=false;pop.dataset.menu=name;pop.replaceChildren();
@@ -13908,18 +13963,20 @@ for(let k of ['Food','Ale','Wood','Stone','Ore','Steel','Gold']){let el=document
 for(let v of [0,1,2,5]){let el=document.createElement('button');el.textContent=v?v+'×':'Ⅱ';el.onclick=()=>{speed=v;update()};$('speed').append(el)}
 let surveying=null,jailSite=null;
 function select(k){
+ window.commandHUD?.dismiss();
  closeDock();frontierCursor=null;driveCursor=null;fieldCursor=null;waterCursor=null;surveying=null;jailSite=null;tool=k;drag=null;
  $('tip').textContent=tools[k][1];$('commandName').textContent=tools[k][0];
  const menu=k===0?'Inspect':k===9?'Remove':[1,2,3,landTool].includes(k)?'Work':[8,10,11,13,14].includes(k)?'Structure':'Build';
  for(const b of $('bar').children)b.classList.toggle('active',b.dataset.menu===menu)
 }
 dockSetup();select(0);
-function level(d){z=floorOrder[Math.max(0,Math.min(2,floorOrder.indexOf(z)+d))];drag=null;hover=-1;draw()}
-function home(){cx=s.frontier?X(hub)+.5:30;cy=s.frontier?Y(hub)+.5:20.5;size=32;draw()}
+function level(d){window.commandHUD?.detach();z=floorOrder[Math.max(0,Math.min(2,floorOrder.indexOf(z)+d))];drag=null;hover=-1;draw()}
+function home(){window.commandHUD?.detach();cx=s.frontier?X(hub)+.5:30;cy=s.frontier?Y(hub)+.5:20.5;size=32;draw()}
 function zoom(d){size=Math.max(16,Math.min(64,size+d*4));draw()}
 function region(i,j){let a=[];if(i<0||j<0)return a;for(let x=Math.min(X(i),X(j));x<=Math.max(X(i),X(j));x++)for(let y=Math.min(Y(i),Y(j));y<=Math.max(Y(i),Y(j));y++)a.push(at(x,y,z));return a}
 function draw(){
 if(!s)return;
+window.commandHUD?.track();
 let w=map.clientWidth,h=map.clientHeight;if(map.width!=w||map.height!=h){map.width=w;map.height=h}
 ctx.imageSmoothingEnabled=false;ctx.fillStyle='#10151a';ctx.fillRect(0,0,w,h);
 ox=Math.round(w/2-cx*size);oy=Math.round(h/2-cy*size);
@@ -13988,12 +14045,15 @@ for(const p of s.economy?.parcels||[]){
 ctx.restore();
 const seen=new Set();for(let o of s.items){let i=o.i;if(Z(i)!=z||seen.has(i)||o.owner!=null&&s.folk.find(d=>d.id==o.owner)?.carrying)continue;seen.add(i);let x=ox+X(i)*size,y=oy+Y(i)*size;ctx.drawImage(sprite(o.k),x+size*.22,y+size*.22,size*.56,size*.56)}
 collectLights();drawWorkMeters();drawActors();
-if(hover>=0){for(let i of region(drag??hover,hover)){let x=ox+X(i)*size,y=oy+Y(i)*size;ctx.strokeStyle='#ffe59b';ctx.strokeRect(x+.5,y+.5,size-1,size-1);ctx.fillStyle='#ffdf8033';ctx.fillRect(x,y,size,size)}}
+window.commandHUD?.paint();
+if(!window.commandHUD?.planning()&&hover>=0){for(let i of region(drag??hover,hover)){let x=ox+X(i)*size,y=oy+Y(i)*size;ctx.strokeStyle='#ffe59b';ctx.strokeRect(x+.5,y+.5,size-1,size-1);ctx.fillStyle='#ffdf8033';ctx.fillRect(x,y,size,size)}}
 $('floor').textContent=floorTitles[z];
-if(tool===designTool&&hover>=0)previewBuilding(hover);
-else if(tool===decorTool&&hover>=0)previewFurniture(hover);
-else if(tool>=suiteTool&&hover>=0)previewRoom(hover,tool-suiteTool);
-$('where').textContent=hover<0?'Right-drag to pan  ·  Scroll to zoom':X(hover)+', '+Y(hover)+'   ·   '+(concealed(hover)?'Unexplored rock':(streetLabel(hover)||(roomLabel(hover)?roomLabel(hover)+conditionLabel(roomAt(hover)):null)||labels[s.map[hover]]))+waterLabel(hover)+driveLabel(hover)+fieldLabel(hover)+finishLabel(hover)+(parcelAt(hover)?' · Plot #'+parcelAt(hover).id:'')+(s.piles[hover]?' · '+s.piles[hover]+' storage':'')+' · '+s.items.filter(o=>o.i==hover&&!s.folk.some(d=>d.id==o.owner&&d.carrying)).length+' items'+constructionLabel(hover)+' '+[...s.folk,...s.enemies,...childrenOf()].filter(d=>d.i==hover).map(d=>d.name+' '+d.hp+' HP').join(', ')
+if(hover>=0&&!window.commandHUD?.planning()){
+ if(tool===designTool)previewBuilding(hover);
+ else if(tool===decorTool)previewFurniture(hover);
+ else if(tool>=suiteTool)previewRoom(hover,tool-suiteTool)
+}
+$('where').textContent=hover<0?'Inspect a tile  ·  Right-drag to pan  ·  M for map':X(hover)+', '+Y(hover)+'   ·   '+(concealed(hover)?'Unexplored rock':(streetLabel(hover)||(roomLabel(hover)?roomLabel(hover)+conditionLabel(roomAt(hover)):null)||labels[s.map[hover]]))+waterLabel(hover)+driveLabel(hover)+fieldLabel(hover)+finishLabel(hover)+(parcelAt(hover)?' · Plot #'+parcelAt(hover).id:'')+(s.piles[hover]?' · '+s.piles[hover]+' storage':'')+' · '+s.items.filter(o=>o.i==hover&&!s.folk.some(d=>d.id==o.owner&&d.carrying)).length+' items'+constructionLabel(hover)+' '+[...s.folk,...s.enemies,...childrenOf()].filter(d=>d.i==hover).map(d=>d.name+' '+d.hp+' HP').join(', ')
 }
 function update(){
  if(s)$('bubbleToggle').textContent='Bubbles · '+bubbleMode();
@@ -14029,14 +14089,22 @@ function guide(){modal('Field guide',`
 <h3>Every 24 seconds at 1×</h3><p>Each dwarf needs one food and one ale daily. Farms yield food by crop and season. Sown plots grow to maturity for a separate harvest. Stills use surplus food. Missing provisions or beds can drain health. Spare beds and food attract settlers every fourth day. Click a citizen to change their specialty.</p>
 <h3>Prepare for day seven</h3><p>Mine copper-colored iron veins and build a forge. Place guard posts before the weekly raid. Posts hit raiders within 12 tiles. Open Militia to mobilize civilians, or assign wardens from citizen profiles. Two steel buys personal armor. Wounded arms slow work and attacks, legs slow travel and head injuries reduce accuracy. Sleep in beds to heal. Trade spare stone or steel for gold to buy supplies.</p>
 <h3>Realm</h3><p>See the elected steward, families, trades, colonies and treaties. Close foreign spending there to reserve supplies. Click the fortress name to switch maps. All holds advance together while the clock runs.</p><h3>Citizens and construction</h3><p>Hold lists workshop recipes, recent output and discovered caves. Use Upstairs on Main and extend the landing with Deck on Above. Projects coordinates up to three crews. They sink stair galleries, mine veins and carve rooms. Dashed outlines show plans. Use Show on map to visit each level. Disable it to reserve construction choices for yourself. Wall (Q) costs one stone. Door (E) costs one wood. Use Inspect to toggle public access. Citizens can pass either way. Use Remove to dismantle.</p><h3>Supplies and travel</h3><p>Only stored goods are spendable. Paint stockpiles near farms and mines. Haulers can carry twelve units per trip. AMP shows what each citizen knows and lets you favor building or supply trips. Adventure sends Rune across the realm to collect three seals. Camp to heal, forage to eat and bank gold at home.</p><h3>Restore the runes</h3><p>Build stairs on open floor, then use ▼. Dig to the turquoise rune on Underground at (41,19), (43,20) and (45,21). The upper stair connects Main to Above. All orders need a reachable approach.</p>
-<h3>Controls and saves</h3><p>On touchscreens, swipe to pan and pinch to zoom. Tap a tile to inspect or use the selected tool. Hold a tile with a work or construction tool, then drag to mark an area. Tap Inspect to stop placing orders.</p><p>Space pauses. Number keys choose tools. Right-drag or WASD pans, the wheel zooms, and [ ] changes depth. Esc selects Inspect. This browser saves locally every 15 seconds and when you leave. Reloading starts paused.</p>
+<h3>Controls and saves</h3><p>Inspect a tile for local actions. Choose Follow to track a resident. M toggles the map. Undo or Ctrl/⌘ Z cancels your last unfinished orders in this fortress. Demolition and finished work are permanent.</p><p>On touchscreens, swipe to pan and pinch to zoom. Tap a tile to inspect or use the selected tool. Hold a tile with a work or construction tool, then drag to mark an area. Tap Inspect to stop placing orders.</p><p>Space pauses. Number keys choose tools. Right-drag or WASD pans, the wheel zooms, and [ ] changes depth. Esc selects Inspect. This browser saves locally every 15 seconds and when you leave. Reloading starts paused.</p>
 <button onclick="atlas()">Choose a new world</button>`)}
 function point(e){let r=map.getBoundingClientRect(),a=Math.floor((e.clientX-r.left-ox)/size),b=Math.floor((e.clientY-r.top-oy)/size);return a>=0&&a<W&&b>=0&&b<H?at(a,b,z):-1}
 map.oncontextmenu=e=>e.preventDefault();
 map.onpointerdown=e=>{map.setPointerCapture(e.pointerId);hover=point(e);if(e.button!=0)pan=[e.clientX,e.clientY,cx,cy];else if(hover>=0)drag=hover;draw()};
 function clamp(){cx=Math.max(0,Math.min(W,cx));cy=Math.max(0,Math.min(H,cy))}
-map.onpointermove=e=>{if(pan){cx=pan[2]+(pan[0]-e.clientX)/size;cy=pan[3]+(pan[1]-e.clientY)/size;clamp()}hover=point(e);draw()};
-map.onpointerup=e=>{pan=null;hover=point(e);let a=drag;drag=null;if(a==null||hover<0)return;
+map.onpointermove=e=>{if(pan){if(Math.hypot(pan[0]-e.clientX,pan[1]-e.clientY)>5)window.commandHUD?.detach();cx=pan[2]+(pan[0]-e.clientX)/size;cy=pan[3]+(pan[1]-e.clientY)/size;clamp()}hover=point(e);draw()};
+map.onpointerup=e=>{
+ const secondary=pan&&e.button===2&&Math.hypot(pan[0]-e.clientX,pan[1]-e.clientY)<5;
+ pan=null;hover=point(e);let a=drag;drag=null;if(hover<0)return;
+ if(secondary){select(0);commandHUD.inspect(hover);return}
+ if(a==null)return;
+ commandHUD.action(a,hover)
+};
+function commitMap(a,target){
+ hover=target;
 if(frontierCursor?.fort===s){
  const cells=region(a,hover),n=cells.filter(i=>designate(i,frontierCursor.kind)).length;
  tell(n?n+' orders placed':'No suitable site or missing supplies. '+$('tip').textContent);update();draw();return
@@ -14052,19 +14120,238 @@ function manual(i,ok){
 }
 if(tool===designTool){const msg=orderBuilding(hover,blueprint);tell(msg||'Building ordered');if(!msg)select(0)}
 else if(tool===decorTool)placePiece(hover);
-else if(tool>=suiteTool){tell(order(hover,tool)?"Furnished room ordered":"Needs a clear, safe 5×5 site, 15 stone and 7 wood")}else if(tool==12){let n=region(a,hover).filter(i=>manual(i,zone(i,filter))).length;tell(n+' storage tiles changed')}else if(tool==0&&'HJ'.includes(s.map[hover])){s.map[hover]=s.map[hover]=='H'?'J':'H';tell((concealed(hover)?'Unexplored rock':labels[s.map[hover]]))}else if(tool==0&&s.enemies.some(e=>e.i==hover))forces();else if(tool==0){let d=s.folk.find(d=>d.i==hover),child=childrenOf().find(c=>c.i===hover);if(child)childPanel(child.id);else if(d)citizen(d);else if(roomAt(hover))communityPanel('Rooms');else if(venueAt(hover))communityPanel('Venues');else if(prisonAt(hover))economicPanel("Prison");else if(parcelAt(hover))economicPanel('Land');else tell((concealed(hover)?'Unexplored rock':(streetLabel(hover)||(roomLabel(hover)?roomLabel(hover)+conditionLabel(roomAt(hover)):null)||labels[s.map[hover]]))+waterLabel(hover)+driveLabel(hover)+fieldLabel(hover)+finishLabel(hover)+' · '+(open(hover)?'Walkable':s.map[hover]=='T'?'Use Fell':s.map[hover]=='~'?'Impassable':'Use Mine'))}
+else if(tool>=suiteTool){tell(order(hover,tool)?"Furnished room ordered":"Needs a clear, safe 5×5 site, 15 stone and 7 wood")}else if(tool==12){let n=region(a,hover).filter(i=>manual(i,zone(i,filter))).length;tell(n+' storage tiles changed')}else if(tool==0)commandHUD.inspect(hover)
 else{let n=region(a,hover).filter(i=>manual(i,order(i,tool))).length;if(!n)tell(!afford(tools[tool][2])?'Insufficient supplies':'No suitable tiles here. '+tools[tool][1])}
-update();draw()};
+update();draw()}
 map.onpointercancel=()=>{drag=pan=null};
 map.onpointerleave=()=>{if(drag==null)hover=-1};
 map.onwheel=e=>{e.preventDefault();zoom(-Math.sign(e.deltaY))};
-window.onkeydown=e=>{if($('panel').open)return;let k=e.key.toLowerCase();if(k==' '){e.preventDefault();speed=speed?0:1}else if(k=='escape')select(0);else if(/^[0-9]$/.test(k))select((+k+9)%10);else if(k=='['||k==']')level(k=='['?-1:1);else if(k=='q')select(10);else if(k=='e')select(11);else if(k=='w')cy--;else if(k=='s')cy++;else if(k=='a')cx--;else if(k=='d')cx++;clamp();update();draw()};
+window.onkeydown=e=>{if($('panel').open)return;let k=e.key.toLowerCase();
+ if((e.ctrlKey||e.metaKey)&&k==='z'){e.preventDefault();commandHUD.undo();return}
+ if(e.ctrlKey||e.metaKey||e.altKey)return;
+ if(k==='m'){commandHUD.toggle();return}
+ if(['w','a','s','d','escape'].includes(k))commandHUD.detach();
+ if(k==' '){e.preventDefault();speed=speed?0:1}else if(k=='escape')select(0);else if(/^[0-9]$/.test(k))select((+k+9)%10);else if(k=='['||k==']')level(k=='['?-1:1);else if(k=='q')select(10);else if(k=='e')select(11);else if(k=='w')cy--;else if(k=='s')cy++;else if(k=='a')cx--;else if(k=='d')cx++;clamp();update();draw()};
 
 setInterval(()=>{if(s&&!$('expedition'))pumpVoices()},300);
 window.onresize=draw;window.onpagehide=()=>save();setInterval(()=>save(),15000);
 let clockCredit=0;
 setInterval(()=>{if($('panel').open||!speed||!s||!forts().some(f=>!f.over)){clockCredit=0;return}clockCredit+=speed;if(clockCredit>=5){clockCredit-=5;const fallen=s.over;tick();update();draw();if(s.over&&!fallen)modal(s.title+' has fallen','<p>The last citizen died on day '+day()+'. You recovered '+s.runes+' of 3 runes.</p><button onclick="livingPanel()">Living world · Reclaim</button> <button onclick="fortressPanel()">View fortresses</button> <button onclick="atlas()">World</button>')}},tickMillis/5);update();draw();bootLibrary();requestAnimationFrame(animateWorkers);
 
+
+</script><script>
+// Dwarf Dungeon 3.5 · session-only controls. No camera or undo state in world saves.
+window.commandHUD=(()=>{
+ const field=$('field'),small=matchMedia('(max-width:920px), (pointer:coarse) and (max-width:1180px)');
+ field.insertAdjacentHTML('beforeend',`
+ <div id="navigator">
+  <button id="miniToggle" aria-controls="miniBox" title="Toggle minimap (M)">◇ Map</button>
+  <button id="undoOrder" title="Cancel last pending orders (Ctrl or Command Z)" disabled>↶ Undo</button>
+  <button id="tracking" hidden title="Stop following"></button>
+ </div>
+ <section id="miniBox" hidden>
+  <div><b id="miniTitle"></b><button id="miniClose" aria-label="Close minimap">×</button></div>
+  <canvas id="miniMap" width="240" height="160" aria-label="Navigate this level" tabindex="0"></canvas>
+  <small><span>● People</span> <span>● Foes</span> <span>◆ Stairs</span></small>
+ </section>
+ <section id="tileCard" hidden aria-label="Tile actions">
+  <div><b id="tileTitle"></b><button id="tileClose" aria-label="Dismiss actions">×</button></div>
+  <p id="tileDetail" aria-live="polite"></p><div id="tileActions"></div>
+ </section>`);
+ const mini=$('miniMap'),box=$('miniBox'),card=$('tileCard'),pen=mini.getContext('2d');
+ const histories=new WeakMap();
+ let current,following,plan,anchor=-1;
+ function dismiss(){
+  plan=null;anchor=-1;card.hidden=true;
+  if(small.matches)toggle(false)
+ }
+ function detach(){dismiss();following=null;$('tracking').hidden=true}
+ function follow(id){
+  const d=s.folk.find(d=>d.id===id);if(!d)return;
+  if($('panel').open)$('panel').close();
+  select(0);document.querySelector('aside').classList.remove('revealed');
+  $('sideToggle').setAttribute('aria-expanded','false');
+  following=d;hover=-1;draw()
+ }
+ function track(){
+  if(current!==s){detach();current=s}
+  if(!following)return;
+  if(!s.folk.includes(following)||following.hp<=0){detach();tell('Resident left this fortress');return}
+  cx=X(following.i)+.5;cy=Y(following.i)+.5;z=Z(following.i);
+  $('tracking').hidden=false;$('tracking').textContent='◎ '+following.name+' ×'
+ }
+ function toggle(open=box.hidden){
+  box.hidden=!open;$('miniToggle').setAttribute('aria-expanded',String(open));
+  if(open&&s)renderMini()
+ }
+ const tint={'.':'#736f49',',':'#66616a','~':'#3583a6','=':'#cd9864','#':'#41424a',' ':'#13202b',T:'#315b42',o:'#a77052',g:'#d29d45',r:'#ba88cd',W:'#b6b2a5',F:'#9eae50','^':'#bcc3c3'};
+ function renderMini(){
+  $('miniTitle').textContent=floorTitles[z]+' · '+clockText();
+  for(let n=0;n<N;n++){
+   const i=z*N+n,v=s.map[i];
+   pen.fillStyle=concealed(i)?'#20232c':'SUR'.includes(v)?'#ffcf65':s.orders[i]?'#8e91e4':roadAt(i)?'#b69970':tint[v]||'#ddaf78';
+   pen.fillRect(X(i)*4,Y(i)*4,4,4)
+  }
+  for(const d of [...s.folk,...childrenOf(),...s.enemies])if(Z(d.i)===z){
+   const x=X(d.i)*4,y=Y(d.i)*4;
+   pen.fillStyle='#10181b';pen.fillRect(x-1,y-1,6,6);
+   pen.fillStyle=d.enemy?'#ff6559':d===following?'white':'#63f7dc';pen.fillRect(x,y,4,4)
+  }
+  const w=map.width/size*4,h=map.height/size*4;
+  pen.strokeStyle='#fff5d0';pen.lineWidth=2;
+  pen.strokeRect(cx*4-w/2,cy*4-h/2,w,h)
+ }
+ let moving=null;
+ function navigate(e){
+  const r=mini.getBoundingClientRect();
+  following=null;$('tracking').hidden=true;plan=null;card.hidden=true;anchor=hover=-1;drag=null;
+  cx=W*(e.clientX-r.left)/r.width;cy=H*(e.clientY-r.top)/r.height;clamp();draw()
+ }
+ mini.onpointerdown=e=>{if(moving!=null)return;moving=e.pointerId;mini.setPointerCapture(moving);navigate(e)};
+ mini.onpointermove=e=>{if(moving===e.pointerId)navigate(e)};
+ mini.onlostpointercapture=()=>moving=null;
+ mini.onkeydown=e=>{
+  const step={ArrowLeft:[-3,0],ArrowRight:[3,0],ArrowUp:[0,-3],ArrowDown:[0,3]}[e.key];
+  if(!step)return;e.preventDefault();following=null;$('tracking').hidden=true;
+  cx+=step[0];cy+=step[1];clamp();draw()
+ };
+ $('miniToggle').onclick=()=>{if(box.hidden&&small.matches)dismiss();toggle()};
+ $('miniClose').onclick=()=>toggle(false);
+ $('tracking').onclick=()=>{detach();draw()};
+ $('tileClose').onclick=()=>{dismiss();hover=-1;draw()};
+ function show(i,title,text){
+  anchor=i;card.hidden=false;card.classList.remove('invalid');
+  card.classList.toggle('high',oy+(Y(i)+.5)*size>map.height*.59);$('tileTitle').textContent=title;
+  $('tileDetail').textContent=text;$('tileActions').replaceChildren();card.scrollTop=0;
+  if(small.matches)toggle(false)
+ }
+ function button(label,fn){
+  const b=document.createElement('button');b.textContent=label;
+  b.onclick=()=>{if(current===s&&Z(anchor)===z)fn()};$('tileActions').append(b);return b
+ }
+ // Keep exact job references so a new order at the same cell can never be refunded by an old undo.
+ function latest(){
+  const stack=histories.get(s);
+  while(stack?.length){
+   const batch=stack.at(-1);
+   if(batch.some(([i,o])=>s.orders[i]===o))return batch;
+   stack.pop()
+  }
+ }
+ function submit(a,i){
+  const prior=new Set(Object.values(s.orders));
+  dismiss();commitMap(a,i);
+  const added=Object.entries(s.orders).filter(([,o])=>!prior.has(o)).map(([j,o])=>[+j,o]);
+  if(added.length){
+   const stack=histories.get(s)||[];stack.push(added);if(stack.length>40)stack.shift();
+   histories.set(s,stack);$('undoOrder').disabled=false;
+   tell(added.length+' order'+(added.length===1?'':'s')+' placed · Undo while pending')
+  }
+ }
+ function undo(){
+  if(!s||$('panel').open)return;
+  const batch=latest();if(!batch){tell('No pending orders to undo');return}
+  let n=0;
+  for(const [i,o] of batch)if(s.orders[i]===o&&order(i,9))n++;
+  dismiss();update();draw();tell(batch.length===1?(n?'Order canceled':'Cannot cancel this order'):n+' of '+batch.length+' orders canceled · Finished work stays')
+ }
+ $('undoOrder').onclick=undo;
+ function inspect(i){
+  detach();const tile=s.map[i],r=roomAt(i),o=s.orders[i];
+  const name=concealed(i)?'Unexplored rock':roomLabel(i)||streetLabel(i)||labels[tile]||'Terrain';
+  show(i,name+' · '+X(i)+', '+Y(i),floorTitles[z]+(o?' · Pending '+(tools[o.k]?.[0]||'work'):'')+
+   (s.piles[i]?' · '+s.piles[i]+' stockpile':'')+fieldLabel(i)+waterLabel(i)+driveLabel(i)+finishLabel(i));
+  function go(label,fn){button(label,()=>{dismiss();fn();draw()})}
+  for(const d of s.folk.filter(d=>d.i===i)){
+   go(d.name,()=>citizen(d));go('Follow '+d.name,()=>follow(d.id))
+  }
+  for(const d of childrenOf().filter(d=>d.i===i))go(d.name,()=>childPanel(d.id));
+  if(s.enemies.some(d=>d.i===i))go('Battle report',forces);
+  if(o)go('Cancel order',()=>{tell(s.orders[i]===o&&order(i,9)?'Order canceled':'Order no longer available');update()});
+  else if(r)go('Rooms',()=>communityPanel('Rooms'));
+  else if(venueAt(i))go('Venues',()=>communityPanel('Venues'));
+  else if(prisonAt(i))go('Prison',()=>economicPanel('Prison'));
+  else if(parcelAt(i))go('Land',()=>economicPanel('Land'));
+  else if('HJ'.includes(tile))go(tile==='H'?'Open to all':'Citizens only',()=>{if(s.map[i]===tile)s.map[i]=tile==='H'?'J':'H'});
+  else if('SUR'.includes(tile))go('Use stairs',()=>{z=z===0?(tile==='S'?1:2):0;cx=X(i)+.5;cy=Y(i)+.5;hover=-1});
+  else if(tile==='~')go('Fish',()=>{select(0);frontierCursor={fort:s,kind:'Fish'};submit(i,i);select(0)});
+  else{
+   const choose=(k,label)=>go(label,()=>{select(k);action(i,i);if(!plan)select(0)});
+   if('#ogr'.includes(tile))choose(1,'Mine');
+   if(tile==='T')choose(2,'Chop');
+   if('.,'.includes(tile)&&!s.piles[i]&&!fieldAt(i)){
+    choose(4,'Bed');choose(3,'Farm');choose(10,'Wall');choose(11,'Door')
+   }
+  }
+  go('Center',()=>{cx=X(i)+.5;cy=Y(i)+.5});draw()
+ }
+ function action(a,i){
+  if(!tool&&!frontierCursor&&!driveCursor&&!fieldCursor&&!waterCursor&&surveying!==s&&jailSite!==s)return inspect(i);
+  const finish=finishTypes[frontierCursor?.kind];
+  if(!finish&&(tool<3||tool===12||tool===decorTool))return submit(a,i);
+  following=null;$('tracking').hidden=true;
+  const cells=tool>=suiteTool?[i]:region(a,i);
+  plan={a,i,cells,k:tool,finish,cursor:frontierCursor,level:z};
+  if(tool===9)plan.targets=cells.map(j=>[s.map[j],s.orders[j],roomAt(j)?.built]);
+  const label=finish?.[0]||tools[tool][0];
+  show(i,label+' · '+(tool===designTool?blueprint.levels+(blueprint.levels===1?' level':' levels'):tool>=suiteTool?'5 × 5':cells.length+(cells.length===1?' tile':' tiles')),'');
+  plan.confirm=button(tool===9?'Remove':'Confirm',()=>{
+   if(!validPlan()){dismiss();return}
+   evaluate();
+   if(!plan.confirm.disabled)submit(a,i)
+  });
+  button('Cancel',()=>{dismiss();hover=-1;draw()});draw()
+ }
+ function validPlan(){return plan&&plan.level===z&&plan.k===tool&&plan.cursor===frontierCursor}
+ function evaluate(){
+  const {i,cells,finish,confirm}=plan;
+  const unit=finish?.[1]||(tool===designTool?draftCost(blueprint):tools[tool][2])||{};
+  const cost=Object.fromEntries(Object.entries(unit).map(([k,v])=>[k,v*cells.length]));
+  let reason='';
+  if(tool===designTool)reason=buildingSite(makeBuilding(i,blueprint));
+  else if(tool>=suiteTool&&(!clearRoom(i)||!route(hub,i)||!enclosureSafe(i)))reason='Needs clear, reachable ground';
+  else if(tool===9&&cells.some((j,n)=>{const [tile,job,built]=plan.targets[n];return s.map[j]!==tile||s.orders[j]!==job||roomAt(j)?.built!==built}))reason='Selection changed. Select again.';
+  else if(tool!==9&&tool<suiteTool&&afford(cost)){
+   const blocked=cells.filter(j=>finish?!designate(j,frontierCursor.kind,true):!order(j,tool,true));
+   if(blocked.length)reason=blocked.length+' blocked · Choose another site'
+  }
+  const summary=Object.entries(cost).map(([k,n])=>n+' '+k+' ('+s.stock[k]+' held)').join(' · ');
+  confirm.disabled=!!reason||!afford(cost);
+  const text=tool===9?(reason||'Finished structures cannot be restored.'):[summary,reason||(!afford(cost)?'Insufficient supplies':'Ready to build')].filter(Boolean).join(' · ');
+  if($('tileDetail').textContent!==text)$('tileDetail').textContent=text;
+  card.classList.toggle('invalid',confirm.disabled)
+ }
+ function mark(i,color){
+  const x=ox+X(i)*size,y=oy+Y(i)*size;
+  ctx.fillStyle=color+'42';ctx.fillRect(x,y,size,size);ctx.strokeStyle=color;ctx.strokeRect(x+.5,y+.5,size-1,size-1)
+ }
+ function paint(){
+  if(!box.hidden)renderMini();
+  $('undoOrder').disabled=!latest();
+  if(plan&&!validPlan()||anchor>=0&&Z(anchor)!==z)dismiss();
+  if(plan){
+   evaluate();
+   if(tool===designTool)previewBuilding(plan.i);
+   else if(tool>=suiteTool)previewRoom(plan.i,tool-suiteTool);
+   else for(const i of plan.cells){
+    const x=ox+X(i)*size,y=oy+Y(i)*size;
+    if(x<-size||x>map.width||y<-size||y>map.height)continue;
+    if(tool!==9){
+     const tile=plan.finish?tools[plan.finish[2]]?.[3]:tools[tool][3];
+     ctx.save();ctx.globalAlpha=.7;
+     if(tile)ctx.drawImage(sprite(tile),x,y,size,size);
+     if(plan.finish||tile==='B'||tile==='F')paintFinishes(i,x,y,plan.cursor?.kind,tile,tool===4&&s.finishChoice>=0?s.finishChoice:undefined);
+     ctx.restore()
+    }
+    mark(i,plan.confirm.disabled||tool===9?'#ff796d':'#80efb4')
+   }
+  }else if(anchor>=0)mark(anchor,'#ffd780')
+ }
+ small.addEventListener('change',()=>toggle(!small.matches));
+ window.addEventListener('keydown',e=>{if(e.key==='Escape')dismiss()});
+ toggle(!small.matches);
+ return {action,inspect,undo,follow,track,paint,detach,dismiss,toggle,planning:()=>!!plan}
+})();
 
 </script><script>
 // Touch gestures share the same order and inspection logic as mouse releases.
@@ -14076,6 +14363,7 @@ setInterval(()=>{if($('panel').open||!speed||!s||!forts().some(f=>!f.over)){cloc
   button.before(marker);return {button,marker}
  });
  function drawers(which){
+  if(which)commandHUD.dismiss();
   aside.classList.toggle('revealed',which===fort);
   extras.classList.toggle('revealed',which===more);
   for(const b of [more,fort])b.setAttribute('aria-expanded',String(b===which))
@@ -14117,6 +14405,7 @@ setInterval(()=>{if($('panel').open||!speed||!s||!forts().some(f=>!f.over)){cloc
   return {x:(a.clientX+b.clientX)/2,y:(a.clientY+b.clientY)/2,length:Math.max(1,Math.hypot(a.clientX-b.clientX,a.clientY-b.clientY))}
  }
  function pinch(){
+  commandHUD.detach();
   clearTimeout(holdTimer);drag=null;hover=-1;
   const p=span(),r=map.getBoundingClientRect();
   gesture={mode:'pinch',scale:size/p.length,x:(p.x-r.left-ox)/size,y:(p.y-r.top-oy)/size};redraw()
@@ -14141,7 +14430,7 @@ setInterval(()=>{if($('panel').open||!speed||!s||!forts().some(f=>!f.over)){cloc
   if(g.mode==='area'){hover=point(e);redraw();return}
   const dx=e.clientX-g.x,dy=e.clientY-g.y;
   if(g.mode==='tap'&&Math.hypot(dx,dy)<9)return;
-  clearTimeout(holdTimer);g.mode='pan';hover=-1;
+  clearTimeout(holdTimer);if(g.mode!=='pan')commandHUD.detach();g.mode='pan';hover=-1;
   cx=g.cx-dx/size;cy=g.cy-dy/size;clamp();redraw()
  }
  const mouseDown=map.onpointerdown,mouseMove=map.onpointermove,releaseMap=map.onpointerup;
