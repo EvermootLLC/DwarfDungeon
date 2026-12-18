@@ -313,7 +313,7 @@ aside .person{padding:5px}
 <section><h3>Fortress journal</h3><div id="history"></div></section></aside></main>
 <footer><div id="commands" hidden></div><div id="bar"></div><strong id="commandName"></strong><div id="tip"></div></footer>
 <dialog id="panel"></dialog>
-<script src="./browser-llm.js"></script><script>
+<script>
 "use strict";
 const occasions={
  Anniversary:['Anniversary','Celebrate another year together.'],
@@ -4392,7 +4392,7 @@ function routinesView(){
  function row(p){
   return '<article class="lifeCard"><strong>'+p.names+' · '+(p.activity||'Invitation')+'</strong><p>Day '+(p.day||day())+' · '+(p.result||p.bond)+(p.type!=null?' · '+suites[p.type].name:'')+'</p>'+
    (p.lines||[]).map(l=>'<p>'+l.name+' — '+l.statement.replaceAll('<','&lt;')+'</p>').join('')+
-   (p.center!=null?'<button onclick="locate('+p.center+')">Locate</button> ':'')+(p.lines?.length?'Qwen + AMP':'AMP')+'</article>'
+   (p.center!=null?'<button onclick="locate('+p.center+')">Locate</button> ':'')+'</article>'
  }
  return '<h3>Daily visits</h3><p>Households can eat breakfast at home and return there at dusk. Neighbors meet in furnished rooms after morning duties. Urgent work, lessons and gatherings take priority. Repeated meetings build friendships.</p><button id="pauseVisits">'+(c.pauseVisits?'Resume visits':'Pause visits')+'</button>'+
  ((c.routines||[]).filter(p=>!p.done).map(row).join('')||'<p>No pending invitations.</p>')+
@@ -4780,9 +4780,9 @@ function conversationTick(){
 function conversationsView(){
  const c=community(),queue=(s.forum?.queue||[]).filter(j=>j.kind==='Conversation');
  const line=l=>'<p>'+l.name+' — '+l.statement.replaceAll('<','&lt;')+'</p>';
- return socialDirectory()+'<h3>Nearby conversations</h3><p>Neighbors stop to talk or chat while walking in the same direction or working side by side. Children join in, too. Urgent needs, sleep and danger interrupt exchanges.</p><button id="pauseChats">'+(c.pauseChats?'Resume conversations':'Pause conversations')+'</button> '+(voicesOn()?'Local Qwen connected':'AMP active · local voice offline')+
+ return socialDirectory()+'<h3>Nearby conversations</h3><p>Neighbors stop to talk or chat while walking in the same direction or working side by side. Children join in, too. Urgent needs, sleep and danger interrupt exchanges.</p><button id="pauseChats">'+(c.pauseChats?'Resume conversations':'Pause conversations')+'</button> '+
  queue.map(j=>'<p>'+j.subject+' · speaking at '+j.facts.place+'</p>').join('')+
- ((c.chats||[]).map(e=>'<article class="lifeCard"><strong>'+e.result+'</strong><p>Day '+e.day+' · '+e.place+' · '+(e.lines.some(l=>l.source!=='AMP')?'Qwen + AMP':'AMP')+' · '+e.before+(e.after!==e.before?' → '+e.after:'')+'</p>'+e.lines.map(line).join('')+'</article>').join('')||'<p>Start the clock to hear nearby residents.</p>')
+ ((c.chats||[]).map(e=>'<article class="lifeCard"><strong>'+e.result+'</strong><p>Day '+e.day+' · '+e.place+' · '+e.before+(e.after!==e.before?' → '+e.after:'')+'</p>'+e.lines.map(line).join('')+'</article>').join('')||'<p>Start the clock to hear nearby residents.</p>')
 }
 
 </script><script>
@@ -7283,52 +7283,6 @@ function borderTurn(){
  if(enemy.pact!=='War')treaty(enemy,'War',3);
  enemy.grain=Math.max(0,enemy.grain-5);enemy.fatigue++;enemy.relation=bound(enemy.relation-5,-100,100);
  raid(enemy)
-}
-
-</script><script>
-"use strict";
-// Local model produces a candidate program, never executable JavaScript.
-function localLawKey(){
- if(typeof webQwen!=='undefined')return webQwen.active?'browser':null;
- const key=location.hash.match(/^#law=([a-f0-9]{32})$/)?.[1];
- if(key){sessionStorage.setItem('dd.law',key);history.replaceState(null,'',location.href.split('#')[0])}
- return key||sessionStorage.getItem('dd.law')
-}
-async function translateLocal(text,key,signal){
- if(!key&&typeof webQwen!=='undefined')throw Error('Enable Qwen in Local AI first.');
- if(!key)throw Error('Open Dwarf Dungeon 3.4.cmd to start the local law engine.');
- if(!text.trim())throw Error('Write a proposal first.');
- const fields=Object.keys(lawFields),goods=Object.keys(basePrice);
- const alt=arr=>arr.map(k=>JSON.stringify(k)).join(' | ');
- const grammar=[
- 'root ::= ("UNSUPPORTED" | clause ("\\n" clause)*) "\\nEND"',
- 'clause ::= ("when " fact " " op " " amount " then ")? action | "repeal " amount',
- 'action ::= "set " field " " amount | "cap " good " " amount | ("ban " | "allow ") good | "grant " ("poor" | "all" | "owners" | "workers") " " amount',
- 'op ::= "<" | ">" | "=" | "<=" | ">="',
- 'fact ::= good | "day" | "treasury" | "population" | "shortages"',
- 'amount ::= [0-9]{1,6}',
- 'field ::= '+alt(fields),'good ::= '+alt(goods)
- ].join('\n');
- const instructions='Translate a proposed game law into exact rules. No commentary. Do not invent consequences. If any part cannot be represented, output UNSUPPORTED. End with a newline and END.\\n'+
- 'set FIELD NUMBER sets an absolute value. Fields: '+fields.join(', ')+'. tax, interest, savings and reserveRatio are percentages. jailDays and probation are days. open is 1 for open and 0 for closed.\\n'+
- 'Goods: '+goods.join(', ')+'. Use ban GOOD, allow GOOD, cap GOOD PRICE, grant poor|all|owners|workers MARKS, or repeal BILLNUMBER. Optional prefix when GOOD|day|population|treasury|shortages <|>|=|<=|>= NUMBER then. One rule per line.\\n'+
- 'Example: Take six marks out of every hundred in taxes. => set tax 6\\nIf fewer than 12 food remain, pay each poor citizen three marks. => when Food < 12 then grant poor 3\\nSelling ale is forbidden. => ban Ale\\nImprison offenders for two days. => set jailDays 2\\nBuild a spaceship. => UNSUPPORTED';
- const clean=text.replaceAll('<|','< |');
- const prompt='<|im_start|>system\n'+instructions.replaceAll('\\n','\n')+'<|im_end|>\n<|im_start|>user\n'+clean+'<|im_end|>\n<|im_start|>assistant\n';
- let response;
- if(typeof webQwen!=='undefined')response={ok:true,json:()=>webQwen.complete({prompt,grammar:grammar.replace('clause)*','clause){0,5}'),temperature:0,n_predict:136,stop:['\nEND']},signal)};
- else
- try{
-  response=await fetch('http://127.0.0.1:17964/completion',{method:'POST',signal,redirect:'error',credentials:'omit',
-   headers:{'Content-Type':'application/json',Authorization:'Bearer '+key},
-   body:JSON.stringify({prompt,grammar,temperature:0,n_predict:512,stop:['\nEND'],cache_prompt:true})})
- }catch{throw Error('Local engine unavailable. Restart Dwarf Dungeon 3.4.cmd and retry.')}
- if(!response.ok)throw Error('Law engine returned '+response.status+'. Check the launcher and proposal length.');
- const result=await response.json(),source=result.content?.trim();
- if(!source||source==='UNSUPPORTED')throw Error('The model could not express this proposal. Revise it or file it as narrative only.');
- if(result.truncated||result.stopped_limit||result.stop_type==='limit')throw Error('The translation was cut short. Split this proposal into separate bills.');
- const rules=typeof webQwen==='undefined'?source:[...new Set(source.split('\n'))].join('\n');
- parseClauses(rules);return rules
 }
 
 </script><script>
@@ -10274,11 +10228,6 @@ function realmPanel(tab='Council'){
  if(tab==='Civilization')bindPolity();
  if(tab==='Forum'){
   $('forumRefresh').onclick=()=>realmPanel('Forum');
-  $('forumToggle').onclick=()=>{
-   const book=forum();book.enabled=!book.enabled;
-   if(!book.enabled)for(const job of book.queue)job.failed=true;
-   realmPanel('Forum')
-  }
  }
  for(const b of $('panel').querySelectorAll('[data-tab]'))b.onclick=()=>realmPanel(b.dataset.tab);
  for(const b of $('panel').querySelectorAll('[data-person]'))b.onclick=()=>citizen(resident(+b.dataset.person));
@@ -10475,8 +10424,7 @@ function civicPages(tab,e,person,table){
  if(tab==='Draft')return `<form id="billForm">
  <label>Bill title<input id="billTitle" required placeholder="Winter bread guarantee"></label>
  <label>Proposed law in English<textarea id="billBody" rows="3" placeholder="Set the theft fine to 5 marks. If food falls below 10, give 2 marks to the poor daily."></textarea></label>
- <label>Interpretation <select id="lawMode"><option value="english">English rules</option><option value="local">Local LLM · Qwen 2.5</option><option value="prose">Record as narrative only</option></select></label>
- <section id="localHelp" hidden><p>${typeof webQwen!=='undefined'?'Enable Local AI from the main menu. The model runs in this browser.':'Run Dwarf Dungeon 3.4.cmd to connect. Only your proposal goes to the model on this PC.'} Check each rule for missed or invented terms before submitting.</p><button id="translateLaw" type="button">Interpret with Qwen</button></section>
+ <label>Interpretation <select id="lawMode"><option value="english">English rules</option><option value="prose">Record as narrative only</option></select></label>
  <p>Try “Ban ale.” “Set loan interest to 8 percent.” “Limit campaign spending to 3 marks.” “Repeal bill 1.”</p>
  <div id="previewLaw" class="statute" role="status"></div>
  <label>Optional manual clauses · replace English translation<textarea id="clauses" rows="3" placeholder="cap Meal 5&#10;when Food &lt; 10 then grant poor 2"></textarea></label>
@@ -10487,54 +10435,31 @@ function civicPages(tab,e,person,table){
  '<p>Except for repeal, prefix any rule with when population >= 8 then. Compare treasury, population, shortages, day or stock using &lt; &lt;= = >= >.</p><p>Goods · '+Object.keys(basePrice).join(', ')+'</p></details></form>';
  return '<p>Steward, guild masters and faction leaders each cast one vote per person. A majority passes the bill. Later clauses override earlier settings.</p>'+
  e.parties.filter(p=>p.members.length).map(p=>'<section class="bluecard"><small>'+p.wins+' elections won · Led by '+person(p.leader)+'</small><h3 style="color:'+platforms[p.name].color+'">'+p.name+'</h3>'+platforms[p.name].goal+'<p>'+p.members.map(person).join(' · ')+'</p></section>').join('')+
- '<h3>Bill register</h3>'+(e.bills.slice().reverse().map(b=>'<details class="bluecard"><summary>#'+b.id+' · '+b.status+' · '+safe(b.title)+'</summary><p>Day '+b.day+' · '+b.faction+(b.language?' · '+b.language:'')+(b.sponsor==null?'':' · '+person(b.sponsor))+'</p><p style="white-space:pre-wrap">'+safe(b.body)+'</p><div class="statute">'+safe(b.source)+'</div><p>'+b.votes.map(v=>person(v.id)+' · '+v.action).join(' / ')+'</p></details>').join('')||'Use Draft to submit a petition.')
+ '<h3>Bill register</h3>'+(e.bills.slice().reverse().map(b=>'<details class="bluecard"><summary>#'+b.id+' · '+b.status+' · '+safe(b.title)+'</summary><p>Day '+b.day+' · '+b.faction+(b.language==='English'?' · English':'')+(b.sponsor==null?'':' · '+person(b.sponsor))+'</p><p style="white-space:pre-wrap">'+safe(b.body)+'</p><div class="statute">'+safe(b.source)+'</div><p>'+b.votes.map(v=>person(v.id)+' · '+v.action).join(' / ')+'</p></details>').join('')||'Use Draft to submit a petition.')
 }
 function bindCivicPages(tab){
  for(const el of $('panel').querySelectorAll('[data-plot]'))el.onclick=()=>locate(s.economy.parcels[+el.dataset.plot-1].tiles[0]);
  if(tab==='Land')$('survey').onclick=()=>{$('panel').close();select(0);surveying=s;tell('Choose the top left tile of a plot')};
  bindJustice(tab);
  if(tab!=='Draft')return;
- const key=localLawKey(),form=$('billForm'),mode=$('lawMode'),btn=$('translateLaw');
- let translation=null,controller=null;
- if(key)mode.value='local';
- $('localHelp').hidden=mode.value!=='local';
- btn.onclick=async()=>{
-  const input=$('billBody').value;
-  if($('clauses').value.trim()){$('billError').textContent='Clear manual clauses before using Qwen.';return}
-  controller?.abort();controller=new AbortController();
-  const call=controller;
-  btn.disabled=true;translation=null;$('billError').textContent='';$('previewLaw').textContent='Interpreting locally…';
-  const timer=setTimeout(()=>call.abort(),90000);
-  try{
-   const source=await translateLocal(input,key,call.signal);
-   if(!form.isConnected||controller!==call)return;
-   translation={input,source};preview()
-  }catch(err){
-   if(form.isConnected&&controller===call){$('billError').textContent=err.message;$('previewLaw').textContent=''}
-  }finally{clearTimeout(timer);if(controller===call)btn.disabled=false}
- };
  function preview(){
   $('previewLaw').textContent='';$('billError').textContent='';
   const manual=$('clauses').value.trim();
   const english=!manual&&$('lawMode').value==='english';
-  const local=!manual&&mode.value==='local';
-  if(local&&translation?.input!==$('billBody').value)throw Error('Interpret your latest wording with Qwen first.');
-  const source=local?translation.source:english?interpretLaw($('billBody').value):manual;
+  const source=english?interpretLaw($('billBody').value):manual;
   parseClauses(source);
-  $('previewLaw').textContent=source?((local?'Qwen proposal · verify every rule':english?'Interpreted rules':'Manual override')+'\n'+source):'Narrative only · no mechanical effect';
-  return {source,english,local}
+  $('previewLaw').textContent=source?((english?'Interpreted rules':'Manual override')+'\n'+source):'Narrative only · no mechanical effect';
+  return {source,english}
  }
  for(const key of ['clauses','lawMode','billBody'])$(key).oninput=()=>{
-  controller?.abort();controller=null;btn.disabled=false;translation=null;$('localHelp').hidden=mode.value!=='local';
-  if(mode.value==='local'&&!$('clauses').value.trim()){$('previewLaw').textContent='';$('billError').textContent='';return}
   try{preview()}catch(err){$('billError').textContent=err.message}
  };
  $('billForm').onsubmit=event=>{
   event.preventDefault();
   try{
-   const {source,english,local}=preview();
+   const {source,english}=preview();
    const bill=draftBill($('billTitle').value,$('billBody').value,source);
-   if(english)bill.language='English';if(local)bill.language='Qwen 2.5 · local'
+   if(english)bill.language='English'
   }
   catch(err){$('billError').textContent=err.message;return}
   save();economicPanel('Politics')
@@ -10605,12 +10530,11 @@ function peoplesPanel(){
 }
 function forumPanel(){
  const b=forum(),escape=v=>String(v).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;');
- const status=!councilAI.key?(typeof webQwen!=='undefined'?'Enable Qwen for local dialogue.':'Open Dwarf Dungeon 3.4.cmd for local dialogue.'):!b.enabled?'Autonomous dialogue paused here.':councilAI.error?'AMP fallback · '+escape(councilAI.error):'Qwen 2.5 · running locally';
  const render=j=>'<section class="bluecard"><small>Day '+j.day+' · '+j.kind+' · '+j.lines.length+'/'+j.cast.length+' turns</small><h3>'+escape(j.subject)+'</h3>'+
   j.lines.map((l,i)=>'<div class="speech"><small>'+escape(l.part)+' · '+escape(j.cast[i].people||'Council')+'</small><strong>'+escape(l.name)+'</strong> <em>· '+escape(l.action)+'</em><br>'+escape(l.statement)+'</div>').join('')+
-  '<p>'+escape(j.outcome||(waitingFor(j)?'Awaiting local response':'Awaiting simulation'))+'</p>'+
+  '<p>'+escape(j.outcome||(waitingFor(j)?'Awaiting response':'Awaiting simulation'))+'</p>'+
   (j.receipts?.length?'<small>AMP · '+j.receipts.map(escape).join(' · ')+'</small>':'')+'</section>';
- return (typeof webQwen!=='undefined'?webQwen.control():'')+'<p>'+status+'</p><button id="forumRefresh">Refresh</button> <button id="forumToggle">'+(b.enabled?'Pause dialogue':'Resume dialogue')+'</button>'+
+ return '<button id="forumRefresh">Refresh</button>'+
  '<p>Speakers advise AMP. Votes, evidence, available resources and consent determine outcomes. Includes private conspiracies. Close this panel to advance time.</p>'+
  (b.queue.concat(b.archive).map(render).join('')||'<p>No discussions yet. Keep the simulation running for council meetings, hearings and foreign offers.</p>')
 }
@@ -11765,7 +11689,6 @@ function mainMenu(page='home'){
  if(page==='home'){
   pane.hidden=!running;
   if(running)pane.innerHTML=`<div class="resumeArt">${bannerArt(s.banner||standard(s.slot))}<div><small>Current dungeon &nbsp; · &nbsp; Day ${day()}</small><h2>${escapeTitle(s.title)}</h2><div>${escapeTitle(s.world.name)} · ${forts().length} fortress${forts().length===1?'':'es'} · ${s.folk.length} adults here</div><p>Autosave &nbsp; ${escapeTitle(meta?.label||s.title)}</p></div></div>`;
-  if(typeof webQwen!=='undefined')(running?pane:$('courtNav')).insertAdjacentHTML('beforeend',webQwen.control());
   return
  }
  if(page==='crest')return renameFort();
@@ -12690,8 +12613,7 @@ function drawWords(g,anchors){
    g.beginPath();g.moveTo(tail-7,edge-dir);g.lineTo(point.x,edge+dir*10);g.lineTo(tail+7,edge-dir);g.fill();g.stroke()
   }
   g.textBaseline='top';g.textAlign='left';g.font='bold 11px "Segoe UI",sans-serif';
-  g.fillStyle=thought?'#a5e4dd':'#8d492c';g.fillText(d.name+(thought?'  ·  thought':''),x+11,y+7,width-69);
-  g.textAlign='right';g.fillText(source||'Qwen',x+width-12,y+7);
+  g.fillStyle=thought?'#a5e4dd':'#8d492c';g.fillText(d.name+(thought?'  ·  thought':''),x+11,y+7,width-22);
   g.textAlign='left';g.font='600 13px "Segoe UI",sans-serif';g.fillStyle=thought?'#f1f8ff':'#2b2526';
   lines.forEach((l,i)=>g.fillText(l,x+11,y+23+i*17));
   g.restore()
@@ -13738,7 +13660,7 @@ map.onpointercancel=()=>{drag=pan=null};
 map.onpointerleave=()=>{if(drag==null)hover=-1};
 map.onwheel=e=>{e.preventDefault();zoom(-Math.sign(e.deltaY))};
 window.onkeydown=e=>{if($('panel').open)return;let k=e.key.toLowerCase();if(k==' '){e.preventDefault();speed=speed?0:1}else if(k=='escape')select(0);else if(/^[0-9]$/.test(k))select((+k+9)%10);else if(k=='['||k==']')level(k=='['?-1:1);else if(k=='q')select(10);else if(k=='e')select(11);else if(k=='w')cy--;else if(k=='s')cy++;else if(k=='a')cx--;else if(k=='d')cx++;clamp();update();draw()};
-try{councilAI.key=localLawKey()}catch{}
+
 setInterval(()=>{if(s&&!$('expedition'))pumpVoices()},300);
 window.onresize=draw;window.onpagehide=()=>save();setInterval(()=>save(),15000);
 let clockCredit=0;
