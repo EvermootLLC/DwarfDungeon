@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Dwarf Dungeon 3.4</title>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Dwarf Dungeon 3.4</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#101519;color:#eee2c4;font:14px "Segoe UI",sans-serif;overflow:hidden;--gold:#f5bf65;--line:#384044;--dark:#141b1f}button,select{font:inherit;color:inherit;background:#222b30;border:1px solid #424b4c;border-radius:5px;padding:7px 11px;cursor:pointer}button:hover,button.active{background:#443827;border-color:#db9d4c;color:#ffcf78}button:disabled{opacity:.45;cursor:default}header,footer,.row,#stocks,.group{display:flex;align-items:center;gap:8px}header,footer{height:72px;padding:0 20px;background:#151b1e;border-bottom:1px solid #554630;justify-content:space-between}h1,h2,h3,p{margin:0}h1,h2{font: bold 24px Georgia;color:#ffcf7c}h1{font-size:21px;letter-spacing:1px}small,h3{display:block;font:bold 10px "Segoe UI";letter-spacing:1.5px;text-transform:uppercase;color:#a9ada6}h3{color:#d8b477;font-size:11px;margin-bottom:12px}#stocks{gap:clamp(8px,2vw,38px)}#stocks b{font: bold 17px Georgia}canvas{image-rendering:pixelated}main{display:grid;grid-template-columns:1fr 302px;height:calc(100vh - 158px)}#field{position:relative;overflow:hidden}#map{display:block;width:100%;height:100%;cursor:crosshair;touch-action:none}aside{background:#161d21;overflow:auto;border-left:1px solid #554630;scrollbar-width:thin;scrollbar-color:#504a3f transparent}section{padding:17px 18px;border-bottom:1px solid var(--line)}p{line-height:1.5;color:#c1c7c3;margin-top:6px}.split{justify-content:space-between}.person{display:flex;width:100%;align-items:center;text-align:left;padding:4px;background:none;border:1px solid transparent;gap:9px}.person span{flex:1}.person em{font:12px "Segoe UI";color:#acbdbd}.meter{height:5px;background:#343c40;margin:10px 0 0}.meter div{background:#88b586;height:100%}.person i{width:7px;height:7px;background:#9ac581;border-radius:50%}#history p{font-size:13px}#history b{color:#cea66c;margin-right:7px}.float{position:absolute;background:#10171bee;padding:8px;box-shadow:0 4px 14px #0006;border:1px solid #635439;border-radius:6px}#depth{top:16px;left:16px}#where{bottom:12px;left:16px;color:#e2d7ba;pointer-events:none}#zoom{right:16px;top:16px}footer{height:86px;border-top:1px solid #554630;padding:0 16px}#bar{display:flex;gap:6px;flex:1}#bar button{position:relative;width:90px;padding:4px;font-size:12px}#bar canvas{display:block;margin:auto}kbd{position:absolute;top:4px;left:6px;color:#aaa;font-size:10px}#tip{width:24%;font-size:13px;color:#bfcbc7}dialog{color:inherit;background:#182025;border:1px solid #ba9054;border-radius:8px;width:min(500px,95vw);padding:24px}dialog::backdrop{background:#060a10aa}dialog button{margin-top:12px}dialog h3{margin-top:20px}#notice{position:absolute;bottom:52px;left:50%;transform:translateX(-50%);background:#101519ee;color:#ffd593;padding:9px;pointer-events:none}#notice:empty{display:none}strong{color:var(--gold)}@media(max-width:1150px){#tip,#brand small,#stocks small{display:none}main{grid-template-columns:1fr 250px}#bar button{flex:1}header{padding:0 8px}#stocks{gap:7px}h1{font-size:16px}}@media(max-width:800px){aside,#brand,#stocks canvas{display:none}main{grid-template-columns:1fr}button{padding:5px}footer{overflow:auto}#bar button{min-width:60px}#stocks small{display:block;font-size:8px}}
 dialog:has(#atlas){width:min(700px,96vw)}#atlas{display:block;width:100%;margin-top:14px;background:#102331}input{background:#0d151a;color:#ffcf7c;padding:9px;width:130px;border:1px solid #635439}.scroll{max-height:220px;overflow:auto}.warn{color:#ff9579}#raid{top:70px;left:16px;color:#ffba92}#raid[hidden]{display:none}@media(max-width:800px){aside{display:block;position:absolute;right:0;top:128px;max-height:42vh;width:210px}}#bar{min-width:0}#bar button{flex:1;max-width:90px}#bar{overflow-x:auto}#bar button{min-width:60px}#tip{padding-left:8px}@media(max-width:1080px){aside section button{padding:6px}} dialog:has(#blueprints){width:min(670px,96vw)}.bluecard{border-top:1px solid var(--line);margin:14px 0;padding:0 0 10px}.blueprint{display:grid;gap:2px;line-height:21px;font-family:monospace;text-align:center}.planbody{display:flex;gap:20px;flex-wrap:wrap;align-items:center;margin:15px 0}
@@ -302,13 +302,105 @@ aside .person{padding:5px}
 }
 #commands select{min-width:0;width:100%;font-size:12px;border-color:#84724e}
 #commands [data-kind]{white-space:normal}
+</style><style>#more{display:none}
+#extras{display:contents}
+button,summary,select{touch-action:manipulation}
+#map{-webkit-touch-callout:none;user-select:none;-webkit-user-select:none}
+@media(max-width:920px),(pointer:coarse) and (max-width:1180px){
+ body{--edge: max(5px,env(safe-area-inset-left),env(safe-area-inset-right));padding:env(safe-area-inset-top) var(--edge) env(safe-area-inset-bottom);background:#141d21}
+ body>header{display:grid;grid-template-columns:minmax(0,1fr) auto auto;min-height:0;height:auto;gap:5px;padding:4px 0;position:relative;z-index:12}
+ #brand,#tip,#where{display:none}
+ body>main{position:relative;grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr)}
+ #speed,#hudActions{gap:3px;flex-wrap:nowrap}
+ #hudActions button,#speed button,#depth button,#zoom button{font:600 13px system-ui;min-width:42px;min-height:42px;padding:4px 7px}
+ #sideToggle,#more{display:block}
+ #hudActions [aria-expanded=true]{background:#483822;border-color:#f5bf65;color:#ffdc91}
+ #stocks{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:1px;width:100%}
+ #stocks .row{justify-content:center;text-align:center}
+ #stocks canvas{display:none}
+ #stocks small{display:block;font:600 10px system-ui;letter-spacing:.4px}
+ #stocks b{font:600 14px system-ui;font-variant-numeric:tabular-nums;color:#ffda96}
+ #extras,body aside{display:none}
+ #extras.revealed,body aside.revealed,#commands{overflow:auto;overscroll-behavior:contain;border:1px solid #806442;border-top:2px solid #e2b26d;border-radius:9px;background:#142128;box-shadow:0 8px 28px #000b}
+ #extras.revealed{display:grid;grid-template-columns:1fr 1fr;gap:6px;position:absolute;right:0;top:100%;width:min(322px,100%);padding:9px;max-height:calc(100dvh - 120px - env(safe-area-inset-bottom))}
+ body aside.revealed{display:block;position:absolute;top:0;bottom:0;right:0;max-height:none;width:min(348px,100%);z-index:7}
+ aside .row{flex-wrap:wrap}
+ aside section button,aside .person,aside summary{min-height:44px;font:500 14px system-ui}
+ aside summary{padding-top:12px}
+ aside section .row button{flex:1}
+ aside #name{flex-basis:100%}
+ #depth,#zoom{top:5px;gap:2px;padding:2px;box-shadow:0 2px 8px #0006}
+ #depth{left:0}#zoom{right:0}
+ #floor{font-size:12px;text-align:center;min-width:41px;padding:0 2px}
+ #raid{left:0;top:58px;min-height:42px}
+ #notice{bottom:40px;width:max-content;max-width:95%;text-align:center;border-radius:6px}
+ body>footer{height:58px;padding:3px 0}
+ #bar{display:grid;width:100%;grid-template-columns:repeat(5,minmax(0,1fr));gap:3px}
+ #bar button{flex-direction:column;min-height:50px;gap:2px;font:600 12px system-ui;padding:2px}
+ #bar button.active{background:#533e23;border-color:#f2c473;color:#ffe0a3}
+ #commandName{position:absolute;bottom:calc(100% + 6px);right:0;pointer-events:none;background:#10191fef;border-radius:4px;border:1px solid #826945;padding:5px 9px;max-width:96%;white-space:normal}
+ footer:has([data-menu=Inspect].active) #commandName{display:none}
+ #commands{bottom:100%;left:0;width:min(510px,100%);max-height:calc(100dvh - 154px - env(safe-area-inset-top) - env(safe-area-inset-bottom));padding:8px;z-index:2}
+ #commands button{min-height:46px;font-size:14px}
+ #commands .dockClose{min-width:42px;min-height:40px;justify-content:center}
+ #commands h3:first-of-type{padding-right:42px;min-height:26px}
+ #commands select,dialog input,dialog select,dialog textarea,#expedition select,#expedition input{font-size:16px!important;max-width:100%}
+ dialog{padding:12px;max-height:calc(100dvh - 20px - env(safe-area-inset-top) - env(safe-area-inset-bottom));overflow:auto;overscroll-behavior:contain;overflow-wrap:anywhere}
+ #panel:not(:has(#expedition,#court))>.row:first-child{position:sticky;top:-12px;z-index:4;background:#182025;padding:8px 0;flex-wrap:nowrap;border-bottom:1px solid #615136}
+ dialog .row{flex-wrap:wrap}
+ dialog h2{font-size:20px}
+ dialog button,dialog select,dialog summary,#expedition button{min-height:44px}
+ dialog canvas:not(#dusk){max-width:100%}
+ #expedition,#courtLayout{padding-left:env(safe-area-inset-left);padding-right:env(safe-area-inset-right);padding-top:env(safe-area-inset-top);padding-bottom:env(safe-area-inset-bottom)}
+ #expedition .voyageGrid{grid-template-columns:minmax(0,1fr)}
+ #expedition .voyageGrid>*,#outfit .partyGrid>*{min-width:0}
+ #expedition .swatches button,.swatches button{min-width:36px;min-height:36px}
+ #heroPad{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;margin-top:8px}
+ #heroPad button{margin:0;min-height:46px;color:#ffdc99}
+ #heroPad button:nth-child(1){grid-area:2/1}
+ #heroPad button:nth-child(2){grid-area:1/2}
+ #heroPad button:nth-child(3){grid-area:2/2}
+ #heroPad button:nth-child(4){grid-area:2/3}
+ #heroPad+br{display:none}
+ #commands button canvas{flex:none}
+ #commands button{overflow-wrap:anywhere}
+ #commands select{height:46px}
+ #field #areaCount{position:absolute;top:62px;left:50%;transform:translateX(-50%);border-radius:6px;background:#182026f5;border:1px solid #c59953;color:#ffda96;pointer-events:none;padding:7px 12px;white-space:nowrap}
+ #field #areaCount:empty{display:none}
+}
+@media(max-width:640px){
+ body>header{grid-template-columns:1fr auto;row-gap:3px}
+ #stocks{grid-column:1/-1;grid-row:1}
+ #speed{justify-content:space-between}
+ #stocks small{font-size:9px}
+ #expedition .voyageHead{position:static}
+ #outfit .cargoGrid{grid-template-columns:repeat(2,minmax(0,1fr))}
+ #expedition .voyageBrand{display:none}
+ #expedition .voyageHeading{align-items:stretch}
+ #seedBox{display:grid;grid-template-columns:1fr 1fr;width:100%}
+ #seedBox label{grid-column:1/-1}
+ #expedition .sitePanel{padding:10px}
+ #courtNav h1{font-size:clamp(38px,12vw,54px)}
+}
+@media(max-width:370px){
+ #speed button,#hudActions button,#depth button,#zoom button{min-width:38px;padding:4px;font-size:12px}
+ #bar button{font-size:11px}
+ #floor{max-width:64px;font-size:10px}
+}
+@media(max-height:500px) and (max-width:920px){
+ body>footer{height:50px}
+ #bar button{flex-direction:row;min-height:44px;gap:4px}
+ #commands{max-height:calc(100dvh - 108px - env(safe-area-inset-bottom) - env(safe-area-inset-top))}
+ #panel:has(#trail) #trail{width:48%!important;float:left;margin-right:10px}
+ #heroPad{grid-template-columns:repeat(3,minmax(0,1fr))}
+}
 </style></head><body>
-<header><div class="row" id="brand"><span id="logo"></span><div><h1>DWARF DUNGEON</h1><small>Fortress chronicles</small></div></div><div id="stocks"></div><div class="group" id="speed"></div><div id="hudActions"><button id="sideToggle" onclick="document.querySelector('aside').classList.toggle('revealed')">Fortress</button><button id="mainMenu" onclick="visitMenu()">Menu</button> <button id="newDungeon" onclick="save();worldOpening()">New Dungeon</button> <button onclick="save(true)">Save</button> <button onclick="guide()">Guide</button></div></header>
+<header><div class="row" id="brand"><span id="logo"></span><div><h1>DWARF DUNGEON</h1><small>Fortress chronicles</small></div></div><div id="stocks"></div><div class="group" id="speed"></div><div id="hudActions"><button id="sideToggle" aria-controls="fortPanel">Fortress</button><button id="more" aria-controls="extras">More</button><div id="extras"><button id="mainMenu" onclick="visitMenu()">Menu</button> <button id="newDungeon" onclick="save();worldOpening()">New Dungeon</button> <button onclick="save(true)">Save</button> <button onclick="guide()">Guide</button></div></div></header>
 <main><div id="field"><canvas id="map"></canvas><canvas id="actors" aria-hidden="true" style="position:absolute;inset:0;width:100%;height:100%;pointer-events:none"></canvas>
-<div class="float row" id="depth"><button onclick="level(-1)">▲</button><b id="floor"></b><button onclick="level(1)">▼</button><button id="upper" onclick="upperPanel()">Upper story</button><button id="summit" onclick="summitPanel()">Summit</button></div>
+<div class="float row" id="depth"><button aria-label="Level up" onclick="level(-1)">▲</button><b id="floor"></b><button aria-label="Level down" onclick="level(1)">▼</button><button id="upper" onclick="upperPanel()">Upper story</button><button id="summit" onclick="summitPanel()">Summit</button></div>
 <div class="float row" id="zoom"><button id="bubbleToggle" title="Cycle speech and thought bubbles" onclick="cycleBubbles()">Bubbles · All</button><button onclick="zoom(-1)">−</button><button onclick="home()">Center</button><button onclick="zoom(1)">+</button></div>
-<button id="raid" hidden class="float" onclick="forces()"></button><div class="float" id="where"></div><div id="notice"></div></div>
-<aside><section><small id="date"></small><button id="schedule" onclick="showSchedule()" style="display:block;margin:6px 0;width:100%;font-variant-numeric:tabular-nums" title="View the 24-hour schedule">Schedule</button><div class="row split" style="margin:7px 0"><button id="name" onclick="fortressPanel()" aria-label="Switch fortress"><span id="fortMark"></span><span id="fortTitle"></span></button><button id="economy" onclick="economicPanel()">Economy</button><button onclick="trade()">Trade</button></div><div id="goal"></div><div class="row" style="margin-top:10px"><button onclick="atlas()">World</button><button id="forces" onclick="forces()">Militia</button><button onclick="intelligence()">AMP</button></div><details><summary>Management &amp; reports</summary><div class="row" style="margin-top:6px"><button onclick="stores()">Stockpiles</button><button onclick="adventure()">Adventure</button><button id="hold" onclick="holdPanel()">Hold</button></div><div class="row" style="margin-top:6px"><button id="council" onclick="council()">Projects</button><button onclick="receipts()">Gateway</button><button id="realm" onclick="realmPanel()">Realm</button></div></details><button id="community" onclick="communityPanel()" style="width:100%;margin-top:7px;color:#ffcf83">Community</button></section>
+<button id="raid" hidden class="float" onclick="forces()"></button><div class="float" id="where"></div><div id="notice" role="status"></div></div>
+<aside id="fortPanel"><section><small id="date"></small><button id="schedule" onclick="showSchedule()" style="display:block;margin:6px 0;width:100%;font-variant-numeric:tabular-nums" title="View the 24-hour schedule">Schedule</button><div class="row split" style="margin:7px 0"><button id="name" onclick="fortressPanel()" aria-label="Switch fortress"><span id="fortMark"></span><span id="fortTitle"></span></button><button id="economy" onclick="economicPanel()">Economy</button><button onclick="trade()">Trade</button></div><div id="goal"></div><div class="row" style="margin-top:10px"><button onclick="atlas()">World</button><button id="forces" onclick="forces()">Militia</button><button onclick="intelligence()">AMP</button></div><details><summary>Management &amp; reports</summary><div class="row" style="margin-top:6px"><button onclick="stores()">Stockpiles</button><button onclick="adventure()">Adventure</button><button id="hold" onclick="holdPanel()">Hold</button></div><div class="row" style="margin-top:6px"><button id="council" onclick="council()">Projects</button><button onclick="receipts()">Gateway</button><button id="realm" onclick="realmPanel()">Realm</button></div></details><button id="community" onclick="communityPanel()" style="width:100%;margin-top:7px;color:#ffcf83">Community</button></section>
 <section><div class="row split"><h3 id="pop"></h3><h3 id="jobs"></h3></div><div id="people"></div></section>
 <section><h3>Fortress journal</h3><div id="history"></div></section></aside></main>
 <footer><div id="commands" hidden></div><div id="bar"></div><strong id="commandName"></strong><div id="tip"></div></footer>
@@ -9977,9 +10069,9 @@ function adventure(){if(s.sealed){scouting=false;clearTimeout(scoutTimer);tell('
  modal('Adventure · Rune',`
  <p>Day ${day()} · ${town?.name||(h.i==h.home?s.title:biomes[s.world.land[h.i]])} · ${Math.max(0,h.hp)} HP · ${h.food} rations · ${h.gold} gold · ${h.relics}/3 seals</p>
  <canvas id="trail" width="544" height="288" style="width:100%;margin-top:10px"></canvas>
- <p>Gold ◆ ruins · White ■ home · Blue ■ town · Arrow keys move</p>
+ <p>Gold ◆ ruins · White ■ home · Blue ■ town · Use the compass buttons or arrow keys</p>
  <p>Home ${direction(h.home)} · ${h.ruins.length?'Ruins '+h.ruins.map(direction).join(' / '):h.quest?'Quest complete':'Return the seals'}</p>
- ${s.over?'The fortress has fallen.':h.hp<=0?'<button onclick="expedition();adventure()">New expedition</button>':h.foe?'<p class="warn">Crag stalker · '+h.foe.hp+' HP</p>'+btn('fight','Fight')+btn('flee','Flee'):['West','North','South','East'].map(k=>btn(k)).join(' ')+ '<br>'+btn('rest','Camp')+btn('forage','Forage')+(town?btn('visit','Negotiate'):h.i==h.home?btn('home','Bank & resupply'):'')}
+ ${s.over?'The fortress has fallen.':h.hp<=0?'<button onclick="expedition();adventure()">New expedition</button>':h.foe?'<p class="warn">Crag stalker · '+h.foe.hp+' HP</p>'+btn('fight','Fight')+btn('flee','Flee'):'<span id="heroPad">'+['West','North','South','East'].map(k=>btn(k)).join(' ')+ '</span><br>'+btn('rest','Camp')+btn('forage','Forage')+(town?btn('visit','Negotiate'):h.i==h.home?btn('home','Bank & resupply'):'')}
  <div>${s.over||h.hp<=0?'':'<button id="autoStep" onclick="stepHero()">Rune chooses</button> <button id="autoRun" onclick="toggleScout()"> '+(scouting?'Pause journey':'Auto journey')+'</button>'}</div>
  <h3>Trail journal</h3>${h.journal.slice(0,3).map(m=>'<p>'+m+'</p>').join('')}
  <p>Each move advances the fortress clock. Close to resume fortress control.</p>`);
@@ -13926,7 +14018,7 @@ $('history').innerHTML=s.events.map(([n,m])=>'<p><b>D'+n+'</b>'+m+'</p>').join('
 }
 function modal(title,body){
 $('panel').innerHTML='<div class="row split"><h2>'+title+'</h2><button style="margin:0" onclick="$(\'panel\').close()">Close</button></div>'+body;
-if(!$('panel').open)$('panel').showModal()
+if(!$('panel').open){$('panel').showModal();$('panel').scrollTop=0}
 }
 let deals=[['Gold',2,'Food',12],['Gold',2,'Ale',12],['Gold',1,'Wood',5],['Stone',10,'Gold',1],['Steel',2,'Gold',3]];
 function trade(){if(s.occupation||s.front){tell('The caravan road is closed.');return}if(s.world.towns.find(t=>t.name===siteInfo().ally)?.pact==='War'){tell('The caravan route is closed during war.');return}if(s.sealed){tell('Reopen Main before trading.');return}for(const [j,k] of ['Food','Ale','Wood'].entries())deals[j][3]=regionalPrice(k,j===2?5:12+siteInfo().trade);
@@ -13937,7 +14029,7 @@ function guide(){modal('Field guide',`
 <h3>Every 24 seconds at 1×</h3><p>Each dwarf needs one food and one ale daily. Farms yield food by crop and season. Sown plots grow to maturity for a separate harvest. Stills use surplus food. Missing provisions or beds can drain health. Spare beds and food attract settlers every fourth day. Click a citizen to change their specialty.</p>
 <h3>Prepare for day seven</h3><p>Mine copper-colored iron veins and build a forge. Place guard posts before the weekly raid. Posts hit raiders within 12 tiles. Open Militia to mobilize civilians, or assign wardens from citizen profiles. Two steel buys personal armor. Wounded arms slow work and attacks, legs slow travel and head injuries reduce accuracy. Sleep in beds to heal. Trade spare stone or steel for gold to buy supplies.</p>
 <h3>Realm</h3><p>See the elected steward, families, trades, colonies and treaties. Close foreign spending there to reserve supplies. Click the fortress name to switch maps. All holds advance together while the clock runs.</p><h3>Citizens and construction</h3><p>Hold lists workshop recipes, recent output and discovered caves. Use Upstairs on Main and extend the landing with Deck on Above. Projects coordinates up to three crews. They sink stair galleries, mine veins and carve rooms. Dashed outlines show plans. Use Show on map to visit each level. Disable it to reserve construction choices for yourself. Wall (Q) costs one stone. Door (E) costs one wood. Use Inspect to toggle public access. Citizens can pass either way. Use Remove to dismantle.</p><h3>Supplies and travel</h3><p>Only stored goods are spendable. Paint stockpiles near farms and mines. Haulers can carry twelve units per trip. AMP shows what each citizen knows and lets you favor building or supply trips. Adventure sends Rune across the realm to collect three seals. Camp to heal, forage to eat and bank gold at home.</p><h3>Restore the runes</h3><p>Build stairs on open floor, then use ▼. Dig to the turquoise rune on Underground at (41,19), (43,20) and (45,21). The upper stair connects Main to Above. All orders need a reachable approach.</p>
-<h3>Controls and saves</h3><p>Space pauses. Number keys choose tools. Right-drag or WASD pans, the wheel zooms, and [ ] changes depth. Esc selects Inspect. This browser saves locally every 15 seconds and when you leave. Reloading starts paused.</p>
+<h3>Controls and saves</h3><p>On touchscreens, swipe to pan and pinch to zoom. Tap a tile to inspect or use the selected tool. Hold a tile with a work or construction tool, then drag to mark an area. Tap Inspect to stop placing orders.</p><p>Space pauses. Number keys choose tools. Right-drag or WASD pans, the wheel zooms, and [ ] changes depth. Esc selects Inspect. This browser saves locally every 15 seconds and when you leave. Reloading starts paused.</p>
 <button onclick="atlas()">Choose a new world</button>`)}
 function point(e){let r=map.getBoundingClientRect(),a=Math.floor((e.clientX-r.left-ox)/size),b=Math.floor((e.clientY-r.top-oy)/size);return a>=0&&a<W&&b>=0&&b<H?at(a,b,z):-1}
 map.oncontextmenu=e=>e.preventDefault();
@@ -13973,5 +14065,114 @@ window.onresize=draw;window.onpagehide=()=>save();setInterval(()=>save(),15000);
 let clockCredit=0;
 setInterval(()=>{if($('panel').open||!speed||!s||!forts().some(f=>!f.over)){clockCredit=0;return}clockCredit+=speed;if(clockCredit>=5){clockCredit-=5;const fallen=s.over;tick();update();draw();if(s.over&&!fallen)modal(s.title+' has fallen','<p>The last citizen died on day '+day()+'. You recovered '+s.runes+' of 3 runes.</p><button onclick="livingPanel()">Living world · Reclaim</button> <button onclick="fortressPanel()">View fortresses</button> <button onclick="atlas()">World</button>')}},tickMillis/5);update();draw();bootLibrary();requestAnimationFrame(animateWorkers);
 
+
+</script><script>
+// Touch gestures share the same order and inspection logic as mouse releases.
+(()=>{
+ const compact=matchMedia('(max-width:920px), (pointer:coarse) and (max-width:1180px)');
+ const aside=document.querySelector('aside'),more=$('more'),extras=$('extras'),fort=$('sideToggle');
+ const relocate=['upper','summit','bubbleToggle'].map(id=>{
+  const button=$(id),marker=document.createComment(id);
+  button.before(marker);return {button,marker}
+ });
+ function drawers(which){
+  aside.classList.toggle('revealed',which===fort);
+  extras.classList.toggle('revealed',which===more);
+  for(const b of [more,fort])b.setAttribute('aria-expanded',String(b===which))
+ }
+ for(const b of [more,fort])b.onclick=()=>drawers(b.getAttribute('aria-expanded')==='true'?null:b);
+ function layout(){
+  drawers();
+  for(const {button,marker} of relocate)compact.matches?extras.append(button):marker.after(button);
+  if(compact.matches)closeDock();
+  requestAnimationFrame(draw)
+ }
+ compact.addEventListener('change',layout);layout();
+ document.addEventListener('click',e=>{
+  if(compact.matches&&e.target.closest('#commands button:not(.dockClose)')&&!$('panel').open&&(tool||frontierCursor)){
+   tell($('commandName').textContent+' · Tap a tile or hold and drag for an area')
+  }
+  if(e.target.closest('#extras button')||e.target.closest('aside button')&&$('panel').open)drawers()
+ });
+ document.addEventListener('keydown',e=>{if(e.key==='Escape'){drawers();closeDock()}});
+ document.addEventListener('pointerdown',e=>{
+  if(!compact.matches||e.target.closest('aside,#hudActions'))return;
+  if(e.target===map&&(!extras.classList.contains('revealed')&&!aside.classList.contains('revealed')&&$('commands').hidden))return;
+  drawers();
+  if(e.target===map){closeDock();e.stopPropagation();e.preventDefault()}
+ },true);
+ const count=document.createElement('output');
+ count.id='areaCount';$('field').append(count);
+ const contacts=new Map();
+ let gesture,holdTimer,frame;
+ function redraw(){
+  const dimensions=drag!=null&&hover>=0&&gesture?.mode==='area'?(Math.abs(X(drag)-X(hover))+1)+' × '+(Math.abs(Y(drag)-Y(hover))+1)+' tiles':'';
+  if(count.textContent!==dimensions)count.textContent=dimensions;
+  if(!frame)frame=requestAnimationFrame(()=>{frame=0;draw()})}
+ function reset(){
+  clearTimeout(holdTimer);contacts.clear();gesture=null;pan=drag=null;hover=-1;redraw()
+ }
+ function span(){
+  const [a,b]=contacts.values();
+  return {x:(a.clientX+b.clientX)/2,y:(a.clientY+b.clientY)/2,length:Math.max(1,Math.hypot(a.clientX-b.clientX,a.clientY-b.clientY))}
+ }
+ function pinch(){
+  clearTimeout(holdTimer);drag=null;hover=-1;
+  const p=span(),r=map.getBoundingClientRect();
+  gesture={mode:'pinch',scale:size/p.length,x:(p.x-r.left-ox)/size,y:(p.y-r.top-oy)/size};redraw()
+ }
+ function begin(e,resuming=false){
+  const tile=point(e);
+  gesture={mode:resuming?'pan':'tap',x:e.clientX,y:e.clientY,cx,cy,tile,fort:s,z,tool};
+  if(resuming||tile<0)return;
+  if(frontierCursor||tool>0&&tool<suiteTool)holdTimer=setTimeout(()=>{
+   if(gesture?.mode!=='tap'||$('panel').open)return;
+   gesture.mode='area';hover=drag=tile;redraw()
+  },390)
+ }
+ function moveTouch(e){
+  contacts.set(e.pointerId,e);
+  const g=gesture;
+  if(contacts.size>=2){
+   const p=span(),r=map.getBoundingClientRect();
+   size=Math.max(16,Math.min(64,Math.round(g.scale*p.length)));
+   cx=g.x-(p.x-r.left-r.width/2)/size;cy=g.y-(p.y-r.top-r.height/2)/size;clamp();redraw();return
+  }
+  if(g.mode==='area'){hover=point(e);redraw();return}
+  const dx=e.clientX-g.x,dy=e.clientY-g.y;
+  if(g.mode==='tap'&&Math.hypot(dx,dy)<9)return;
+  clearTimeout(holdTimer);g.mode='pan';hover=-1;
+  cx=g.cx-dx/size;cy=g.cy-dy/size;clamp();redraw()
+ }
+ const mouseDown=map.onpointerdown,mouseMove=map.onpointermove,releaseMap=map.onpointerup;
+ map.onpointerdown=e=>{
+  if(e.pointerType!=='touch'){if(!contacts.size)mouseDown(e);return}
+  e.preventDefault();map.setPointerCapture(e.pointerId);contacts.set(e.pointerId,e);
+  pan=drag=null;hover=-1;
+  if(contacts.size===1)begin(e);else pinch()
+ };
+ map.onpointermove=e=>{
+  if(e.pointerType!=='touch'){if(!contacts.size)mouseMove(e);return}
+  if(contacts.has(e.pointerId))moveTouch(e)
+ };
+ map.onpointerup=e=>{
+  if(e.pointerType!=='touch'){if(!contacts.size)releaseMap(e);return}
+  if(!contacts.has(e.pointerId))return;
+  clearTimeout(holdTimer);moveTouch(e);contacts.delete(e.pointerId);
+  if(contacts.size>=2)return pinch();
+  if(contacts.size)return begin(contacts.values().next().value,true);
+  const g=gesture;gesture=null;
+  if(g.mode==='pan'||g.fort!==s||g.z!==z||g.tool!==tool||$('panel').open||g.tile<0)return reset();
+  drag=g.tile;
+  // Small finger jitter near a tile edge should not extend an order.
+  releaseMap(g.mode==='tap'?{clientX:g.x,clientY:g.y}:e);
+  redraw()
+ };
+ map.onlostpointercapture=e=>{if(contacts.has(e.pointerId))reset()};
+ map.onpointercancel=reset;
+ window.addEventListener('blur',reset);
+ window.addEventListener('resize',()=>{if(contacts.size)reset()});
+ new ResizeObserver(redraw).observe(map);
+})();
 
 </script></body></html>
