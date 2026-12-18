@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Dwarf Dungeon 3.5</title>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Dwarf Dungeon 3.6</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#101519;color:#eee2c4;font:14px "Segoe UI",sans-serif;overflow:hidden;--gold:#f5bf65;--line:#384044;--dark:#141b1f}button,select{font:inherit;color:inherit;background:#222b30;border:1px solid #424b4c;border-radius:5px;padding:7px 11px;cursor:pointer}button:hover,button.active{background:#443827;border-color:#db9d4c;color:#ffcf78}button:disabled{opacity:.45;cursor:default}header,footer,.row,#stocks,.group{display:flex;align-items:center;gap:8px}header,footer{height:72px;padding:0 20px;background:#151b1e;border-bottom:1px solid #554630;justify-content:space-between}h1,h2,h3,p{margin:0}h1,h2{font: bold 24px Georgia;color:#ffcf7c}h1{font-size:21px;letter-spacing:1px}small,h3{display:block;font:bold 10px "Segoe UI";letter-spacing:1.5px;text-transform:uppercase;color:#a9ada6}h3{color:#d8b477;font-size:11px;margin-bottom:12px}#stocks{gap:clamp(8px,2vw,38px)}#stocks b{font: bold 17px Georgia}canvas{image-rendering:pixelated}main{display:grid;grid-template-columns:1fr 302px;height:calc(100vh - 158px)}#field{position:relative;overflow:hidden}#map{display:block;width:100%;height:100%;cursor:crosshair;touch-action:none}aside{background:#161d21;overflow:auto;border-left:1px solid #554630;scrollbar-width:thin;scrollbar-color:#504a3f transparent}section{padding:17px 18px;border-bottom:1px solid var(--line)}p{line-height:1.5;color:#c1c7c3;margin-top:6px}.split{justify-content:space-between}.person{display:flex;width:100%;align-items:center;text-align:left;padding:4px;background:none;border:1px solid transparent;gap:9px}.person span{flex:1}.person em{font:12px "Segoe UI";color:#acbdbd}.meter{height:5px;background:#343c40;margin:10px 0 0}.meter div{background:#88b586;height:100%}.person i{width:7px;height:7px;background:#9ac581;border-radius:50%}#history p{font-size:13px}#history b{color:#cea66c;margin-right:7px}.float{position:absolute;background:#10171bee;padding:8px;box-shadow:0 4px 14px #0006;border:1px solid #635439;border-radius:6px}#depth{top:16px;left:16px}#where{bottom:12px;left:16px;color:#e2d7ba;pointer-events:none}#zoom{right:16px;top:16px}footer{height:86px;border-top:1px solid #554630;padding:0 16px}#bar{display:flex;gap:6px;flex:1}#bar button{position:relative;width:90px;padding:4px;font-size:12px}#bar canvas{display:block;margin:auto}kbd{position:absolute;top:4px;left:6px;color:#aaa;font-size:10px}#tip{width:24%;font-size:13px;color:#bfcbc7}dialog{color:inherit;background:#182025;border:1px solid #ba9054;border-radius:8px;width:min(500px,95vw);padding:24px}dialog::backdrop{background:#060a10aa}dialog button{margin-top:12px}dialog h3{margin-top:20px}#notice{position:absolute;bottom:52px;left:50%;transform:translateX(-50%);background:#101519ee;color:#ffd593;padding:9px;pointer-events:none}#notice:empty{display:none}strong{color:var(--gold)}@media(max-width:1150px){#tip,#brand small,#stocks small{display:none}main{grid-template-columns:1fr 250px}#bar button{flex:1}header{padding:0 8px}#stocks{gap:7px}h1{font-size:16px}}@media(max-width:800px){aside,#brand,#stocks canvas{display:none}main{grid-template-columns:1fr}button{padding:5px}footer{overflow:auto}#bar button{min-width:60px}#stocks small{display:block;font-size:8px}}
 dialog:has(#atlas){width:min(700px,96vw)}#atlas{display:block;width:100%;margin-top:14px;background:#102331}input{background:#0d151a;color:#ffcf7c;padding:9px;width:130px;border:1px solid #635439}.scroll{max-height:220px;overflow:auto}.warn{color:#ff9579}#raid{top:70px;left:16px;color:#ffba92}#raid[hidden]{display:none}@media(max-width:800px){aside{display:block;position:absolute;right:0;top:128px;max-height:42vh;width:210px}}#bar{min-width:0}#bar button{flex:1;max-width:90px}#bar{overflow-x:auto}#bar button{min-width:60px}#tip{padding-left:8px}@media(max-width:1080px){aside section button{padding:6px}} dialog:has(#blueprints){width:min(670px,96vw)}.bluecard{border-top:1px solid var(--line);margin:14px 0;padding:0 0 10px}.blueprint{display:grid;gap:2px;line-height:21px;font-family:monospace;text-align:center}.planbody{display:flex;gap:20px;flex-wrap:wrap;align-items:center;margin:15px 0}
@@ -444,6 +444,46 @@ body:has(#tileCard:not([hidden])) #commandName{visibility:hidden}
 @media(max-height:480px){
  #field #tileCard.high{top:3px;max-height:calc(100% - 6px)}
 }
+</style><style>#panel:has(#sheet36){width:min(790px,96vw);padding:16px 20px;max-height:92dvh}
+#panel:has(#sheet36)>.row:first-child{position:sticky;top:-16px;background:#182025;z-index:6;padding:8px 0;border-bottom:1px solid #45545b}
+#sheet36{--line36:#40515b;overflow-wrap:anywhere;line-height:1.45}
+#sheet36 .sheetHero{display:grid;align-items:center;grid-template-columns:auto 1fr auto;gap:14px;padding:12px 0}
+#sheet36 .sheetHero b{display:block;font:20px Georgia;color:#ffe0a5;margin-top:5px}
+#sheet36 .sheetHero p{margin:3px 0}
+#sheet36 #citizenPortrait{display:grid;place-items:center;background:#0d1920;border:1px solid #866942;border-radius:8px;overflow:hidden;float:none;margin:0}
+#sheet36 #citizenPortrait img{display:block;image-rendering:pixelated}
+#sheet36 nav{display:flex;flex-wrap:wrap;gap:5px;padding:6px 0 10px;border-bottom:1px solid #4d5150}
+#sheet36 nav button{flex:1;font-size:13px;padding:7px 8px;min-height:39px}
+#sheet36 nav button,#sheet36 #followResident{margin:0}
+#sheet36 button[aria-pressed=true],#sheet36 #allowTrade{background:#483822;color:#ffdc96;border-color:#d3a457}
+#sheet36 article,#sheet36 .principle,#sheet36 .request36{background:#102029;border:1px solid var(--line36);border-radius:6px;padding:12px;margin:9px 0}
+#sheet36 article{border-left:3px solid #71b3a8}
+#sheet36 article small,#sheet36 .principle small,#sheet36 .sheetHero small{letter-spacing:.8px;line-height:1.4;color:#a4c3c9;margin:4px 0}
+#sheet36 .request36{border-color:#dbad65;color:#ffda95}
+#sheet36 .personGrid,#sheet36 .links36{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:10px}
+#sheet36 .principle{margin:0}
+#sheet36 .principle div{display:flex;justify-content:space-between;color:#f6cf87}
+#sheet36 progress{width:100%;height:10px;accent-color:#75b9a2}
+#sheet36 .links36 button{display:grid;grid-template-columns:auto 1fr;gap:2px 9px;text-align:left;align-items:center;margin:0;padding:9px}
+#sheet36 .links36 button span:first-child{grid-row:1/4}
+#sheet36 .links36 button b{color:#ffdb98}
+#sheet36 .links36 button span:last-child{font-variant-numeric:tabular-nums;color:#90d5c2}
+#sheet36 .links36 button span.warn{color:#f79881}
+#sheet36 [hidden]{display:none}
+@media(max-width:630px){
+ #panel:has(#sheet36){padding:10px;max-height:94dvh}
+ #panel:has(#sheet36)>.row:first-child{top:-10px}
+ #sheet36 nav{display:grid;grid-template-columns:repeat(6,minmax(0,1fr))}
+ #sheet36 nav button{grid-column:span 2;min-height:44px;padding:4px 2px;font-size:12px}
+ #sheet36 nav button:nth-child(4){grid-column:span 3}
+ #sheet36 nav button:nth-child(5){grid-column:span 3}
+ #sheet36 nav button:nth-child(n+6){grid-column:span 3}
+ #sheet36 .sheetHero{gap:4px 10px;grid-template-columns:auto 1fr}
+ #sheet36 .sheetHero b{font-size:17px}
+ #sheet36 #citizenPortrait{grid-row:span 2}
+ #sheet36 #citizenPortrait img{width:78px;height:auto}
+ #sheet36 .personGrid,#sheet36 .links36{grid-template-columns:minmax(0,1fr)}
+}
 </style></head><body>
 <header><div class="row" id="brand"><span id="logo"></span><div><h1>DWARF DUNGEON</h1><small>Fortress chronicles</small></div></div><div id="stocks"></div><div class="group" id="speed"></div><div id="hudActions"><button id="sideToggle" aria-controls="fortPanel">Fortress</button><button id="more" aria-controls="extras">More</button><div id="extras"><button id="mainMenu" onclick="visitMenu()">Menu</button> <button id="newDungeon" onclick="save();worldOpening()">New Dungeon</button> <button onclick="save(true)">Save</button> <button onclick="guide()">Guide</button></div></div></header>
 <main><div id="field"><canvas id="map"></canvas><canvas id="actors" aria-hidden="true" style="position:absolute;inset:0;width:100%;height:100%;pointer-events:none"></canvas>
@@ -636,7 +676,10 @@ function offerJob(i,id){
  const o=s.orders[i],d=resident(id);if(!o||o.owner!=null||o.offerUntil>s.t||!d||confined(d)||d.job!=null)return false;
  const stops=o.k<3||o.k===10||o.k===14?around(i):[i];
  if(!stops.some(j=>open(j)&&route(d.i,j)))return false;
- const k=civicChoice(d,'employment',{sign:68+Number(d.role===jobTrade(o))*24,decline:25+d.fatigue*.4},{amount:0,job:tools[o.k][0]},k=>k+' · '+tools[o.k][0]);
+ const hazardous=(o.k===1||o.k===2)&&d.hp<55;
+ const reason=hazardous?'Injured and facing risky work':d.fatigue>=90?'Exhausted':d.role===jobTrade(o)?'Matches my trade':'Outside my trade';
+ const caution=hazardous?35+livedValue(d,'Security')*.5:d.fatigue>=90?livedValue(d,'Independence')*.4:0;
+ const k=civicChoice(d,'employment',{sign:68+Number(d.role===jobTrade(o))*24,decline:25+d.fatigue*.4+caution},{amount:0,job:tools[o.k][0],reason},k=>k+' · '+tools[o.k][0]);
  if(k!=='sign')return false;
  const previous=s.orders[d.requestedJob];if(previous?.preferred===id)delete previous.preferred;
  o.preferred=id;o.offerUntil=s.t+60;d.requestedJob=i;return true
@@ -1851,7 +1894,7 @@ function citizenWardrobe(d){
   el.disabled=!maker||!afford(job.cost);
   el.onclick=()=>{
    if(maker&&performGearJob(maker,d,job)){
-    update();citizen(d);save()
+    update();citizen(d,'Possessions');save()
    }
   }
  };
@@ -3203,7 +3246,7 @@ function dispatchAction(a,t,k,handler){
  g.receipts.unshift({id:key,actor:a.name,action:k,tick:s.t,domain:intent.parameters.domain,status:record.status,summary:outcome||record.reason});
  g.receipts.length=Math.min(50,g.receipts.length);
  if(record.status!='confirmed')return false;
- t.gateway={id:key,revision:rev+1};t.accepted=k;return true
+ t.gateway={id:key,revision:rev+1};t.accepted=k;recordReason(a,t,outcome);return true
 }
 function choose(a,domain,weights,sense,deltas={}){
  AMPBridge.managed(a);
@@ -4199,7 +4242,7 @@ function childPanel(id){
  '<label>Preferred instructor <select id="mentorChoice"><option value="">Council choice</option>'+s.folk.map(d=>'<option value="'+d.id+'">'+d.name+' · '+(d.specialty||d.role)+'</option>').join('')+'</select></label>'+
  '<p>'+(mentor?mentor.name+' · '+edu.trade:'Awaiting apprenticeship')+' · '+edu.sessions+(edu.sessions===1?' session':' sessions')+'</p>'+
  '<h3>Inheritance</h3><p>'+balance(account(c))+' marks · '+c.property.length+' private items · '+s.economy.parcels.filter(v=>v.owner===c.id).length+' plots</p>'+
- '<h3>Memories</h3>'+c.thoughts.slice(0,5).map(([n,text])=>'<p>Day '+n+' · '+text+'</p>').join('')+'</div>');
+ historyView(c)+'<h3>Recent thoughts</h3>'+c.thoughts.slice(0,5).map(([n,text])=>'<p>Day '+n+' · '+text+'</p>').join('')+'</div>');
  $('subject').value=edu.subject||'Auto';$('subject').onchange=()=>{edu.subject=$('subject').value;save()};
  $('mentorChoice').value=edu.tutor??'';$('mentorChoice').onchange=()=>{
   edu.tutor=$('mentorChoice').value===''?null:+$('mentorChoice').value;
@@ -8374,7 +8417,8 @@ function clearMarket(){
   orderBook.set(propertyKey(o),o.k);
   for(const buyer of s.folk){
    if(confined(buyer)||confined(seller)||buyer===seller||personalItem(buyer,o.k)||buyer.property.length>=5)continue;
-   const need=food?buyer.hunger:o.k==='Ale'?buyer.thirst:guildFor(buyer)?.name==='Artisans'&&['Wood','Stone','Steel','Ore','Fuel'].includes(o.k)?70:0;
+   const taste=householdTaste[leadingValue(buyer)][1]===o.k?8:0;
+   const need=food?buyer.hunger+taste:o.k==='Ale'?buyer.thirst+taste:guildFor(buyer)?.name==='Artisans'&&['Wood','Stone','Steel','Ore','Fuel'].includes(o.k)?70:0;
    if(need<45)continue;
    const bid=Math.max(1,Math.round(quote*(.5+need/100+traits(buyer)[3]*.2)));
    demand.set(buyer.id+'-'+o.k,o.k);
@@ -8883,7 +8927,7 @@ function motive(a,k){
  if(!p)return 0;
  let v=0;
  for(const key in valueActions)if(valueActions[key].split(' ').includes(k))
-  v+=(p.strengths[key]-50)*.22+(p.core.includes(key)?5:0);
+  v+=(livedValue(a,key)-50)*.22+(p.core.includes(key)?5:0);
  if(['emigrate','campaign','invade','declare'].includes(k))v+=p.risk*.12;
  if(k==='emigrate')v-=Math.min(16,Object.keys(a.bonds||{}).length*1.5+(a.parents?.length||0)*2);
  if(k==='ceasefire'||k==='stay')v+=a.partner!=null?5:0;
@@ -10923,28 +10967,114 @@ function communityPanel(tab='Calendar',note='',focus){
 }
 
 </script><script>
+// The inspection window renders saved evidence, never a new AMP decision.
+const sheetText=v=>String(v??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;');
+function sheetMind(d,m){
+ const v=leadingValue(d),[piece,good,comfort]=householdTaste[v];
+ const traits=Object.keys(ideals).sort((a,b)=>livedValue(d,b)-livedValue(d,a)).map(key=>{
+  const shift=m.outlook?.[key]||0,kin=m.tradition?.value===key,level=livedValue(d,key);
+  return '<div class="principle"><div><b>'+key+'</b><span>'+level+'</span></div><progress max="100" value="'+level+'"></progress>'+
+   '<p>'+ideals[key][3]+(shift?' · '+(shift>0?'+':'')+shift+' from experience':'')+(kin?' · +6 from family':'')+'</p>'+
+   (m.influences?.[key]?'<small>'+sheetText(m.influences[key].reason)+'</small>':'')+'</div>'
+ }).join('');
+ const emotions=Object.entries(m.feelings).filter(([,f])=>emotionalStrength(f)>0).sort((a,b)=>emotionalStrength(b[1])-emotionalStrength(a[1]));
+ return '<h3>Values shaped by experience</h3><div class="personGrid">'+traits+'</div><h3>Preferences</h3><p>I like '+comfort+'. I favor '+good.toLowerCase()+' and would choose a '+piece+' for my home.</p>'+
+ '<h3>Fears and motivations</h3><p>'+sheetText(d.character?.fears.join(' · '))+'</p><p>'+sheetText(d.character?.motives.join(' · '))+'</p>'+
+ '<h3>Current feelings</h3>'+(emotions.map(([name,f])=>'<p><b>'+name+' · '+emotionalStrength(f)+'</b> '+sheetText(f.cause)+'</p>').join('')||'<p>No strong feelings yet.</p>')
+}
+function sheetJournal(d,m){
+ const t=m.tradition;
+ const legacy=t?'<article><small>Family tradition · '+t.depth+' handoffs</small><b>'+sheetText(t.value)+'</b><p>Passed on by '+sheetText(t.via)+' from '+sheetText(t.origin)+(t.trade?' · '+sheetText(t.trade):'')+'</p></article>':'';
+ const tales=m.tales.map(v=>'<p>'+sheetText(v.text)+'<br><small>'+sheetText(v.site)+' · '+(v.depth?'From '+sheetText(v.from)+' · '+v.depth+' handoffs':'Firsthand')+'</small></p>').join('');
+ const entries=m.events.map(e=>'<article><small>Day '+e.day+' · '+sheetText(e.kind)+' · '+sheetText(e.site)+'</small>'+sheetText(e.text)+
+  '<p>'+sheetText(e.place)+(e.emotion?' · '+sheetText(e.emotion):'')+' · '+(memoryStrength(e)>=15?'Vivid':memoryStrength(e)>=4?'Clear':'Fading')+(e.repeats?' · Recalled '+e.repeats+'×':'')+'</p></article>').join('');
+ return legacy+'<h3>Family stories</h3>'+(tales||'<p>No stories passed down yet.</p>')+'<h3>Personal journal</h3>'+(entries||'<p>The first chapter is still being written.</p>')+
+  '<h3>Recent thoughts</h3>'+d.thoughts.slice(0,6).map(([n,v])=>'<p>Day '+n+' · '+sheetText(v)+'</p>').join('')
+}
+function sheetNetwork(d){
+ const group=[...s.folk,...childrenOf()].filter(f=>f!==d&&f.hp>0);
+ const links=group.map(f=>({f,p:impression(d,f),q:impression(f,d),rank:socialPreference(d,f)})).sort((a,b)=>b.rank-a.rank);
+ return '<h3>Connections · '+group.length+' residents</h3><p>Choose a portrait to follow a connection. Trust is shown in both directions.</p><div class="links36">'+links.map(({f,p,q})=>{
+  const label=relation(d,f),trust=p?.trust??0;
+  return '<button data-link="'+f.id+'"><span>'+expressiveBadge(peopleOf(f),f,46)+'</span><b>'+sheetText(f.name)+'</b><span>'+label+(p?.tie&&label!==p.tie?' · '+p.tie:'')+'</span><span class="'+(trust<0?'warn':'')+'">→ '+trust+' &nbsp; ← '+(q?.trust??0)+'</span></button>'
+ }).join('')+'</div><h3>Judgments</h3>'+links.filter(({f})=>d.beliefs?.['reliable-'+AMPBridge.actor(f)]).map(({f,p})=>{
+  const b=d.beliefs['reliable-'+AMPBridge.actor(f)];
+  return '<p><b>'+sheetText(f.name)+'</b> · '+(assessment(d,f)>0?'Dependable':'Wary')+' · '+Math.round(certainty(b)*100)+'% confidence<br>'+sheetText(b.value.reason)+(p?.grudge?.until>=day()?' · Still upset':'')+'</p>'
+ }).join('')+'<h3>Conversations</h3>'+socialSummary(d)
+}
+function sheetAmbitions(d,m){
+ const g=m.goal,r=m.request;
+ return (r?'<article class="request36"><small>Career request · Day '+r.day+'</small><b>'+d.role+' → '+r.trade+'</b><p>'+r.why+'</p><button id="allowTrade" '+(d.roleLocked?'disabled':'')+'>Approve</button> <button id="deferTrade">Defer</button>'+(d.roleLocked?'<p>Unlock the current role on Overview to approve.</p>':'')+'</article>':'')+
+ '<h3>'+g.value+'</h3><article><b>'+g.title+'</b><p>'+goalGuide[g.value]+'.</p><progress value="'+g.count+'" max="'+g.target+'"></progress><p>'+g.count+' / '+g.target+' days · Started day '+g.start+(g.finished?' · Achieved':'')+'</p>'+
+ (g.skills?.length?'<p>Practiced '+sheetText(g.skills.join(', '))+'</p>':'')+
+ (g.helper!=null?'<p>Help promised by '+sheetText(memberName(g.helper))+' by day '+g.due+'</p>':'')+'</article>'+
+ (m.promise?'<p>Promised to help '+sheetText(m.promise.name)+' by day '+m.promise.until+'.</p>':'')+
+ '<h3>Milestones</h3>'+(m.achievements.map(a=>'<p>Day '+a.finished+' · '+a.title+'</p>').join('')||'<p>Still working toward a first milestone.</p>')
+}
+function sheetDecisions(d){
+ const active=d.job!=null&&s.orders[d.job];
+ return '<h3>Right now</h3><p>'+sheetText(activity(d))+' · '+sheetText(activityAt(d))+' hours'+(active?' · '+sheetText(tools[active.k][0]):'')+'</p>'+
+ '<h3>Recent AMP choices</h3>'+(d.decisions?.map(v=>'<article><small>Day '+v.day+' · '+sheetText(v.domain)+'</small><b>'+sheetText(v.summary)+'</b><p>'+sheetText(v.reason||v.target||'')+'</p><p>Chose '+sheetText(v.choice)+(v.other?' over '+sheetText(v.other):'')+(v.score!=null?' · weight '+v.score+(v.alternative!=null?' vs '+v.alternative:''):'')+'</p><p>'+sheetText([v.value,v.feeling,v.goal].filter(Boolean).join(' · '))+'</p><small>'+sheetText(v.receipt)+'</small></article>').join('')||'<p>Confirmed choices will appear here as time advances.</p>')+
+ '<button onclick="intelligence(\''+d.id+'\')">View AMP records</button>'
+}
+function mountSheet(d,tab){
+ const panel=$('panel'),tabs=[...panel.querySelectorAll('[data-sheet]')];
+ function open(name){
+  for(const b of tabs)b.setAttribute('aria-pressed',String(b.dataset.sheet===name));
+  for(const part of panel.querySelectorAll('[data-pane]'))part.hidden=part.dataset.pane!==name;
+  panel.scrollTop=0
+ }
+ for(const b of tabs)b.onclick=()=>open(b.dataset.sheet);
+ for(const b of panel.querySelectorAll('[data-link]'))b.onclick=()=>{
+  const other=talker(+b.dataset.link);
+  if(other)other.minor?childPanel(other.id):citizen(other,'Relationships')
+ };
+ if($('allowTrade'))for(const [id,yes] of [['allowTrade',true],['deferTrade',false]])$(id).onclick=()=>{
+  resolveCareer(d,yes);update();citizen(d,'Ambitions');save()
+ };
+ open(tab)
+}
+
+</script><script>
 function activity(d){return d.action||(d.path.length?'Walking':d.job!=null?tools[s.orders[d.job].k][0]:d.role)}
 function injuries(d){return Object.keys(d.damage||d.wounds).join(', ')||'None'}
-function citizen(d){
+function citizen(d,tab='Overview'){
+ commandHUD.detach();
  cx=X(d.i)+.5;cy=Y(d.i)+.5;z=Z(d.i);hover=-1;draw();
  const bars=[['Health',d.hp],['Morale',d.mood],['Fullness',100-d.hunger],['Hydration',100-d.thirst],['Energy',100-d.fatigue],['Company',100-d.lonely]];
- modal(d.name+' · '+d.trait,`
+ const m=lifeMind(d),tabs=['Overview','Mind','Memories','Relationships','Ambitions','Possessions','Decisions'];
+ modal(sheetText(d.name)+' · '+sheetText(d.trait),`
+ <div id="sheet36"><div class="sheetHero"><span id="citizenPortrait">${expressiveBadge(peopleOf(d),d,96)}</span><div><small>${sheetText(d.role)} · Age ${ageYears(d)}</small><b>${sheetText(moodCaption(d))}</b><p>${sheetText(activity(d))}</p></div>
  <button id="followResident" onclick="commandHUD.follow(${d.id})">Follow on map</button>
- <span id="citizenPortrait">${expressiveBadge(peopleOf(d),d,96)}</span><p><strong>${moodCaption(d)}</strong></p><p>Age ${ageYears(d)} · ${ageYears(d)>=60?'Elder':'Adult'} · <button onclick="communityPanel('Tree','',${d.id})">Family tree</button> <button onclick="communityPanel('Estates')">Will</button></p><p>${peopleOf(d)?.name} · ${peopleOf(d)?.origin} · ${peopleOf(d)?.custom}<br>${d.faith} · Devotion ${d.devotion}<br>${Object.entries(d.languages).map(([k,n])=>k+' '+n+'%').join(' · ')}</p><p>${activity(d)} · ${d.xp} jobs completed · ${d.kills} victories · Combat ${Math.min(4,Math.floor(d.skill/3))} · ${d.warAxe?"War axe · ":""}${d.toolUse||0} tool uses left</p>
+</div>
+ <nav aria-label="Character details">${tabs.map(k=>'<button data-sheet="'+k+'">'+k+(k==="Ambitions"&&m.request?" ◆":"")+'</button>').join("")}</nav>
+ <div data-pane="Overview">
+ ${m.request?'<p class="request36">Career request pending · See Ambitions</p>':""}
  <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px 18px;margin-top:14px">${bars.map(([k,v])=>`<div>${k} · ${Math.max(0,Math.round(v))}%<div class="meter"><div style="width:${Math.max(0,v)}%;background:${v<30?'#da795a':'#8db782'}"></div></div></div>`).join('')}</div>
  <h3>${career(d)}${steward()===d?' · Steward':''}</h3>
  <p>${d.partner!=null?'Partner · '+memberName(d.partner)+'<br>':''}${d.parents?'Parents · '+d.parents.map(memberName).join(' & ')+'<br>':''}${Object.entries(d.craft||{}).map(([k,v])=>k+' '+v).join(' · ')}</p>
- <p>${balance(account(d))} marks · ${guildFor(d)?.name||'Independent'} · ${d.property.length} private items <button onclick="economicPanel('Property')">Property</button></p><h3>Duty and recovery</h3>
+<p>Age ${ageYears(d)} · ${ageYears(d)>=60?'Elder':'Adult'} · <button onclick="communityPanel('Tree','',${d.id})">Family tree</button> <button onclick="communityPanel('Estates')">Will</button></p><p>${peopleOf(d)?.name} · ${peopleOf(d)?.origin} · ${peopleOf(d)?.custom}<br>${d.faith} · Devotion ${d.devotion}<br>${Object.entries(d.languages).map(([k,n])=>k+' '+n+'%').join(' · ')}</p><p>${activity(d)} · ${d.xp} jobs completed · ${d.kills} victories · Combat ${Math.min(4,Math.floor(d.skill/3))} · ${d.warAxe?"War axe · ":""}${d.toolUse||0} tool uses left</p>
+<h3>Duty and recovery</h3>
  <select id="role">${roles.map(r=>'<option '+(d.role==r?'selected':'')+'>'+r+'</option>').join('')}</select>
- <label><input type="checkbox" id="locked" style="width:auto" ${d.roleLocked?'checked':''}> Keep role</label><h3>Equipment</h3><div id="gearInventory"></div>
- <details class="dressBox"><summary>Appearance &amp; equipment</summary><div id="dressPreview"></div><div class="outfitFields" id="dressFields"></div><p>Outfits update immediately. This preview shows both proposed items. Replacing gear retires the old piece.</p><div id="gearPlan"></div></details><button id="equip"></button> <button id="forgeWeapon"></button>
+ <label><input type="checkbox" id="locked" style="width:auto" ${d.roleLocked?'checked':''}> Keep role</label>
+ <button onclick="editHours(${d.id})">Schedule</button> <button onclick="communityPanel('Jobs')">Jobs</button>
  <p>Wounds · ${injuries(d)}<br>Combat experience · ${d.skill} hits</p>
  <p>Wardens defend the hold. A healer improves recovery during sleep. Other specialists speed up their trade or raise production.</p>
- <p>Blood · ${d.blood??100}% · Deliveries · ${d.deliveries||0}</p><p>${Object.entries(d.damage||{}).map(([k,w])=>k+' · '+['','minor','serious','severe'][w.severity]+(w.bleed?' · bleeding':'')).join('<br>')}</p><button onclick="intelligence(''+${d.id})">AMP decisions</button><h3>Companions</h3><p>${s.folk.filter(f=>d.bonds[f.id]).map(f=>f.name+' ×'+d.bonds[f.id]).join(' · ')||'No friendships yet'}</p>
- <p>Grief · ${d.grief||0} / 100 · <button onclick="communityPanel('Families')">Families</button> <button onclick="communityPanel('Jobs')">Jobs</button></p><button onclick="editHours(${d.id})">Schedule</button> <button onclick="socialPanel(${d.id})">Social life &amp; memories</button><h3>Recent thoughts</h3>${d.thoughts.map(([n,m])=>'<p>Day '+n+' · '+m+'</p>').join('')||'<p>Just arrived.</p>'}`);
+ <p>Blood · ${d.blood??100}% · Deliveries · ${d.deliveries||0}</p><p>${Object.entries(d.damage||{}).map(([k,w])=>k+' · '+['','minor','serious','severe'][w.severity]+(w.bleed?' · bleeding':'')).join('<br>')}</p>
+</div><div data-pane="Mind">${sheetMind(d,m)}</div>
+<div data-pane="Memories">${sheetJournal(d,m)}</div>
+<div data-pane="Relationships"><button onclick="communityPanel('Families')">Families</button> <button onclick="socialPanel(${d.id})">Social life &amp; memories</button>${sheetNetwork(d)}</div>
+<div data-pane="Ambitions">${sheetAmbitions(d,m)}</div>
+<div data-pane="Possessions"> <p>${balance(account(d))} marks · ${guildFor(d)?.name||'Independent'} · ${d.property.length} private items <button onclick="economicPanel('Property')">Property</button></p>
+<p>${d.property.map(o=>sheetText(o.k)+(o.lien?" (pledged)":"")).join(" · ")||"No private goods yet."}</p><p>${s.economy.parcels.filter(p=>p.owner===d.id).length} plots · ${balance(savingsKey(d.id))} marks saved</p>
+${m.purchase?"<p>Bought a "+sheetText(m.purchase.piece)+" for "+m.purchase.price+" marks in "+sheetText(m.purchase.site)+".</p>":""}
+<h3>Equipment</h3><div id="gearInventory"></div>
+ <details class="dressBox"><summary>Appearance &amp; equipment</summary><div id="dressPreview"></div><div class="outfitFields" id="dressFields"></div><p>Outfits update immediately. This preview shows both proposed items. Replacing gear retires the old piece.</p><div id="gearPlan"></div></details><button id="equip"></button> <button id="forgeWeapon"></button>
+</div><div data-pane="Decisions">${sheetDecisions(d)}</div></div>`);
  citizenWardrobe(d);
- $('role').onchange=e=>{d.role=e.target.value;d.roleLocked=true;$('locked').checked=true;adult(d);update();citizen(d)};
- $('locked').onchange=e=>{d.roleLocked=e.target.checked};
+ $('role').onchange=e=>{d.role=e.target.value;d.roleLocked=true;delete m.request;$('locked').checked=true;adult(d);update();citizen(d)};
+ $('locked').onchange=e=>{d.roleLocked=e.target.checked;if($('allowTrade'))$('allowTrade').disabled=d.roleLocked};
+ mountSheet(d,tab);
 }
 function forces(){
  modal('Militia',`
@@ -11832,7 +11962,7 @@ function mainMenu(page='home'){
  panel.innerHTML=`<div id="expedition"><div id="court">
  <canvas id="dusk" width="640" height="360" aria-hidden="true"></canvas>
  <div id="courtLayout"><div id="courtNav">
- <small>Fortress chronicles &nbsp; ◆ &nbsp; 3.5</small>
+ <small>Fortress chronicles &nbsp; ◆ &nbsp; 3.6</small>
  <h1>Dwarf<br>Dungeon</h1>
  <nav>${running?'<button id="livingWorld" onclick="livingPanel()">Living world</button><button id="continueGame">'+(s.over?'Inspect ruins · ':'Continue · ')+escapeTitle(s.title)+'</button>':''}
  <button id="beginDungeon">New Dungeon</button>
@@ -13053,7 +13183,7 @@ function leisureTrip(d){
  let trip=d.outing;
  if(!trip||trip.end!==end||trip.block!==block||trip.goal!=null&&(!open(trip.goal)||!['t','v'].includes(s.map[trip.center]))){
   trip=d.outing={end,block};
-  const temple=d.minor||d.grief>0||d.devotion>=75||d.trait==='Solitary'||(day()+d.id)%3===0;
+  const temple=d.minor||d.grief>0||d.devotion>=75||d.trait==='Solitary'||leadingValue(d)==='Accord'||(day()+d.id)%3===0;
   const options=block==='Temple'||d.minor?['v']:block==='Tavern'?['t']:temple?['v','t']:['t','v'];
   for(const tile of options){
    const center=venueSite(tile,d.i);if(center==null)continue;
@@ -13181,6 +13311,10 @@ function passStory(a,b,v){
  const hearsay=v.kind==='gossip',source=impression(b,a,true);
  const confidence=hearsay?Math.round(v.confidence*bound(.7+source.trust*.005,.35,.85)*100)/100:1;
  const story={...v,from:a.name,hops:v.hops+1,confidence};
+ if(hearsay&&v.hops>=1){
+  story.original=v.original||v.text;
+  story.text=story.original.replace('has a short temper','can be difficult to work with').replace('is a good listener','knows how to comfort people').replace('is a patient teacher','might make a good mentor').replace('is trying to make amends','may want to start over')
+ }
  storeStory(b,story);
  if(hearsay){
   const third=talker(v.subject);
@@ -13231,6 +13365,7 @@ function responseWeights(a,b,offer){
  let accept=58+affinity(a,b)*2+b.lonely*.1+(p?.trust||0)*.22;
  let decline=23+b.fatigue*.36+(b.trait==='Solitary'?9:0);
  if(offer==='court'){accept=30+(p?.interest||0)+care*26+(p?.trust||0)*.5;decline+=fear*18}
+ if(p?.grudge?.until>=day()&&offer!=='reconcile')decline+=14;
  if(offer==='gossip'){decline+=duty*34;accept-=fear*8}
  if(offer==='dispute'){accept=19+care*34;decline=26+drive*28+(100-b.mood)*.18}
  if(offer==='reconcile')accept+=care*17;
@@ -13241,6 +13376,7 @@ function responseWeights(a,b,offer){
 }
 const topicNames={legacy:'a family story',aspire:'personal goals',comfort:'keeping company',mentor:'craft practice',play:'our game',teachWords:'language practice',prayTogether:'our prayer',news:'the news',gossip:'that rumor',dispute:'our disagreement',reconcile:'making peace',court:'our feelings',date:'our time together',perform:'our music',convene:'stone games',recall:'our last talk'};
 function socialLines(a,b,offer,context){
+ const voice=personalLines(a,b,offer);if(voice)return voice;
  const personal=historicalWords(a,b,offer,context);if(personal)return personal;
  const last=context.previous;
  const topic=topicNames[last?.topic]||'our talk';
@@ -13297,6 +13433,7 @@ function rememberExchange(a,b,offer,reply,place,lines,receipts=[]){
   p.count++;p.name=f.name;p.day=day();
   const detail={day:day(),place,offer,reply,source:lines[i].source,heard:lines[1-i].statement,said:lines[i].statement,receipt:receipts[i]};
   p.history.unshift(detail);p.history.length=Math.min(5,p.history.length);
+  reflectExchange(d,f,p,offer,ok);
   const recent=socialBook(d).recent;
   recent.unshift({uid:p.uid,day:day(),offer,reply});recent.length=Math.min(recent.length,10)
  }
@@ -13309,7 +13446,7 @@ function rememberExchange(a,b,offer,reply,place,lines,receipts=[]){
 }
 function socialPreference(a,b){
  const p=impression(a,b);
- return assessment(a,b)*.09+(a.biography?.promise?.to===b.id?14:0)+(p?.trust||0)*.06+(p?.respect||0)*.04+(p?.dating?5:0)+(p?.interest||0)*.035
+ return (p?.grudge?.until>=day()?-10:p?.tie==='Confidant'?6:0)+assessment(a,b)*.09+(a.biography?.promise?.to===b.id?14:0)+(p?.trust||0)*.06+(p?.respect||0)*.04+(p?.dating?5:0)+(p?.interest||0)*.035
 }
 function personalReflection(d){
  const book=d.socialLife,entry=book?.recent[0],p=book?.contacts[entry?.uid];
@@ -13405,7 +13542,7 @@ function episode(d,kind,text,emotion,power,other,place,receipt){
  if(m.events.length>32){
   // Retain important memories longer than ordinary exchanges.
   let drop=32;
-  for(let i=31;i>=8;i--)if(m.events[i].power<m.events[drop].power)drop=i;
+  for(let i=31;i>=8;i--)if(memoryStrength(m.events[i])<memoryStrength(m.events[drop]))drop=i;
   m.events.splice(drop,1)
  }
  if(!emotion)return;
@@ -13440,6 +13577,7 @@ function historyDawn(){
  for(const d of [...s.folk,...childrenOf()]){
   if(!d.minor&&!d.role)continue;
   const m=lifeMind(d);
+  personalDay(d);
   if(m.promise&&day()>m.promise.until){
    const f=talker(m.promise.to);
    if(f&&f.biography?.goal.helper===d.id){
@@ -13505,7 +13643,10 @@ function nextTale(a,b){
  return options?.find(t=>t.depth>0)||options?.[0]
 }
 function passTale(a,b,t=nextTale(a,b),inherited=false){
- if(!t||!keepTale(b,{...t,depth:t.depth+1,from:a.name,received:day()}))return;
+ if(!t)return;
+ const copy={...t,value:t.value||leadingValue(a),depth:t.depth+1,from:a.name,received:day()};
+ if(!keepTale(b,copy))return;
+ inheritedLesson(a,b,{...t,value:copy.value});
  episode(b,'Family',(inherited?'Inherited a story from ':'Heard from ')+a.name+' — '+t.text,'Hope',14,a);
  advanceAspiration(b,'learn')
 }
@@ -13517,7 +13658,7 @@ function familyCraftScore(child,teacher){
 function familyLegacy(d){
  if(!d.minor&&d.role){
   const trade=d.specialty||d.role;
-  keepTale(d,{key:'life-'+AMPBridge.actor(d),day:day(),origin:d.name,site:s.title,trade,depth:0,
+  keepTale(d,{key:'life-'+AMPBridge.actor(d),day:day(),origin:d.name,site:s.title,trade,depth:0,value:leadingValue(d),
    text:d.name+' worked as a '+trade.toLowerCase()+' in '+s.title})
  }
  for(const f of [...s.folk,...childrenOf()]){
@@ -13600,6 +13741,160 @@ function historyView(d){
  section('Beliefs about others',views.map(b=>'<p><b>'+esc(b.value.name)+'</b> · '+(b.value.score>=0?'Dependable':'Unreliable')+' · '+Math.round(certainty(b)*100)+'% confidence<br>'+esc(b.value.reason)+'<br><small>'+(b.value.direct?'Firsthand':'Reported by '+esc(b.source))+(b.previous&&b.previous.value.score*b.value.score<0?' · Changed my mind':'')+'</small></p>'))+
  section('Family stories',m.tales.map(t=>'<p>'+esc(t.text)+'<br><small>Day '+t.day+' · '+esc(t.site)+(t.from?' · Passed on by '+esc(t.from)+' · '+t.depth+' handoffs':' · Firsthand')+'</small></p>'))+
  section('Goals achieved',m.achievements.map(g=>'<p>Day '+g.finished+' · '+esc(g.title)+'</p>'))
+}
+
+// Experiences influence future choices without overwriting the original MYNDSET profile.
+const householdTaste={
+ Fellowship:['chair','Meal','a table with company'],Security:['chest','Food','a stocked pantry'],
+ Mastery:['shelf','Meal','a well-kept workshop'],Discovery:['lamp','Ale','somewhere to study'],
+ Independence:['rug','Ale','a quiet room'],Accord:['flower','Meal','a peaceful hearth']
+};
+function livedValue(d,key){
+ const m=d.biography;
+ return bound((d.character?.strengths?.[key]??50)+(m?.outlook?.[key]||0)+(m?.tradition?.value===key?6:0))
+}
+function leadingValue(d){
+ return Object.keys(ideals).sort((a,b)=>livedValue(d,b)-livedValue(d,a))[0]
+}
+function learnOutlook(d,key,n,reason){
+ const m=lifeMind(d),out=m.outlook??={};
+ const next=bound((out[key]||0)+n,-16,16);
+ if(out[key]===next)return;
+ out[key]=next;(m.influences??={})[key]={day:day(),reason}
+}
+function memoryStrength(e){
+ const age=Math.max(0,s.t-(e.recalled??e.tick))/120;
+ return Math.round((e.power||1)*Math.pow(.5,age/(3+(e.power||1)/3)))
+}
+function sharedMemory(d,f){
+ const id=AMPBridge.actor(f);
+ return d.biography?.events.filter(e=>e.uid===id&&e.day<day()&&memoryStrength(e)>=2&&e.kind!=='Loss')
+  .sort((a,b)=>memoryStrength(b)-memoryStrength(a))[0]
+}
+function reflectExchange(d,f,p,offer,ok){
+ if(offer==='recall'&&ok){
+  const e=sharedMemory(d,f);
+  if(e&&s.t-(e.recalled??e.tick)>=120){
+   e.recalled=s.t;e.power=Math.min(50,e.power+4);e.repeats=(e.repeats||0)+1
+  }
+ }
+ if(!ok&&offer==='dispute'){
+  p.grudge={day:day(),place:p.history[0].place,until:day()+2+Math.floor(livedValue(d,'Independence')/25)};
+  learnOutlook(d,'Security',2,'Fell out with '+f.name);
+  learnOutlook(d,'Accord',-1,'Disagreement with '+f.name)
+ }
+ if(ok&&offer==='reconcile'){
+  delete p.grudge;learnOutlook(d,'Accord',3,'Made peace with '+f.name)
+ }
+ if(ok&&['comfort','mentor','legacy'].includes(offer)&&p.lessonDay!==day()){
+  p.lessonDay=day();
+  learnOutlook(d,offer==='mentor'?'Mastery':offer==='legacy'?'Discovery':'Fellowship',1,'Time with '+f.name+' at '+p.history[0].place)
+ }
+ const previous=p.tie||'Acquaintance';
+ const next=p.trust<=-36?'Enemy':p.trust<0?'Rival':p.trust>=48&&p.respect>=16?'Confidant':p.trust>=18?'Friend':'Acquaintance';
+ p.tie=next;
+ if(previous!==next){
+  p.since=day();
+  const text=f.name+' became my '+next.toLowerCase();
+  episode(d,'Relationship',text,next==='Enemy'||next==='Rival'?'Anger':next==='Acquaintance'?null:'Trust',12,f);
+  if(next==='Confidant')keepTale(d,{key:'friend-'+p.uid,origin:d.name,day:day(),site:s.title,text:d.name+' came to trust '+f.name+' as a confidant',value:'Fellowship',depth:0})
+ }
+}
+function inheritedLesson(a,b,t){
+ if(!b.parents?.includes(a.id)&&!(b.minor&&householdFor(b)?.guardian===a.id))return;
+ const m=lifeMind(b),v=t.value||leadingValue(a);
+ if(!ideals[v]||m.tradition&&m.tradition.depth>=t.depth+1&&(!t.trade||m.tradition.trade))return;
+ m.tradition={value:v,origin:t.origin,via:a.name,depth:t.depth+1,trade:t.trade,day:day()};
+ episode(b,'Tradition','Learned '+v.toLowerCase()+' from '+a.name+' through a story about '+t.origin,'Hope',19,a)
+}
+function personalLines(a,b,offer){
+ const p=impression(a,b),name=b.name.split(' ')[0],v=leadingValue(a),g=lifeMind(a).goal;
+ if(offer==='recall'){
+  const e=sharedMemory(a,b);
+  if(e){
+   const what=e.kind==='Promise'?'the promise you kept':e.emotion==='Anger'?'our disagreement':e.text.split(' · ')[1]||'our time together';
+   return [name+', do you remember '+what+' at '+e.place+' on day '+e.day+'?',
+    e.emotion==='Anger'?'I do. I wish I had listened.':'I remember. I’m glad we had that time.',
+    'I’m not ready to revisit that.']
+  }
+ }
+ if(offer==='dispute'&&p?.grudge)return ['We never settled what happened at '+p.grudge.place+'. Can we talk?', 'Let’s hear each other out.','I still need some space.'];
+ if(offer==='comfort'&&b.grief>0){
+  const lost=b.biography?.events.find(e=>e.kind==='Loss');
+  if(lost&&a.biography?.events.some(e=>e.kind==='Loss'&&e.uid===lost.uid))return ['I miss '+lost.person+' too. Shall we sit together?', 'Tell me a story about them.','I need to be alone for a while.']
+ }
+ if(offer==='mentor'&&!a.minor&&!a.biography?.promise){
+  const trade=(a.specialty||a.role).toLowerCase(),kin=a.biography?.tradition;
+  const intro=kin?.trade===a.role?kin.via+' passed this craft down to me. ':v==='Mastery'?'I learn by teaching. ':v==='Security'?'It pays to have a spare pair of hands. ':'';
+  return [intro+'Want to try a '+trade+'’s work, '+name+'?',b.minor?'Let me try it myself!':b.role===a.role?'Show me how you do it.':'I could use a new skill.',b.fatigue>60?'After I sleep.':'Another time, please.']
+ }
+ if(offer==='aspire'&&g.count>0&&!g.finished)return ['I’ve spent '+g.count+' days trying to '+g.title.toLowerCase()+'. Will you lend a hand?', 'Count on me, '+a.name.split(' ')[0]+'.','I have commitments of my own.'];
+ if(offer==='date'&&p?.history.length)return ['Could we spend the evening together, '+name+'? I’d like '+householdTaste[v][2]+'.','I’d like that.','I need a night to myself.']
+}
+function personalDay(d){
+ const m=lifeMind(d);
+ if(m.request&&day()-m.request.day>6)delete m.request;
+ if(!s.autonomy||!s.civic.enabled||d.minor||d.hp<=0||confined(d)||s.enemies.length||s.front||s.recall||day()<4||day()%5!==d.id%5||m.review===day())return;
+ m.review=day();
+ const value=leadingValue(d),[piece]=householdTaste[value],home=homeFor(d);
+ const budget=balance(account(d)),price=Math.max(1,Math.round(marketQuote('Wood')));
+ const spot=home?.host===d.id&&s.economy.rules.open&&!s.economy.rules.bans.Wood&&!m.purchase&&s.stock.Wood>s.folk.length+4&&budget>=price+12&&(!s.sealed||Z(home.i)===1)?
+  roomTiles(home).find(i=>i!==home.i&&!roomEdge(home,i)&&!home.stairs?.[i]&&!furnitureAt(home,i)&&!s.orders[i]&&!s.folk.some(f=>f.destination===i)):undefined;
+ const trades=roles.filter(r=>r!==d.role&&((d.craft[r]||0)>=3||m.tradition?.trade===r));
+ const focus=trades.sort((a,b)=>(d.craft[b]||0)-(d.craft[a]||0))[0];
+ const wants=focus&&!d.roleLocked&&!m.request&&(!m.nextReview||day()>=m.nextReview)&&(m.goal.value==='Independence'||m.tradition?.trade===focus||d.mood<45);
+ if(!wants&&spot==null)return;
+ const weights={continue:45};
+ if(wants)weights.specialize=68+(m.tradition?.trade===focus?16:0);
+ if(spot!=null)weights.purchase=65;
+ const choice=civicChoice(d,'profession',weights,{profession:d.role,value,trade:focus||d.role,marks:budget,goal:m.goal.value},k=>{
+  if(k==='specialize'){
+   const why=m.tradition?.trade===focus?'Family tradition':d.mood<45?'Low morale':'A wish to learn another trade';
+   m.request={day:day(),trade:focus,why};return 'Requested a change to '+focus
+  }
+  if(k==='purchase'){
+   if(editFurniture(spot,piece))return false;
+   transfer(account(d),treasury(),price,'Home furnishing');
+   m.purchase={piece,price,day:day(),site:s.title};return 'Furnished my home with a '+piece
+  }
+  return 'Kept current plans'
+ });
+ if(choice&&choice!=='continue'){
+  const text=d.publicChoice.result;
+  episode(d,'Choice',text,'Hope',17,null,null,d.publicChoice.receipt);
+  log(d.name+' · '+text)
+ }
+}
+function resolveCareer(d,accept){
+ const m=lifeMind(d),r=m.request;
+ if(!r||!roles.includes(r.trade))return;
+ if(accept&&!d.roleLocked){
+  d.role=r.trade;adult(d);
+  episode(d,'Profession','My request to work as a '+d.role+' was granted','Pride',22);
+  chronicle('Profession',d.name+' chose to work as a '+d.role,[d])
+ }else episode(d,'Profession','My request to work as a '+r.trade+' was deferred','Fear',8);
+ m.nextReview=day()+10;delete m.request
+}
+function dutySummary(d){return (d.role||'Resident')+' · '+activityAt(d)+' · Energy '+Math.round(bound(100-d.fatigue))}
+function recordReason(a,t,summary){
+ if(!a?.name||a.enemy||a.clan!=null||a===s.hero||!a.character)return;
+ const list=a.decisions??=[],domain=t.context.domain||'labor';
+ const choice=t.accepted,other=t.ranking?.find(k=>k!==choice);
+ const sense=t.context.sense||t.context;
+ const evidence=[];
+ if(sense.reason)evidence.push(sense.reason);
+ if(sense.job)evidence.push(sense.job);
+ if(sense.place)evidence.push(sense.place);
+ if(sense.listener!=null)evidence.push('Speaking with '+memberName(sense.listener));
+ if(sense.offer)evidence.push('Offered '+(topicNames[sense.offer]||sense.offer));
+ if(typeof sense.trust==='number')evidence.push('Trust '+sense.trust);
+ if(domain==='labor')evidence.push(dutySummary(a));
+ if(domain==='profession'&&sense.trade)evidence.push('Considering '+sense.trade);
+ if(domain==='market'&&sense.good)evidence.push(sense.good+' at '+sense.ask+' marks');
+ const entry={day:day(),tick:s.t,domain,choice,other,receipt:t.gateway.id,summary:String(summary).slice(0,160),
+  value:leadingValue(a),feeling:strongestFeeling(a)?.name,goal:a.biography?.goal.title,reason:evidence.join(' · '),
+  alternative:typeof t.preferences?.[other]==='number'?Math.round(t.preferences[other]):undefined,score:typeof t.preferences?.[choice]==='number'?Math.round(t.preferences[choice]):undefined,target:t.context.sense?.job||t.context.sense?.place};
+ list.unshift(entry);list.length=Math.min(10,list.length)
 }
 
 </script><script>
