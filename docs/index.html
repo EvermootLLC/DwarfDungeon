@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Dwarf Dungeon 4.8</title>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Dwarf Dungeon 4.9</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#101519;color:#eee2c4;font:14px "Segoe UI",sans-serif;overflow:hidden;--gold:#f5bf65;--line:#384044;--dark:#141b1f}button,select{font:inherit;color:inherit;background:#222b30;border:1px solid #424b4c;border-radius:5px;padding:7px 11px;cursor:pointer}button:hover,button.active{background:#443827;border-color:#db9d4c;color:#ffcf78}button:disabled{opacity:.45;cursor:default}header,footer,.row,#stocks,.group{display:flex;align-items:center;gap:8px}header,footer{height:72px;padding:0 20px;background:#151b1e;border-bottom:1px solid #554630;justify-content:space-between}h1,h2,h3,p{margin:0}h1,h2{font: bold 24px Georgia;color:#ffcf7c}h1{font-size:21px;letter-spacing:1px}small,h3{display:block;font:bold 10px "Segoe UI";letter-spacing:1.5px;text-transform:uppercase;color:#a9ada6}h3{color:#d8b477;font-size:11px;margin-bottom:12px}#stocks{gap:clamp(8px,2vw,38px)}#stocks b{font: bold 17px Georgia}canvas{image-rendering:pixelated}main{display:grid;grid-template-columns:1fr 302px;height:calc(100vh - 158px)}#field{position:relative;overflow:hidden}#map{display:block;width:100%;height:100%;cursor:crosshair;touch-action:none}aside{background:#161d21;overflow:auto;border-left:1px solid #554630;scrollbar-width:thin;scrollbar-color:#504a3f transparent}section{padding:17px 18px;border-bottom:1px solid var(--line)}p{line-height:1.5;color:#c1c7c3;margin-top:6px}.split{justify-content:space-between}.person{display:flex;width:100%;align-items:center;text-align:left;padding:4px;background:none;border:1px solid transparent;gap:9px}.person span{flex:1}.person em{font:12px "Segoe UI";color:#acbdbd}.meter{height:5px;background:#343c40;margin:10px 0 0}.meter div{background:#88b586;height:100%}.person i{width:7px;height:7px;background:#9ac581;border-radius:50%}#history p{font-size:13px}#history b{color:#cea66c;margin-right:7px}.float{position:absolute;background:#10171bee;padding:8px;box-shadow:0 4px 14px #0006;border:1px solid #635439;border-radius:6px}#depth{top:16px;left:16px}#where{bottom:12px;left:16px;color:#e2d7ba;pointer-events:none}#zoom{right:16px;top:16px}footer{height:86px;border-top:1px solid #554630;padding:0 16px}#bar{display:flex;gap:6px;flex:1}#bar button{position:relative;width:90px;padding:4px;font-size:12px}#bar canvas{display:block;margin:auto}kbd{position:absolute;top:4px;left:6px;color:#aaa;font-size:10px}#tip{width:24%;font-size:13px;color:#bfcbc7}dialog{color:inherit;background:#182025;border:1px solid #ba9054;border-radius:8px;width:min(500px,95vw);padding:24px}dialog::backdrop{background:#060a10aa}dialog button{margin-top:12px}dialog h3{margin-top:20px}#notice{position:absolute;bottom:52px;left:50%;transform:translateX(-50%);background:#101519ee;color:#ffd593;padding:9px;pointer-events:none}#notice:empty{display:none}strong{color:var(--gold)}@media(max-width:1150px){#tip,#brand small,#stocks small{display:none}main{grid-template-columns:1fr 250px}#bar button{flex:1}header{padding:0 8px}#stocks{gap:7px}h1{font-size:16px}}@media(max-width:800px){aside,#brand,#stocks canvas{display:none}main{grid-template-columns:1fr}button{padding:5px}footer{overflow:auto}#bar button{min-width:60px}#stocks small{display:block;font-size:8px}}
 dialog:has(#atlas){width:min(700px,96vw)}#atlas{display:block;width:100%;margin-top:14px;background:#102331}input{background:#0d151a;color:#ffcf7c;padding:9px;width:130px;border:1px solid #635439}.scroll{max-height:220px;overflow:auto}.warn{color:#ff9579}#raid{top:70px;left:16px;color:#ffba92}#raid[hidden]{display:none}@media(max-width:800px){aside{display:block;position:absolute;right:0;top:128px;max-height:42vh;width:210px}}#bar{min-width:0}#bar button{flex:1;max-width:90px}#bar{overflow-x:auto}#bar button{min-width:60px}#tip{padding-left:8px}@media(max-width:1080px){aside section button{padding:6px}} dialog:has(#blueprints){width:min(670px,96vw)}.bluecard{border-top:1px solid var(--line);margin:14px 0;padding:0 0 10px}.blueprint{display:grid;gap:2px;line-height:21px;font-family:monospace;text-align:center}.planbody{display:flex;gap:20px;flex-wrap:wrap;align-items:center;margin:15px 0}
@@ -634,6 +634,14 @@ body:has(#tileCard:not([hidden])) #commandName{visibility:hidden}
 #sagas46 #seal48:enabled{color:#231e16;background:#e4bc74;font-weight:bold}
 #seal48:disabled{opacity:.55}
 @media(max-width:450px){.why48{grid-template-columns:1fr}.option48 span{display:block}.option48{padding:6px 9px}}
+
+
+.summary49,.facet49{display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;margin:6px 0 10px}
+.facet49 meter{width:100%;height:14px;accent-color:#5ba99b}
+.facet49 meter::-webkit-meter-optimum-value{background:#6bbdaa}
+.trail49{padding:10px;border-left:3px solid #caa763;background:#28261e;color:#f4dbaa}
+.bars49{display:flex;align-items:flex-end;gap:3px;height:70px;border-bottom:1px solid #547371;background:linear-gradient(transparent 49%,#58666b 50%,transparent 51%)}
+.bars49 i{background:#76bfae;min-height:1px;flex:1}
 
 </style></head><body>
 <header><div class="row" id="brand"><span id="logo"></span><div><h1>DWARF DUNGEON</h1><small>Fortress chronicles</small></div></div><div id="stocks"></div><div class="group" id="speed"></div><div id="hudActions"><button id="sideToggle" aria-controls="fortPanel">Fortress</button><button id="more" aria-controls="extras">More</button><div id="extras"><button id="mainMenu" onclick="visitMenu()">Menu</button> <button id="newDungeon" onclick="save();worldOpening()">New Dungeon</button> <button onclick="save(true)">Save</button> <button onclick="guide()">Guide</button></div></div></header>
@@ -6215,6 +6223,199 @@ function learningPane(d){
 
 </script><script>
 "use strict";
+// One inferred play style per world. Legacy counts only supply evidence for stated reasons.
+function profile49(){
+ const c=charter48();
+ if(!c.profile49){
+  const n=c.counts.reduce((a,b)=>a+b,0);
+  c.profile49={revision:n,imported:n,values:Object.fromEntries(signals.map((key,i)=>[key,Math.round(50+30*(c.counts[i]-n/4)/(n+3))])),evidence:[]}
+ }
+ return c.profile49
+}
+function infer49(p,o,why,row){
+ const profile=profile49(),delta=[];
+ signals.forEach((key,i)=>{
+  const old=profile.values[key],mean=p.options.reduce((sum,a)=>sum+a.appeal[i],0)/p.options.length;
+  // Contrast with the alternatives. A stated intention adds evidence independently.
+  const target=bound(50+9*(o.appeal[i]-mean)+(why===i?20:-4));
+  profile.values[key]=Math.round(bound(old*.8+target*.2));
+  delta.push(profile.values[key]-old)
+ });
+ profile.revision++;
+ profile.evidence.unshift({record:row.record,choice:row.choice,why,delta,place:s.title,day:day()});
+ profile.evidence.length=Math.min(12,profile.evidence.length)
+}
+function trust49(d){return d.overseer49?.trust??50}
+function react49(d,delta,text,record){
+ const m=d.overseer49??={trust:50,memories:[]};
+ const old=m.trust;m.trust=bound(old+delta);
+ m.memories.unshift({text,record,day:day(),delta:m.trust-old,place:s.title});
+ m.memories.length=Math.min(6,m.memories.length)
+}
+function approval49(f=s){
+ const people=f.folk.filter(d=>d.hp>0);
+ return people.length?Math.round(people.reduce((sum,d)=>sum+trust49(d),0)/people.length):50
+}
+function precedent49(d,k){
+ const profile=realmState().overseer48?.profile49;
+ if(!profile)return 0;
+ // Trust determines how strongly residents endorse, or resist, an established preference.
+ return (profile.values[signals[k]]-50)*(trust49(d)-50)/320
+}
+const leads49={
+ bread:[['The kitchen queue','Those left out ask for a fairer system.'],['A table for every household','The cooks want to make the supper a custom.'],['The locked pantry','Hungry families ask who controls the keys.']],
+ watch:[['The guards’ wages','Relief guards want a permanent post.'],['The weary sentries','The watch requests a recovery fund.'],['Shadows on the road','Scouts want a warning network.']],
+ trade:[['The grain brokers','The supplier offers deliveries on a regular route.'],['The timber claim','The carpenters want a share of future shipments.'],['The empty market','Traders ask for a reason to return.']],
+ work:[['The cost of overtime','Workers want a share of the contract proceeds.'],['A day of rest','Families petition for a regular break.'],['The idle forge','Artisans want support to take on new work.']],
+ oath:[['The expedition fund','The scouts want to train apprentices.'],['The hearth fund','Households ask for a permanent kitchen.'],['An unpaid oath','The expedition asks for a public guarantee.']]
+};
+// [project, input, amount, output, amount]. Rest and fatigue are per resident.
+const ventures49={
+ bread:[['Hire gleaners','Gold',1,'Food',3],['Run a soup kitchen','Wood',2,'Food',2],['Sell excess grain','Food',3,'Gold',1]],
+ watch:[['Pay a night patrol','Gold',1,'Rest',10],['Drill the sentries','Fatigue',7,'Stone',3],['Build signal fires','Wood',2,'Rest',6]],
+ trade:[['Renew the grain route','Gold',1,'Food',4],['Supply the sawyers','Gold',1,'Wood',4],['Host a barter fair','Wood',3,'Gold',1]],
+ work:[['Form a contract crew','Fatigue',6,'Gold',1],['Cover rest days','Gold',1,'Rest',12],['Fire the forge','Ore',2,'Steel',1]],
+ oath:[['Arm the scouts','Steel',1,'Rest',14],['Stock field kitchens','Wood',1,'Food',2],['Hire out guides','Fatigue',8,'Gold',2]]
+};
+function chain49(){
+ const a=bench48().chain49;
+ if(!a)return null;
+ const [title,lead]=leads49[a.topic][a.index];
+ const option=(name,note,appeal,effect={})=>({name,note,appeal,effect});
+ const project=ventures49[a.topic][a.index];
+ const [name,input,cost,output,yieldCount]=project;
+ const terms='Every other day, '+(input==='Fatigue'?'add '+cost+' fatigue per resident unless at least half are exhausted':'spend '+cost+' '+input.toLowerCase())+' to '+(output==='Rest'?'reduce fatigue by '+yieldCount+' per resident':'earn '+yieldCount+' '+output.toLowerCase())+'.';
+ const from='Day '+a.start+' · '+a.origin+'. ';
+ if(!a.path)return {topic:'response',title,body:from+lead+' Choose a seven-day trial. The council will review its results.',options:[
+  option('Open a mutual aid fund','Every other day, use 1 food to ease hunger by 8 for everyone. Missed distributions erode trust.',[1,4,0,-1],{path:'aid'}),
+  option(name,terms,[2,-1,4,-1],{path:'crew',project}),
+  option('Keep a reserve','Make no new commitments. The council checks for one food per resident every other day.',[2,-1,-1,4],{path:'reserve'})
+ ]};
+ const success=a.kept>=2;
+ return {topic:'review',title:success?'A charter for '+title.toLowerCase():'An inquiry into '+title.toLowerCase(),body:from+a.promise+' delivered '+a.kept+' of 3 expected results. '+(success?'The council offers to continue the policy.':'Residents demand an answer for missed commitments.')+' Local trust is '+approval49()+'/100.',options:[
+  success?option('Ratify the charter','Continue the same policy weekly. This replaces any existing local charter.',[4,1,2,-1],{finish:'charter'}):
+   option('Pay restitution','Spend 2 gold to restore 7 trust per resident and close the trial.',[2,4,0,-1],{cost:{Gold:2},finish:'repair'}),
+  option('Share the proceeds','Spend 2 food for 6 hunger relief and 3 trust per resident. End the trial.',[0,4,1,-1],{cost:{Food:2},finish:'share'}),
+  option(success?'Retire the program':'Accept responsibility',success?'End the trial and lose 3 trust for ending a popular program.':'End the trial. Residents lose 4 trust over the shortfall.',[0,-1,2,4],{finish:'end'})
+ ]}
+}
+function ruling49(p,index,row){
+ const b=bench48(),x=p.options[index].effect;
+ infer49(p,p.options[index],row.principle,row);
+ const a=b.chain49;
+ let adjustment=0;
+ if(!a){
+  b.chain49={root:row.record,last:row.record,start:day(),origin:row.choice,topic:p.topic,index,kept:0,checks:0};
+  row.root=row.record
+ }else{
+  row.root=a.root;row.parent=a.last;a.last=row.record;
+  if(x.path){
+   a.path=x.path;a.project=x.project;a.promise=row.choice;a.note=row.note;a.check=day()+2;b.next=s.t+840
+  }else{
+   if(x.finish==='charter')b.policy49={path:a.path,project:a.project,name:a.promise,note:a.note?.replace('Every other day','Every week').replace('every other day','every week'),root:a.root,last:row.record,check:day()+7,kept:0,checks:0};
+   adjustment={repair:7,share:3,end:a.kept>=2?-3:-4,charter:2}[x.finish];
+   if(x.finish==='share')for(const d of s.folk)d.hunger=Math.max(0,d.hunger-6);
+   delete b.chain49
+  }
+ }
+ for(const d of s.folk){
+  const v=p.votes.find(v=>v.id===d.id);
+  if(v||adjustment)react49(d,adjustment+(v?(v.pick===index?6:-5)+(v.signal===row.principle?2:0):0),row.choice,row.record)
+ }
+ row.approval=approval49();row.next=Math.floor(b.next/120)+1
+}
+function audit49(a,permanent){
+ if(!a?.path||day()<a.check||!permanent&&a.checks>=3)return;
+ const workers=s.folk.filter(d=>d.hp>0);
+ if(!workers.length)return;
+ const aid=a.path==='aid',crew=a.path==='crew';
+ const [,input,cost,output,yieldCount]=a.project||[];
+ const ready=input==='Fatigue'?workers.filter(d=>d.fatigue>=90).length<workers.length/2:s.stock[input]>=cost;
+ const kept=aid?s.stock.Food>=1:crew?ready:s.stock.Food>=workers.length;
+ a.check=day()+(permanent?7:2);a.checks++;
+ if(kept){
+  a.kept++;
+  if(aid){change('Food',-1);for(const d of workers)d.hunger=Math.max(0,d.hunger-8)}
+  if(crew){
+   if(input==='Fatigue')for(const d of workers)d.fatigue=bound(d.fatigue+cost,0,130);
+   else change(input,-cost);
+   if(output==='Rest')for(const d of workers)d.fatigue=Math.max(0,d.fatigue-yieldCount);
+   else change(output,yieldCount)
+  }
+ }
+ const text=(permanent?'Charter':'Trial')+' · '+(a.promise||a.name)+' · '+(aid?kept?'Food distributed':'Pantry empty':crew?kept?output==='Rest'?'Relief shift completed':'Produced '+yieldCount+' '+output:input==='Fatigue'?'Crew too tired':'Insufficient '+input:kept?'Reserve intact':'Reserve below one ration each');
+ const e=landmark('Stewardship',text,[],{cause:a.last,root:a.root,kept});
+ for(const d of workers){
+  const [duty,care,drive,fear]=traits(d);
+  const emphasis=aid?care:crew?drive:fear;
+  const delta=kept?Math.round(1+3*emphasis)-(crew&&input==='Fatigue'&&d.fatigue>90?5:0):-Math.round(3+3*duty);
+  react49(d,delta,text,e.id);remember(d,text,Math.sign(delta)*2)
+ }
+ log(text)
+}
+function dawn49(b){
+ if(!b.chain49&&!b.policy49&&!b.legacy49)return;
+ b.legacy49=true;
+ if(b.lastDay49===day())return;
+ b.lastDay49=day();
+ audit49(b.chain49,false);audit49(b.policy49,true);
+ if(day()%7===0)for(const d of s.folk){
+  const m=d.overseer49;
+  if(m&&m.memories[0]?.day<day()-6)m.trust+=Math.sign(50-m.trust)
+ }
+ const chart=b.trend49??=[];
+ chart.push({day:day(),value:approval49()});if(chart.length>28)chart.shift()
+}
+
+
+function resident49(d){
+ const m=d.overseer49;if(!m)return '';
+ return '<details><summary>Trust in the Overseer · '+m.trust+'/100</summary>'+m.memories.map(e=>'<p>Day '+e.day+' · '+sheetText(e.place)+' · '+sheetText(e.text)+' <b>'+(e.delta>0?'+':'')+e.delta+'</b></p>').join('')+'</details>'
+}
+function summary49(){
+ const b=bench48(),a=b.chain49,h=b.policy49,prior=b.trend49?.[0],delta=prior?approval49()-prior.value:0;
+ const stage=!a?'Petition':a.path?'Review':'Follow-up';
+ const due=Math.floor(b.next/120)+1;
+ return '<div class="summary49"><button id="show49" onclick="dashboard49()">MYNDSET &amp; public opinion</button><small>Local trust '+approval49()+'/100'+(delta?' · '+(delta>0?'+':'')+delta+' since day '+prior.day:'')+'</small></div>'+
+  (a?'<p class="trail49">'+sheetText(a.origin)+' → '+(a.path?sheetText(a.promise)+' · '+a.kept+'/'+a.checks+' kept → ':'')+stage+' · '+(b.pending?'Ready':'Day '+due)+'</p>':'')+
+  (h?'<p>Weekly charter · '+sheetText(h.name)+' · Next check on day '+h.check+'</p>':'')
+}
+function dashboard49(){
+ const p=profile49(),b=bench48(),esc=sheetText,locals=s.folk.filter(d=>d.hp>0),trend=b.trend49||[],a=b.chain49;
+ const strong=locals.filter(d=>trust49(d)>=60).length,low=locals.filter(d=>trust49(d)<=40).length;
+ const history=charter48().history;
+ const signed=v=>v>0?'+'+v:String(v);
+ const bars=signals.map((key,i)=>'<div class="facet49"><b>'+principles48[i][0]+'</b><span>'+p.values[key]+' / 100</span><meter min="0" max="100" value="'+p.values[key]+'"></meter></div>').join('');
+ const evidence=p.evidence.map(e=>'<div class="source46"><small>Day '+e.day+' · '+esc(e.place)+'</small><p>'+esc(e.choice)+' · '+principles48[e.why][1]+'</p>'+e.delta.map((v,i)=>principles48[i][0]+' '+signed(v)).join(' · ')+'</div>').join('');
+ const opinion=locals.slice().sort((a,b)=>trust49(b)-trust49(a)).map(d=>'<div class="source46"><b>'+esc(d.name)+'</b> · '+esc(d.role)+(resident49(d)||'<p>50 / 100 · No firsthand experience yet</p>')+'</div>').join('');
+ const realm=forts().filter(f=>!f.over).map(f=>'<p>'+esc(f.title)+' · '+approval49(f)+'/100 · '+f.folk.length+' residents</p>').join('');
+ const line=trend.length>1?'<div class="bars49" aria-label="Daily trust scores">'+trend.map(t=>'<i title="Day '+t.day+' · '+t.value+'" style="height:'+t.value+'%"></i>').join('')+'</div><small>Day '+trend[0].day+' · '+trend[0].value+' → Day '+trend.at(-1).day+' · '+trend.at(-1).value+'</small>':'<p>Daily trust history begins after a ruling.</p>';
+ const chain=a?'<h3>Open case</h3>'+history.filter(r=>r.root===a.root).reverse().map(r=>'<p>Day '+r.day+' · '+esc(r.title)+' → '+esc(r.choice)+'</p>').join('')+(a.path?'<p>'+a.kept+' commitments kept · '+(a.checks-a.kept)+' missed · '+(3-a.checks)+' remaining. Two successes qualify for a charter.</p>':'')+'<p>Next hearing · Day '+(Math.floor(b.next/120)+1)+'</p>':'';
+ const law=b.policy49;
+ modal('Overseer record','<section id="sagas46" class="ruling48"><button id="back49" onclick="counsel48()">← Council</button>'+
+  '<div class="mast46"><small>World profile · '+p.revision+(p.revision===1?' ruling':' rulings')+'</small><h2>Your MYNDSET</h2>'+bars+'</div>'+
+  '<details><summary>How your rulings changed the profile</summary><p>Scores start at 50. Each ruling weighs the policy against its alternatives and adds your stated reason. Recent decisions carry more weight. Residents who trust you lean toward your preferences. Skeptics push back.</p>'+
+  (p.imported?'<p>'+p.imported+' earlier rulings contributed their recorded reasons.</p>':'')+evidence+'</details>'+
+  '<h3>'+esc(s.title)+' · '+approval49()+'/100 trust</h3><p>'+strong+' supportive · '+(locals.length-strong-low)+' undecided · '+low+' skeptical</p>'+line+
+  '<details><summary>Individual opinions · '+locals.length+'</summary>'+opinion+'</details><details><summary>Trust across settlements</summary>'+realm+'</details>'+chain+
+  (law?'<h3>Weekly charter</h3><p>'+esc(law.name)+' · '+law.kept+' of '+law.checks+' kept. Next check on day '+law.check+'.</p><p>'+esc(law.note||'')+'</p><details><summary>Repeal charter</summary><p>Repeal ends future checks and costs 3 trust per resident.</p><button id="repeal49">Confirm repeal</button></details>':'')+
+  '<button onclick="counsel48()">Return to council</button></section>');
+ $('panel').scrollTop=0;
+ if(law)$('repeal49').onclick=()=>{repeal49(law);dashboard49()}
+}
+function repeal49(law){
+ const b=bench48();
+ if(!law||b.policy49!==law)return;
+ delete b.policy49;
+ const text='The overseer repealed the charter · '+law.name;
+ const e=landmark('Stewardship',text,[],{cause:law.last});
+ for(const d of s.folk)react49(d,-3,text,e.id);
+ log(text)
+}
+
+
+</script><script>
+"use strict";
 // The overseer is a record of world-level decisions. Only residents are AMP actors.
 const principles48=[
  ['Dutifulness','Keep our commitments','Mastery'],
@@ -6275,11 +6476,11 @@ function opinion48(d,p){
  const weights={},actions=['first','second','third'];
  const prior=charter48().history[0]?.principle;
  const contributions=p.options.map((o,i)=>{
-  const appeal=o.appeal.map((v,k)=>v*((values[k]-.35)*14+Number(principles48[k][2]===belief)*3+Number(k===prior)*1.5));
+  const appeal=o.appeal.map((v,k)=>v*((values[k]-.35)*14+Number(principles48[k][2]===belief)*3+Number(k===prior)*1.5+precedent49(d,k)));
   weights[actions[i]]=available48(o)?Math.max(2,Math.round(40+appeal.reduce((a,b)=>a+b,0))):1;
   return appeal
  });
- const sense={margin:0,petition:p.topic,food:s.stock.Food,residents:s.folk.length,belief,precedent:prior??-1};
+ const sense={margin:0,petition:p.topic,food:s.stock.Food,residents:s.folk.length,belief,trust:trust49(d),precedent:prior??-1};
  const plan=AMPBridge.plan(d,{domain:'overseer',sense,weights,deltas:{first:1,second:1,third:1},policy:s.amp.policy},{first:1,second:1,third:1},weights,p.id);
  let pick=actions.indexOf(plan.engine.recommended_action_id);
  if(pick<0||!available48(p.options[pick]))pick=actions.map((_,i)=>i).sort((a,b)=>weights[actions[b]]-weights[actions[a]])[0];
@@ -6289,9 +6490,10 @@ function opinion48(d,p){
 function petition48(){
  const b=bench48();
  if(b.pending||s.over||!s.folk.length||b.round&&s.t<b.next)return;
- const c=charter48(),p={...dilemma48(),id:++c.serial,day:day(),site:s.slot,place:s.title};
+ profile49();
+ const c=charter48(),p={...(chain49()||dilemma48()),id:++c.serial,day:day(),site:s.slot,place:s.title};
  p.votes=s.folk.filter(d=>d.hp>0&&!confined(d)).map(d=>opinion48(d,p));
- b.pending=p;b.round++;b.last=p.topic;
+ b.pending=p;b.round++;if(!b.chain49)b.last=p.topic;
  return p
 }
 function ruling48(id,index,principle){
@@ -6319,16 +6521,17 @@ function ruling48(id,index,principle){
   episode(d,'Ruling',text,agreed?'Hope':'Fear',8);
   learnOutlook(d,why[2],agreed||resonance?1:-1,p.title);witnesses.push(d)
  }
- c.counts[principle]++;
- const e=landmark('Ruling',text,witnesses,{petition:p.id,principle:signals[principle],support,dissent});
+ profile49();c.counts[principle]++;
+ const e=landmark('Ruling',text,witnesses,{petition:p.id,cause:b.chain49?.last,principle:signals[principle],support,dissent});
  const row={id:p.id,day:day(),place:s.title,title:p.title,choice:o.name,note:o.note,principle,support,dissent,record:e.id};
  if(x.later){row.due=day()+1;b.delivery={due:row.due,goods:x.later,record:e.id}}
  c.history.unshift(row);c.history.length=Math.min(24,c.history.length);
- delete b.pending;b.next=s.t+480;log(text);return row
+ delete b.pending;b.next=s.t+480;ruling49(p,index,row);log(text);return row
 }
 function petitionsTick48(){
  const b=s.bench48;
  if(!b||s.over)return;
+ dawn49(b);
  const shipment=b.delivery;
  if(shipment&&day()>=shipment.due){
   for(const [k,n] of Object.entries(shipment.goods))change(k,n);
@@ -6350,12 +6553,12 @@ function counsel48(){
  if(!b.pending)petition48();
  const p=b.pending,prior=c.history[0];
  const ledger=()=>'<details id="ledger48"><summary>Ruling history · '+c.counts.reduce((a,b)=>a+b,0)+' decisions</summary>'+
-  '<p>MYNDSET signals reflected in your stated reasons across this world. These counts describe rulings, not a personality assessment.</p>'+
+  '<p>MYNDSET signals reflected in your stated reasons across this world. These counts track the reasons you selected.</p>'+
   principles48.map(([label],i)=>'<small>'+label+' · '+c.counts[i]+'</small>').join(' &nbsp; ')+
-  c.history.map(r=>'<div class="source46"><small>'+esc(r.place)+' · Day '+r.day+' · '+principles48[r.principle][0]+'</small><p>'+esc(r.title)+' · '+esc(r.choice)+'</p>'+esc(r.note)+'<p>'+r.support+' supported · '+r.dissent+' disagreed'+(r.arrival?' · Delivered day '+r.arrival:r.due?' · Due day '+r.due:'')+'</p></div>').join('')+'</details>';
+  c.history.map(r=>'<div class="source46"><small>'+esc(r.place)+' · Day '+r.day+' · '+principles48[r.principle][0]+'</small><p>'+esc(r.title)+' · '+esc(r.choice)+'</p>'+esc(r.note)+(r.approval!=null?'<p>Trust after ruling · '+r.approval+'/100</p>':'')+'<p>'+r.support+' supported · '+r.dissent+' disagreed'+(r.arrival?' · Delivered day '+r.arrival:r.due?' · Due day '+r.due:'')+'</p></div>').join('')+'</details>';
  const mast=(title,body)=>'<div class="mast46"><small>'+esc(s.title)+' · Day '+day()+' · Time paused</small><h2>'+esc(title)+'</h2><p>'+esc(body)+'</p></div>';
  function show(html){
-  modal('Overseer','<section id="sagas46" class="ruling48">'+html+ledger()+'</section>');
+  modal('Overseer','<section id="sagas46" class="ruling48">'+summary49()+html+ledger()+'</section>');
   $('panel').scrollTop=0;update()
  }
  if(!p||s.over)return show(mast('Council in recess',s.over?'This fortress has fallen.':'The next petition can come before you on day '+(Math.floor(b.next/120)+1)+'. Residents continue to run the settlement.'))
@@ -6628,7 +6831,7 @@ const genres46=[
  ['Origins','Foundation Reclamation Heritage Ruins Renaming Expedition Charter','threshold','a key cut from a fallen star','the mountain opened a door where no door had stood','Discovery'],
  ['Kinship','Family Courtship Relationship Estate Education Ambition Profession','hearth','a bowl with a rim of silver','every empty chair drew up to the fire','Fellowship'],
  ['Conflict','Heroism Setback Conflict Battle Victory Siege March Assault Conquest Withdrawal Restoration Support War','watchfire','a shield with a split rim','the shadows of the fallen stood watch until dawn','Security'],
- ['Power','Ruling Revolution Constitution Convention Election Law Politics Corruption Court Appeal','crown','a bell cast without a tongue','the stones of the council floor spoke in turn','Independence'],
+ ['Power','Stewardship Ruling Revolution Constitution Convention Election Law Politics Corruption Court Appeal','crown','a bell cast without a tongue','the stones of the council floor spoke in turn','Independence'],
  ['Craft','Technology Construction Summit Guild Invention Business','hammer','a copper nail that never bent','a river of sparks ran uphill into the sky','Mastery'],
  ['Custom','Omen Quest Relic Culture Faith Gathering Tradition','lantern','a lamp fed with snow','the stars came down to listen at the windows','Accord'],
  ['Roads','Relief Trade Diplomacy Lost Arrival Departure alliance exchange declare ceasefire','road','a compass carved from bread','the old roads folded until two distant gates touched','Fellowship']
@@ -14051,7 +14254,7 @@ function citizen(d,tab='Overview'){
  <p>Wardens defend the hold. A healer improves recovery during sleep. Other specialists speed up their trade or raise production.</p>
  <p>Blood · ${d.blood??100}% · Deliveries · ${d.deliveries||0}</p><p>${Object.entries(d.damage||{}).map(([k,w])=>k+' · '+['','minor','serious','severe'][w.severity]+(w.bleed?' · bleeding':'')).join('<br>')}</p>
 </div><div data-pane="Mind">${sheetMind(d,m)}${politicalMind44(d)}</div>
-<div data-pane="Memories">${heroPanel47(d)}${talesKnown46(d)}${sheetJournal(d,m)}</div>
+<div data-pane="Memories">${resident49(d)}${heroPanel47(d)}${talesKnown46(d)}${sheetJournal(d,m)}</div>
 <div data-pane="Relationships"><button onclick="communityPanel('Families')">Families</button> <button onclick="socialPanel(${d.id})">Social life &amp; memories</button>${sheetNetwork(d)}</div>
 <div data-pane="Ambitions">${sheetAmbitions(d,m)}</div>
 <div data-pane="Possessions"> <p>${balance(account(d))} marks · ${guildFor(d)?.name||'Independent'} · ${d.property.length} private items <button id="wallet38" onclick="personalLedger(${d.id})">Finances</button> <button onclick="economicPanel('Property')">Property</button></p>
@@ -14951,7 +15154,7 @@ function mainMenu(page='home'){
  panel.innerHTML=`<div id="expedition"><div id="court">
  <canvas id="dusk" width="640" height="360" aria-hidden="true"></canvas>
  <div id="courtLayout"><div id="courtNav">
- <small>Fortress chronicles &nbsp; ◆ &nbsp; 4.8</small>
+ <small>Fortress chronicles &nbsp; ◆ &nbsp; 4.9</small>
  <h1>Dwarf<br>Dungeon</h1>
  <nav>${running?'<button id="livingWorld" onclick="livingPanel()">Living world</button><button id="continueGame">'+(s.over?'Inspect ruins · ':'Continue · ')+escapeTitle(s.title)+'</button>':''}
  <button id="beginDungeon">New Dungeon</button>
