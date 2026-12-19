@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Dwarf Dungeon 4.4</title>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Dwarf Dungeon 4.5</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#101519;color:#eee2c4;font:14px "Segoe UI",sans-serif;overflow:hidden;--gold:#f5bf65;--line:#384044;--dark:#141b1f}button,select{font:inherit;color:inherit;background:#222b30;border:1px solid #424b4c;border-radius:5px;padding:7px 11px;cursor:pointer}button:hover,button.active{background:#443827;border-color:#db9d4c;color:#ffcf78}button:disabled{opacity:.45;cursor:default}header,footer,.row,#stocks,.group{display:flex;align-items:center;gap:8px}header,footer{height:72px;padding:0 20px;background:#151b1e;border-bottom:1px solid #554630;justify-content:space-between}h1,h2,h3,p{margin:0}h1,h2{font: bold 24px Georgia;color:#ffcf7c}h1{font-size:21px;letter-spacing:1px}small,h3{display:block;font:bold 10px "Segoe UI";letter-spacing:1.5px;text-transform:uppercase;color:#a9ada6}h3{color:#d8b477;font-size:11px;margin-bottom:12px}#stocks{gap:clamp(8px,2vw,38px)}#stocks b{font: bold 17px Georgia}canvas{image-rendering:pixelated}main{display:grid;grid-template-columns:1fr 302px;height:calc(100vh - 158px)}#field{position:relative;overflow:hidden}#map{display:block;width:100%;height:100%;cursor:crosshair;touch-action:none}aside{background:#161d21;overflow:auto;border-left:1px solid #554630;scrollbar-width:thin;scrollbar-color:#504a3f transparent}section{padding:17px 18px;border-bottom:1px solid var(--line)}p{line-height:1.5;color:#c1c7c3;margin-top:6px}.split{justify-content:space-between}.person{display:flex;width:100%;align-items:center;text-align:left;padding:4px;background:none;border:1px solid transparent;gap:9px}.person span{flex:1}.person em{font:12px "Segoe UI";color:#acbdbd}.meter{height:5px;background:#343c40;margin:10px 0 0}.meter div{background:#88b586;height:100%}.person i{width:7px;height:7px;background:#9ac581;border-radius:50%}#history p{font-size:13px}#history b{color:#cea66c;margin-right:7px}.float{position:absolute;background:#10171bee;padding:8px;box-shadow:0 4px 14px #0006;border:1px solid #635439;border-radius:6px}#depth{top:16px;left:16px}#where{bottom:12px;left:16px;color:#e2d7ba;pointer-events:none}#zoom{right:16px;top:16px}footer{height:86px;border-top:1px solid #554630;padding:0 16px}#bar{display:flex;gap:6px;flex:1}#bar button{position:relative;width:90px;padding:4px;font-size:12px}#bar canvas{display:block;margin:auto}kbd{position:absolute;top:4px;left:6px;color:#aaa;font-size:10px}#tip{width:24%;font-size:13px;color:#bfcbc7}dialog{color:inherit;background:#182025;border:1px solid #ba9054;border-radius:8px;width:min(500px,95vw);padding:24px}dialog::backdrop{background:#060a10aa}dialog button{margin-top:12px}dialog h3{margin-top:20px}#notice{position:absolute;bottom:52px;left:50%;transform:translateX(-50%);background:#101519ee;color:#ffd593;padding:9px;pointer-events:none}#notice:empty{display:none}strong{color:var(--gold)}@media(max-width:1150px){#tip,#brand small,#stocks small{display:none}main{grid-template-columns:1fr 250px}#bar button{flex:1}header{padding:0 8px}#stocks{gap:7px}h1{font-size:16px}}@media(max-width:800px){aside,#brand,#stocks canvas{display:none}main{grid-template-columns:1fr}button{padding:5px}footer{overflow:auto}#bar button{min-width:60px}#stocks small{display:block;font-size:8px}}
 dialog:has(#atlas){width:min(700px,96vw)}#atlas{display:block;width:100%;margin-top:14px;background:#102331}input{background:#0d151a;color:#ffcf7c;padding:9px;width:130px;border:1px solid #635439}.scroll{max-height:220px;overflow:auto}.warn{color:#ff9579}#raid{top:70px;left:16px;color:#ffba92}#raid[hidden]{display:none}@media(max-width:800px){aside{display:block;position:absolute;right:0;top:128px;max-height:42vh;width:210px}}#bar{min-width:0}#bar button{flex:1;max-width:90px}#bar{overflow-x:auto}#bar button{min-width:60px}#tip{padding-left:8px}@media(max-width:1080px){aside section button{padding:6px}} dialog:has(#blueprints){width:min(670px,96vw)}.bluecard{border-top:1px solid var(--line);margin:14px 0;padding:0 0 10px}.blueprint{display:grid;gap:2px;line-height:21px;font-family:monospace;text-align:center}.planbody{display:flex;gap:20px;flex-wrap:wrap;align-items:center;margin:15px 0}
@@ -590,6 +590,21 @@ body:has(#tileCard:not([hidden])) #commandName{visibility:hidden}
 #constitution44 button,#constitution44 summary{min-height:42px;max-width:100%;white-space:normal}
 #constitution44 summary{color:#abe4ce;cursor:pointer;padding:9px 0}
 #panel:has(#constitution44)>.row.split>button{flex-shrink:0;white-space:nowrap}
+
+#herd45{overflow-wrap:anywhere;line-height:1.45;max-width:940px}
+#herd45 .pens45{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,245px),1fr));gap:12px}
+#herd45 article,#herd45 .pasture45{padding:14px;border:1px solid #455a58;border-left:3px solid #9cc881;border-radius:6px;background:#12232b}
+#herd45 .pasture45{background:linear-gradient(115deg,#274233,#142435)}
+#herd45 article canvas{float:left;margin:0 10px 3px 0;image-rendering:pixelated}
+#herd45 strong,#herd45 h2{color:#ffdb9e;font:bold 19px Georgia}
+#herd45 small{display:block;color:#bed6ce}
+#herd45 p{clear:both;margin:8px 0}
+#herd45 button,#herd45 select,#herd45 summary{min-height:42px;white-space:normal;margin:3px 3px 3px 0;max-width:100%}
+#herd45 summary{padding:8px 0;color:#98dbbf;cursor:pointer}
+#herd45 meter{display:block;width:100%;height:12px}
+#herd45 meter::-webkit-meter-optimum-value{background:#7bc5a1}
+#notice45:not(:empty){color:#bdebd3;background:#213b39;padding:10px}
+#panel:has(#herd45)>.row.split>button{flex-shrink:0;white-space:nowrap}
 </style></head><body>
 <header><div class="row" id="brand"><span id="logo"></span><div><h1>DWARF DUNGEON</h1><small>Fortress chronicles</small></div></div><div id="stocks"></div><div class="group" id="speed"></div><div id="hudActions"><button id="sideToggle" aria-controls="fortPanel">Fortress</button><button id="more" aria-controls="extras">More</button><div id="extras"><button id="mainMenu" onclick="visitMenu()">Menu</button> <button id="newDungeon" onclick="save();worldOpening()">New Dungeon</button> <button onclick="save(true)">Save</button> <button onclick="guide()">Guide</button></div></div></header>
 <main><div id="field"><canvas id="map"></canvas><canvas id="actors" aria-hidden="true" style="position:absolute;inset:0;width:100%;height:100%;pointer-events:none"></canvas>
@@ -6152,6 +6167,307 @@ function learningPane(d){
 
 </script><script>
 "use strict";
+// Habitat and herd records live in each fortress's ecology save.
+const husbandry45={
+ Hare:{mature:4,gestation:2,life:42,yield:'Fiber'},
+ Ibex:{mature:7,gestation:4,life:88,yield:'Food'},
+ Stag:{mature:8,gestation:5,life:98,yield:'Fiber'}
+};
+function animal45(e,a,parents){
+ if(a.heredity)return a;
+ const rng=randomStream(s.world.seed^Math.imul(a.id,71191)^s.slot*181);
+ const siblings=e.animals.filter(v=>v!==a&&v.kind===a.kind&&v.sex);
+ const counts=siblings.filter(v=>v.sex==='F').length;
+ a.sex=parents?(rng()<.5?'F':'M'):counts*2<=siblings.length?'F':'M';
+ a.generation=parents?1+Math.max(...parents.map(v=>v.generation)):0;
+ a.parents=parents?.map(v=>v.id)||[];
+ a.ancestors=parents?[...new Set([...a.parents,...parents.flatMap(v=>v.parents)])]:[];
+ a.heredity={};
+ for(const k of ['calm','vigor','yield','coat']){
+  const pair=parents?parents.map(v=>v.heredity[k][Number(rng()>.5)]):[0,0].map(()=>20+Math.floor(rng()*61));
+  a.heredity[k]=pair.map(v=>rng()<.035?bound(v+Math.round(rng()*24-12)):v)
+ }
+ a.bold=100-animalValue45(a,'calm');
+ a.trust=0;return a
+}
+function animalValue45(a,k){return Math.round((a.heredity[k][0]+a.heredity[k][1])/2)}
+function herd45(e=nature()){
+ for(const a of e.animals)animal45(e,a);
+ return e.herd??={auto:true,breeding:true,target:5,priority:'calm',raised:0,losses:0,fed:0,goods:{Food:0,Fiber:0},samples:[]}
+}
+function pastureTile45(i){
+ return Number.isInteger(i)&&i>=0&&i<N&&'.,'.includes(s.map[i])&&wildGround(i)&&!s.orders[i]&&!roadAt(i)&&!fieldAt(i)&&!prisonAt(i)&&!concealed(i)&&waterDepth(i)<6
+}
+function pasture45(i){
+ const e=nature(),h=herd45(e);
+ if(s.sealed||s.recall)return false;
+ if(i==null){
+  const spots=[];
+  for(let j=0;j<N;j++){
+   const r=distance(hub,j);
+   if(r>=4&&r<=12&&j!==h.i&&!urbanReserved(j)&&pastureTile45(j)&&around(j).filter(wildGround).length>=2)spots.push({j,score:patchAt(e,j).grass-3*r})
+  }
+  i=spots.sort((a,b)=>b.score-a.score).find(v=>route(hub,v.j))?.j
+ }
+ if(!pastureTile45(i)||i!==h.i&&urbanReserved(i)||!route(hub,i))return false;
+ h.i=i;wildNote(e,'Pasture marked at '+X(i)+', '+Y(i));return true
+}
+function herdOpen45(h){
+ return h.i!=null&&!s.over&&!s.front&&!s.enemies.length&&!s.recall&&!s.sealed&&pastureTile45(h.i)
+}
+function related45(a,b){
+ return a.id===b.id||a.ancestors.includes(b.id)||b.ancestors.includes(a.id)||a.ancestors.some(id=>b.ancestors.includes(id))
+}
+function breedingPair45(a,b){
+ const spec=husbandry45[a.kind];
+ return a.kind===b.kind&&a.sex!==b.sex&&!!a.tame===!!b.tame&&!related45(a,b)&&[a,b].every(v=>
+  !v.expect&&!v.restUntil45&&v.energy>=55&&day()-v.born>=(spec?.mature||5)&&day()-v.born<(spec?.life||45)*.85)
+}
+function beginPair45(a,b,e){
+ const h=herd45(e);if(!breedingPair45(a,b))return false;
+ if(a.sex==='M')[a,b]=[b,a];
+ const due=day()+(husbandry45[a.kind]?.gestation||2);
+ a.expect={due,sire:{id:b.id,generation:b.generation,parents:b.parents.slice(),heredity:b.heredity},domestic:!!a.tame};
+ b.restUntil45=due;a.energy-=8;b.energy-=5;
+ if(a.tame)wildNote(e,a.kind+' #'+a.id+' and #'+b.id+' · young due day '+due);
+ if(h.pair?.includes(a.id))delete h.pair;
+ return true
+}
+function birth45(e,a){
+ const h=e.herd,expect=a.expect;
+ if(!expect||expect.due>day()||e.animals.length>=17||a.energy<28)return;
+ const child=newBeast(e,a.kind,a.i,true);
+ animal45(e,child,[a,expect.sire]);child.energy=55;
+ if(expect.domestic&&a.tame){child.tame=true;child.trust=82;child.keeper=a.keeper;h.raised++}
+ delete a.expect;a.restUntil45=day()+4;a.energy-=12;e.births++;
+ wildNote(e,'Born · '+child.kind+' #'+child.id+' to #'+a.id+' and #'+expect.sire.id)
+}
+function mate45(e,w){
+ const h=e.herd;
+ for(const a of e.animals)if(a.restUntil45<=day())delete a.restUntil45;
+ for(const a of [...e.animals])if(a.energy>0)birth45(e,a);
+ const score=a=>animalValue45(a,h.priority);
+ const females=e.animals.filter(a=>a.sex==='F').sort((a,b)=>Number(!!b.tame)-Number(!!a.tame)||score(b)-score(a));
+ for(const a of females){
+  if(e.animals.length+e.animals.filter(v=>v.expect).length>=17)break;
+  if(a.tame){
+   if(!herdOpen45(h)||!h.breeding||distance(a.i,h.i)>6||patchAt(e,h.i).grass<15||w.season===3)continue;
+   if(e.animals.filter(v=>v.tame).reduce((n,v)=>n+1+Number(!!v.expect),0)>=h.target)continue;
+   if(h.pair&&!h.pair.includes(a.id))continue
+  }else if(w.season!==0||a.energy<65||a.kind==='Fox'&&e.animals.filter(v=>husbandry45[v.kind]).length<4)continue;
+  const b=e.animals.filter(b=>breedingPair45(a,b)&&distance(a.i,b.i)<(a.tame?7:10)&&(!a.tame||!h.pair||h.pair.includes(b.id))).sort((a,b)=>score(b)-score(a))[0];
+  if(b)beginPair45(a,b,e)
+ }
+}
+function habitat45(e,w){
+ const h=herd45(e);if(h.day===day())return;
+ h.day=day();
+ const rng=randomStream(s.world.seed^Math.imul(day(),33457)^s.slot);
+ let depleted=0;
+ for(const [k,p] of Object.entries(e.patches)){
+  const cave=+k>=96&&+k<192;
+  p.moisture=bound((p.moisture??55)+(cave?0:Math.min(24,w.rain*2)-Math.max(1,w.temp*.35)));
+  const recovery=cave?6:[14,10,9,1][w.season]*(.4+p.moisture/90);
+  p.stress=bound((p.stress||0)+(p.grass<18?9:-4));
+  p.grass=bound(p.grass+recovery*(1-p.stress/140)+Math.min(p.nutrients*.22,3)-(w.sky==='Heat'&&!cave?4:0));
+  p.bloom=bound((p.bloom??25)*.76+p.grass*.19+(w.season===0?14:0)-(w.season===3?18:0));
+  if(p.grass<20)depleted++
+ }
+ for(const a of e.animals){
+  const span=(husbandry45[a.kind]?.life||45)+Math.round((animalValue45(a,'vigor')-50)/5);
+  if(day()-a.born>=span){a.energy=0;continue}
+  if(a.tame&&h.i!=null&&distance(a.i,h.i)<6){
+   const patch=patchAt(e,a.i);patch.nutrients=bound(patch.nutrients+2,0,20);
+   if(a.energy<55&&h.feed!==false&&s.stock.Grain>2&&herdOpen45(h)){
+    change('Grain',-1);h.fed++;a.energy=Math.min(100,a.energy+40)
+   }
+  }
+ }
+ removeBeasts45(e);
+ mate45(e,w);
+ const grazers=e.animals.filter(v=>!v.tame&&husbandry45[v.kind]).length;
+ const predators=e.animals.filter(v=>v.kind==='Fox').length;
+ const wings=e.animals.filter(v=>wildKinds[v.kind][0]==='Pollinator').length;
+ const capacity=bound(12-Math.floor(depleted/4)+(w.season===0?2:w.season===3?-3:0),6,15);
+ h.capacity=capacity;
+ if(e.animals.filter(v=>!v.tame).length<capacity&&e.animals.length+e.animals.filter(v=>v.expect).length<17){
+  const start=Math.floor(rng()*N);
+  for(let j=0;j<N;j++){
+   const i=(start+j)%N;
+   if(!wildGround(i)||distance(i,hub)<10||patchAt(e,i).grass<25)continue;
+   const missing=e.animals.find(v=>husbandry45[v.kind]&&e.animals.filter(a=>a.kind===v.kind).length===1);
+   const kind=grazers>=4&&predators<Math.ceil(grazers/5)?'Fox':wings<2?'Finch':missing?.kind||['Hare','Ibex','Stag'][Math.floor(rng()*3)];
+   animal45(e,newBeast(e,kind,i));break
+  }
+ }
+ if(e.animals.length+e.animals.filter(v=>v.expect).length<17&&!e.animals.some(a=>a.kind==='Moth')){
+  const i=s.map.findIndex((v,j)=>Z(j)===1&&v===','&&wildGround(j)&&!concealed(j));
+  if(i>=0)animal45(e,newBeast(e,'Moth',i))
+ }
+ h.samples.unshift({day:day(),depleted,grazers,predators,wings,herd:e.animals.filter(v=>v.tame).length});
+ if(h.samples.length>28)h.samples.pop();
+ if(h.i!=null&&h.auto&&s.autonomy&&!pastureTile45(h.i))pasture45();
+ if(h.i==null&&h.auto&&s.autonomy&&s.stock.Grain>=10&&Object.values(s.land?.plots||{}).filter(p=>p.kind==='Grain').length>=2)pasture45();
+ if(h.task&&(!resident(h.task.actor)||day()-h.task.day>=2))delete h.task;
+ if(!h.task){
+  const invited=e.animals.find(a=>a.id===h.invited&&!a.tame);
+  if(invited)assignKeeper45(e,invited);else assignKeeper45(e)
+ }
+}
+function removeBeasts45(e){
+ const h=e.herd;
+ for(const a of e.animals)if(a.energy<=0){
+  if(h.invited===a.id)wildNote(e,'Lost contact with '+a.kind+' #'+a.id);
+  if(a.tame){h.losses++;wildNote(e,'Lost '+a.kind+' #'+a.id)}
+  const p=patchAt(e,a.i);p.nutrients=Math.min(20,p.nutrients+6);
+  if(h.pair?.includes(a.id))delete h.pair;
+  if(h.task?.id===a.id)delete h.task;
+  if(h.invited===a.id)delete h.invited
+ }
+ e.animals=e.animals.filter(a=>a.energy>0)
+}
+
+function assignKeeper45(e,request){
+ const h=herd45(e);
+ if(h.task||!herdOpen45(h)||(!request&&(!s.autonomy||!h.auto)))return false;
+ const keeper=s.folk.filter(d=>d.hp>0&&!confined(d)).sort((a,b)=>handlerScore45(b)-handlerScore45(a)).find(d=>route(d.i,h.i));
+ if(!keeper)return false;
+ const herd=e.animals.filter(v=>v.tame);
+ const ready=a=>day()-a.born>=husbandry45[a.kind].mature&&a.energy>=58&&day()-(a.collected||0)>=3;
+ const candidates=e.animals.filter(a=>husbandry45[a.kind]&&!concealed(a.i)&&a.energy>0&&Z(a.i)===0&&
+  (request?a===request:!a.released45&&(a.tame?ready(a):herd.length+herd.filter(v=>v.expect).length<h.target&&distance(a.i,h.i)<=20)));
+ const order=a=>a.tame?35+Math.min(20,day()-(a.collected||0)):a.trust*.8+animalValue45(a,h.priority)*.3-distance(a.i,h.i)+
+  (herd.some(b=>b.kind===a.kind&&b.sex!==a.sex&&!related45(a,b))?46:0);
+ const a=candidates.sort((a,b)=>order(b)-order(a)).find(v=>route(keeper.i,v.i));
+ if(!a)return false;
+ const act=civicChoice(keeper,'farming',{tend:Math.round(63+handlerScore45(keeper)*.35+Number(!!request)*22),continue:30+keeper.fatigue*.3},{animal:a.kind,trust:a.trust,herd:herd.length,forecast:e.weather.sky},k=>k+' · '+a.kind+' #'+a.id);
+ if(act!=='tend')return false;
+ if(request&&!a.tame)h.invited=a.id;
+ h.task={id:a.id,actor:keeper.id,receipt:keeper.publicChoice.receipt,work:0,day:day(),manual:!!request};
+ return true
+}
+function handlerScore45(d){
+ return Number(d.role==='Farmer')*40+Number(d.role==='Forester')*18+Math.min(20,d.craft?.Farmer||0)+traits(d)[1]*20
+}
+function keeperStep45(d){
+ const e=s.ecology,h=e?.herd,t=h?.task;
+ if(!t||t.actor!==d.id||d.plan||d.load||d.job!=null||d.tending!=null||d.path.length||d.hunger>=92||d.thirst>=92||d.fatigue>96||!herdOpen45(h)||!t.manual&&(!s.autonomy||!h.auto))return false;
+ const a=e.animals.find(v=>v.id===t.id);
+ if(!a){delete h.task;return false}
+ const near=distance(d.i,a.i)<=1;
+ if(!near){
+  if((t.walk||0)>=48){delete h.task;return false}
+  const path=route(d.i,a.i);if(!path?.length){delete h.task;return false}
+  t.walk=(t.walk||0)+1;
+  if(s.t%walkInterval(d)===0)d.i=path.pop();
+  d.action='Approaching '+a.kind+' #'+a.id;return true
+ }
+ d.action=(a.tame?'Tending ':'Befriending ')+a.kind+' #'+a.id;
+ if(++t.work<4)return true;
+ if(!a.tame){
+  const patch=patchAt(e,a.i);
+  if(patch.grass>=5){patch.grass-=5;a.energy=Math.min(100,a.energy+12)}
+  a.trust=bound(a.trust+Math.round(18+animalValue45(a,'calm')*.24+handlerScore45(d)*.13));
+  a.keeper=d.id;a.handled=day();
+  if(a.trust>=75){
+   a.tame=true;delete a.released45;if(h.invited===a.id)delete h.invited;
+   wildNote(e,d.name+' domesticated '+a.kind+' #'+a.id);remember(d,'Befriended '+a.kind+' #'+a.id,5)
+  }else wildNote(e,d.name+' earned the trust of '+a.kind+' #'+a.id+' · '+a.trust+'%')
+ }else{
+  a.trust=bound(a.trust+6);a.keeper=d.id;
+  const spec=husbandry45[a.kind];
+  if(day()-a.born>=spec.mature&&a.energy>=58&&day()-(a.collected||0)>=3){
+   const n=animalValue45(a,'yield')>=65?2:1;
+   produce(spec.yield,n,d.i);a.collected=day();a.energy-=10;h.goods[spec.yield]+=n;
+   wildNote(e,d.name+' gathered '+n+' '+spec.yield+' from '+a.kind+' #'+a.id)
+  }
+ }
+ practice(d,'Farmer');h.last={...t,completed:day()};delete h.task;return true
+}
+function release45(e,a){
+ const h=e.herd;
+ a.tame=false;a.trust=0;a.released45=true;delete a.keeper;
+ if(a.expect)a.expect.domestic=false;
+ if(h.task?.id===a.id)delete h.task;
+ if(h.pair?.includes(a.id))delete h.pair;
+ wildNote(e,a.kind+' #'+a.id+' returned to the wild')
+}
+
+function pastureArt45(g,e){
+ const h=e.herd;if(z!==0||h?.i==null)return;
+ const x=ox+(X(h.i)+.5)*size,y=oy+(Y(h.i)+.5)*size;
+ g.save();g.translate(x,y);
+ g.strokeStyle='#d6e7a6aa';g.lineWidth=1.5;g.setLineDash([4,6]);g.beginPath();
+ for(const [j,k] of [[0,-4],[4,0],[0,4],[-4,0]])g.lineTo(j*size,k*size);
+ g.closePath();g.stroke();g.scale(size/16,size/16);
+ for(const [a,b,w,l,c] of [[-7,-3,14,7,'#543628'],[-6,-2,12,3,'#e7bd70'],[-6,2,2,4,'#915e39'],[4,2,2,4,'#915e39'],[-4,-5,2,4,'#b8d473'],[-1,-6,2,5,'#ffe38a'],[2,-4,2,3,'#94ba60']]){
+  g.fillStyle=c;g.fillRect(a,b,w,l)
+ }
+ g.restore()
+}
+function stockPanel45(note='',focus=null){
+ const e=nature(),h=herd45(e),all=e.animals.filter(a=>husbandry45[a.kind]&&!concealed(a.i)),herd=all.filter(a=>a.tame);
+ const center=h.i!=null,patch=center?patchAt(e,h.i):null;
+ const title=a=>a.kind+' #'+a.id;
+ const keeper=h.task&&resident(h.task.actor);
+ const chosen=all.find(v=>v.id===h.task?.id);
+ const cards=all.slice().sort((a,b)=>Number(b.id===focus)-Number(a.id===focus)||Number(!!b.tame)-Number(!!a.tame)||a.id-b.id).map(a=>{
+  const mates=herd.filter(v=>breedingPair45(a,v));
+  const age=day()-a.born,spec=husbandry45[a.kind];
+  return '<article><canvas width="64" height="64" data-beast45="'+a.id+'"></canvas><div><strong>'+title(a)+'</strong><small>'+(a.tame?'Domestic':'Wild')+' · '+(a.sex==='F'?'Female':'Male')+' · '+age+' days · G'+a.generation+'</small></div>'+
+  '<p>Trust '+a.trust+'% · Energy '+Math.round(a.energy)+'% · '+(a.activity||a.intent)+'</p><meter min="0" max="100" value="'+a.trust+'"></meter>'+
+  (a.expect?'<p>Young due day '+a.expect.due+' · Sire #'+a.expect.sire.id+'</p>':'')+
+  '<details><summary>Traits and family</summary><p>Calm '+animalValue45(a,'calm')+' · Vigor '+animalValue45(a,'vigor')+' · Yield '+animalValue45(a,'yield')+'</p><p>'+(a.parents.length?'Parents '+a.parents.map(id=>'#'+id).join(' and '):'No recorded parents')+' · Matures at '+spec.mature+' days · '+spec.yield+'</p></details>'+
+  '<button data-find45="'+a.id+'">Locate</button> '+
+  (center&&!h.task?'<button data-tend45="'+a.id+'">'+(a.tame?'Tend':'Tame')+'</button> ':'')+
+  (a.tame?'<button data-free45="'+a.id+'">Release</button>':'')+
+  (a.tame&&h.breeding&&mates.length?'<details><summary>Choose mate</summary>'+mates.map(b=>'<button data-pair45="'+a.id+'-'+b.id+'">'+title(b)+'</button>').join(' ')+'</details>':'')+'</article>'
+ }).join('');
+ modal('Herds & habitats','<section id="herd45"><div class="pasture45"><small>'+seasonNames[weatherAt().season]+' · Day '+day()+'</small><h2>'+herd.length+' domestic · '+(e.animals.length-herd.length)+' wild</h2>'+
+ (center?'<p>Pasture · '+X(h.i)+', '+Y(h.i)+' · '+(herdOpen45(h)?'Open':'Suspended')+'</p><p>Grass '+Math.round(patch.grass)+'% · Soil stress '+Math.round(patch.stress||0)+'%</p><button id="locate45">Locate pasture</button>':'<p>Mark a grazing area near camp or inspect open ground on Main to choose its center.</p>')+
+ '<button id="pasture45">'+(center?'Move to fresh grass':'Mark pasture')+'</button><button id="guide45">Field guide</button></div>'+
+ '<p role="status" id="notice45">'+sheetText(note)+'</p>'+
+ (chosen?'<p>'+sheetText(keeper?.name||'Waiting for handler')+' · '+title(chosen)+' · '+h.task.work+' / 4 care steps</p><button id="cancel45">Cancel visit</button>':'')+
+ '<h3>Husbandry</h3><p>Handlers visit during work hours. Repeated visits build trust. At 75% animals join the herd. Mature ibex provide food. Hares and stags provide fiber for hauling.</p>'+
+ ['auto','breeding','feed'].map((k,j)=>'<button data-switch45="'+k+'">'+['Auto care','Breeding','Grain feed'][j]+' · '+(h[k]===false?'Off':'On')+'</button>').join(' ')+
+ '<p><label>Herd target <select id="target45">'+[2,3,4,5,6,7,8].map(n=>'<option '+(n===h.target?'selected':'')+'>'+n+'</option>').join('')+'</select></label> <label>Favor <select id="priority45">'+['calm','vigor','yield'].map(k=>'<option '+(k===h.priority?'selected':'')+'>'+k+'</option>').join('')+'</select></label></p>'+
+ (h.pair?'<p>Preferred pair · #'+h.pair.join(' and #')+'</p><button id="unpair45">Clear pairing</button>':'')+
+ '<details><summary>Care and breeding rules</summary><p>Automatic care can establish a pasture with two grain fields and ten stored grain. Hungry animals near it eat one grain each at dawn, leaving two in reserve. Move the pasture if its center floods or is built over.</p><p>Unrelated, healthy adult pairs breed near the pasture outside winter. They need at least 55 energy, 15 grass and room below the herd target. Pending births continue if breeding is paused. Delivery needs spare capacity under the 17 animal limit.</p></details>'+
+ '<h3>Herd records</h3><p>'+h.raised+' born · '+h.losses+' lost · '+h.fed+' grain fed · '+h.goods.Food+' food · '+h.goods.Fiber+' fiber</p>'+
+ '<div class="pens45">'+(cards||'<p>No grazer sightings yet.</p>')+'</div>'+
+ '<h3>Habitat history</h3><p>Predators follow prey. Pollinators visit flowering patches and fields. Grazing returns nutrients, but heavy use slows grass recovery.</p>'+
+ h.samples.slice(0,7).map(v=>'<p>Day '+v.day+' · '+v.grazers+' wild grazers · '+v.predators+' foxes · '+v.wings+' pollinators · '+v.depleted+' depleted patches</p>').join('')+
+ '<h3>Field notes</h3>'+e.history.map(v=>'<p>Day '+v.day+' · '+sheetText(v.text)+'</p>').join('')+'</section>');
+ const panel=$('herd45');
+ const find=id=>all.find(a=>a.id===+id);
+ for(const node of panel.querySelectorAll('canvas'))beastArt(node.getContext('2d'),find(node.dataset.beast45),0,0,64,0);
+ const refresh=(text='',id)=>{const y=$('panel').scrollTop;save();stockPanel45(text,id);if(text)$('notice45').scrollIntoView({block:'center'});else $('panel').scrollTop=y;draw()};
+ $('target45').onchange=ev=>{h.target=+ev.target.value;save()};
+ $('priority45').onchange=ev=>{h.priority=ev.target.value;save()};
+ panel.onclick=ev=>{
+  const b=ev.target.closest('button');if(!b)return;
+  const v=b.dataset;
+  if(b.id==='guide45')return naturePanel();
+  if(b.id==='pasture45')return refresh(pasture45()?'Pasture marked.':'No suitable reachable ground near camp.');
+  if(b.id==='cancel45'){delete h.invited;delete h.task;return refresh('Visit cancelled.')}
+  if(b.id==='unpair45'){delete h.pair;return refresh('Automatic pairing restored.')}
+  if(v.switch45){h[v.switch45]=h[v.switch45]===false;if(v.switch45==='auto'&&!h.auto&&!h.task?.manual)delete h.task;return refresh()}
+  if(b.id==='locate45'){commandHUD.detach();return locate(h.i)}
+  if(v.pair45){
+   const pair=v.pair45.split('-').map(find);
+   if(pair.every(a=>a?.tame&&e.animals.includes(a))&&breedingPair45(...pair)){h.pair=pair.map(a=>a.id);return refresh('Pair selected for the next suitable dawn.')}
+   return refresh('This pair is no longer eligible.')
+  }
+  const a=find(v.find45||v.free45||v.tend45);
+  if(!a||!e.animals.includes(a))return refresh('Animal no longer present.');
+  if(v.find45){commandHUD.detach();return locate(a.i)}
+  if(v.free45){release45(e,a);return refresh('Animal released.')}
+  if(v.tend45)return refresh(assignKeeper45(e,a)?'Visit assigned for work hours.':'No visit available. Check access, the current task and pasture conditions.',a.id)
+ }
+}
+
+</script><script>
+"use strict";
 // Weather keys depend on local time and geography, never on UI or gameplay RNG.
 const seasonNames=['Spring','Summer','Autumn','Winter'];
 const wildKinds={
@@ -6210,11 +6526,11 @@ function wildObservers(f){
 function wildDecision(a,e){
  const hunter=a.kind==='Fox',bad=e.weather.sky==='Storm'||e.weather.sky==='Snow';
  const food=patchAt(e,a.i).grass;
- const actor=wildObserver(a,s);
+ animal45(e,a);const actor=wildObserver(a,s);
  identity(actor,s.world.seed^actor.id);
  actor.profile.values[signals[2]]=a.bold;
  const weights={harvest:Math.round(115-a.energy+(hunter?12:food*.24)),wait:bad?105:24,explore:food<30?94:36+a.bold*.4};
- const sense={margin:Math.floor(a.energy-35),weather:e.weather.sky,forage:Math.floor(food),role:actor.role,season:seasonNames[e.weather.season],population:e.animals.length};
+ const sense={margin:Math.floor(a.energy-35),weather:e.weather.sky,forage:Math.floor(food),role:actor.role,season:seasonNames[e.weather.season],population:e.animals.length,domestic:!!a.tame,trust:a.trust||0};
  const plan=AMPBridge.plan(actor,{domain:'wildlife',sense,weights,deltas:{harvest:7,wait:0,explore:2},policy:s.amp.policy},{harvest:1,wait:1,explore:1},weights,++e.decisions);
  const action=plan.engine.recommended_action_id;
  a.plan={action,tick:s.t,actor:AMPBridge.actor(actor),sense};
@@ -6224,16 +6540,27 @@ function stepBeast(a,e){
  const hunter=a.kind==='Fox',wing=wildKinds[a.kind][0]==='Pollinator',near=e.animals.filter(b=>b!==a&&distance(a.i,b.i)<10);
  const threat=!hunter&&!wing&&near.find(b=>b.kind==='Fox'&&distance(a.i,b.i)<=4);
  const prey=hunter&&near.filter(b=>wildKinds[b.kind][0]==='Grazer').sort((u,v)=>distance(a.i,u.i)-distance(a.i,v.i))[0];
- const visitor=!wing&&s.folk.find(d=>distance(d.i,a.i)<(a.bold>60?2:3));
+ const herd=e.herd,task=herd?.task,invited=task?.id===a.id;
+ const visitor=!a.tame&&!invited&&!wing&&s.folk.find(d=>distance(d.i,a.i)<(a.bold>60?2:3));
  const danger=threat||visitor,plots=Object.values(s.land?.plots||{}).filter(p=>p.kind==='Grain'&&distance(a.i,p.i)<12);
  const goal=plots.sort((u,v)=>distance(u.i,a.i)-distance(v.i,a.i))[0];
  const rng=randomStream((s.world.seed^Math.imul(s.t+1,2654435761)^a.id*7717)>>>0);
- const intent=danger?'Fleeing':a.intent;
+ const grazing=a.tame&&herd?.i!=null;
+ const intent=danger?'Fleeing':grazing&&distance(a.i,herd.i)>4?'Returning':a.intent;
  const options=[a.i,...around(a.i)].filter(wildGround);
+ const returnStep=intent==='Returning'&&!invited?route(a.i,herd.i)?.at(-1):null;
+ if(returnStep!=null&&Z(returnStep)===0&&waterDepth(returnStep)<12&&!options.includes(returnStep))options.push(returnStep);
  if(!options.length){a.energy=0;return}
  function rank(i){
   const patch=patchAt(e,i),noise=rng()*5,trees=around(i).filter(j=>s.map[j]==='T').length;
   if(danger)return distance(i,danger.i)*9+noise;
+  if(invited&&resident(task.actor)&&distance(resident(task.actor).i,a.i)<=6)return i===a.i?20:noise;
+  if(grazing){
+   if(i===returnStep)return 200;
+   const crowded=near.some(v=>v.tame&&v.i===i);
+   return noise+patch.grass*.15-distance(i,herd.i)*(distance(a.i,herd.i)>=4?10:.8)-(crowded?12:0)
+  }
+  if(wing&&patch.bloom>45&&!goal)return noise+patch.bloom*.18;
   if(intent==='Sheltering')return trees*7+noise+(i===a.i?5:0);
   if(intent==='Hunting'&&prey)return noise-distance(i,prey.i)*7;
   if(goal&&(wing||intent==='Grazing'&&e.care!=='Protect crops'))return noise-distance(i,goal.i)*6;
@@ -6242,14 +6569,14 @@ function stepBeast(a,e){
  const best=options.map(i=>[i,rank(i)]).sort((u,v)=>v[1]-u[1])[0][0];
  a.prev=a.i;a.i=best;a.moved=s.t;a.activity=intent;
  const patch=patchAt(e,a.i);
- a.energy-=intent==='Sheltering'?.45:1;
- if(!danger&&hunter&&prey&&distance(a.i,prey.i)<=1&&intent==='Hunting'&&prey.energy>0&&rng()<.32){
+ a.energy-=(intent==='Sheltering'?.45:1)*(1+(50-animalValue45(a,'vigor'))*.004);
+ if(!danger&&hunter&&prey&&distance(a.i,prey.i)<=1&&intent==='Hunting'&&prey.energy>0&&rng()<(prey.tame&&herd?.i!=null&&distance(prey.i,herd.i)<=4?.04:.32)){
   prey.energy=0;a.energy=100;e.kills++;wildNote(e,'Fox caught a '+prey.kind.toLowerCase());a.intent='Sheltering'
  }else if(!danger&&!hunter&&a.energy<88&&patch.grass>2){
-  patch.grass-=wing?.3:2;a.energy+=wing?2:3;patch.nutrients=Math.min(20,patch.nutrients+.35);
+  patch.grass-=wing?.3:2;if(wing)patch.bloom=Math.max(0,(patch.bloom??25)-1);a.energy+=wing?2:3;patch.nutrients=Math.min(20,patch.nutrients+.35);
   if(goal&&distance(goal.i,a.i)<=1){
    if(wing&&goal.pollination!==day()){goal.pollination=day();e.pollinated++}
-   else if(!wing&&intent==='Grazing'&&goal.i===a.i&&e.care!=='Protect crops'&&goal.nibbled!==day()&&goal.progress<100){
+   else if(!wing&&!a.tame&&intent==='Grazing'&&goal.i===a.i&&e.care!=='Protect crops'&&goal.nibbled!==day()&&goal.progress<100){
     goal.nibbled=day();goal.progress=Math.max(0,goal.progress-4)
    }
   }
@@ -6259,30 +6586,17 @@ function natureTick(){
  if(s.t%6)return;
  const e=nature(),w=e.weather=weatherAt();
  if(!e.decisions)e.decisions=0;
+ herd45(e);
  if(s.t%120===0){
   if((day()-1)%7===0)wildNote(e,seasonNames[w.season]+' begins');
-  for(const patch of Object.values(e.patches))patch.grass=bound(patch.grass+[15,8,10,-3][w.season]+w.rain*.6);
-  for(const a of [...e.animals]){
-   const fertile=day()-a.born>=6&&a.energy>65&&w.season===0&&(day()+a.id)%4===0;
-   if(fertile&&e.animals.length<17&&e.animals.some(v=>v!==a&&v.kind===a.kind&&distance(a.i,v.i)<10)){
-    newBeast(e,a.kind,a.i,true);e.births++;wildNote(e,'A young '+a.kind.toLowerCase()+' was born')
-   }
-  }
-  if(!e.animals.some(a=>a.kind==='Moth')){
-   const i=s.map.findIndex((v,j)=>Z(j)===1&&v===','&&wildGround(j)&&!concealed(j));
-   if(i>=0)newBeast(e,'Moth',i)
-  }
-  if(e.animals.length<8){
-   const i=s.map.findIndex((v,j)=>j<N&&wildGround(j)&&distance(j,hub)>12);
-   if(i>=0)newBeast(e,['Hare','Finch','Fox','Stag'][day()%4],i)
-  }
+  habitat45(e,w)
  }
  for(const a of e.animals){
   if(a.energy<=0)continue;
   if(!a.plan||s.t-a.plan.tick>=120)wildDecision(a,e);
   stepBeast(a,e)
  }
- e.animals=e.animals.filter(a=>a.energy>0)
+ removeBeasts45(e)
 }
 
 function cropFit(name,w,moisture){
@@ -6303,7 +6617,7 @@ function soilGrowth(p,wet){
   for(let b=0;b<4;b++)rain+=weatherAt(Math.max(0,s.t-b*30)).rain;
   bed.moisture=bound(bed.moisture+Math.min(40,rain)+(wet?30:0)-Math.max(4,9+w.temp*.32));
   if(wet)bed.moisture=Math.max(55,bed.moisture);
-  bed.fertility=bound(bed.fertility+Math.min(2,patch.nutrients)+(p.crop==='Beans'?3:.4));
+  bed.fertility=bound(bed.fertility+Math.min(2,patch.nutrients)+(p.crop==='Beans'?3:.4)-(patch.stress||0)*.015);
   patch.nutrients=Math.max(0,patch.nutrients-2);bed.day=day()
  }
  const pollen=p.pollination>=day()-1?.1:0;
@@ -6329,7 +6643,7 @@ function rotateField(p){
 
 // Original 24px animal sprites. Legs, heads, tails and wings use independent poses.
 function beastArt(g,a,x,y,unit,time){
- const k=a.kind,fur=wildKinds[k][1],ink='#241d2b',light='#ffe6b0',fox=k==='Fox',hare=k==='Hare',bird=k==='Finch',moth=k==='Moth';
+ const k=a.kind,tone=a.heredity?animalValue45(a,'coat'):50,fur=husbandry45[k]&&(tone<38||tone>62)?(tone<38?'#92624a':'#efcd9c'):wildKinds[k][1],ink='#241d2b',light='#ffe6b0',fox=k==='Fox',hare=k==='Hare',bird=k==='Finch',moth=k==='Moth';
  const moving=a.prev!=null&&a.prev!==a.i,phase=time/113+a.id;
  const leg=moving?Math.round(Math.sin(phase)*2):0;
  const down=a.activity==='Grazing'&&Math.sin(time/510+a.id)>.1?4:0;
@@ -6367,6 +6681,7 @@ function beastArt(g,a,x,y,unit,time){
   box(5,top-1,13,7,ink);box(6,top,11,5,fur);box(9,top+4,7,1,light);
   if(tall){box(14,6,5,7+down,ink);box(15,7,3,6+down,fur);box(7,10,2,1,light);box(10,11,2,1,light)}
   if(hare){box(5,11,7,7,ink);box(6,12,5,5,fur)}
+  if(a.tame){box(14,top,4,2,'#298f94');box(16,top+2,2,2,'#ffda65')}
   g.translate(0,down);
   const h=tall?5:9;
   if(tall){
@@ -6385,7 +6700,7 @@ function beastArt(g,a,x,y,unit,time){
 }
 const wildlifeMotion=new WeakMap();
 function wildLayer(g){
- const e=nature();
+ const e=nature();pastureArt45(g,e);
  for(const a of e.animals){
   if(Z(a.i)!==z||concealed(a.i))continue;
   let motion=wildlifeMotion.get(a);
@@ -6409,7 +6724,12 @@ function seasonTile(i,c,x,y,n,w){
   for(let k=0;k<5;k++)ctx.fillRect(x+size*(.2+((n+7*k)%10)*.05),y+size*(.09+k*.09),size*.16,size*.1);
   return
  }
- if(n%5===0){
+ const patch=s.ecology?.patches[Math.floor(X(i)/5)+12*Math.floor(Y(i)/5)+96*Z(i)];
+ if(patch&&patch.grass<18&&w.season!==3){
+  ctx.fillStyle='#a7703f57';ctx.fillRect(x,y,size,size);
+  ctx.fillStyle='#85633e';ctx.fillRect(x+size*.25,y+size*.6,size*.25,Math.max(1,size*.08));return
+ }
+ if(n%5===0||patch?.bloom>65&&n%3===0){
   ctx.fillStyle=['#ffe2db','#f6db65','#ff972d','#feffff'][w.season];
   for(let j=0;j<3;j++)ctx.fillRect(x+size*(.25+j*.16),y+size*(.34+(n+j)%3*.1),Math.max(1,size*.09),Math.max(1,size*.08))
  }
@@ -6451,7 +6771,7 @@ function naturePanel(){
  }).join('');
  modal('Field guide · '+biomes[siteInfo().type],'<section id="wildGuide"><div class="skyBanner"><strong>'+seasonNames[w.season]+' · Day '+((day()-1)%7+1)+' of 7</strong><h3>'+w.sky+' · '+w.temp+'°C</h3>Wind '+w.wind+' km/h · Year '+(1+Math.floor((day()-1)/28))+'</div>'+
  '<h3>Midday outlook · daytime / night</h3><div class="fiveDays">'+days+'</div><p>Conditions change every six hours. Surface rain replenishes the soil. Underground farms stay sheltered.</p>'+
- '<button id="effects39">Weather effects · '+(e.effects===false?'Off':'On')+'</button> <button id="care39">Crop protection · '+(e.care==='Balanced'?'Off':'On')+'</button> <button id="fields39">Manage land</button>'+
+ '<button id="manage45">Herds &amp; habitats</button> <button id="effects39">Weather effects · '+(e.effects===false?'Off':'On')+'</button> <button id="care39">Crop protection · '+(e.care==='Balanced'?'Off':'On')+'</button> <button id="fields39">Manage land</button>'+
  '<h3>Sow on '+floorTitles[z]+' · '+(s.land?.seeds??8)+' seeds</h3><p>Estimated growth at moderate moisture. Each plot needs one seed or grain.</p><div class="seedChoices">'+sow+'</div>'+
  '<h3>Sown plots · '+plots.length+'</h3><p>Protect crops to deter grazers. Farmers can rotate automatic fields after harvest. Hand-selected crops stay fixed.</p>'+
  (plots.length?plots.map(p=>{const b=e.soil[p.i];return '<button data-field39="'+p.i+'">'+sheetText(p.crop||cropFor(p.i))+' · '+Math.floor(p.progress)+'% · '+(Z(p.i)===1?'Sheltered':b?'Moisture '+Math.round(b.moisture)+'% · Fertility '+Math.round(b.fertility)+'% · Growth ×'+(b.rate??1).toFixed(2):'New plot')+'</button>'}).join(' '):'<p>Open Work and choose a crop to sow a field.</p>')+
@@ -6466,6 +6786,7 @@ function naturePanel(){
  for(const el of $('panel').querySelectorAll('[data-field39]'))el.onclick=()=>{commandHUD.detach();locate(+el.dataset.field39)};
  $('effects39').onclick=()=>{e.effects=e.effects===false;save();naturePanel();draw()};
  $('care39').onclick=()=>{e.care=e.care==='Balanced'?'Protect crops':'Balanced';save();naturePanel()};
+ $('manage45').onclick=()=>stockPanel45();
  $('fields39').onclick=()=>communityPanel('Resources')
 }
 
@@ -6946,7 +7267,7 @@ function cityState(){
 function cityRunning(){
  return s.autonomy&&!s.city?.paused&&!s.recall&&!s.front&&!s.enemies.length&&s.folk.length&&!s.over
 }
-function urbanReserved(i){return s.finishes?.[i]||fieldAt(i)||s.city?.plans.some(p=>p.cells.includes(i))}
+function urbanReserved(i){return i===s.ecology?.herd?.i||s.finishes?.[i]||fieldAt(i)||s.city?.plans.some(p=>p.cells.includes(i))}
 function roadAt(i){return s.city?.roads[i]&&'.,='.includes(s.map[i])&&!roomAt(i)}
 function cityRecord(d,what,i,ward,receipt){
  const c=cityState();
@@ -13972,7 +14293,7 @@ function mainMenu(page='home'){
  panel.innerHTML=`<div id="expedition"><div id="court">
  <canvas id="dusk" width="640" height="360" aria-hidden="true"></canvas>
  <div id="courtLayout"><div id="courtNav">
- <small>Fortress chronicles &nbsp; ◆ &nbsp; 4.4</small>
+ <small>Fortress chronicles &nbsp; ◆ &nbsp; 4.5</small>
  <h1>Dwarf<br>Dungeon</h1>
  <nav>${running?'<button id="livingWorld" onclick="livingPanel()">Living world</button><button id="continueGame">'+(s.over?'Inspect ruins · ':'Continue · ')+escapeTitle(s.title)+'</button>':''}
  <button id="beginDungeon">New Dungeon</button>
@@ -15024,6 +15345,7 @@ function shiftStep(d){
   if(d.plan||d.nextPlan==='sleep')return personalTime(d);
   if(diningPause(d)&&scenes.get(d)?.kind!=='Sit')return true;
   if(teachApprentice(d))return true;
+  if(keeperStep45(d))return true;
   if(s.t>=(d.nextDuty||0)&&(activityAt(d,s.t+119)!=='Work'||s.t%4===d.id%4)){
    assignWork(d);
    if(dutyActive(d)){
@@ -15992,7 +16314,7 @@ function pioneerTurn(){
  const crew=s.folk.filter(d=>d.hp>0&&!confined(d));if(!crew.length)return;
  const jobs=Object.values(s.orders),n=crew.length;
  if(jobs.filter(o=>o.pioneer).length>=5||jobs.length>=15)return;
- const r=survey(),floor=r.floors[0].filter(i=>'.,'.includes(s.map[i])&&waterDepth(i)<15&&!roadAt(i)&&i!==hub);
+ const r=survey(),floor=r.floors[0].filter(i=>'.,'.includes(s.map[i])&&waterDepth(i)<15&&!roadAt(i)&&i!==hub&&i!==s.ecology?.herd?.i);
  const near=[...r.reachable].filter(i=>!Z(i)).flatMap(around);
  const pending=k=>jobs.filter(o=>o.k===k).length;
  const lacks=(c,k,m)=>count(c)+pending(k)<m;
@@ -16161,7 +16483,7 @@ function dockMenu(name){
  }else if(name==='Work'){
   heading('Tasks');basic(1);basic(2,'Chop');special('Fish','Fish','~','Choose a river tile or clear bank');
   special('Gather','Harvest','Food','Choose a ripe managed plot');special('Grove','Plant trees','T','Choose clear ground');
-  special('Mine','Deep mine','Ore','Underground · 2 wood and 2 stone');basic(3,'Farm');item('Field guide','T','Weather, animals and soil',naturePanel);panel('Resources','F','Resources');panel('Jobs','Mine','Jobs');
+  special('Mine','Deep mine','Ore','Underground · 2 wood and 2 stone');basic(3,'Farm');item('Field guide','T','Weather, animals and soil',naturePanel);item('Herds','F','Pasture, domestication and breeding',()=>stockPanel45());panel('Resources','F','Resources');panel('Jobs','Mine','Jobs');
   heading('Sow · '+(z===1?'Underground':biomes[siteInfo().type]));
   for(const crop of localCrops(z*N)){
    const [rate,grain,food]=crops[crop];
@@ -16596,7 +16918,7 @@ window.commandHUD=(()=>{
   for(const d of childrenOf().filter(d=>d.i===i))go(d.name,()=>childPanel(d.id));
   if(s.enemies.some(d=>d.i===i))go('Battle report',forces);
   if(s.economy.firms.some(f=>f.cart?.day===day()&&f.cart.tile===i&&counterOpen(f)))go('Market cart',()=>economicPanel());
-  if(!concealed(i))for(const a of s.ecology?.animals||[])if(a.i===i)go(a.kind+' · '+(a.activity||a.intent),naturePanel);
+  if(!concealed(i))for(const a of s.ecology?.animals||[])if(a.i===i)go(a.kind+' · '+(a.activity||a.intent),()=>husbandry45[a.kind]?stockPanel45('',a.id):naturePanel());
   if(r)go('Building',()=>inspectBuilding(r));
   if(o)go('Cancel order',()=>{tell(s.orders[i]===o&&order(i,9)?'Order canceled':'Order no longer available');update()});
   else if(r)go('Rooms',()=>communityPanel('Rooms'));
@@ -16611,6 +16933,7 @@ window.commandHUD=(()=>{
    if('#ogr'.includes(tile))choose(1,'Mine');
    if(tile==='T')choose(2,'Chop');
    if('.,'.includes(tile)&&!s.piles[i]&&!fieldAt(i)){
+    if(pastureTile45(i))go('Mark pasture',()=>{const ok=pasture45(i);if(ok)save();stockPanel45(ok?'Pasture marked.':'No safe route from camp.')});
     choose(4,'Bed');choose(3,'Farm');choose(10,'Wall');choose(11,'Door')
    }
   }
