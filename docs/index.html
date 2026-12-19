@@ -16575,8 +16575,6 @@ function mainMenu(page='home'){
  <h1>Dwarf<br>Dungeon</h1>
  <nav>${running?'<button id="livingWorld" onclick="livingPanel()">Living world</button><button id="continueGame">'+(s.over?'Inspect ruins · ':'Continue · ')+escapeTitle(s.title)+'</button>':''}
  <button id="beginDungeon">New Dungeon</button>
- <button id="hearthbrook">Play Hearthbrook · 3D</button>
- <button id="clayGallery">Asset Gallery</button>
  <button data-page="game">Dungeons <span>${records('game').length}</span></button>
  </nav>
  <p class="warn" id="vaultMessage"></p></div><section id="courtPane"></section></div></div></div>`;
@@ -16586,7 +16584,6 @@ function mainMenu(page='home'){
  $('vaultMessage').textContent=vaultNotice;
  const pane=$('courtPane');
  $('beginDungeon').onclick=()=>worldOpening();
- $('hearthbrook').onclick=()=>startHearthbrook();$('clayGallery').onclick=()=>openClayGallery();
  if(running)$('continueGame').onclick=closeExpedition;
  for(const b of panel.querySelectorAll('[data-page]')){
   b.setAttribute('aria-pressed',String(page===b.dataset.page));
