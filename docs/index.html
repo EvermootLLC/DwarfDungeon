@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Dwarf Dungeon 5.2</title>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Dwarf Dungeon 5.3</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#101519;color:#eee2c4;font:14px "Segoe UI",sans-serif;overflow:hidden;--gold:#f5bf65;--line:#384044;--dark:#141b1f}button,select{font:inherit;color:inherit;background:#222b30;border:1px solid #424b4c;border-radius:5px;padding:7px 11px;cursor:pointer}button:hover,button.active{background:#443827;border-color:#db9d4c;color:#ffcf78}button:disabled{opacity:.45;cursor:default}header,footer,.row,#stocks,.group{display:flex;align-items:center;gap:8px}header,footer{height:72px;padding:0 20px;background:#151b1e;border-bottom:1px solid #554630;justify-content:space-between}h1,h2,h3,p{margin:0}h1,h2{font: bold 24px Georgia;color:#ffcf7c}h1{font-size:21px;letter-spacing:1px}small,h3{display:block;font:bold 10px "Segoe UI";letter-spacing:1.5px;text-transform:uppercase;color:#a9ada6}h3{color:#d8b477;font-size:11px;margin-bottom:12px}#stocks{gap:clamp(8px,2vw,38px)}#stocks b{font: bold 17px Georgia}canvas{image-rendering:pixelated}main{display:grid;grid-template-columns:1fr 302px;height:calc(100vh - 158px)}#field{position:relative;overflow:hidden}#map{display:block;width:100%;height:100%;cursor:crosshair;touch-action:none}aside{background:#161d21;overflow:auto;border-left:1px solid #554630;scrollbar-width:thin;scrollbar-color:#504a3f transparent}section{padding:17px 18px;border-bottom:1px solid var(--line)}p{line-height:1.5;color:#c1c7c3;margin-top:6px}.split{justify-content:space-between}.person{display:flex;width:100%;align-items:center;text-align:left;padding:4px;background:none;border:1px solid transparent;gap:9px}.person span{flex:1}.person em{font:12px "Segoe UI";color:#acbdbd}.meter{height:5px;background:#343c40;margin:10px 0 0}.meter div{background:#88b586;height:100%}.person i{width:7px;height:7px;background:#9ac581;border-radius:50%}#history p{font-size:13px}#history b{color:#cea66c;margin-right:7px}.float{position:absolute;background:#10171bee;padding:8px;box-shadow:0 4px 14px #0006;border:1px solid #635439;border-radius:6px}#depth{top:16px;left:16px}#where{bottom:12px;left:16px;color:#e2d7ba;pointer-events:none}#zoom{right:16px;top:16px}footer{height:86px;border-top:1px solid #554630;padding:0 16px}#bar{display:flex;gap:6px;flex:1}#bar button{position:relative;width:90px;padding:4px;font-size:12px}#bar canvas{display:block;margin:auto}kbd{position:absolute;top:4px;left:6px;color:#aaa;font-size:10px}#tip{width:24%;font-size:13px;color:#bfcbc7}dialog{color:inherit;background:#182025;border:1px solid #ba9054;border-radius:8px;width:min(500px,95vw);padding:24px}dialog::backdrop{background:#060a10aa}dialog button{margin-top:12px}dialog h3{margin-top:20px}#notice{position:absolute;bottom:52px;left:50%;transform:translateX(-50%);background:#101519ee;color:#ffd593;padding:9px;pointer-events:none}#notice:empty{display:none}strong{color:var(--gold)}@media(max-width:1150px){#tip,#brand small,#stocks small{display:none}main{grid-template-columns:1fr 250px}#bar button{flex:1}header{padding:0 8px}#stocks{gap:7px}h1{font-size:16px}}@media(max-width:800px){aside,#brand,#stocks canvas{display:none}main{grid-template-columns:1fr}button{padding:5px}footer{overflow:auto}#bar button{min-width:60px}#stocks small{display:block;font-size:8px}}
 dialog:has(#atlas){width:min(700px,96vw)}#atlas{display:block;width:100%;margin-top:14px;background:#102331}input{background:#0d151a;color:#ffcf7c;padding:9px;width:130px;border:1px solid #635439}.scroll{max-height:220px;overflow:auto}.warn{color:#ff9579}#raid{top:70px;left:16px;color:#ffba92}#raid[hidden]{display:none}@media(max-width:800px){aside{display:block;position:absolute;right:0;top:128px;max-height:42vh;width:210px}}#bar{min-width:0}#bar button{flex:1;max-width:90px}#bar{overflow-x:auto}#bar button{min-width:60px}#tip{padding-left:8px}@media(max-width:1080px){aside section button{padding:6px}} dialog:has(#blueprints){width:min(670px,96vw)}.bluecard{border-top:1px solid var(--line);margin:14px 0;padding:0 0 10px}.blueprint{display:grid;gap:2px;line-height:21px;font-family:monospace;text-align:center}.planbody{display:flex;gap:20px;flex-wrap:wrap;align-items:center;margin:15px 0}
@@ -4400,8 +4400,9 @@ function generationGraph({id,node,edge,person,site}){
   }
   for(const r of f.rooms||[])if(r.built){
    const key=id(660+f.slot,r.i);
-   node(key,'room',suites[r.type].name,{tile:r.i,width:r.width||5,height:r.height||5,building:r.anchor??r.i,condition:r.condition,grade:r.grade,furnishings:roomTiles(r).map(i=>furnitureAt(r,i)).filter(Boolean).join(', ')});
+   node(key,'room',r.use53||suites[r.type].name,{use:r.use53,servings:r.servings53,tile:r.i,width:r.width||5,height:r.height||5,building:r.anchor??r.i,condition:r.condition,grade:r.grade,furnishings:roomTiles(r).map(i=>furnitureAt(r,i)).filter(Boolean).join(', ')});
    edge(key,'located_in',site(f.slot));
+   if(r.use53&&r.anchor!==r.i)edge(key,'part_of',id(660+f.slot,r.anchor));
    if(r.host!=null)edge(person(r.host),'resides_in',key)
   }
     for(const [i,t] of f.map.entries())if(venues.some(v=>v[1]===t)){
@@ -4589,9 +4590,10 @@ function assignHomes(){
 function homeBed(d){
  const home=homeFor(d);
  if(!home)return null;
- const beds=roomTiles(home).filter(i=>s.map[i]==='B');
+ const bedroom=bedroom53(d,home);
+ const beds=roomTiles(bedroom).filter(i=>s.map[i]==='B');
  const children=childrenOf().filter(c=>homeFor(c)===home);
- const slot=d.minor?1+Number(resident(home.host)?.partner!=null)+children.indexOf(d):Number(d.id!==home.host);
+ const slot=bedroom!==home?children.indexOf(d)%2:d.minor?1+Number(resident(home.host)?.partner!=null)+children.indexOf(d):Number(d.id!==home.host);
  return beds[slot]??null
 }
 function findRoomSite(level){
@@ -4647,7 +4649,7 @@ function legacyView(){
 function roomLabel(i){
  const r=roomAt(i);if(!r)return;
  const a=Math.max(Math.abs(X(i)-X(r.i)),Math.abs(Y(i)-Y(r.i)));
- return (r.annex||suites[r.type].name)+' · '+(!r.built?'Under construction':furnitureAt(r,i)||labels[s.map[i]])
+ return (r.use53||r.annex||suites[r.type].name)+' · '+(!r.built?'Under construction':furnitureAt(r,i)||labels[s.map[i]])
 }
 // Sixteen-pixel furniture sprites. All coordinates are local to one floor tile.
 function roomArt(g,type,n,x,y,unit,opened=false,override,person,cell=n,room){
@@ -4848,7 +4850,7 @@ function householdRoutine(d,t){
  }else{
   cue(d,'Sit',5);d.evening=day();d.fatigue=Math.max(0,d.fatigue-8);
   if(home.cityManaged&&fixture(home,tradePiece(d),null)!=null)practice(d,d.specialty||d.role);
-  if([...childrenOf(),...s.folk].some(f=>d!==f&&roomAt(f.i)===home&&homeFor(f)===home)){
+  if([...childrenOf(),...s.folk].some(f=>d!==f&&roomAt(f.i)===dining53(home)&&homeFor(f)===home)){
    d.lonely=Math.max(0,d.lonely-20);remember(d,'An evening with family',4)
   }
  }
@@ -4907,7 +4909,8 @@ function makeBuilding(i,p,illustration=false){
   for(const [col,width] of p.widths.entries()){
    const center=at(x+(width>>1),Y(i),floor);
    const r={floor52:p.floor52,wall52:p.wall52,culture:p.culture??s.polity.people,i:center,anchor:i,width,height:p.height,type:p.types[level][col],doors:[],stairs:{},bare:p.bare};
-   if(p.terrace){r.terrace=p.terrace;r.doors.push(p.entry)}
+   if(p.link53){r.link53=p.link53;r.doors.push(p.link53.entry)}
+   else if(p.terrace){r.terrace=p.terrace;r.doors.push(p.entry)}
    else if(level===2||!level&&!col)r.doors.push(center+spanY(r)*W);
    if(col)r.doors.push(center-spanX(r));
    if(col<p.widths.length-1)r.doors.push(center+spanX(r));
@@ -4935,7 +4938,7 @@ function buildingSite(rooms){
  }
  if(rooms.some(r=>!r.terrace&&Z(r.i)===2&&r.ground.includes(' ')&&r.ground.some(v=>v!==' ')))return 'Choose empty sky for an upper story';
  if(s.items.some(o=>tiles.has(o.i))||activePlans().some(p=>footprint(p).some(i=>tiles.has(i))))return 'Supplies or another plan occupy the site';
- if(!route(hub,rooms[0].i)||!safeEnclosure([...pendingWalls(),...rooms.flatMap(roomWalls)]))return 'This plan blocks an existing route';
+ if(!route(hub,rooms[0].i)||!safeWing53([...pendingWalls(),...rooms.flatMap(roomWalls)],rooms[0].link53))return 'This plan blocks an existing route';
  return ''
 }
 function orderBuilding(i,p,paid,crates=[]){
@@ -4951,7 +4954,7 @@ function orderBuilding(i,p,paid,crates=[]){
 }
 function finishBuilding(i){
  const parts=buildingParts(roomAt(i)),walls=new Set(parts.flatMap(roomWalls));
- if(!safeEnclosure([...walls,...pendingWalls(i)])||s.items.some(o=>walls.has(o.i))||s.enemies.some(d=>walls.has(d.i))){
+ if((parts[0].link53&&!attached53(parts[0].link53))||!safeWing53([...walls,...pendingWalls(i)])||s.items.some(o=>walls.has(o.i))||s.enemies.some(d=>walls.has(d.i))){
   dismantleBuilding(parts[0]);log('Building canceled and refunded because the site became unsafe.');return false
  }
  for(const d of [...s.folk,...childrenOf()]){
@@ -4962,7 +4965,8 @@ function finishBuilding(i){
   for(const j of roomTiles(r))s.map[j]=structuralTile(r,j);
   r.built=day();r.crew=s.orders[i]?.crew
  }
- assignHomes();settleHome(parts[0]);log('Completed a building with '+parts.length+' rooms.');return true
+ if(parts[0].link53)connect53(parts[0]);
+ assignHomes();household53(parts[0]);settleHome(parts[0]);log('Completed a building with '+parts.length+' rooms.');return true
 }
 function dismantleBuilding(r){
  const parts=buildingParts(r),i=r.anchor;
@@ -6251,6 +6255,188 @@ function learningPane(d){
 
 </script><script>
 "use strict";
+// A dwelling has one title and one host. Only completed wings share its anchor.
+function wings53(h){
+ return buildingParts(h).filter(r=>r.built&&!r.type&&(r===h||r.use53))
+}
+function members53(h){
+ const host=resident(h.host),mate=resident(host?.partner);
+ return [host,mate,...childrenOf().filter(c=>homeFor(c)===h)].filter(Boolean)
+}
+function enabled53(h){
+ return h.expand53??!!(h.cityManaged&&s.world.mapWidth)
+}
+function household53(h){
+ if(!h.built||h.type||h.annex||h.anchor!==h.i||(!enabled53(h)&&!h.use53))return;
+ h.use53='Bedroom';
+ for(const r of buildingParts(h)){
+  if(!r.built||r.type||!r.annex)continue;
+  r.host=h.host;
+  if(!r.use53)r.use53=({'Family dining':'Dining room',Kitchen:'Kitchen'})[r.annex];
+ }
+}
+function demand53(h){
+ const rooms=wings53(h),people=members53(h),kids=people.filter(d=>d.minor);
+ const needs={};
+ if(rooms.filter(r=>r.use53==='Bedroom').length<1+Math.ceil(kids.length/2))needs.Bedroom=125;
+ if(!rooms.some(r=>r.use53==='Kitchen'))needs.Kitchen=68;
+ if(!rooms.some(r=>r.use53==='Dining room'))needs['Dining room']=51+people.length*9;
+ if(!rooms.some(r=>r.use53==='Storage'))needs.Storage=43+people.length*4;
+ return {needs,people,kids}
+}
+function furnishings53(r,d){
+ const h=roomAt(r.anchor),{people,kids}=demand53(h);
+ const size=Math.max(1,people.length),rooms=wings53(h);
+ const decor=({Fellowship:'flower',Accord:'banner',Security:'chest',Mastery:'shelf',Discovery:'book',Independence:'lute'});
+ if(r.use53==='Bedroom'){
+  const index=rooms.filter(v=>v.use53==='Bedroom').indexOf(r);
+  const sleepers=index?kids.slice(2*index-2,2*index):people.filter(v=>!v.minor);
+  const list=Array(Math.max(1,sleepers.length)).fill('bed');
+  list.push('chest','lamp',index?'book':'rug');
+  for(const v of sleepers)if(!v.minor)list.push(decor[leadingValue(v)]||'flower');
+  if(index&&sleepers.some(v=>ageYears(v)>=6))list.push('desk','stool');
+  return [...list,...(d.grief?['candle']:[])]
+ }
+ if(r.use53==='Kitchen')return ['counter','barrel','shelf','mug','lamp',d.role==='Brewer'?'barrel':'flower'];
+ if(r.use53==='Dining room')return ['table',...Array(Math.max(2,Math.min(8,size))).fill('chair'),'rug','lamp',d.lonely>50?'lute':'flower'];
+ return ['chest','shelf','barrel',...Array(Math.min(4,Math.floor(size/2))).fill('chest'),'lamp',tradePiece(d)]
+}
+function bedroom53(d,h){
+ if(!h?.use53||!d.minor)return h;
+ const index=childrenOf().filter(c=>homeFor(c)===h).indexOf(d);
+ return wings53(h).filter(r=>r.use53==='Bedroom')[1+Math.floor(index/2)]||h
+}
+function dining53(h){
+ return h?.use53?wings53(h).find(r=>r.use53==='Dining room')||h:h
+}
+// A counter portions one ration for two diners. A furnished store keeps leftovers overnight.
+function meal53(h,d){
+ if(!h?.use53||d.halfRation||d.hunger<18)return false;
+ const rooms=wings53(h);
+ const ready=(name,key)=>rooms.some(r=>r.use53===name&&fixture(r,key,null)!=null&&route(h.i,r.i));
+ if(!ready('Kitchen','counter'))return false;
+ if(h.portion53&&(h.portion53===day()||h.portion53+1===day()&&ready('Storage','barrel'))){
+  delete h.portion53
+ }else{
+  const food=s.stock.Meal?'Meal':'Food';
+  if(!s.stock[food])return false;
+  change(food,-1);h.portion53=day()
+ }
+ h.servings53=(h.servings53||0)+1;return true
+}
+function attached53(a){
+ const h=roomAt(a.home),r=roomAt(a.wall);
+ return h?.built&&h.i===a.home&&enabled53(h)&&r?.built&&r.anchor===h.i&&s.map[a.wall]==='W'&&h.host===a.owner
+}
+function connect53(r){
+ const a=r.link53,h=roomAt(a.home),parent=roomAt(a.wall);
+ parent.doors??=[parent.i+spanY(parent)*W];
+ parent.doors.push(a.wall);s.map[a.wall]='H';
+ Object.assign(r,{anchor:h.i,annex:a.use,use53:a.use,host:h.host});
+ delete r.link53;delete r.pattern;
+ const d=resident(h.host);
+ cityRecord(d,'Opened '+a.use+' · '+r.reason,r.i,r.ward,r.designReceipt);
+ if(d)remember(d,'Our home gained a '+a.use.toLowerCase(),5)
+}
+function additionSite53(h,use){
+ const {reserved,reachable}=survey(),sites=[];
+ const adjacent={Bedroom:'Bedroom',Kitchen:'Dining room','Dining room':'Kitchen',Storage:'Kitchen'}[use];
+ for(const r of wings53(h)){
+  for(const dir of [1,-1,-W,W]){
+   const radius=Math.abs(dir)===1?spanX(r):spanY(r);
+   const wall=r.i+dir*radius;
+   if(s.map[wall]!=='W'||s.orders[wall])continue;
+   const aisle=aisles52({...r,doors:[wall]});
+   if([...aisle].some(i=>s.orders[i]||!['','rug','star'].includes(furnitureAt(r,i))))continue;
+   for(const w of [7,5]){
+    const i=wall+dir*((w+1)/2);
+    if(Z(i)!==Z(wall)||Math.abs(X(i)-X(wall))+Math.abs(Y(i)-Y(wall))!==(w+1)/2)continue;
+    const link53={home:h.i,wall,entry:wall+dir,use,owner:h.host};
+    const plan={widths:[w],height:w,levels:1,types:[[0]],bare:true,culture:h.culture,link53,
+     floor52:{Kitchen:3,'Dining room':1,Storage:3,Bedroom:0}[use],wall52:h.wall52};
+    const part=makeBuilding(i,plan)?.[0];if(!part)continue;
+    const cells=roomTiles(part);
+    if(cells.some(j=>reserved.has(j)||roadAt(j)||j===hub||fieldAt(j)||parcelAt(j)||prisonAt(j)||!'.,T#og'.includes(s.map[j]))||s.items.some(o=>cells.includes(o.i)))continue;
+    if(!cells.some(j=>reachable.has(j)||around(j).some(k=>reachable.has(k))))continue;
+    const score=(r.use53===adjacent?-14:0)+cells.filter(j=>!open(j)).length+(w===5&&use!=='Storage'?9:0)+distance(i,h.i);
+    sites.push({i,plan,cells,score})
+   }
+  }
+ }
+ return sites.sort((a,b)=>a.score-b.score).find(site=>safeWing53([...pendingWalls(),...roomWalls(makeBuilding(site.i,site.plan)[0])],site.plan.link53))
+}
+
+
+// Include the connecting doorway when checking reachability before construction.
+function safeWing53(walls,link){
+ const old=[];
+ try{
+  for(const a of [link,...(s.rooms||[]).map(r=>r.link53)])if(a&&attached53(a)){
+   old.push(a.wall);s.map[a.wall]='H'
+  }
+  return safeEnclosure(walls)
+ }finally{for(const i of old)s.map[i]='W'}
+}
+function grow53(h){
+ if(!h.use53||h.annex||!enabled53(h)||s.sealed&&Z(h.i)!==1)return;
+ const d=resident(h.host);
+ if(!d||confined(d)||homeFor(d)!==h)return;
+ const {needs,people,kids}=demand53(h),c=cityState(),value=leadingValue(d);
+ if(!Object.keys(needs).length||day()-(h.attempt53??h.built)<(needs.Bedroom?1:people.length>1?2:6))return;
+ if(!route(hub,h.i))return;
+ h.attempt53=day();
+ if(needs.Kitchen&&['Brewer','Farmer'].includes(d.role))needs.Kitchen+=28;
+ if(needs.Storage&&['Security','Mastery'].includes(value))needs.Storage+=26;
+ if(needs['Dining room']&&['Fellowship','Accord'].includes(value))needs['Dining room']+=28;
+ const context={household:people.length,children:kids.length,value,occupation:d.role,home:h.i,stone:s.stock.Stone,wood:s.stock.Wood};
+ const use=civicChoice(d,'construction',{...needs,wait:25+Math.min(23,Object.keys(s.orders).length)},context,k=>k+' · family home');
+ if(!needs[use])return;
+ const reason=people.length+' at home · '+kids.length+' children · '+value+' · '+d.role;
+ const receipt=d.publicChoice.receipt,site=additionSite53(h,use);
+ if(site){
+  c.plans.push({...site,owner:d.id,name:d.name,kind:'Hearths',type:0,reason,receipt,ward:h.ward,id:++c.serial,day:day(),stage:'Surveyed',cost:draftCost(site.plan)});
+  cityRecord(d,'Planned '+use+' · '+reason,site.i,h.ward,receipt);return true
+ }
+ // Landlocked households can build directly over a ground-floor room.
+ for(const base of wings53(h)){
+  if(Z(base.i)!==0)continue;
+  const plan={widths:[base.width],height:base.height,levels:1,types:[[0]],bare:true,culture:h.culture};
+  const upper=makeBuilding(base.i+2*N,plan)?.[0];
+  if(!upper||roomTiles(upper).some(j=>roomAt(j)||s.orders[j]||s.map[j]!==' '||s.orders[j-2*N]?.k===13))continue;
+  const stair=around(base.i).find(j=>!furnitureAt(base,j)&&!s.orders[j]&&!base.stairs?.[j]&&!base.pinned?.[j]&&!aisles52(base).has(j));
+  if(stair==null)continue;
+  const cost=draftCost(plan);cost.Stone+=3;
+  if(!afford(cost)){supplyCity(cost,d);return}
+  if(!cityJob(stair,raiseTool,cost,44,{client:d.name,ward:h.ward,receipt}))continue;
+  Object.assign(upper,{anchor:h.i,host:d.id,annex:use,use53:use,doors:[],stairs:{[stair+2*N]:'U'},addition:stair,cityManaged:true,designer:d.id,reason,designReceipt:receipt});
+  s.rooms.push(upper);cityRecord(d,'Planned upstairs '+use,stair,h.ward,receipt);return true
+ }
+}
+function inspectHome53(r){
+ const h=roomAt(r.anchor??r.i);
+ if(!h?.built||h.type||h.annex||(h.anchor!=null&&h.anchor!==h.i)||r.type||(r!==h&&!r.annex))return;
+ const el=document.createElement('section'),people=members53(h),parts=wings53(h);
+ const next=s.city?.plans.find(p=>p.plan.link53?.home===h.i);
+ const jobs=(s.rooms||[]).find(v=>!v.built&&(v.link53?.home===h.i||v.anchor===h.i&&v.use53));
+ const beds=parts.flatMap(roomTiles).filter(i=>s.map[i]==='B').length;
+ el.innerHTML='<h3>Family home</h3><p>'+people.map(v=>sheetText(v.name)).join(' · ')+'</p><p>'+people.length+' residents · '+beds+' beds · '+(h.servings53||0)+' kitchen portions served</p>'+
+ parts.map(v=>'<button data-wing="'+v.i+'">'+(v.use53||'Home')+' · '+floorTitles[Z(v.i)]+'</button>').join(' ')+
+ '<p><label><input id="grow53" type="checkbox" '+(enabled53(h)?'checked':'')+'> Let residents expand this home</label></p><small>Uses fortress stone and wood. New rooms share the household title.</small>'+
+ (next?'<p>'+next.plan.link53.use+' · '+next.stage+'</p>':jobs?'<p>Building '+(jobs.link53?.use||jobs.use53)+'</p>':enabled53(h)?'<p>Needed · '+(Object.keys(demand53(h).needs).join(', ')||'All rooms available')+'</p>':'');
+ $('panel').append(el);
+ for(const b of el.querySelectorAll('[data-wing]'))b.onclick=()=>{inspectBuilding(roomAt(+b.dataset.wing));$('panel').scrollTop=0};
+ $('grow53').onchange=e=>{
+  h.expand53=e.target.checked;
+  if(h.expand53){
+   h.anchor??=h.i;h.width??=5;h.height??=5;
+   if(s.folk.length)h.ward??=wardFor(h.i,'Hearths',resident(h.host)||s.folk[0]).id
+  }
+  household53(h);inspectBuilding(r)}
+}
+
+
+</script><script>
+"use strict";
 // Floors and walls share a material palette across construction previews and finished rooms.
 const surfaces52=[
  ['Honey oak','Timber frame'],['Parquet','Fired brick'],['Jade inlay','Limestone'],['Slate flags','Plaster & beams'],['Marble','Basalt']
@@ -6264,7 +6450,8 @@ const programs52=[
 ];
 function aisles52(r){
  const path=new Set([r.i]);
- for(const end of [...(r.doors||[r.i+2*W]),...Object.keys(r.stairs||{}).map(Number)]){
+ const links=[...(s.city?.plans||[]).map(p=>p.plan?.link53),...(s.rooms||[]).filter(v=>v.link53).map(v=>v.link53)].filter(a=>a&&roomAt(a.wall)?.i===r.i);
+ for(const end of [...links.map(a=>a.wall),...(r.doors||[r.i+2*W]),...Object.keys(r.stairs||{}).map(Number)]){
   let j=end;path.add(j);
   while(X(j)!==X(r.i)){j+=Math.sign(X(r.i)-X(j));path.add(j)}
   while(Y(j)!==Y(r.i)){j+=W*Math.sign(Y(r.i)-Y(j));path.add(j)}
@@ -8864,7 +9051,7 @@ function inspectBuilding(part){
  const r=roomAt(part.anchor??part.i)||part,o=constructionOrder(part),parts=buildingParts(r),boxes=o?.crates||[];
  const info=part.built?'Completed on day '+part.built+' · '+parts.length+' rooms':boxes.some(v=>!v.done)?'Deliveries '+boxes.filter(v=>v.done).length+' / '+boxes.length:'Construction '+Math.round(jobProgress(o)*100)+'%';
  const crew=Object.values(o?.crew||r.crew||{}),host=talker(r.host);
- modal(part.annex||suites[part.type].name,'<div class="draftStrip"><canvas id="estateArt" width="112" height="112"></canvas><div><b>'+(houseStyles[folkStyle(roomCulture(part,part.i))]||houseStyles.stone)[0]+'</b><p>'+info+'</p>'+floorTitles[Z(part.i)]+' · '+(part.width||5)+' × '+(part.height||5)+'</div></div>'+
+ modal(part.use53||part.annex||suites[part.type].name,'<div class="draftStrip"><canvas id="estateArt" width="112" height="112"></canvas><div><b>'+(houseStyles[folkStyle(roomCulture(part,part.i))]||houseStyles.stone)[0]+'</b><p>'+info+'</p>'+floorTitles[Z(part.i)]+' · '+(part.width||5)+' × '+(part.height||5)+'</div></div>'+
  '<p>Designer · '+sheetText(talker(r.designer)?.name||'Fortress')+'<br>'+sheetText(r.reason||'Custom construction')+'</p>'+
  (!r.type?'<p>Household · '+sheetText(host?.name||'Unassigned')+'<br>Title · '+sheetText(talker(r.deed)?.name||'Community')+(r.price?' · '+r.price+' marks':'')+(r.inherited?' · inherited day '+r.inherited:'')+'</p>':'')+
  (o?boxes.map(v=>'<p>'+v.Stone+' stone · '+v.Wood+' wood — '+(v.done?'Delivered by '+sheetText(v.by):v.carrier!=null?'Carried by '+sheetText(talker(v.carrier)?.name):'Awaiting collection')+'</p>').join(''):'')+
@@ -8880,7 +9067,7 @@ function inspectBuilding(part){
   pattern.types.forEach((row,l)=>row.forEach((t,j)=>blueprint.types[l][j]=t));
   communityPanel('Design')
  };
- $('fitHouse').onclick=()=>communityPanel('Furniture');inspectStyle52(part)
+ $('fitHouse').onclick=()=>communityPanel('Furniture');inspectStyle52(part);if(part.built)inspectHome53(part)
 }
 
 </script><script>
@@ -8952,7 +9139,7 @@ function finishCityJob(d,i,o){
   (r.stairs??={})[i]='U';s.map[i]='U';
   for(const v of above){
    v.built=day();delete v.addition;
-   v.ward=wardFor(v.i,'Commons',resident(v.designer)||d).id;
+   v.ward=wardFor(v.i,v.use53?'Hearths':'Commons',resident(v.designer)||d).id;
    for(const j of roomTiles(v))s.map[j]=structuralTile(v,j)
   }
   cityRecord(d,'Opened an upper story for '+o.client,i,o.ward,o.receipt);
@@ -9035,7 +9222,7 @@ function adoptPlan(d){
  Object.assign(p,site,{id:++c.serial,ward:ward.id,day:day(),stage:'Surveyed',cost:draftCost(site.plan)});
  p.plan.culture=d.people??s.polity.people;
  if(p.why)p.reason+=' · '+p.why;
- c.plans.push(p);cityRecord(d,'Designed '+suites[p.type].name+' · '+p.reason,p.i,ward.id,p.receipt);
+ c.plans.push(p);cityRecord(d,'Designed '+(p.plan?.link53?.use||suites[p.type].name)+' · '+p.reason,p.i,ward.id,p.receipt);
  return true
 }
 function supplyCity(cost,d){
@@ -9056,8 +9243,8 @@ function supplyCity(cost,d){
 function advancePlan(p){
  const c=cityState(),d=resident(p.owner);
  function drop(){if(p.paid)pay(p.paid,-1);c.plans.splice(c.plans.indexOf(p),1)}
- if(!d||day()-p.day>24||p.cells.some(i=>roomAt(i)||!(p.plan.terrace===2?' ,':'.,#ogT').includes(s.map[i])||s.piles[i]||parcelAt(i)||prisonAt(i))||!p.type&&homeFor(d)){
-  cityRecord(d,'Released site · '+suites[p.type].name,p.i,p.ward);drop();return
+ if(!d||day()-p.day>24||p.cells.some(i=>roomAt(i)||!(p.plan.terrace===2?' ,':'.,#ogT').includes(s.map[i])||s.piles[i]||parcelAt(i)||prisonAt(i))||(p.plan.link53?!attached53(p.plan.link53):!p.type&&homeFor(d))){
+  cityRecord(d,'Released site · '+(p.plan?.link53?.use||suites[p.type].name),p.i,p.ward);drop();return
  }
  if(s.sealed&&Z(p.i)!==1)return;
  const clearing=siteWork(p).filter(i=>!open(i));
@@ -9083,7 +9270,7 @@ function advancePlan(p){
  }
  if(p.cells.some(i=>s.orders[i]))return;
  let issue=orderBuilding(p.i,p.plan,p.paid,p.crates);
- if(issue==='This plan blocks an existing route'){
+ if(!p.plan.link53&&issue==='This plan blocks an existing route'){
   const room=makeBuilding(p.i,p.plan)[0];
   const walls=makeBuilding(p.i,p.plan).flatMap(roomWalls),blocked=new Set([...walls,...pendingWalls()]);
   const reachable=flood(blocked);
@@ -9103,9 +9290,10 @@ function advancePlan(p){
  const r=roomAt(p.i);
  Object.assign(r,{approach:p.approach,ward:p.ward,designer:d.id,reason:p.reason,cityManaged:true,trade:d.role});
  if(!r.type)r.host=d.id;
+ if(p.plan.link53)r.annex=p.plan.link53.use;
  r.designReceipt=p.designReceipt||p.receipt;
  for(const part of buildingParts(r).slice(1))Object.assign(part,{annex:p.annex,host:d.id,designer:d.id,ward:p.ward,cityManaged:true,reason:p.reason,trade:d.role});
- cityRecord(d,'Broke ground · '+suites[p.type].name,p.i,p.ward,p.receipt);drop()
+ cityRecord(d,'Broke ground · '+(p.plan?.link53?.use||suites[p.type].name),p.i,p.ward,p.receipt);drop()
 }
 function basics52(r,d){
  const home=!r.type,n=familySize(d),trade=tradePiece(d);
@@ -9114,6 +9302,7 @@ function basics52(r,d){
  return [...suites[r.type].layout,trade]
 }
 function fitList(r,d){
+ if(r.use53)return furnishings53(r,d);
  const list=basics52(r,d);
  if(s.world.mapWidth){
   const decor=({Fellowship:'flower',Accord:'banner',Security:'lamp',Mastery:'shelf',Discovery:'book',Independence:'lute'})[leadingValue(d)];
@@ -9131,7 +9320,7 @@ function furnishCityRoom(r,d){
  const free=space.filter(i=>!r.pinned?.[i]&&!(i===r.i-W&&!Z(i)&&!r.type)&&!furnitureAt(r,i)&&!s.orders[i]&&!s.folk.some(v=>v.destination===i));
  if(free.length===0)return;
  let preferred52;
- if(s.world.mapWidth||r.decorate52){
+ if(s.world.mapWidth||r.decorate52||r.use53){
   const n=want.findIndex(k=>(preferred52=place52(r,k,free))!=null);
   if(n<0)return;
   want.unshift(...want.splice(n,1))
@@ -9189,6 +9378,8 @@ function cityTick(){
  if(s.t%120===18)publicWorks(head);
  if(community().manualVenues||!s.civic.enabled)return;
  const rooms=(s.rooms||[]).filter(r=>r.cityManaged&&r.built);
+ const dwellings53=(s.rooms||[]).filter(r=>r.built&&!r.type&&!r.annex&&r.i===r.anchor);
+ for(const h of dwellings53)household53(h);
  const client=r=>[resident(r.host),resident(r.designer),head].find(v=>v&&!confined(v));
  if(Object.values(s.orders).filter(o=>o.k===fitTool).length<2){
   for(const r of (s.rooms||[]).filter(r=>r.built&&decorEnabled52(r)))if(furnishCityRoom(r,client(r)))break
@@ -9197,8 +9388,13 @@ function cityTick(){
  if(s.t%120!==58)return;
  for(const r of rooms)if(!r.annex&&r.host!=null&&r.deed==null)settleHome(r);
  for(const r of rooms)if(planRenovation(r,client(r)))break;
+ // A long-running neighborhood excavation must not hold up a household project.
+ if(!c.plans.some(p=>p.plan.link53)&&!s.rooms?.some(r=>!r.built&&(r.link53||r.use53))){
+  const due=dwellings53.filter(h=>h.use53&&enabled53(h)).sort((a,b)=>(a.attempt53??a.built)-(b.attempt53??b.built));
+  for(const h of due)if(grow53(h))return
+ }
  if(s.rooms?.some(r=>!r.built))return;
- if(!s.sealed)for(const r of rooms)if(raiseStory(r,client(r)))return;
+ if(!s.sealed)for(const r of rooms)if(!r.use53&&raiseStory(r,client(r)))return;
  if(c.plans.length)return;
  const candidates=free.filter(d=>!rooms.some(r=>r.designer===d.id&&r.type));
  const score=d=>(homeFor(d)?0:familySize(d)*15)+d.lonely*.1+d.fatigue*.08+(d.grief||0);
@@ -9307,7 +9503,7 @@ function paintCity(){
   ctx.strokeStyle=wardColors[p.kind];ctx.setLineDash([7,3]);ctx.lineWidth=2;
   ctx.strokeRect(x,y,p.plan.widths[0]*size,p.plan.height*size);
   ctx.fillStyle='#121e23e0';ctx.fillRect(x,y,145,22);
-  ctx.font='bold 12px Georgia';ctx.textAlign='left';ctx.fillStyle=wardColors[p.kind];ctx.fillText(p.name+' · '+suites[p.type].name,x+5,y+15)
+  ctx.font='bold 12px Georgia';ctx.textAlign='left';ctx.fillStyle=wardColors[p.kind];ctx.fillText(p.name+' · '+(p.plan?.link53?.use||suites[p.type].name),x+5,y+15)
  }
  ctx.restore()
 }
@@ -9329,8 +9525,8 @@ function cityView(){
   const count=roads.filter(o=>o.ward===w.id).length,completed=rooms.filter(r=>r.ward===w.id&&r.built).length;
   return '<div class="civicRow"><div><b style="color:'+wardColors[w.kind]+'">'+w.id+' · '+w.name+'</b><br><small>'+(w.specialty||w.kind)+(w.water?' · Water':'')+(w.drain?' · Drainage':'')+'<br>'+count+' road tile'+(count===1?'':'s')+' · '+completed+' room'+(completed===1?'':'s')+' · '+floorTitles[Z(w.i)]+'</small></div>'+locateButton(w.i)+'</div>'
  }).join('')||'<p>Residents name neighborhoods as they connect workplaces, homes and markets.</p>')+'</div></div>'+
- '<h3>Resident projects</h3>'+c.plans.map(p=>'<div class="civicRow"><div><b>'+p.name+' · '+suites[p.type].name+' · '+floorTitles[Z(p.i)]+' · '+p.stage+'</b><br>'+p.reason+'<br>Reserved '+(p.paid?.Stone||0)+' / '+p.cost.Stone+' stone · '+(p.paid?.Wood||0)+' / '+p.cost.Wood+' wood</div>'+locateButton(p.i)+'<button data-releaseplan="'+p.id+'">Release site</button></div>').join('')+
- rooms.map(r=>'<div class="civicRow"><div><b>'+suites[r.type].name+' · '+floorTitles[Z(r.i)]+' · '+(r.built?roomTiles(r).filter(j=>furnitureAt(r,j)).length+' furnishings':'Under construction')+'</b><br>'+memberName(r.designer)+' · '+r.reason+'</div>'+locateButton(r.i)+'</div>').join('')+
+ '<h3>Resident projects</h3>'+c.plans.map(p=>'<div class="civicRow"><div><b>'+p.name+' · '+(p.plan?.link53?.use||suites[p.type].name)+' · '+floorTitles[Z(p.i)]+' · '+p.stage+'</b><br>'+p.reason+'<br>Reserved '+(p.paid?.Stone||0)+' / '+p.cost.Stone+' stone · '+(p.paid?.Wood||0)+' / '+p.cost.Wood+' wood</div>'+locateButton(p.i)+'<button data-releaseplan="'+p.id+'">Release site</button></div>').join('')+
+ rooms.map(r=>'<div class="civicRow"><div><b>'+(r.use53||r.annex||suites[r.type].name)+' · '+floorTitles[Z(r.i)]+' · '+(r.built?roomTiles(r).filter(j=>furnitureAt(r,j)).length+' furnishings':'Under construction')+'</b><br>'+memberName(r.designer)+' · '+r.reason+'</div>'+locateButton(r.i)+'</div>').join('')+
  '<h3>Planning history</h3>'+c.history.slice(0,20).map(v=>'<div class="civicRow"><span>Day '+v.day+' · '+v.name+' · '+v.what+'</span>'+locateButton(v.i)+'</div>').join('')+'</div>'
 }
 function drawWardMap(){
@@ -16225,6 +16421,7 @@ function gatheringSpot(e,d){
 }
 function atGathering(e,d){return d.i===(e.places?e.places[d.id]:e.venue)}
 function breakfastSpot(d,home){
+ home=dining53(home);
  if(d.mealSeatUntil>=s.t&&roomAt(d.mealSeat)===home&&open(d.mealSeat)&&!takenPlace(d.mealSeat,d)){
   d.mealSeatUntil=s.t+3;return d.mealSeat
  }
@@ -17004,7 +17201,7 @@ function sleepSpot(d){
  const free=i=>!reserved.has(i)&&open(i)&&waterDepth(i)<15&&route(d.i,i);
  if(s.map[owned]==='B'&&free(owned))return owned;
  if(home){
-  const inside=roomTiles(home).filter(i=>!roomEdge(home,i));
+  const inside=roomTiles(bedroom53(d,home)).filter(i=>!roomEdge(home,i));
   const spot=inside.find(i=>s.map[i]==='B'&&free(i))??inside.find(i=>!seatFixture(i)&&free(i))??socialPlaces(home.i).find(free);
   if(spot!=null)return spot
  }
@@ -17029,7 +17226,7 @@ function familyTable(d){
  d.action=label+' at home';d.path=[];
  if(path.length){d.i=path.pop();return true}
  const kin=housemates(d,home).filter(f=>mealAtHome(f));
- const present=kin.filter(f=>f.i===f.mealSeat&&roomAt(f.i)===home&&f.mealSeatUntil>=s.t);
+ const present=kin.filter(f=>f.i===f.mealSeat&&roomAt(f.i)===dining53(home)&&f.mealSeatUntil>=s.t);
  const end=block==="Leisure"?s.t-s.t%120+65:s.t+blockLeft(d);
  if(d.tableEnd!==end){
   if(kin.length&&!present.length&&end-s.t>3){cue(d,'Sit',2);return true}
@@ -17037,7 +17234,8 @@ function familyTable(d){
   // One full ration supplies two household portions. Children receive theirs at dawn.
   let served=d.minor&&d.fedOn===day();
   if(!d.minor){
-   if(d.halfRation){served=true;delete d.halfRation}
+   if(meal53(home,d))served=true;
+   else if(d.halfRation){served=true;delete d.halfRation}
    else if(d.hunger>=18){
     const food=s.stock.Meal?'Meal':'Food';
     if(s.stock[food]){change(food,-1);d.halfRation=true;served=true}
