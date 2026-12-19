@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Dwarf Dungeon 5.3</title>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Dwarf Dungeon 5.4</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#101519;color:#eee2c4;font:14px "Segoe UI",sans-serif;overflow:hidden;--gold:#f5bf65;--line:#384044;--dark:#141b1f}button,select{font:inherit;color:inherit;background:#222b30;border:1px solid #424b4c;border-radius:5px;padding:7px 11px;cursor:pointer}button:hover,button.active{background:#443827;border-color:#db9d4c;color:#ffcf78}button:disabled{opacity:.45;cursor:default}header,footer,.row,#stocks,.group{display:flex;align-items:center;gap:8px}header,footer{height:72px;padding:0 20px;background:#151b1e;border-bottom:1px solid #554630;justify-content:space-between}h1,h2,h3,p{margin:0}h1,h2{font: bold 24px Georgia;color:#ffcf7c}h1{font-size:21px;letter-spacing:1px}small,h3{display:block;font:bold 10px "Segoe UI";letter-spacing:1.5px;text-transform:uppercase;color:#a9ada6}h3{color:#d8b477;font-size:11px;margin-bottom:12px}#stocks{gap:clamp(8px,2vw,38px)}#stocks b{font: bold 17px Georgia}canvas{image-rendering:pixelated}main{display:grid;grid-template-columns:1fr 302px;height:calc(100vh - 158px)}#field{position:relative;overflow:hidden}#map{display:block;width:100%;height:100%;cursor:crosshair;touch-action:none}aside{background:#161d21;overflow:auto;border-left:1px solid #554630;scrollbar-width:thin;scrollbar-color:#504a3f transparent}section{padding:17px 18px;border-bottom:1px solid var(--line)}p{line-height:1.5;color:#c1c7c3;margin-top:6px}.split{justify-content:space-between}.person{display:flex;width:100%;align-items:center;text-align:left;padding:4px;background:none;border:1px solid transparent;gap:9px}.person span{flex:1}.person em{font:12px "Segoe UI";color:#acbdbd}.meter{height:5px;background:#343c40;margin:10px 0 0}.meter div{background:#88b586;height:100%}.person i{width:7px;height:7px;background:#9ac581;border-radius:50%}#history p{font-size:13px}#history b{color:#cea66c;margin-right:7px}.float{position:absolute;background:#10171bee;padding:8px;box-shadow:0 4px 14px #0006;border:1px solid #635439;border-radius:6px}#depth{top:16px;left:16px}#where{bottom:12px;left:16px;color:#e2d7ba;pointer-events:none}#zoom{right:16px;top:16px}footer{height:86px;border-top:1px solid #554630;padding:0 16px}#bar{display:flex;gap:6px;flex:1}#bar button{position:relative;width:90px;padding:4px;font-size:12px}#bar canvas{display:block;margin:auto}kbd{position:absolute;top:4px;left:6px;color:#aaa;font-size:10px}#tip{width:24%;font-size:13px;color:#bfcbc7}dialog{color:inherit;background:#182025;border:1px solid #ba9054;border-radius:8px;width:min(500px,95vw);padding:24px}dialog::backdrop{background:#060a10aa}dialog button{margin-top:12px}dialog h3{margin-top:20px}#notice{position:absolute;bottom:52px;left:50%;transform:translateX(-50%);background:#101519ee;color:#ffd593;padding:9px;pointer-events:none}#notice:empty{display:none}strong{color:var(--gold)}@media(max-width:1150px){#tip,#brand small,#stocks small{display:none}main{grid-template-columns:1fr 250px}#bar button{flex:1}header{padding:0 8px}#stocks{gap:7px}h1{font-size:16px}}@media(max-width:800px){aside,#brand,#stocks canvas{display:none}main{grid-template-columns:1fr}button{padding:5px}footer{overflow:auto}#bar button{min-width:60px}#stocks small{display:block;font-size:8px}}
 dialog:has(#atlas){width:min(700px,96vw)}#atlas{display:block;width:100%;margin-top:14px;background:#102331}input{background:#0d151a;color:#ffcf7c;padding:9px;width:130px;border:1px solid #635439}.scroll{max-height:220px;overflow:auto}.warn{color:#ff9579}#raid{top:70px;left:16px;color:#ffba92}#raid[hidden]{display:none}@media(max-width:800px){aside{display:block;position:absolute;right:0;top:128px;max-height:42vh;width:210px}}#bar{min-width:0}#bar button{flex:1;max-width:90px}#bar{overflow-x:auto}#bar button{min-width:60px}#tip{padding-left:8px}@media(max-width:1080px){aside section button{padding:6px}} dialog:has(#blueprints){width:min(670px,96vw)}.bluecard{border-top:1px solid var(--line);margin:14px 0;padding:0 0 10px}.blueprint{display:grid;gap:2px;line-height:21px;font-family:monospace;text-align:center}.planbody{display:flex;gap:20px;flex-wrap:wrap;align-items:center;margin:15px 0}
@@ -2904,7 +2904,7 @@ function personalTime(d){
  if(!d.until)d.until=restDeadline(d);
  if(s.t<d.until)return true;
  if(d.plan=='Resting'){
-  let bed=s.map[d.i]=='B';
+  let bed=s.map[d.i]=='B';if(bed)guest54(d);
   d.fatigue=bed?0:Math.min(d.fatigue,28);
   if(d.hunger<110&&d.thirst<110){
    d.hp=Math.min(100,d.hp+(bed?16:4)+(s.folk.some(f=>f.role=='Healer')?6:0));
@@ -4196,7 +4196,7 @@ for(const [name,tile] of venues){
 function venueAt(i){return venues.find(v=>v[1]===s.map[i])}
 function venueSite(tile,origin=hub){
  const list=[];
- for(let i=0;i<s.map.length;i++)if(s.map[i]===tile&&(!s.sealed||Z(i)===1))list.push(i);
+ for(let i=0;i<s.map.length;i++)if(s.map[i]===tile&&(!s.sealed||Z(i)===1)&&(!roomAt(i)?.place54||open54(publicRoom54(roomAt(i)))))list.push(i);
  return list.sort((a,b)=>distance(origin,a)-distance(origin,b)).find(i=>route(origin,i))
 }
 function eventVenue(e){
@@ -4310,6 +4310,10 @@ function trainingRoom(c){
   const classroom=buildingParts(home).find(r=>r.type===3&&r.built);
   if(classroom&&route(c.i,classroom.i))return classroom.i
  }
+ for(const h of centers54('School').filter(open54)){
+  const room=ready54(h,c.school?.subject==='reading'?'Library':'Study hall')||h;
+  if(route(c.i,room.i))return room.i
+ }
  return venueSite('s')??venueSite('h')??hub}
 function teachApprentice(d){
  const t=s.t%120;
@@ -4354,7 +4358,7 @@ function childhoodTick(){
   if(c.action==='Studying'&&(c.hours||t>=14)&&edu.lastLesson!==day()){
    edu.lastLesson=day();edu.lessons++;
    const subject=edu.subject==='Auto'||!edu.subject?(day()%2?'math':'reading'):edu.subject;
-   edu[subject]+=s.map[c.i]==='s'?3:1;classLearning(c,subject);remember(c,'Studied '+(subject==='math'?'arithmetic':'reading'),3)
+   edu[subject]+=s.map[c.i]==='s'?3:1;lesson54(c,subject);classLearning(c,subject);remember(c,'Studied '+(subject==='math'?'arithmetic':'reading'),3)
   }
   if(tutorial&&tutorial.i===c.i&&tutorial.action==='Teaching '+c.name&&edu.lastPractice!==day()){
    edu.lastPractice=day();edu.sessions++;shareLesson(tutorial,c,"Apprenticeship",edu.trade);c.craft[edu.trade]=(c.craft[edu.trade]||0)+3;
@@ -4400,9 +4404,10 @@ function generationGraph({id,node,edge,person,site}){
   }
   for(const r of f.rooms||[])if(r.built){
    const key=id(660+f.slot,r.i);
-   node(key,'room',r.use53||suites[r.type].name,{use:r.use53,servings:r.servings53,tile:r.i,width:r.width||5,height:r.height||5,building:r.anchor??r.i,condition:r.condition,grade:r.grade,furnishings:roomTiles(r).map(i=>furnitureAt(r,i)).filter(Boolean).join(', ')});
+   node(key,'room',r.space54||r.use53||suites[r.type].name,{venue:r.place54,operator:r.operator54,use:r.space54||r.use53,servings:r.servings53,tile:r.i,width:r.width||5,height:r.height||5,building:r.anchor??r.i,condition:r.condition,grade:r.grade,furnishings:roomTiles(r).map(i=>furnitureAt(r,i)).filter(Boolean).join(', ')});
    edge(key,'located_in',site(f.slot));
-   if(r.use53&&r.anchor!==r.i)edge(key,'part_of',id(660+f.slot,r.anchor));
+   if((r.use53||r.place54)&&r.anchor!==r.i)edge(key,'part_of',id(660+f.slot,r.anchor));
+   if(r.operator54!=null)edge(person(r.operator54),'operates',key);
    if(r.host!=null)edge(person(r.host),'resides_in',key)
   }
     for(const [i,t] of f.map.entries())if(venues.some(v=>v[1]===t)){
@@ -4649,7 +4654,7 @@ function legacyView(){
 function roomLabel(i){
  const r=roomAt(i);if(!r)return;
  const a=Math.max(Math.abs(X(i)-X(r.i)),Math.abs(Y(i)-Y(r.i)));
- return (r.use53||r.annex||suites[r.type].name)+' · '+(!r.built?'Under construction':furnitureAt(r,i)||labels[s.map[i]])
+ return (r.space54||r.use53||r.annex||suites[r.type].name)+' · '+(!r.built?'Under construction':furnitureAt(r,i)||labels[s.map[i]])
 }
 // Sixteen-pixel furniture sprites. All coordinates are local to one floor tile.
 function roomArt(g,type,n,x,y,unit,opened=false,override,person,cell=n,room){
@@ -4721,7 +4726,7 @@ function relation(a,b){
  return bond>=8?'Close friends':bond>=3?'Friends':bond<0?'Rivals':'Neighbors'
 }
 function routineRooms(a,b){
- return (s.rooms||[]).filter(r=>r.built&&(r.type||homeFor(a)===r||homeFor(b)===r)&&route(a.i,r.i)&&route(b.i,r.i))
+ return (s.rooms||[]).filter(r=>r.built&&(!r.place54||r.type!==4&&open54(publicRoom54(r)))&&(r.type||homeFor(a)===r||homeFor(b)===r)&&route(a.i,r.i)&&route(b.i,r.i))
 }
 function journal(pair,result){
  const log=community().visits??=[];
@@ -4813,7 +4818,7 @@ function roomsView(){
  '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(166px,1fr));gap:8px">'+suites.map((r,n)=>
  '<article class="lifeCard" style="text-align:center;margin:0"><canvas width="160" height="160" style="width:100%;max-width:160px;image-rendering:pixelated" data-roomart="'+n+'"></canvas><strong style="color:'+r.color+'">'+r.name+'</strong><p>'+['Two beds and a family table','Music and drinks','Prayer and solace','Reading and training','Games and feasts'][n]+'</p><button data-suite="'+n+'">Place room</button></article>').join('')+'</div>'+
  '<h3>Room register</h3><button id="findSite">Find a clear site</button> <button id="autoVenues">'+(community().manualVenues?'Resume automatic building':'Pause automatic building')+'</button>'+
- ((s.rooms||[]).map(r=>'<div class="civicRow"><b>'+suites[r.type].name+' · '+floorTitles[Z(r.i)]+'</b> '+(!r.built?'Under construction':r.type?'Public':s.folk.concat(childrenOf()).filter(d=>homeFor(d)===r).map(d=>d.name).join(', ')||'Unoccupied')+' <button onclick="locate('+r.i+')">Locate</button></div>').join('')||'<p>No rooms yet.</p>')
+ ((s.rooms||[]).map(r=>'<div class="civicRow"><b>'+(r.space54||r.use53||suites[r.type].name)+' · '+floorTitles[Z(r.i)]+'</b> '+(!r.built?'Under construction':r.place54?r.place54:r.type?'Public':s.folk.concat(childrenOf()).filter(d=>homeFor(d)===r).map(d=>d.name).join(', ')||'Unoccupied')+' <button onclick="locate('+r.i+')">Locate</button></div>').join('')||'<p>No rooms yet.</p>')
 }
 function routinesView(){
  const c=community();
@@ -4884,7 +4889,7 @@ function furnitureAt(r,i){
 function structuralTile(r,i){
  if(roomEdge(r,i))return (r.doors||[r.i+2*W]).includes(i)?'H':'W';
  if(r.stairs?.[i])return r.stairs[i];
- return furnitureAt(r,i)==='bed'?'B':i===r.i?suites[r.type].tile:'u'
+ return furnitureAt(r,i)==='bed'?'B':i===r.i?r.place54&&r.type===4?'u':suites[r.type].tile:'u'
 }
 function buildingParts(r){return r.anchor==null?[r]:s.rooms.filter(v=>v.anchor===r.anchor)}
 function defaultPlan(){return {widths:W>60?[7,7]:[5,5],height:W>60?7:5,levels:2,types:[[0,1,4],[0,3,0],[2,4,0]],bare:false}}
@@ -4897,7 +4902,7 @@ function makeBuilding(i,p,illustration=false){
  if(i<0||i>=3*N||p.levels>1&&Z(i)!==0||!illustration&&s.sealed&&Z(i)!==1)return;
  if(p.turn){
   const turned=rotatedRooms(i,p,illustration);
-  if(turned&&s.world.mapWidth)for(const room of turned)if(!p.bare){delete room.furniture;room.bare=false;arrange52(room)}
+  if(turned&&(s.world.mapWidth||p.place54))for(const room of turned)if(!p.bare){delete room.furniture;room.bare=false;arrange52(room)}
   return turned
  }
  const left=X(i)-(p.widths[0]>>1),top=Y(i)-(p.height>>1);
@@ -4909,6 +4914,7 @@ function makeBuilding(i,p,illustration=false){
   for(const [col,width] of p.widths.entries()){
    const center=at(x+(width>>1),Y(i),floor);
    const r={floor52:p.floor52,wall52:p.wall52,culture:p.culture??s.polity.people,i:center,anchor:i,width,height:p.height,type:p.types[level][col],doors:[],stairs:{},bare:p.bare};
+   if(p.place54)setRoom54(r,p.place54,p.link53?rooms54(p.place54).indexOf(p.link53.use):col);
    if(p.link53){r.link53=p.link53;r.doors.push(p.link53.entry)}
    else if(p.terrace){r.terrace=p.terrace;r.doors.push(p.entry)}
    else if(level===2||!level&&!col)r.doors.push(center+spanY(r)*W);
@@ -4919,7 +4925,7 @@ function makeBuilding(i,p,illustration=false){
     if(p.levels>=2&&level!==2)r.stairs[center-W]='U';
     if(p.levels===3&&level!==1)r.stairs[center+W]='S'
    }
-   r.ground=roomTiles(r).map(j=>s.map[j]);if(s.world.mapWidth&&!p.bare)arrange52(r);rooms.push(r);x+=width
+   r.ground=roomTiles(r).map(j=>s.map[j]);if((s.world.mapWidth||p.place54)&&!p.bare)arrange52(r);rooms.push(r);x+=width
   }
  }
  return rooms
@@ -4966,7 +4972,7 @@ function finishBuilding(i){
   r.built=day();r.crew=s.orders[i]?.crew
  }
  if(parts[0].link53)connect53(parts[0]);
- assignHomes();household53(parts[0]);settleHome(parts[0]);log('Completed a building with '+parts.length+' rooms.');return true
+ start54(parts[0]);assignHomes();household53(parts[0]);settleHome(parts[0]);log('Completed a building with '+parts.length+' rooms.');return true
 }
 function dismantleBuilding(r){
  const parts=buildingParts(r),i=r.anchor;
@@ -5047,13 +5053,13 @@ function buildingDesigner(){
  if(!s.world.peoples[p.culture])p.culture=s.polity.people;
  function options(items,n){return items.map(([v,label])=>'<option value="'+v+'" '+(n===v?'selected':'')+'>'+label+'</option>').join('')}
  const sizes=n=>options([5,7,9,11].map(x=>[x,x]),n);
- return '<div id="designer"><h3>Building plan · '+p.widths.reduce((a,b)=>a+b)+' × '+p.height+' tiles</h3>'+architectureControls(p)+materialChoice52(p,'floor52','draftFloor52')+materialChoice52(p,'wall52','draftWall52')+
+ return '<div id="designer"><h3>Building plan · '+p.widths.reduce((a,b)=>a+b)+' × '+p.height+' tiles</h3>'+architectureControls(p)+design54(p)+materialChoice52(p,'floor52','draftFloor52')+materialChoice52(p,'wall52','draftWall52')+
  '<label>Stories <select id="storyCount">'+options([[1,'Current level'],[2,'Main + Above'],[3,'Main + Above + Underground']],p.levels)+'</select></label> '+
  '<label>Rooms per story <select id="bayCount">'+options([1,2,3].map(x=>[x,x]),p.widths.length)+'</select></label> '+
  '<label>Depth <select id="roomDepth">'+sizes(p.height)+'</select></label> <label><input type="checkbox" id="bareRooms" '+(p.bare?'checked':'')+'> Unfurnished</label>'+
  '<p>Each column shares a width across stories. Doors link adjoining rooms. Furnished plans reserve aisles to doors and stairs. Stairs connect the first rooms. The entrance faces '+['south','west','north','east'][p.turn||0]+'. Drag to size a single room from 5 to 11 tiles. On touchscreens, hold first.</p>'+
  '<div class="blueprints">'+p.types.slice(0,p.levels).map((row,l)=>'<article class="lifeCard"><strong>'+(p.levels===1?floorTitles[z]:['Main','Above','Underground'][l])+'</strong>'+
- '<canvas data-story="'+l+'"></canvas>'+p.widths.map((w,col)=>'<div class="civicRow"><b>'+(col+1)+'</b><select aria-label="Room '+(col+1)+' story '+(l+1)+'" data-usage="'+l+'-'+col+'">'+options(suites.map((r,n)=>[n,r.name+' · '+surfaces52[n][0]]),row[col])+'</select>'+(l===0?'<select aria-label="Width '+(col+1)+'" data-width="'+col+'">'+sizes(w)+'</select>':w+' wide')+'</div>').join('')+'</article>').join('')+'</div>'+
+ '<canvas data-story="'+l+'"></canvas>'+p.widths.map((w,col)=>'<div class="civicRow"><b>'+(col+1)+'</b><select aria-label="Room '+(col+1)+' story '+(l+1)+'" data-usage="'+l+'-'+col+'">'+(p.place54?'<option>'+rooms54(p.place54)[col]+'</option>':options(suites.map((r,n)=>[n,r.name+' · '+surfaces52[n][0]]),row[col]))+'</select>'+(l===0?'<select aria-label="Width '+(col+1)+'" data-width="'+col+'">'+sizes(w)+'</select>':w+' wide')+'</div>').join('')+'</article>').join('')+'</div>'+
  '<p><b>'+cost.Stone+' stone · '+cost.Wood+' wood</b> &nbsp; Available '+s.stock.Stone+' stone · '+s.stock.Wood+' wood</p>'+
  '<button id="placePlan">Place building</button> <button id="matchPlan">Find a site</button> <button data-life="Furniture">Furniture</button>'+
  '<p>Click the center of room 1. Use clear floors, empty sky above and mined floors below. Remove on any tile dismantles the entire building.</p></div>'
@@ -5068,6 +5074,7 @@ function wireDesigner(){
  for(const el of $('lifeView').querySelectorAll('[data-decor] canvas'))roomArt(el.getContext('2d'),3,12,0,0,64,false,el.parentElement.dataset.decor,s.finishChoice>=0?s.finishChoice:s.polity.people);
  if(!$('designer'))return;
  wireArchitecture(p);
+ if(p.place54)for(const el of $('designer').querySelectorAll('[data-usage],#storyCount'))el.disabled=true;
  const rooms=makeBuilding([at(10,15),at(14,5),at(48,15),at(14,34)][p.turn||0],p,true),b=planBounds(rooms);
  for(const el of $('designer').querySelectorAll('canvas[data-story]')){
   const level=[0,2,1][+el.dataset.story];
@@ -5077,6 +5084,10 @@ function wireDesigner(){
  }
  $('designer').onchange=ev=>{
   const t=ev.target,n=Number(t.value);
+  if(t.id==='venue54'){
+   if(!places54[t.value])blueprint=defaultPlan();
+   else Object.assign(p,{place54:t.value,widths:[7,7],levels:1,height:7,types:Array.from({length:3},()=>Array(3).fill(places54[t.value].type)),bare:false,wall52:undefined,floor52:undefined})
+  }
   if(t.id==='draftFloor52')p.floor52=n<0?undefined:n;
   if(t.id==='draftWall52')p.wall52=n<0?undefined:n;
   if(t.id==='stylePick')p.culture=n;
@@ -5214,7 +5225,7 @@ function conversationTick(){
   const b=group.filter(v=>v!==a&&!used.has(v)&&talkMode(a,v)&&!(a.lastChat===v.id&&s.t-a.spokeAt<120)).sort((x,y)=>score(y)-score(x))[0];
   if(!b)continue;
   used.add(a);used.add(b);a.lastChat=b.id;b.lastChat=a.id;a.spokeAt=b.spokeAt=s.t;
-  const r=roomAt(a.i),place=r?.built?suites[r.type].name:labels[s.map[a.i]]||'Settlement';
+  const r=roomAt(a.i),place=r?.built?r.space54||r.use53||suites[r.type].name:labels[s.map[a.i]]||'Settlement';
   let j;
   if(slots&&voicesOn()&&forum().queue.length<6){
    const facts={place,memory:socialContext(a,b),relationship:relation(a,b),speakerAge:ageYears(a),listenerAge:ageYears(b),activity:a.action||a.role,listenerActivity:b.action||b.role,listenerMood:Math.round(b.mood),sharedFaith:a.faith===b.faith,rule:'Use your memories and current relationship. Rumors are unverified. Never invent events. Respect refusals. Keep the exchange appropriate to both ages.'};
@@ -6255,6 +6266,238 @@ function learningPane(d){
 
 </script><script>
 "use strict";
+// The first piece in each room is the equipment needed to use it.
+const places54={
+ Tavern:{type:1,ward:'Market',roles:['Brewer','Farmer'],rooms:{
+  Taproom:'counter barrel stool stool mug lamp',Kitchen:'counter barrel shelf mug lamp', 'Music room':'lute table stool stool flower rug'}},
+ Inn:{type:4,ward:'Market',roles:['Healer','Hauler'],rooms:{
+  Reception:'desk book chair lamp flower','Guest room':'bed bed chest rug lamp','Breakfast room':'table chair chair barrel flower'}},
+ Shop:{type:4,ward:'Market',roles:['Hauler','Brewer'],rooms:{
+  Storefront:'counter shelf chest lamp banner',Stockroom:'chest chest shelf barrel lamp',Showroom:'shelf counter rug lamp flower'}},
+ Workshop:{type:4,ward:'Works',roles:['Smith','Builder','Miner'],rooms:{
+  Workroom:'counter chest lamp stool', 'Tool store':'chest shelf chest lamp','Training bench':'bench counter stool book lamp'}},
+ Temple:{type:2,ward:'Commons',roles:['Healer','Warden'],rooms:{
+  Sanctuary:'altar candle candle pew pew star',Chapel:'pew candle flower star',Memorial:'flower candle banner pew rug'}},
+ School:{type:3,ward:'Works',roles:['Builder','Healer'],rooms:{
+  Classroom:'board desk stool desk stool lamp',Library:'shelf book desk stool lamp','Study hall':'desk stool desk stool book lamp'}}
+};
+function parts54(h){return buildingParts(h).filter(r=>r.built&&r.place54===h.place54)}
+function rooms54(kind){return Object.keys(places54[kind].rooms)}
+function station54(r){
+ if(!r?.built||!r.place54)return;
+ return fixture(r,places54[r.place54].rooms[r.space54].split(' ')[0],null)
+}
+function setRoom54(r,kind,n){
+ const spec=places54[kind];
+ r.place54=kind;r.space54=rooms54(kind)[n];r.type=spec.type;
+ if(n)r.annex=r.space54;
+ r.floor52??=({Tavern:1,Inn:0,Shop:1,Workshop:3,Temple:2,School:4})[kind];
+ r.wall52??=spec.type;
+ if(r.built)s.map[r.i]=structuralTile(r,r.i)
+}
+function list54(r,d){
+ const list=places54[r.place54].rooms[r.space54].split(' ');
+ const accent=({Fellowship:'flower',Accord:'banner',Mastery:'shelf',Discovery:'book',Security:'lamp',Independence:'rug'})[leadingValue(d)];
+ if(accent&&!list.includes(accent))list.push(accent);
+ return list
+}
+function centers54(kind){
+ return (s.rooms||[]).filter(r=>r.built&&r.i===r.anchor&&r.place54&&(!kind||kind===r.place54))
+}
+function ready54(h,space){
+ return parts54(h).find(r=>r.space54===space&&station54(r)!=null)
+}
+function open54(h){
+ const d=resident(h?.operator54);
+ if(h?.place54==='Shop'&&!s.economy.firms.some(f=>f.id===h.firm54&&f.owner===d?.id&&counterOpen(f)))return false;
+ return !!(d&&!confined(d)&&!h.closed54&&station54(h)!=null&&!s.recall&&!s.front&&!s.enemies.length&&(!s.sealed||Z(h.i)===1))
+}
+function record54(h,what,n=1){
+ const v=h.service54??={};
+ v[what]=(v[what]||0)+n;
+ h.last54=day();
+ (h.traffic54??=[]).push(day());h.traffic54=h.traffic54.filter(t=>day()-t<7).slice(-50)
+}
+function pressure54(){
+ const f=s.folk,children=childrenOf(),firms=s.economy.firms.filter(counterOpen);
+ return {Tavern:36+f.filter(d=>d.lonely>40||d.thirst>50).length*12,
+ Inn:15+Math.max(0,f.length+children.length-count('B'))*9+f.filter(d=>!homeFor(d)).length*4,
+ Shop:firms.length?48+firms.length*13+f.filter(d=>d.errand).length*10:0,
+ Workshop:36+Math.min(42,Object.keys(s.orders).length*3)+(s.stock.Tools<f.length?18:0),
+ Temple:32+f.filter(d=>d.grief>0||d.devotion>64).length*16,
+ School:26+children.length*22+f.filter(d=>d.rank<1).length*2}
+}
+function staff54(h){
+ const spec=places54[h.place54],candidates=s.folk.filter(d=>d.hp>0&&!confined(d));
+ if(h.place54==='Shop'){
+  let f=s.economy.firms.find(f=>f.id===h.firm54&&counterOpen(f));
+  f??=s.economy.firms.find(f=>counterOpen(f)&&!centers54('Shop').some(v=>v!==h&&v.firm54===f.id));
+  h.firm54=f?.id;
+  if(!f){delete h.operator54;return}
+  if(h.operator54===f.owner)return;
+  candidates.splice(0,candidates.length,resident(f.owner))
+ }else if(candidates.some(d=>d.id===h.operator54))return;
+ delete h.operator54;
+ const score=d=>Number(spec.roles.includes(d.specialty||d.role))*20+Number(d.id===h.designer)*5+(d.rank||0)-centers54().filter(v=>v.operator54===d.id).length*25;
+ for(const d of candidates.sort((a,b)=>score(b)-score(a))){
+  if(!route(d.i,h.i))continue;
+  if(civicChoice(d,'construction',{operate:78+score(d),wait:27},{venue:h.place54,occupation:d.role,value:leadingValue(d),visits:h.traffic54?.length||0},k=>k+' · '+h.place54)!=='operate')continue;
+  h.operator54=d.id;h.staffReceipt54=d.publicChoice.receipt;
+  cityRecord(d,'Took charge of '+h.place54,h.i,h.ward,h.staffReceipt54);break
+ }
+}
+function plan54(free,needs){
+ const c=cityState(),existing=centers54();
+ const missing=Object.keys(needs).filter(k=>needs[k]>0&&!existing.some(h=>h.place54===k)&&!c.plans.some(p=>p.place54===k));
+ if(!missing.length)return;
+ const score=d=>Math.max(...missing.map(k=>needs[k]+(places54[k].roles.includes(d.role)?16:0)));
+ const d=free.slice().sort((a,b)=>score(b)-score(a))[0];
+ const weights=Object.fromEntries(missing.map(k=>[k,needs[k]+(places54[k].roles.includes(d.role)?16:0)]));
+ const kind=civicChoice(d,'urban',{...weights,wait:20},{residents:s.folk.length,pupils:childrenOf().length,trade:d.role,value:leadingValue(d)},k=>k+' · community needs');
+ const spec=places54[kind];if(!spec)return;
+ return adoptPlan(d,{owner:d.id,name:d.name,type:spec.type,kind:spec.ward,place54:kind,demand54:needs[kind],reason:kind+' · demand '+needs[kind]+' · '+d.role,receipt:d.publicChoice.receipt,family:0})
+}
+function expand54(h,need){
+ const d=resident(h.operator54),c=cityState();
+ if(!d||h.closed54||!h.expand54||!need||!open54(h)||day()-(h.review54??h.built)<3)return;
+ const rooms=parts54(h),missing=rooms54(h.place54).filter(k=>!rooms.some(r=>r.space54===k));
+ if(!missing.length)return;
+ h.review54=day();
+ const traffic=(h.traffic54||[]).filter(t=>day()-t<7).length;
+ const weights=Object.fromEntries(missing.map((k,n)=>[k,need+(n?0:22)+Math.min(32,traffic*4)]));
+ const use=civicChoice(d,'construction',{...weights,wait:rooms.length===1?24:65},{venue:h.place54,demand:need,traffic,value:leadingValue(d),trade:d.role},k=>k+' · '+h.place54);
+ if(!missing.includes(use))return;
+ const site=additionSite53(h,use);
+ if(!site)return loft54(h,d,use);
+ const reason=h.place54+' · '+traffic+' recent uses · demand '+need;
+ c.plans.push({...site,owner:d.id,name:d.name,kind:places54[h.place54].ward,type:h.type,place54:h.place54,reason,receipt:d.publicChoice.receipt,ward:h.ward,id:++c.serial,day:day(),stage:'Surveyed',cost:draftCost(site.plan)});
+ cityRecord(d,'Planned '+use+' · '+reason,site.i,h.ward,d.publicChoice.receipt);return true
+}
+function counter54(f){
+ return centers54('Shop').find(h=>h.firm54===f.id&&open54(h)&&h.operator54===f.owner)
+}
+function workplace54(d){
+ if(!s.autonomy||d.hunger>85||d.thirst>85||d.fatigue>95||d.shift54===day())return;
+ const options=centers54().filter(h=>h.operator54===d.id&&open54(h)&&h.work54!==day());
+ const h=options.sort((a,b)=>(a.work54||0)-(b.work54||0))[0];if(!h)return;
+ if(d.assignment54?.day!==day()||d.assignment54.i!==h.i){
+  const action=civicChoice(d,'enterprise',{runShop:74+Math.min(20,h.traffic54?.length||0),wait:30},{venue:h.place54,trade:d.role,demand:pressure54()[h.place54]},k=>k+' · '+h.place54);
+  if(action!=='runShop'){d.shift54=day();return}
+  d.assignment54={day:day(),i:h.i,time:0}
+ }
+ const goal=station54(h),path=route(d.i,goal);
+ if(!path||path.length>blockLeft(d)){d.shift54=day();return}
+ d.action='On duty · '+h.place54;
+ if(path.length){d.i=path.pop();return true}
+ if(++d.assignment54.time<3)return true;
+ d.shift54=h.work54=day();h.shifts54=(h.shifts54||0)+1;
+ if(h.place54==='Workshop'){
+  const n=ready54(h,'Tool store')?2:1;
+  const made=Math.min(n,s.stock.Steel,Math.max(0,s.stock.Wood-3),Math.max(0,s.folk.length*2-s.stock.Tools));
+  if(made){change('Steel',-made);change('Wood',-made);produce('Tools',made,goal);record54(h,'Tools made',made)}
+  if(ready54(h,'Training bench'))practice(d,d.specialty||d.role)
+ }
+ if(h.place54==='Shop'){const f=s.economy.firms.find(v=>v.id===h.firm54);if(f&&counterOpen(f)){stockCounter(f);retailShift(d,f)}}
+ if(h.place54==='Tavern'&&ready54(h,'Kitchen')&&s.stock.Food>residents(s)*2&&s.stock.Meal<residents(s)){
+  change('Food',-1);produce('Meal',1,goal);record54(h,'Meals cooked')
+ }
+ if(h.place54==='Inn'&&ready54(h,'Breakfast room')&&s.stock.Food>residents(s)){
+  const guest=s.folk.find(v=>v.stay54?.i===h.i&&v.stay54.day>=day()-1&&v.hunger>35);
+  if(guest){change('Food',-1);guest.hunger=Math.max(0,guest.hunger-45);record54(h,'Breakfasts')}
+ }
+ return true
+}
+
+function start54(h){
+ if(!h.place54||h.link53||h.i!==h.anchor)return;
+ const d=resident(h.designer)||s.folk[0];if(!d)return;
+ h.ward??=wardFor(h.i,places54[h.place54].ward,d).id;
+ h.expand54??=true;
+ for(const r of parts54(h)){
+  r.cityManaged=true;r.ward=h.ward;r.designer??=d.id;r.reason??=h.place54+' · public commission'
+ }
+ staff54(h)
+}
+function publicRoom54(r){
+ if(!r?.place54)return;
+ return roomAt(r.anchor)
+}
+function chooseCenter54(tile,origin){
+ const h=centers54(tile==='v'?'Temple':'Tavern').filter(open54).sort((a,b)=>distance(a.i,origin)-distance(b.i,origin)).find(v=>route(origin,v.i));
+ if(!h)return;
+ const extra=ready54(h,tile==='v'?'Chapel':'Music room');
+ return (extra&&route(origin,extra.i)?extra:h).i
+}
+function visit54(d,i){
+ const h=publicRoom54(roomAt(i));if(!h||!open54(h))return;
+ record54(h,'Visits');
+ if(h.place54==='Temple'){
+  if(ready54(h,'Memorial'))d.grief=Math.max(0,(d.grief||0)-5);
+  if(ready54(h,'Chapel'))d.devotion=Math.min(100,d.devotion+2)
+ }else if(h.place54==='Tavern'&&ready54(h,'Music room'))d.lonely=Math.max(0,d.lonely-8)
+}
+function guest54(d){
+ const h=publicRoom54(roomAt(d.i));
+ if(h?.place54!=='Inn'||s.map[d.i]!=='B'||d.stay54?.day===day()||!open54(h))return;
+ d.stay54={i:h.i,day:day()};record54(h,'Overnight stays');remember(d,'A bed at the inn',3)
+}
+function lesson54(c,subject){
+ const h=publicRoom54(roomAt(c.i));if(h?.place54!=='School'||!open54(h))return;
+ record54(h,'Lessons');
+ if(ready54(h,'Library'))c.school.reading++;
+ if(ready54(h,'Study hall'))c.school[subject]++
+}
+function design54(p){
+ return '<p><label>Community building <select id="venue54"><option value="">Custom plan</option>'+Object.keys(places54).map(k=>'<option '+(k===p.place54?'selected':'')+'>'+k+'</option>').join('')+'</select></label></p>'+
+ (p.place54?'<small>'+rooms54(p.place54).slice(0,p.widths.length).join(' · ')+' — Residents can add missing rooms.</small>':'')
+}
+function inspect54(part){
+ if(!part.place54&&[1,2,3].includes(part.type)&&part.built&&buildingParts(part).length===1){
+  const b=document.createElement('button');b.textContent='Appoint operator and allow expansion';
+  b.onclick=()=>{
+   part.anchor??=part.i;part.width??=5;part.height??=5;
+   setRoom54(part,suites[part.type].name,0);start54(part);inspectBuilding(part)
+  };
+  $('panel').append(b);return
+ }
+ const h=publicRoom54(part);if(!h?.built||!part.built||h.link53)return;
+ const el=document.createElement('section'),operator=resident(h.operator54);
+ const status=h.closed54?'Closed by Overseer':!operator?h.place54==='Shop'?'Awaiting licensed business':'Seeking operator':station54(h)==null?'Awaiting equipment':open54(h)?'Open':'Temporarily closed';
+ const project=s.city?.plans.find(p=>p.plan.link53?.home===h.i);
+ const pending=project?.plan.link53.use||s.rooms.find(v=>v.link53?.home===h.i)?.link53.use||buildingParts(h).find(v=>v.addition!=null)?.space54;
+ el.innerHTML='<h3>'+h.place54+' · '+status+'</h3><p>Operator · '+sheetText(operator?.name||'Unassigned')+' · '+(h.shifts54||0)+' shifts<br>Community demand · '+pressure54()[h.place54]+' points</p>'+
+ parts54(h).map(v=>'<button data-space="'+v.i+'">'+v.space54+(station54(v)==null?' (unfurnished)':'')+'</button>').join(' ')+
+ '<p>'+parts54(h).filter(r=>station54(r)==null).map(r=>r.space54+' needs a '+places54[h.place54].rooms[r.space54].split(' ')[0]).join('<br>')+'</p>'+
+ '<p>'+Object.entries(h.service54||{}).map(([k,n])=>k+' · '+n).join('<br>')+'</p>'+
+ (pending?'<p>Adding '+pending+'</p>':'')+
+ '<label><input id="extend54" type="checkbox" '+(h.expand54?'checked':'')+'> Allow expansion</label> <button id="close54">'+(h.closed54?'Reopen':'Close venue')+'</button>';
+ $('panel').append(el);
+ for(const b of el.querySelectorAll('[data-space]'))b.onclick=()=>{inspectBuilding(roomAt(+b.dataset.space));$('panel').scrollTop=0};
+ $('extend54').onchange=e=>{h.expand54=e.target.checked};
+ $('close54').onclick=()=>{h.closed54=!h.closed54;inspectBuilding(part)}
+}
+
+function loft54(h,d,use){
+ if(s.sealed)return;
+ for(const base of parts54(h)){
+  if(Z(base.i)!==0)continue;
+  const plan={widths:[base.width],height:base.height,levels:1,types:[[base.type]],bare:true,culture:base.culture};
+  const r=makeBuilding(base.i+2*N,plan)?.[0];if(!r)continue;
+  if(roomTiles(r).some(j=>roomAt(j)||s.orders[j]||s.map[j]!==' '||s.orders[j-2*N]?.k===13||urbanReserved(j)))continue;
+  const stair=around(base.i).find(j=>!furnitureAt(base,j)&&!s.orders[j]&&!base.stairs?.[j]&&!base.pinned?.[j]&&!aisles52(base).has(j));
+  if(stair==null)continue;
+  const cost=draftCost(plan);cost.Stone+=3;
+  if(!afford(cost)){supplyCity(cost,d);return}
+  const receipt=d.publicChoice.receipt;
+  if(!cityJob(stair,raiseTool,cost,44,{client:d.name,ward:h.ward,receipt}))continue;
+  setRoom54(r,h.place54,rooms54(h.place54).indexOf(use));
+  Object.assign(r,{anchor:h.i,doors:[],stairs:{[stair+2*N]:'U'},addition:stair,cityManaged:true,designer:d.id,reason:h.place54+' · upstairs '+use,designReceipt:receipt});
+  s.rooms.push(r);cityRecord(d,'Planned upstairs '+use,stair,h.ward,receipt);return true
+ }
+}
+
+</script><script>
+"use strict";
 // A dwelling has one title and one host. Only completed wings share its anchor.
 function wings53(h){
  return buildingParts(h).filter(r=>r.built&&!r.type&&(r===h||r.use53))
@@ -6326,12 +6569,16 @@ function meal53(h,d){
 }
 function attached53(a){
  const h=roomAt(a.home),r=roomAt(a.wall);
- return h?.built&&h.i===a.home&&enabled53(h)&&r?.built&&r.anchor===h.i&&s.map[a.wall]==='W'&&h.host===a.owner
+ return h?.built&&h.i===a.home&&(h.place54?h.expand54:enabled53(h))&&r?.built&&r.anchor===h.i&&s.map[a.wall]==='W'&&(h.place54?h.operator54:h.host)===a.owner
 }
 function connect53(r){
  const a=r.link53,h=roomAt(a.home),parent=roomAt(a.wall);
  parent.doors??=[parent.i+spanY(parent)*W];
  parent.doors.push(a.wall);s.map[a.wall]='H';
+ if(h.place54){
+  r.anchor=h.i;r.annex=a.use;delete r.host;delete r.link53;delete r.pattern;
+  cityRecord(resident(h.operator54),'Opened '+a.use+' · '+h.place54,r.i,r.ward,r.designReceipt);return
+ }
  Object.assign(r,{anchor:h.i,annex:a.use,use53:a.use,host:h.host});
  delete r.link53;delete r.pattern;
  const d=resident(h.host);
@@ -6341,7 +6588,7 @@ function connect53(r){
 function additionSite53(h,use){
  const {reserved,reachable}=survey(),sites=[];
  const adjacent={Bedroom:'Bedroom',Kitchen:'Dining room','Dining room':'Kitchen',Storage:'Kitchen'}[use];
- for(const r of wings53(h)){
+ for(const r of (h.place54?parts54(h):wings53(h))){
   for(const dir of [1,-1,-W,W]){
    const radius=Math.abs(dir)===1?spanX(r):spanY(r);
    const wall=r.i+dir*radius;
@@ -6351,8 +6598,8 @@ function additionSite53(h,use){
    for(const w of [7,5]){
     const i=wall+dir*((w+1)/2);
     if(Z(i)!==Z(wall)||Math.abs(X(i)-X(wall))+Math.abs(Y(i)-Y(wall))!==(w+1)/2)continue;
-    const link53={home:h.i,wall,entry:wall+dir,use,owner:h.host};
-    const plan={widths:[w],height:w,levels:1,types:[[0]],bare:true,culture:h.culture,link53,
+    const link53={home:h.i,wall,entry:wall+dir,use,owner:h.place54?h.operator54:h.host};
+    const plan={place54:h.place54,widths:[w],height:w,levels:1,types:[[h.type]],bare:true,culture:h.culture,link53,
      floor52:{Kitchen:3,'Dining room':1,Storage:3,Bedroom:0}[use],wall52:h.wall52};
     const part=makeBuilding(i,plan)?.[0];if(!part)continue;
     const cells=roomTiles(part);
@@ -6499,7 +6746,7 @@ function place52(r,key,free){
 function arrange52(r){
  if(r.bare||r.furniture)return;
  r.bare=true;r.furniture={};
- for(const key of programs52[r.type]){
+ for(const key of (r.place54?places54[r.place54].rooms[r.space54].split(' '):programs52[r.type])){
   const i=place52(r,key);
   if(i!=null)r.furniture[i]=key
  }
@@ -8690,7 +8937,7 @@ function bookCounter(f,o,d,price,need){
  o.hold={buyer:d.id};return true
 }
 function retailTile(f){
- return f.cart?.day===day()?f.cart.tile:s.economy.parcels[f.plot-1].tiles[2]
+ return counter54(f)?.i??(f.cart?.day===day()?f.cart.tile:s.economy.parcels[f.plot-1].tiles[2])
 }
 function marketCart(f,tile){
  // A distant workshop can sell from a temporary stall on a public street.
@@ -8717,8 +8964,8 @@ function retailMorning(evening=false){
  const windows=new Map();
  for(const f of e.firms){
   if(!counterOpen(f)||!f.inventory.length)continue;
-  const shop=e.parcels[f.plot-1].tiles[2];
-  const cart=f.cart?.day===day()?f.cart.tile:marketCart(f,shop),tile=cart??shop;
+  const indoor=counter54(f),shop=indoor?.i??e.parcels[f.plot-1].tiles[2];
+  const cart=indoor?null:f.cart?.day===day()?f.cart.tile:marketCart(f,shop),tile=cart??shop;
   const options=[];
   for(const o of f.inventory){
    if(heldForCounter(o)||e.rules.bans[o.k])continue;
@@ -8734,7 +8981,7 @@ function retailMorning(evening=false){
     options.push({o,d,price,need,rank:need-path.length+Math.min(8,f.clients?.[d.id]||0)})
    }
   }
-  let slots=2-f.inventory.filter(v=>v.hold).length;if(slots<=0)continue;
+  let slots=(indoor&&ready54(indoor,"Showroom")?3:2)-f.inventory.filter(v=>v.hold).length;if(slots<=0)continue;
   for(const {o,d,price,need} of options.sort((a,b)=>b.rank-a.rank)){
    if(!d.errand&&!o.hold&&bookCounter(f,o,d,price,need)){if(cart!=null)f.cart={tile:cart,day:day()};slots--;if(!slots)break}
   }
@@ -8757,6 +9004,7 @@ function shoppingStep(d,block){
  if((a.browse=(a.browse||0)+1)<3){d.action='Browsing '+o.k;return true}
  const price=Math.min(a.price,marketQuote(o.k));
  if(price<1||spendingPlan(d).available<price||!sellFromFirm(f,d,o,price,a.price)){releaseErrand(d);return false}
+ const venue=counter54(f);if(venue&&venue.i===tile)record54(venue,"Sales");
  delete o.hold;o.boughtDay=day();f.served=s.t;
  const clients=f.clients??={};clients[d.id]=(clients[d.id]||0)+1;
  f.reputation=Math.min(100,(f.reputation||50)+(price<=a.price?2:0));
@@ -8774,7 +9022,7 @@ function shoppingStep(d,block){
 
 function stockCounter(f){
  const e=s.economy,owner=resident(f.owner);
- if(!s.autonomy||s.stock.Food+s.stock.Meal<residents(s)*e.reserve||!counterOpen(f)||f.inventory.length>=6||f.restock===day())return;
+ if(!s.autonomy||s.stock.Food+s.stock.Meal<residents(s)*e.reserve||!counterOpen(f)||f.inventory.length>=(counter54(f)&&ready54(counter54(f),"Stockroom")?10:6)||f.restock===day())return;
  const good=['Foundry','Kiln'].includes(f.kind)?'Tools':'Fiber',cost=e.prices[good].price;
  if(e.rules.bans[good]||s.stock[good]<=s.folk.length+3||f.inventory.some(o=>o.k===good)||balance(firmKey(f))<cost+8)return;
  if(!s.folk.some(v=>counterWindow(v)))return;
@@ -9051,7 +9299,7 @@ function inspectBuilding(part){
  const r=roomAt(part.anchor??part.i)||part,o=constructionOrder(part),parts=buildingParts(r),boxes=o?.crates||[];
  const info=part.built?'Completed on day '+part.built+' · '+parts.length+' rooms':boxes.some(v=>!v.done)?'Deliveries '+boxes.filter(v=>v.done).length+' / '+boxes.length:'Construction '+Math.round(jobProgress(o)*100)+'%';
  const crew=Object.values(o?.crew||r.crew||{}),host=talker(r.host);
- modal(part.use53||part.annex||suites[part.type].name,'<div class="draftStrip"><canvas id="estateArt" width="112" height="112"></canvas><div><b>'+(houseStyles[folkStyle(roomCulture(part,part.i))]||houseStyles.stone)[0]+'</b><p>'+info+'</p>'+floorTitles[Z(part.i)]+' · '+(part.width||5)+' × '+(part.height||5)+'</div></div>'+
+ modal(part.space54||part.use53||part.annex||suites[part.type].name,'<div class="draftStrip"><canvas id="estateArt" width="112" height="112"></canvas><div><b>'+(houseStyles[folkStyle(roomCulture(part,part.i))]||houseStyles.stone)[0]+'</b><p>'+info+'</p>'+floorTitles[Z(part.i)]+' · '+(part.width||5)+' × '+(part.height||5)+'</div></div>'+
  '<p>Designer · '+sheetText(talker(r.designer)?.name||'Fortress')+'<br>'+sheetText(r.reason||'Custom construction')+'</p>'+
  (!r.type?'<p>Household · '+sheetText(host?.name||'Unassigned')+'<br>Title · '+sheetText(talker(r.deed)?.name||'Community')+(r.price?' · '+r.price+' marks':'')+(r.inherited?' · inherited day '+r.inherited:'')+'</p>':'')+
  (o?boxes.map(v=>'<p>'+v.Stone+' stone · '+v.Wood+' wood — '+(v.done?'Delivered by '+sheetText(v.by):v.carrier!=null?'Carried by '+sheetText(talker(v.carrier)?.name):'Awaiting collection')+'</p>').join(''):'')+
@@ -9063,11 +9311,11 @@ function inspectBuilding(part){
  $('cloneHouse').onclick=()=>{
   blueprint=defaultPlan();
   const pattern=r.pattern||{levels:1,widths:[r.width||5],height:r.height||5,types:[[r.type]],bare:!!r.bare};
-  Object.assign(blueprint,{levels:pattern.levels,widths:[...pattern.widths],height:pattern.height,bare:pattern.bare,turn:pattern.turn||0,culture:r.culture,floor52:r.floor52,wall52:r.wall52});
+  Object.assign(blueprint,{place54:pattern.place54,levels:pattern.levels,widths:[...pattern.widths],height:pattern.height,bare:pattern.bare,turn:pattern.turn||0,culture:r.culture,floor52:r.floor52,wall52:r.wall52});
   pattern.types.forEach((row,l)=>row.forEach((t,j)=>blueprint.types[l][j]=t));
   communityPanel('Design')
  };
- $('fitHouse').onclick=()=>communityPanel('Furniture');inspectStyle52(part);if(part.built)inspectHome53(part)
+ $('fitHouse').onclick=()=>communityPanel('Furniture');inspectStyle52(part);if(part.built)inspectHome53(part);inspect54(part)
 }
 
 </script><script>
@@ -9167,7 +9415,7 @@ function tradePiece(d){return tradeFurniture[d.specialty]||tradeFurniture[d.role
 const civicRooms={home:0,perform:1,commemorate:2,instruct:3,convene:4};
 function residentProposal(d){
  const c=cityState(),family=familySize(d),home=homeFor(d);
- const missing=n=>!(s.rooms||[]).some(r=>r.type===n)&&!c.plans.some(p=>p.type===n);
+ const missing=n=>!(s.rooms||[]).some(r=>r.type===n&&!(n===4&&r.place54))&&!c.plans.some(p=>p.type===n&&!(n===4&&p.place54));
  const artisan=['Builder','Smith','Miner','Forester'].includes(d.role);
  const w={wait:28};
  if(!home&&!c.plans.some(p=>p.owner===d.id||p.owner===d.partner))w.home=38+family*17+d.fatigue*.15+traits(d)[1]*9;
@@ -9194,10 +9442,11 @@ function citySite(p,d){
  const preferred=nearby[0]?.i??(p.type===0&&friend?.i||hub);
  const pref=cityState().zones?.length||s.stock.Stone>=16||s.rooms?.some(r=>r.built)?sitePreferences(d,p):{score:()=>0};
  if(W>60)buffer52(bad,level);
+ if(p.place54&&s.stock.Stone>48&&s.stock.Wood>10&&p.demand54>=45)pref.purpose=rooms54(p.place54)[1];
  const sizes=W>60?(p.type||p.family>2?[9,7]:[7]):p.family>2&&!p.type||p.type===4?[7,5]:[5];
  const sites=[];
  for(const width of pref.purpose?[-5,...sizes]:sizes){
-  const plan={levels:1,widths:width<0?(W>60?[7,5]:[5,5]):[width],height:W>60&&width!==5?7:5,bare:true,types:width<0?[[0,0]]:[[p.type]]};
+  const plan={levels:1,widths:width<0?(W>60?[7,5]:[5,5]):[width],height:W>60&&width!==5?7:5,bare:true,place54:p.place54,types:width<0?[[p.type,p.type]]:[[p.type]]};
   for(const i of r.floors[level]){
    if(distance(i,hub)>(W>60?Math.min(48,24+c.wards.length*3):24)||!('.,'.includes(s.map[i])))continue;
    const rooms=makeBuilding(i,plan);if(!rooms)continue;
@@ -9206,7 +9455,7 @@ function citySite(p,d){
    const depth=(plan.height+1)/2;
    if(!r.reachable.has(i+depth*W)||Y(i)+depth>=H)continue;
    const clear=cells.filter(j=>!open(j)).length;
-   const score=pref.score(i,cells)+(width<0?-13:0)+distance(i,preferred)+clear*1.7+(W>60?(width===9?-17:width===7?-12:0):(width===7?-6:0))-(roadAt(i+depth*W)?8:0)-cells.filter(j=>s.map[j]==='#').length*.4;
+   const score=pref.score(i,cells)+(width<0?(p.place54?-32:-13):0)+distance(i,preferred)+clear*1.7+(W>60?(width===9?-17:width===7?-12:0):(width===7?-6:0))-(roadAt(i+depth*W)?8:0)-cells.filter(j=>s.map[j]==='#').length*.4;
    sites.push({i,plan,cells,score,annex:width<0?pref.purpose:null,why:pref.why})
   }
  }
@@ -9215,14 +9464,22 @@ function citySite(p,d){
   if(safeEnclosure([...walls,...pendingWalls()]))return site
  }
 }
-function adoptPlan(d){
- const p=residentProposal(d);if(!p)return false;
+function adoptPlan(d,p=residentProposal(d)){
+ if(!p)return false;
+ if(s.world.mapWidth&&!p.place54&&[1,2,3].includes(p.type)){
+  p.place54=suites[p.type].name;p.demand54=pressure54()[p.place54]
+ }
  const site=expansionSite(p,d);if(!site)return false;
+ if(p.place54&&s.stock.Wood>=draftCost({...site.plan,bare:false}).Wood+6){
+  const fit=civicChoice(d,'construction',{furnish:74+Math.min(20,p.demand54/5),wait:26},{venue:p.place54,wood:s.stock.Wood,rooms:site.plan.widths.length,value:leadingValue(d)},k=>k+' · '+p.place54);
+  if(fit==='furnish'){site.plan.bare=false;p.designReceipt=d.publicChoice.receipt}
+ }
  const c=cityState(),ward=wardFor(site.i,p.kind,d);
  Object.assign(p,site,{id:++c.serial,ward:ward.id,day:day(),stage:'Surveyed',cost:draftCost(site.plan)});
  p.plan.culture=d.people??s.polity.people;
+ if(p.place54)p.plan.place54=p.place54;
  if(p.why)p.reason+=' · '+p.why;
- c.plans.push(p);cityRecord(d,'Designed '+(p.plan?.link53?.use||suites[p.type].name)+' · '+p.reason,p.i,ward.id,p.receipt);
+ c.plans.push(p);cityRecord(d,'Designed '+(p.plan?.link53?.use||p.place54||suites[p.type].name)+' · '+p.reason,p.i,ward.id,p.receipt);
  return true
 }
 function supplyCity(cost,d){
@@ -9244,7 +9501,7 @@ function advancePlan(p){
  const c=cityState(),d=resident(p.owner);
  function drop(){if(p.paid)pay(p.paid,-1);c.plans.splice(c.plans.indexOf(p),1)}
  if(!d||day()-p.day>24||p.cells.some(i=>roomAt(i)||!(p.plan.terrace===2?' ,':'.,#ogT').includes(s.map[i])||s.piles[i]||parcelAt(i)||prisonAt(i))||(p.plan.link53?!attached53(p.plan.link53):!p.type&&homeFor(d))){
-  cityRecord(d,'Released site · '+(p.plan?.link53?.use||suites[p.type].name),p.i,p.ward);drop();return
+  cityRecord(d,'Released site · '+(p.plan?.link53?.use||p.place54||suites[p.type].name),p.i,p.ward);drop();return
  }
  if(s.sealed&&Z(p.i)!==1)return;
  const clearing=siteWork(p).filter(i=>!open(i));
@@ -9290,10 +9547,11 @@ function advancePlan(p){
  const r=roomAt(p.i);
  Object.assign(r,{approach:p.approach,ward:p.ward,designer:d.id,reason:p.reason,cityManaged:true,trade:d.role});
  if(!r.type)r.host=d.id;
+ if(s.world.mapWidth&&!p.place54&&[1,2,3].includes(r.type))setRoom54(r,suites[r.type].name,0);
  if(p.plan.link53)r.annex=p.plan.link53.use;
  r.designReceipt=p.designReceipt||p.receipt;
- for(const part of buildingParts(r).slice(1))Object.assign(part,{annex:p.annex,host:d.id,designer:d.id,ward:p.ward,cityManaged:true,reason:p.reason,trade:d.role});
- cityRecord(d,'Broke ground · '+(p.plan?.link53?.use||suites[p.type].name),p.i,p.ward,p.receipt);drop()
+ for(const part of buildingParts(r).slice(1))Object.assign(part,{annex:part.space54||p.annex,host:p.place54?undefined:d.id,designer:d.id,ward:p.ward,cityManaged:true,reason:p.reason,trade:d.role});
+ cityRecord(d,'Broke ground · '+(p.plan?.link53?.use||p.place54||suites[p.type].name),p.i,p.ward,p.receipt);drop()
 }
 function basics52(r,d){
  const home=!r.type,n=familySize(d),trade=tradePiece(d);
@@ -9302,6 +9560,7 @@ function basics52(r,d){
  return [...suites[r.type].layout,trade]
 }
 function fitList(r,d){
+ if(r.place54)return list54(r,d);
  if(r.use53)return furnishings53(r,d);
  const list=basics52(r,d);
  if(s.world.mapWidth){
@@ -9380,7 +9639,12 @@ function cityTick(){
  const rooms=(s.rooms||[]).filter(r=>r.cityManaged&&r.built);
  const dwellings53=(s.rooms||[]).filter(r=>r.built&&!r.type&&!r.annex&&r.i===r.anchor);
  for(const h of dwellings53)household53(h);
- const client=r=>[resident(r.host),resident(r.designer),head].find(v=>v&&!confined(v));
+ if(s.world.mapWidth)for(const h of rooms)if(h.i===h.anchor&&!h.place54&&[1,2,3].includes(h.type)&&buildingParts(h).length===1){
+  setRoom54(h,suites[h.type].name,0);start54(h)
+ }
+ const venues=centers54();
+ if(s.t%120===18)for(const h of venues)if(!h.closed54)staff54(h);
+ const client=r=>[resident(publicRoom54(r)?.operator54),resident(r.host),resident(r.designer),head].find(v=>v&&!confined(v));
  if(Object.values(s.orders).filter(o=>o.k===fitTool).length<2){
   for(const r of (s.rooms||[]).filter(r=>r.built&&decorEnabled52(r)))if(furnishCityRoom(r,client(r)))break
  }
@@ -9393,9 +9657,16 @@ function cityTick(){
   const due=dwellings53.filter(h=>h.use53&&enabled53(h)).sort((a,b)=>(a.attempt53??a.built)-(b.attempt53??b.built));
   for(const h of due)if(grow53(h))return
  }
+ if(venues.length&&!c.plans.some(p=>p.plan.link53)&&!s.rooms?.some(r=>r.link53||r.addition!=null&&r.place54)){
+  const pressure=pressure54();
+  for(const h of venues.sort((a,b)=>(a.review54||0)-(b.review54||0)))if(expand54(h,pressure[h.place54]))return
+ }
  if(s.rooms?.some(r=>!r.built))return;
  if(!s.sealed)for(const r of rooms)if(!r.use53&&raiseStory(r,client(r)))return;
  if(c.plans.length)return;
+ if(s.world.mapWidth&&day()>=5&&(!c.publicDay54||day()-c.publicDay54>=5)){
+  c.publicDay54=day();if(plan54(free,pressure54()))return
+ }
  const candidates=free.filter(d=>!rooms.some(r=>r.designer===d.id&&r.type));
  const score=d=>(homeFor(d)?0:familySize(d)*15)+d.lonely*.1+d.fatigue*.08+(d.grief||0);
  for(const d of candidates.sort((a,b)=>score(b)-score(a)).slice(0,3))if(adoptPlan(d))break
@@ -9503,7 +9774,7 @@ function paintCity(){
   ctx.strokeStyle=wardColors[p.kind];ctx.setLineDash([7,3]);ctx.lineWidth=2;
   ctx.strokeRect(x,y,p.plan.widths[0]*size,p.plan.height*size);
   ctx.fillStyle='#121e23e0';ctx.fillRect(x,y,145,22);
-  ctx.font='bold 12px Georgia';ctx.textAlign='left';ctx.fillStyle=wardColors[p.kind];ctx.fillText(p.name+' · '+(p.plan?.link53?.use||suites[p.type].name),x+5,y+15)
+  ctx.font='bold 12px Georgia';ctx.textAlign='left';ctx.fillStyle=wardColors[p.kind];ctx.fillText(p.name+' · '+(p.plan?.link53?.use||p.place54||suites[p.type].name),x+5,y+15)
  }
  ctx.restore()
 }
@@ -9525,8 +9796,8 @@ function cityView(){
   const count=roads.filter(o=>o.ward===w.id).length,completed=rooms.filter(r=>r.ward===w.id&&r.built).length;
   return '<div class="civicRow"><div><b style="color:'+wardColors[w.kind]+'">'+w.id+' · '+w.name+'</b><br><small>'+(w.specialty||w.kind)+(w.water?' · Water':'')+(w.drain?' · Drainage':'')+'<br>'+count+' road tile'+(count===1?'':'s')+' · '+completed+' room'+(completed===1?'':'s')+' · '+floorTitles[Z(w.i)]+'</small></div>'+locateButton(w.i)+'</div>'
  }).join('')||'<p>Residents name neighborhoods as they connect workplaces, homes and markets.</p>')+'</div></div>'+
- '<h3>Resident projects</h3>'+c.plans.map(p=>'<div class="civicRow"><div><b>'+p.name+' · '+(p.plan?.link53?.use||suites[p.type].name)+' · '+floorTitles[Z(p.i)]+' · '+p.stage+'</b><br>'+p.reason+'<br>Reserved '+(p.paid?.Stone||0)+' / '+p.cost.Stone+' stone · '+(p.paid?.Wood||0)+' / '+p.cost.Wood+' wood</div>'+locateButton(p.i)+'<button data-releaseplan="'+p.id+'">Release site</button></div>').join('')+
- rooms.map(r=>'<div class="civicRow"><div><b>'+(r.use53||r.annex||suites[r.type].name)+' · '+floorTitles[Z(r.i)]+' · '+(r.built?roomTiles(r).filter(j=>furnitureAt(r,j)).length+' furnishings':'Under construction')+'</b><br>'+memberName(r.designer)+' · '+r.reason+'</div>'+locateButton(r.i)+'</div>').join('')+
+ '<h3>Resident projects</h3>'+c.plans.map(p=>'<div class="civicRow"><div><b>'+p.name+' · '+(p.plan?.link53?.use||p.place54||suites[p.type].name)+' · '+floorTitles[Z(p.i)]+' · '+p.stage+'</b><br>'+p.reason+'<br>Reserved '+(p.paid?.Stone||0)+' / '+p.cost.Stone+' stone · '+(p.paid?.Wood||0)+' / '+p.cost.Wood+' wood</div>'+locateButton(p.i)+'<button data-releaseplan="'+p.id+'">Release site</button></div>').join('')+
+ rooms.map(r=>'<div class="civicRow"><div><b>'+(r.space54||r.use53||r.annex||suites[r.type].name)+' · '+floorTitles[Z(r.i)]+' · '+(r.built?roomTiles(r).filter(j=>furnitureAt(r,j)).length+' furnishings':'Under construction')+'</b><br>'+memberName(r.designer)+' · '+r.reason+'</div>'+locateButton(r.i)+'</div>').join('')+
  '<h3>Planning history</h3>'+c.history.slice(0,20).map(v=>'<div class="civicRow"><span>Day '+v.day+' · '+v.name+' · '+v.what+'</span>'+locateButton(v.i)+'</div>').join('')+'</div>'
 }
 function drawWardMap(){
@@ -9707,7 +9978,7 @@ function planRenovation(r,d){
  const context={family,role,grief:d.grief||0,lonely:Math.round(d.lonely),room:suites[r.type].name};
  // Keep the last dedicated public facility of each kind unless it is a household annex.
  const redundant=s.rooms.some(v=>v!==r&&v.built&&v.type===r.type&&route(hub,v.i));
- if(r.type&&(r.anchor!==r.i||redundant)&&!r.pinned?.[r.i]&&day()-(r.converted||r.built)>=6){
+ if(!r.place54&&r.type&&(r.anchor!==r.i||redundant)&&!r.pinned?.[r.i]&&day()-(r.converted||r.built)>=6){
   const weights={wait:49,instruct:family>2?102:role==='Smith'?63:36,perform:role==='Brewer'?76:32,
    commemorate:d.grief>10?98:role==='Healer'?68:29,convene:d.lonely>76?85:role==='Warden'?65:33};
   const best=Object.keys(weights).sort((a,b)=>weights[b]-weights[a])[0];
@@ -17074,6 +17345,7 @@ function shiftStep(d){
   if(teachApprentice(d))return true;
   if(questStep47(d))return true;
   if(keeperStep45(d))return true;
+  if(s.rooms?.some(r=>r.operator54===d.id)&&workplace54(d))return true;
   if(s.t>=(d.nextDuty||0)&&(activityAt(d,s.t+119)!=='Work'||s.t%4===d.id%4)){
    assignWork(d);
    if(dutyActive(d)){
@@ -17201,11 +17473,11 @@ function sleepSpot(d){
  const free=i=>!reserved.has(i)&&open(i)&&waterDepth(i)<15&&route(d.i,i);
  if(s.map[owned]==='B'&&free(owned))return owned;
  if(home){
-  const inside=roomTiles(bedroom53(d,home)).filter(i=>!roomEdge(home,i));
+  const bedroom=bedroom53(d,home),inside=roomTiles(bedroom).filter(i=>!roomEdge(bedroom,i));
   const spot=inside.find(i=>s.map[i]==='B'&&free(i))??inside.find(i=>!seatFixture(i)&&free(i))??socialPlaces(home.i).find(free);
   if(spot!=null)return spot
  }
- const beds=[];s.map.forEach((v,i)=>{if(v==='B'&&roomAt(i)?.type!==0)beds.push(i)});
+ const beds=[];s.map.forEach((v,i)=>{if(v==='B'&&roomAt(i)?.type!==0&&(!roomAt(i)?.place54||open54(publicRoom54(roomAt(i)))))beds.push(i)});
  return beds.sort((a,b)=>distance(d.i,a)-distance(d.i,b)).find(free)??d.i
 }
 
@@ -17255,12 +17527,12 @@ function leisureTrip(d){
  if(s.community?.pauseVisits||s.front||s.recall)return false;
  const block=activityAt(d),end=s.t+blockLeft(d);
  let trip=d.outing;
- if(!trip||trip.end!==end||trip.block!==block||trip.goal!=null&&(!open(trip.goal)||!['t','v'].includes(s.map[trip.center]))){
+ if(!trip||trip.end!==end||trip.block!==block||trip.goal!=null&&(!open(trip.goal)||!['t','v'].includes(s.map[trip.center])||roomAt(trip.center)?.place54&&!open54(publicRoom54(roomAt(trip.center))))){
   trip=d.outing={end,block};
   const temple=d.minor||d.grief>0||d.devotion>=75||d.trait==='Solitary'||leadingValue(d)==='Accord'||(day()+d.id)%3===0;
   const options=block==='Temple'||d.minor?['v']:block==='Tavern'?['t']:temple?['v','t']:['t','v'];
   for(const tile of options){
-   const center=venueSite(tile,d.i);if(center==null)continue;
+   const center=chooseCenter54(tile,d.i)??venueSite(tile,d.i);if(center==null)continue;
    const goal=socialPlaces(center).find(i=>!takenPlace(i,d)&&route(d.i,i));
    if(goal!=null){Object.assign(trip,{center,goal,tile});break}
   }
@@ -17271,7 +17543,7 @@ function leisureTrip(d){
  d.action=prayer?'Visiting temple':'Visiting tavern';d.path=[];
  if(path.length){d.i=path.pop();return true}
  if(!trip.arrived){
-  trip.arrived=true;
+  trip.arrived=true;visit54(d,trip.center);
   remember(d,prayer?'A moment of quiet prayer':'A visit to the tavern',3);
   if(prayer){d.grief=Math.max(0,(d.grief||0)-3);d.devotion=Math.min(100,(d.devotion||0)+3)}
   else if(d.thirst>35&&s.stock.Ale>residents(s)){change('Ale',-1);d.thirst=0;cue(d,'Drink',4)}
