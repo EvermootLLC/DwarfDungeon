@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Dwarf Dungeon 4.7</title>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Dwarf Dungeon 4.8</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#101519;color:#eee2c4;font:14px "Segoe UI",sans-serif;overflow:hidden;--gold:#f5bf65;--line:#384044;--dark:#141b1f}button,select{font:inherit;color:inherit;background:#222b30;border:1px solid #424b4c;border-radius:5px;padding:7px 11px;cursor:pointer}button:hover,button.active{background:#443827;border-color:#db9d4c;color:#ffcf78}button:disabled{opacity:.45;cursor:default}header,footer,.row,#stocks,.group{display:flex;align-items:center;gap:8px}header,footer{height:72px;padding:0 20px;background:#151b1e;border-bottom:1px solid #554630;justify-content:space-between}h1,h2,h3,p{margin:0}h1,h2{font: bold 24px Georgia;color:#ffcf7c}h1{font-size:21px;letter-spacing:1px}small,h3{display:block;font:bold 10px "Segoe UI";letter-spacing:1.5px;text-transform:uppercase;color:#a9ada6}h3{color:#d8b477;font-size:11px;margin-bottom:12px}#stocks{gap:clamp(8px,2vw,38px)}#stocks b{font: bold 17px Georgia}canvas{image-rendering:pixelated}main{display:grid;grid-template-columns:1fr 302px;height:calc(100vh - 158px)}#field{position:relative;overflow:hidden}#map{display:block;width:100%;height:100%;cursor:crosshair;touch-action:none}aside{background:#161d21;overflow:auto;border-left:1px solid #554630;scrollbar-width:thin;scrollbar-color:#504a3f transparent}section{padding:17px 18px;border-bottom:1px solid var(--line)}p{line-height:1.5;color:#c1c7c3;margin-top:6px}.split{justify-content:space-between}.person{display:flex;width:100%;align-items:center;text-align:left;padding:4px;background:none;border:1px solid transparent;gap:9px}.person span{flex:1}.person em{font:12px "Segoe UI";color:#acbdbd}.meter{height:5px;background:#343c40;margin:10px 0 0}.meter div{background:#88b586;height:100%}.person i{width:7px;height:7px;background:#9ac581;border-radius:50%}#history p{font-size:13px}#history b{color:#cea66c;margin-right:7px}.float{position:absolute;background:#10171bee;padding:8px;box-shadow:0 4px 14px #0006;border:1px solid #635439;border-radius:6px}#depth{top:16px;left:16px}#where{bottom:12px;left:16px;color:#e2d7ba;pointer-events:none}#zoom{right:16px;top:16px}footer{height:86px;border-top:1px solid #554630;padding:0 16px}#bar{display:flex;gap:6px;flex:1}#bar button{position:relative;width:90px;padding:4px;font-size:12px}#bar canvas{display:block;margin:auto}kbd{position:absolute;top:4px;left:6px;color:#aaa;font-size:10px}#tip{width:24%;font-size:13px;color:#bfcbc7}dialog{color:inherit;background:#182025;border:1px solid #ba9054;border-radius:8px;width:min(500px,95vw);padding:24px}dialog::backdrop{background:#060a10aa}dialog button{margin-top:12px}dialog h3{margin-top:20px}#notice{position:absolute;bottom:52px;left:50%;transform:translateX(-50%);background:#101519ee;color:#ffd593;padding:9px;pointer-events:none}#notice:empty{display:none}strong{color:var(--gold)}@media(max-width:1150px){#tip,#brand small,#stocks small{display:none}main{grid-template-columns:1fr 250px}#bar button{flex:1}header{padding:0 8px}#stocks{gap:7px}h1{font-size:16px}}@media(max-width:800px){aside,#brand,#stocks canvas{display:none}main{grid-template-columns:1fr}button{padding:5px}footer{overflow:auto}#bar button{min-width:60px}#stocks small{display:block;font-size:8px}}
 dialog:has(#atlas){width:min(700px,96vw)}#atlas{display:block;width:100%;margin-top:14px;background:#102331}input{background:#0d151a;color:#ffcf7c;padding:9px;width:130px;border:1px solid #635439}.scroll{max-height:220px;overflow:auto}.warn{color:#ff9579}#raid{top:70px;left:16px;color:#ffba92}#raid[hidden]{display:none}@media(max-width:800px){aside{display:block;position:absolute;right:0;top:128px;max-height:42vh;width:210px}}#bar{min-width:0}#bar button{flex:1;max-width:90px}#bar{overflow-x:auto}#bar button{min-width:60px}#tip{padding-left:8px}@media(max-width:1080px){aside section button{padding:6px}} dialog:has(#blueprints){width:min(670px,96vw)}.bluecard{border-top:1px solid var(--line);margin:14px 0;padding:0 0 10px}.blueprint{display:grid;gap:2px;line-height:21px;font-family:monospace;text-align:center}.planbody{display:flex;gap:20px;flex-wrap:wrap;align-items:center;margin:15px 0}
@@ -623,13 +623,25 @@ body:has(#tileCard:not([hidden])) #commandName{visibility:hidden}
 #sagas46 #notice46:not(:empty){padding:10px;color:#ffdf98;background:#273639}
 #panel:has(#sagas46)>.row.split>button{flex-shrink:0;white-space:nowrap}
 @media(max-width:460px){#sagas46 .scroll46,#sagas46 .mast46{padding:10px}#sagas46 h2,#sagas46 h3{font-size:19px}}
+
+#overseer48{border-color:#a88751;color:#ffe1a0;min-height:38px;margin-right:4px}
+#sagas46.ruling48{max-width:740px;margin:auto;overflow-wrap:anywhere}
+.ruling48 .facts48{color:#efcd86;font-variant-numeric:tabular-nums}
+.option48{border-left:3px solid #557574;padding:8px 12px;margin:10px 0;background:#111f27}
+.option48:has([aria-pressed=true]){border-color:#edbd70;background:#242924}
+.option48 span{font-size:13px;color:#abd8ce;margin-left:8px}
+.why48{display:grid;grid-template-columns:1fr 1fr}
+#sagas46 #seal48:enabled{color:#231e16;background:#e4bc74;font-weight:bold}
+#seal48:disabled{opacity:.55}
+@media(max-width:450px){.why48{grid-template-columns:1fr}.option48 span{display:block}.option48{padding:6px 9px}}
+
 </style></head><body>
 <header><div class="row" id="brand"><span id="logo"></span><div><h1>DWARF DUNGEON</h1><small>Fortress chronicles</small></div></div><div id="stocks"></div><div class="group" id="speed"></div><div id="hudActions"><button id="sideToggle" aria-controls="fortPanel">Fortress</button><button id="more" aria-controls="extras">More</button><div id="extras"><button id="mainMenu" onclick="visitMenu()">Menu</button> <button id="newDungeon" onclick="save();worldOpening()">New Dungeon</button> <button onclick="save(true)">Save</button> <button onclick="guide()">Guide</button></div></div></header>
 <main><div id="field"><canvas id="map"></canvas><canvas id="actors" aria-hidden="true" style="position:absolute;inset:0;width:100%;height:100%;pointer-events:none"></canvas>
 <div class="float row" id="depth"><button aria-label="Level up" onclick="level(-1)">▲</button><b id="floor"></b><button aria-label="Level down" onclick="level(1)">▼</button><button id="upper" onclick="upperPanel()">Upper story</button><button id="summit" onclick="summitPanel()">Summit</button></div>
 <div class="float row" id="zoom"><button id="bubbleToggle" title="Cycle speech and thought bubbles" onclick="cycleBubbles()">Bubbles · All</button><button onclick="zoom(-1)">−</button><button onclick="home()">Center</button><button onclick="zoom(1)">+</button></div>
 <button id="raid" hidden class="float" onclick="forces()"></button><div class="float" id="where"></div><div id="notice" role="status"></div></div>
-<aside id="fortPanel"><section><small id="date"></small><button id="climate39" onclick="naturePanel()">Seasons</button><button id="schedule" onclick="showSchedule()" style="display:block;margin:6px 0;width:100%;font-variant-numeric:tabular-nums" title="View the 24-hour schedule">Schedule</button><div class="row split" style="margin:7px 0"><button id="name" onclick="fortressPanel()" aria-label="Switch fortress"><span id="fortMark"></span><span id="fortTitle"></span></button><button id="economy" onclick="economicPanel()">Economy</button><button onclick="trade()">Trade</button></div><div id="goal"></div><div class="row" style="margin-top:10px"><button onclick="atlas()">World</button><button id="forces" onclick="forces()">Militia</button><button onclick="intelligence()">AMP</button></div><details><summary>Management &amp; reports</summary><div class="row" style="margin-top:6px"><button onclick="stores()">Stockpiles</button><button onclick="adventure()">Adventure</button><button id="hold" onclick="holdPanel()">Hold</button></div><div class="row" style="margin-top:6px"><button id="council" onclick="council()">Projects</button><button onclick="receipts()">Gateway</button><button id="realm" onclick="realmPanel()">Realm</button></div></details><button id="community" onclick="communityPanel()" style="width:100%;margin-top:7px;color:#ffcf83">Community</button></section>
+<aside id="fortPanel"><section><small id="date"></small><button id="overseer48" onclick="counsel48()">Overseer</button><button id="climate39" onclick="naturePanel()">Seasons</button><button id="schedule" onclick="showSchedule()" style="display:block;margin:6px 0;width:100%;font-variant-numeric:tabular-nums" title="View the 24-hour schedule">Schedule</button><div class="row split" style="margin:7px 0"><button id="name" onclick="fortressPanel()" aria-label="Switch fortress"><span id="fortMark"></span><span id="fortTitle"></span></button><button id="economy" onclick="economicPanel()">Economy</button><button onclick="trade()">Trade</button></div><div id="goal"></div><div class="row" style="margin-top:10px"><button onclick="atlas()">World</button><button id="forces" onclick="forces()">Militia</button><button onclick="intelligence()">AMP</button></div><details><summary>Management &amp; reports</summary><div class="row" style="margin-top:6px"><button onclick="stores()">Stockpiles</button><button id="hold" onclick="holdPanel()">Hold</button></div><div class="row" style="margin-top:6px"><button id="council" onclick="council()">Projects</button><button onclick="receipts()">Gateway</button><button id="realm" onclick="realmPanel()">Realm</button></div></details><button id="community" onclick="communityPanel()" style="width:100%;margin-top:7px;color:#ffcf83">Community</button></section>
 <section><div class="row split"><h3 id="pop"></h3><h3 id="jobs"></h3></div><div id="people"></div></section>
 <section><h3>Fortress journal</h3><div id="history"></div></section></aside></main>
 <footer><div id="commands" hidden></div><div id="bar"></div><strong id="commandName"></strong><div id="tip"></div></footer>
@@ -932,7 +944,7 @@ function mountainTile(i,x,y,n){
 "use strict";
 // Military state lives on the target map. References use persistent fortress slots.
 function selfRuled(f){return !f.over&&!f.occupation}
-function expedition(f){return forts().find(g=>g.front?.from===f.slot)}
+function campaignFrom(f){return forts().find(g=>g.front?.from===f.slot)}
 function powerStatus(f){
  if(f.over)return 'Fallen';
  if(f.occupation)return 'Occupied by '+forts()[f.occupation.from].title;
@@ -1117,7 +1129,7 @@ function militaryDay(){
 // Volunteers can restore a vacant seat with their own identities and the sponsor's real stores.
 function fundRestoration(b){
  if(!b.over||b.folk.length||day()-b.fallenDay<4||capital.routes.some(r=>r.restore&&r.to===b.slot))return;
- const sponsors=forts().filter(f=>openRoute(f)&&!f.front&&!expedition(f)&&f.folk.length>=7&&!f.enemies.length&&ruler(f)&&
+ const sponsors=forts().filter(f=>openRoute(f)&&!f.front&&!campaignFrom(f)&&f.folk.length>=7&&!f.enemies.length&&ruler(f)&&
   f.stock.Food>=f.folk.length*2+6&&f.stock.Ale>=f.folk.length+3&&f.stock.Wood>=4);
  for(const a of sponsors.sort((x,y)=>travelDays(x,b)-travelDays(y,b))){
   const sent=atFort(a,()=>{
@@ -1233,7 +1245,7 @@ function optionsFor(a,b,p,lot){
  const age=day()-p.since,w={wait:24},security=a.civic.platform==='Security';
  if(p.pact==='War'){
   w.ceasefire=32+age*6+p.clashes*12;
-  if(age>=1&&warReady(a)&&!b.enemies.length&&!b.sealed&&!expedition(a)&&!a.front&&!b.front)w.campaign=95+Number(security)*10-age*3;
+  if(age>=1&&warReady(a)&&!b.enemies.length&&!b.sealed&&!campaignFrom(a)&&!a.front&&!b.front)w.campaign=95+Number(security)*10-age*3;
  }else{
   w.envoy=39+(p.standing<0?8:0);
   if(lot)w.exchange=62+Number(a.civic.platform==='Commerce')*12-p.standing*.1;
@@ -2498,6 +2510,7 @@ const tools=[
 const names='Borin Frida Orik Hilda Varr Thora Gimra Nori Astrid Kelda Rurik Dagna Ulf Bruni Magda Edda'.split(' '),roles=['Miner','Forester','Builder','Farmer','Smith','Brewer','Warden','Healer','Hauler'];
 let s, speed=1;
 function log(msg){s.events.unshift([day(),msg]);s.events.length=Math.min(60,s.events.length)}
+function worldDistance(i,j){return Math.abs(i%AW-j%AW)+Math.abs(Math.floor(i/AW)-Math.floor(j/AW))}
 function day(){return 1+Math.floor(s.t/120)}
 function recruit(person,founder){let n=s.count++;s.folk.push({name:names[(n+s.slot*5)%16]+(n>=16?' '+(1+Math.floor(n/16)):''),role:roles[n%7],i:s.frontier?campSpawn(n):at(24+n%4,19+Math.floor(n/4)%3),id:person??(n<10000?s.slot*10000+n:nextPerson()),hp:100,xp:0,path:[]});initPerson(s.folk.at(-1));identity(s.folk.at(-1),s.world.seed+s.slot*1234+n*881);if(founder)equipFounder(s.folk.at(-1),founder);adult(s.folk.at(-1));if(!founder&&personalNames[peopleOf(s.folk.at(-1))?.form])s.folk.at(-1).name=kinName(peopleOf(s.folk.at(-1)),n);registerCitizen(s.folk.at(-1))}
 function start(world=generate(),site=0,roots=null,league=false,party=null){
@@ -2672,7 +2685,7 @@ recordJob(d,j,o);if(d.requestedJob===j)delete d.requestedJob;confirmWork(d,'work
 function count(c){return s.map.reduce((n,x)=>n+(x==c),0)}
 function dawn(){
 let a=s.stock,n=s.folk.length,b=count('B');
-youthDawn();if(s.over)return;workshops();armoryDay();dialogueDay();if(!s.slot)civilization();civicDay();economyDay();polityDay();communityDawn();assignHomes();planVenue();historyDawn();scholarshipDawn();evolve42();sample43();politicsDay44();loreDawn46();questDay47();
+youthDawn();if(s.over)return;workshops();armoryDay();dialogueDay();if(!s.slot)civilization();civicDay();economyDay();polityDay();communityDawn();assignHomes();planVenue();historyDawn();scholarshipDawn();evolve42();sample43();politicsDay44();loreDawn46();questDay47();petitionsTick48();
 if(a.Food<n||a.Ale<n)log('Supplies low. Expand farms and stills.');
 
 if(!s.sealed&&!s.recall&&!s.autoClose&&day()%4==0&&b>s.folk.length+childCount()+reservedBeds()&&a.Food>=n&&s.folk.length+childCount()<16){recruit();log(s.folk.at(-1).name+' joined the settlement.')}
@@ -6202,6 +6215,191 @@ function learningPane(d){
 
 </script><script>
 "use strict";
+// The overseer is a record of world-level decisions. Only residents are AMP actors.
+const principles48=[
+ ['Dutifulness','Keep our commitments','Mastery'],
+ ['Altruism','Care for those most affected','Fellowship'],
+ ['Assertiveness','Take the initiative','Independence'],
+ ['Anxiety','Guard against loss','Security']
+];
+function charter48(){
+ return realmState().overseer48??={counts:[0,0,0,0],history:[],serial:0}
+}
+function bench48(){return s.bench48??={next:55,round:0}}
+function dilemma48(){
+ const n=s.folk.length,a=s.stock,sky=weatherAt().sky,h=bench48(),q=s.hall47?.active;
+ const strained=s.folk.filter(d=>d.fatigue>=55||d.hunger>=60);
+ const tired=strained.length,work=Object.keys(s.orders).length;
+ const make=(title,body,options)=>({title,body,options});
+ // Weights describe the appeal of each policy to the four live MYNDSET facets.
+ const opt=(name,note,appeal,effect)=>({name,note,appeal,effect});
+ const topics={
+  bread:()=>make('Who eats first?',tired+' of '+n+' residents report fatigue or hunger. The kitchens want to open the stores between meals. The quartermaster fears a lean morning.',[
+   opt('Feed the hardest hit','Spend up to 3 food. The hungriest receive 30 hunger relief each.',[0,4,1,-2],{meal:Math.min(3,n)}),
+   opt('Hold a common supper','Spend '+Math.ceil(n/2)+' food. Everyone receives 12 hunger relief and 8 social relief.',[2,2,2,-3],{supper:Math.ceil(n/2)}),
+   opt('Keep the reserve','Keep the food. Everyone who is already strained loses 4 morale.',[2,-2,0,4],{austerity:4})
+  ]),
+  watch:()=>make('A light beyond the gate','The watch saw a moving light during '+sky.toLowerCase()+' weather. There are '+s.enemies.length+' known enemies. A longer watch would take people away from rest.',[
+   opt('Pay for relief guards','Spend 2 gold to reduce everyone’s fatigue by 10.',[1,4,0,1],{cost:{Gold:2},rest:10}),
+   opt('Double the watch','Two days of extra fatigue at work. The watch recovers 3 stone tomorrow.',[3,-2,1,4],{watch:2,later:{Stone:3}}),
+   opt('Keep the usual patrol','No extra cost. Residents with high anxiety lose 4 morale.',[1,0,3,-3],{unease:4})
+  ]),
+  trade:()=>make('The last wagon','A merchant is leaving before dawn. The builders want timber, the kitchens want grain and the treasury holds '+a.Gold+' gold. The wagon can carry one order.',[
+   opt('Order grain','Spend 2 gold now for 6 food tomorrow.',[0,3,0,3],{cost:{Gold:2},later:{Food:6}}),
+   opt('Order timber','Spend 2 gold now for 5 wood tomorrow.',[3,0,4,-1],{cost:{Gold:2},later:{Wood:5}}),
+   opt('Decline the offer','Keep the gold. No delivery.',[1,-1,-1,4],{})
+  ]),
+  work:()=>make('The unfinished shift',work+' jobs remain on the board. '+tired+' residents are strained. The crews disagree about taking on another stone contract.',[
+   opt('Accept the contract','Add 12 fatigue to everyone for 3 gold tomorrow.',[3,-2,4,-2],{rest:-12,later:{Gold:3}}),
+   opt('Buy a shorter shift','Spend 1 gold on relief and reduce everyone’s fatigue by 12.',[0,4,0,2],{cost:{Gold:1},rest:12}),
+   opt('Keep existing commitments','Hold the current workload and forego the contract.',[4,0,-1,2],{})
+  ]),
+  oath:()=>make('Who bears the cost?',(q?.name||'The scouts')+' requested help with “'+q?.title+'”. The deadline is day '+q?.due+'. Food and coin committed here cannot go to households.',[
+   opt('Back the expedition','Spend 1 gold to sponsor the quest and add one unit to its reward.',[2,0,4,-1],{cost:{Gold:1},quest:q?.id}),
+   opt('Feed the households','Spend '+Math.ceil(n/2)+' food on a common supper instead. Reduce hunger by 12 and loneliness by 8.',[0,4,1,0],{supper:Math.ceil(n/2)}),
+   opt('Decline both requests','Keep supplies in reserve. The quest proceeds without new funding.',[2,-2,0,4],{})
+  ])
+ };
+ const candidates=[['bread',a.Food<2*n?8:1],['watch',s.enemies.length||sky==='Storm'?9:1],['work',work>10||tired>n/2?6:1],['trade',a.Gold>=2?3:0]];
+ if(q&&!q.sponsored)candidates.push(['oath',7]);
+ const rng=randomStream(s.world.seed^Math.imul(h.round+1,7919)^s.slot);
+ const topic=candidates.map(([k,w])=>[k,w+rng()*3-(h.last===k?20:0)]).sort((a,b)=>b[1]-a[1])[0][0];
+ return {topic,...topics[topic]()}
+}
+function available48(o){
+ const x=o.effect,q=s.hall47?.active;
+ return !s.over&&s.folk.length>0&&s.stock.Food>=(x.meal||x.supper||0)&&Object.entries(x.cost||{}).every(([k,v])=>s.stock[k]>=v)&&(!x.quest||q?.id===x.quest&&!q.sponsored&&day()<q.due)
+}
+function opinion48(d,p){
+ const values=traits(d),belief=leadingValue(d);
+ const weights={},actions=['first','second','third'];
+ const prior=charter48().history[0]?.principle;
+ const contributions=p.options.map((o,i)=>{
+  const appeal=o.appeal.map((v,k)=>v*((values[k]-.35)*14+Number(principles48[k][2]===belief)*3+Number(k===prior)*1.5));
+  weights[actions[i]]=available48(o)?Math.max(2,Math.round(40+appeal.reduce((a,b)=>a+b,0))):1;
+  return appeal
+ });
+ const sense={margin:0,petition:p.topic,food:s.stock.Food,residents:s.folk.length,belief,precedent:prior??-1};
+ const plan=AMPBridge.plan(d,{domain:'overseer',sense,weights,deltas:{first:1,second:1,third:1},policy:s.amp.policy},{first:1,second:1,third:1},weights,p.id);
+ let pick=actions.indexOf(plan.engine.recommended_action_id);
+ if(pick<0||!available48(p.options[pick]))pick=actions.map((_,i)=>i).sort((a,b)=>weights[actions[b]]-weights[actions[a]])[0];
+ const signal=contributions[pick].reduce((best,v,k,list)=>v>list[best]?k:best,0);
+ return {id:d.id,name:d.name,role:d.role,belief,pick,signal,value:Math.round(values[signal]*100),scores:weights}
+}
+function petition48(){
+ const b=bench48();
+ if(b.pending||s.over||!s.folk.length||b.round&&s.t<b.next)return;
+ const c=charter48(),p={...dilemma48(),id:++c.serial,day:day(),site:s.slot,place:s.title};
+ p.votes=s.folk.filter(d=>d.hp>0&&!confined(d)).map(d=>opinion48(d,p));
+ b.pending=p;b.round++;b.last=p.topic;
+ return p
+}
+function ruling48(id,index,principle){
+ const b=bench48(),p=b.pending,o=p?.options[index];
+ if(!p||id!==p.id||!o||!Number.isInteger(principle)||!principles48[principle]||!available48(o))return;
+ const c=charter48(),x=o.effect,why=principles48[principle];
+ for(const [k,v] of Object.entries(x.cost||{}))change(k,-v);
+ if(x.quest)s.hall47.active.sponsored=true;
+ if(x.watch)hall47().strainUntil=Math.max(hall47().strainUntil||0,day()+x.watch);
+ if(x.meal||x.supper)change('Food',-(x.meal||x.supper));
+ const diners=x.meal?[...s.folk].sort((a,b)=>b.hunger-a.hunger).slice(0,x.meal):[];
+ const text=p.title+' · '+o.name+'. The overseer’s reason was to '+why[1].toLowerCase()+'.';
+ const witnesses=[];let support=0,dissent=0;
+ for(const d of s.folk){
+  if(x.supper||diners.includes(d))d.hunger=Math.max(0,d.hunger-(x.supper?12:30));
+  if(x.supper)d.lonely=Math.max(0,d.lonely-8);
+  if(x.rest)d.fatigue=bound(d.fatigue-x.rest,0,130);
+  if(x.austerity&&(d.fatigue>=55||d.hunger>=60))remember(d,'The stores remained closed',-x.austerity);
+  if(x.unease&&traits(d)[3]>=.6)remember(d,'Uneasy about the watch',-x.unease);
+  const vote=p.votes.find(v=>v.id===d.id);if(!vote)continue;
+  const agreed=vote.pick===index,resonance=vote.signal===principle;
+  if(agreed)support++;else dissent++;
+  const mood=(agreed?3:-3)+(resonance?2:0);
+  remember(d,(agreed?'Welcomed ':'Questioned ')+o.name,mood);
+  episode(d,'Ruling',text,agreed?'Hope':'Fear',8);
+  learnOutlook(d,why[2],agreed||resonance?1:-1,p.title);witnesses.push(d)
+ }
+ c.counts[principle]++;
+ const e=landmark('Ruling',text,witnesses,{petition:p.id,principle:signals[principle],support,dissent});
+ const row={id:p.id,day:day(),place:s.title,title:p.title,choice:o.name,note:o.note,principle,support,dissent,record:e.id};
+ if(x.later){row.due=day()+1;b.delivery={due:row.due,goods:x.later,record:e.id}}
+ c.history.unshift(row);c.history.length=Math.min(24,c.history.length);
+ delete b.pending;b.next=s.t+480;log(text);return row
+}
+function petitionsTick48(){
+ const b=s.bench48;
+ if(!b||s.over)return;
+ const shipment=b.delivery;
+ if(shipment&&day()>=shipment.due){
+  for(const [k,n] of Object.entries(shipment.goods))change(k,n);
+  const text=Object.entries(shipment.goods).map(([k,n])=>n+' '+k).join(', ')+' delivered under the overseer’s ruling.';
+  landmark('Relief',text,[],{cause:shipment.record});log(text);
+  const row=charter48().history.find(v=>v.record===shipment.record);
+  if(row)row.arrival=day();delete b.delivery
+ }
+}
+
+
+function prompt48(){
+ if(!s||s.over||$('panel').open||s.t<(s.bench48?.next??55)||s.bench48?.pending)return;
+ if(petition48())counsel48()
+}
+function counsel48(){
+ const b=bench48(),c=charter48(),esc=sheetText;
+ if(b.pending?.topic==="oath"&&!available48(b.pending.options[0])&&(!s.hall47?.active||s.hall47.active.sponsored||s.hall47.active.id!==b.pending.options[0].effect.quest)){delete b.pending;b.next=s.t}
+ if(!b.pending)petition48();
+ const p=b.pending,prior=c.history[0];
+ const ledger=()=>'<details id="ledger48"><summary>Ruling history · '+c.counts.reduce((a,b)=>a+b,0)+' decisions</summary>'+
+  '<p>MYNDSET signals reflected in your stated reasons across this world. These counts describe rulings, not a personality assessment.</p>'+
+  principles48.map(([label],i)=>'<small>'+label+' · '+c.counts[i]+'</small>').join(' &nbsp; ')+
+  c.history.map(r=>'<div class="source46"><small>'+esc(r.place)+' · Day '+r.day+' · '+principles48[r.principle][0]+'</small><p>'+esc(r.title)+' · '+esc(r.choice)+'</p>'+esc(r.note)+'<p>'+r.support+' supported · '+r.dissent+' disagreed'+(r.arrival?' · Delivered day '+r.arrival:r.due?' · Due day '+r.due:'')+'</p></div>').join('')+'</details>';
+ const mast=(title,body)=>'<div class="mast46"><small>'+esc(s.title)+' · Day '+day()+' · Time paused</small><h2>'+esc(title)+'</h2><p>'+esc(body)+'</p></div>';
+ function show(html){
+  modal('Overseer','<section id="sagas46" class="ruling48">'+html+ledger()+'</section>');
+  $('panel').scrollTop=0;update()
+ }
+ if(!p||s.over)return show(mast('Council in recess',s.over?'This fortress has fallen.':'The next petition can come before you on day '+(Math.floor(b.next/120)+1)+'. Residents continue to run the settlement.'))
+ const reasons=['wants the settlement to keep its commitments','puts the needs of others first','wants decisive action','is concerned about the risk of loss'];
+ const options=p.options.map((o,i)=>{
+  const group=p.votes.filter(v=>v.pick===i).sort((a,b)=>b.value-a.value),lead=group[0];
+  return '<article class="option48"><button data-choice48="'+i+'" aria-pressed="false" '+(available48(o)?'':'disabled')+'>'+esc(o.name)+'</button><span>'+group.length+' back this</span><p>'+esc(o.note)+'</p>'+
+  (!available48(o)?'<small>Currently unavailable</small>':'')+
+  (lead?'<p><b>'+esc(lead.name)+'</b> · '+esc(lead.role)+' · '+principles48[lead.signal][0]+' '+lead.value+'<br>'+esc(lead.name)+' '+reasons[lead.signal]+'.</p>':'')+'</article>'
+ }).join('');
+ show(mast(p.title,p.body)+
+ '<p>You are the unseen overseer. Weigh the advice, then choose what matters most. Closing leaves the petition open.</p>'+
+ '<p class="facts48">Food '+s.stock.Food+'　 Gold '+s.stock.Gold+'　 Wood '+s.stock.Wood+'　 Residents '+s.folk.length+'</p>'+
+ (prior?'<p>Last precedent · '+esc(prior.choice)+' — '+principles48[prior.principle][1]+'. This principle carries extra weight in council.</p>':'')+
+ '<h3>1 · Choose a ruling</h3>'+options+
+ '<details><summary>MYNDSET · All recommendations on day '+p.day+'</summary><p>Residents weigh their live signals, leading value and the realm’s most recent precedent. Supporters gain 3 morale and dissenters lose 3. A matching reason adds 2 to either response.</p>'+
+ p.votes.map(v=>'<div class="source46">'+esc(v.name)+' · '+esc(p.options[v.pick].name)+'<br><small>'+principles48[v.signal][0]+' '+v.value+' · '+v.belief+'</small></div>').join('')+'</details>'+
+ '<h3>2 · What guides you?</h3><div class="why48">'+principles48.map(([name,label],i)=>'<button data-why48="'+i+'" aria-pressed="false">'+label+'<br><small>'+name+'</small></button>').join('')+'</div>'+
+ '<p id="summary48" role="status">Choose a ruling and a reason to seal your decision.</p><button id="seal48" disabled>Seal ruling</button> <button id="later48">Decide later</button>');
+ let choice,why;
+ const box=$('sagas46');
+ box.onclick=e=>{
+  const btn=e.target.closest('button');if(!btn)return;
+  if(btn.id==='later48')return $('panel').close();
+  if(btn.id==='seal48'){
+   const r=ruling48(p.id,choice,why);
+   if(!r)return counsel48();
+   show(mast(r.choice,r.note)+'<h3>'+r.support+' supported · '+r.dissent+' disagreed</h3><p>'+principles48[why][1]+' will inform the next council. Residents remember how you ruled.</p>'+
+   '<button id="resume48" onclick="document.getElementById(\'panel\').close()">Return to fortress</button> <button onclick="chronicles46()">Chronicles</button>');
+   return
+  }
+  if(btn.dataset.choice48!=null)choice=+btn.dataset.choice48;
+  if(btn.dataset.why48!=null)why=+btn.dataset.why48;
+  for(const a of box.querySelectorAll('[data-choice48],[data-why48]'))a.setAttribute('aria-pressed',String(a.dataset.choice48!=null?+a.dataset.choice48===choice:+a.dataset.why48===why));
+  if(choice!=null&&why!=null){
+   $('summary48').textContent=p.options[choice].name+' · '+principles48[why][1];
+   $('seal48').disabled=false
+  }
+ }
+}
+
+
+</script><script>
+"use strict";
 // One local expedition per settlement. Realm records, deeds and relics survive migration.
 const omens47=[
  ['The broken sluice','Storm runoff exposed an older channel.','Clear the sluice','Builder','Security','Stone',4,'Tideglass','Storm'],
@@ -6430,7 +6628,7 @@ const genres46=[
  ['Origins','Foundation Reclamation Heritage Ruins Renaming Expedition Charter','threshold','a key cut from a fallen star','the mountain opened a door where no door had stood','Discovery'],
  ['Kinship','Family Courtship Relationship Estate Education Ambition Profession','hearth','a bowl with a rim of silver','every empty chair drew up to the fire','Fellowship'],
  ['Conflict','Heroism Setback Conflict Battle Victory Siege March Assault Conquest Withdrawal Restoration Support War','watchfire','a shield with a split rim','the shadows of the fallen stood watch until dawn','Security'],
- ['Power','Revolution Constitution Convention Election Law Politics Corruption Court Appeal','crown','a bell cast without a tongue','the stones of the council floor spoke in turn','Independence'],
+ ['Power','Ruling Revolution Constitution Convention Election Law Politics Corruption Court Appeal','crown','a bell cast without a tongue','the stones of the council floor spoke in turn','Independence'],
  ['Craft','Technology Construction Summit Guild Invention Business','hammer','a copper nail that never bent','a river of sparks ran uphill into the sky','Mastery'],
  ['Custom','Omen Quest Relic Culture Faith Gathering Tradition','lantern','a lamp fed with snow','the stars came down to listen at the windows','Accord'],
  ['Roads','Relief Trade Diplomacy Lost Arrival Departure alliance exchange declare ceasefire','road','a compass carved from bread','the old roads folded until two distant gates touched','Fellowship']
@@ -12924,94 +13122,6 @@ function examine(trace,reserve){
 
 </script><script>
 "use strict";
-function expedition(){
- const origin=siteInfo().i;
- const reachable=new Set([origin]);
- for(let i of reachable)for(let j of [i-1,i+1,i-AW,i+AW])if(s.world.land[j]&&worldDistance(i,j)==1)reachable.add(j);
- const ruins=s.world.land.map((v,i)=>reachable.has(i)&&i!=origin&&!s.world.towns.some(t=>t.i==i)?i:-1).filter(i=>i>=0)
- .sort((a,b)=>worldDistance(a,origin)-worldDistance(b,origin));
- s.hero={people:s.polity.people,name:'Rune',i:origin,home:origin,hp:100,skill:0,kills:0,armor:false,wounds:{},damage:{},blood:100,cool:0,thoughts:[],mood:80,fatigue:0,
- food:24,gold:0,relics:0,steps:0,visited:[],ruins:[16,84,200].map((n,j)=>ruins[Math.min(n,ruins.length-3+j)]),journal:['Recover three seals from the ruins and return to '+s.title+'.'],quest:false};initVisitor(s.hero,90000,'Scout');
-}
-function worldDistance(i,j){return Math.abs(i%AW-j%AW)+Math.abs(Math.floor(i/AW)-Math.floor(j/AW))}
-function note(msg){s.hero.journal.unshift(msg);s.hero.journal.length=Math.min(12,s.hero.journal.length)}
-function applyTravel(action){
- const h=s.hero;if(s.over||!h||h.hp<=0)return;
- const town=s.world.towns.find(t=>t.i==h.i);
- let cost=3;
- if(h.foe){
-  let foe=h.foe;
-  if(action=='fight'){
-   const prev=foe.hp;
-   if(h.cool<=s.t)attack(h,foe);
-   note(prev==foe.hp?'Your opponent held firm.':'You dealt '+(prev-foe.hp)+' damage.');
-   if(foe.hp<=0){h.gold+=3;note('The road is clear. Found three gold.');delete h.foe}
-  }else if(action=='flee'){h.i=h.last;delete h.foe;note('Escaped back along the trail.')}
-  else return;
-  if(h.foe&&foe.cool<=s.t){let hp=h.hp;attack(foe,h);note(hp==h.hp?'You dodged.':'You lost '+(hp-h.hp)+' health.')}
-  cost=9
- }else if(action=='rest'){
-  if(h.food<2){note('Need two rations to rest.');return}
-  h.food-=2;h.hp=Math.min(100,h.hp+24);recover(h);cost=12;note('Made camp and tended injuries.')
- }else if(action=='forage'){
-  h.food+=s.world.land[h.i]==2?5:2;cost=14;note('Gathered trail rations.')
- }else if(action=='visit'&&town){
-  if(!h.visited.includes(town.name)){
-   h.visited.push(town.name);town.relation=bound(town.relation+24,-100,100);if(town.colony)atFort(forts()[town.slot],()=>change('Gold',4));else town.wealth+=4;h.gold+=3;h.food+=5;
-   news('Rune negotiated passage at '+town.name+'.');note('Passage secured. Gained 3 gold and 5 rations.');ARK.record(town,'Received Rune')
-  }else{note('You already secured passage here.');return}
- }else if(action=='home'&&h.i==h.home){
-  change('Gold',h.gold);h.gold=0;
-  if(h.relics==3&&!h.quest){h.quest=true;change('Steel',10);news('Rune restored the three seals.');log('Rune earned 10 steel for the hold.')}
-  h.hp=100;h.food=24;h.damage={};h.wounds={};h.blood=100;note('Banked your gold and resupplied at '+s.title+'.')
- }else{
-  const offset={North:-AW,South:AW,West:-1,East:1}[action];if(!offset)return;
-  let next=h.i+offset;
-  if(!s.world.land[next]||worldDistance(h.i,next)!=1){note('Open sea. Find another route.');return}
-  h.last=h.i;h.i=next;h.steps++;h.food=Math.max(0,h.food-1);
-  if(!h.food)h.hp-=4;
-  cost=([3,4].includes(s.world.land[next])?6:3)+(h.wounds.leg?3:0);
-  let ruin=h.ruins.indexOf(next);
-  if(ruin>=0){h.ruins.splice(ruin,1);h.relics++;h.gold+=4;note('Recovered seal '+h.relics+' and four gold.')}
-  else if(next!=h.home&&!s.world.towns.some(t=>t.i==next)&&Math.random()<.12){
-   h.foe={enemy:true,name:'Crag stalker',hp:30,wounds:{},skill:0,cool:0};note('A crag stalker blocks your way.')
-  }
- }
- return cost
-}
-function travel(requested){
- const h=s.hero;if(s.sealed||!h||s.over||h.hp<=0)return;
- const [duty,care,drive,fear]=traits(h),weights={},deltas={},land=s.world.land;
- if(h.foe){
-  weights.fight=h.hp+drive*40;weights.flee=30+fear*32;deltas.fight=-5;deltas.flee=5
- }else{
-  const goals=h.ruins.length?h.ruins:[h.home],dist=new Map(),q=[];
-  for(let i of goals){q.push(i);dist.set(i,0)}
-  for(const i of q)for(let j of [i-1,i+1,i-AW,i+AW])if(land[j]&&!dist.has(j)&&worldDistance(i,j)==1){dist.set(j,dist.get(i)+1);q.push(j)}
-  for(let [k,v] of Object.entries({North:-AW,South:AW,West:-1,East:1})){
-   const j=h.i+v;if(worldDistance(h.i,j)!=1||!land[j])continue;
-   weights[k]=dist.get(j)<dist.get(h.i)?78+drive*8:12;
-   deltas[k]=-1
-  }
-  if(h.food>=2){weights.rest=100-h.hp+fear*28+(h.hp<65?60:0);deltas.rest=-2}
-  weights.forage=h.food<5?145:10;deltas.forage=land[h.i]==2?5:2;
-  if(s.world.towns.some(t=>t.i===h.i&&!h.visited.includes(t.name))){weights.visit=90+care*28;deltas.visit=5}
-  if(h.i==h.home){weights.home=h.relics==3||h.food<6||h.hp<50?160:8;deltas.home=24-h.food}
- }
- if(requested&&!Object.hasOwn(weights,requested)){note('That action is unavailable here.');return}
- const t=choose(h,'adventure',weights,{margin:h.foe?h.hp-45:h.food-4,hp:h.hp,rations:h.food,location:h.i,seals:h.relics,danger:!!h.foe},deltas);
- const action=requested||t.proposal;
- t.control=requested?'Player':'Rune';let cost=0;
- if(!dispatchAction(h,t,action,()=>{cost=applyTravel(action);return cost&&(requested?'Player chose ':'Rune chose ')+action}))return;
- if(requested){
-  t.result='Player chose '+action;t.event=ARK.record(h,t.result,t.id)
- }else conclude(h,t,'Rune chose '+action,action=='fight'?2:0);
- for(let j=0;j<cost&&!s.over;j++){tick();vitals(h)}
- if(h.hp<=0)log('Rune fell on the road.')
-}
-
-</script><script>
-"use strict";
 let filter='All';
 function stores(){
  const free=loose(),carried=s.items.filter(o=>o.owner!=null);
@@ -13055,47 +13165,6 @@ function intelligence(id='0'){
  if(t)$('lab').onclick=()=>decisionLab(a);
  if(t)$('trace').onclick=()=>{const url=URL.createObjectURL(new Blob([JSON.stringify(t,null,2)],{type:'application/json'}));let link=document.createElement('a');link.href=url;link.download='decision-'+t.id+'.json';link.click();setTimeout(()=>URL.revokeObjectURL(url),5000)}
 }
-function adventure(){if(s.sealed){scouting=false;clearTimeout(scoutTimer);tell('Reopen Main before travelling.');return}
- if(!s.hero)expedition();
- const h=s.hero,town=s.world.towns.find(t=>t.i==h.i);
- const btn=(k,label=k)=>'<button onclick="stepHero(\''+k+'\')">'+label+'</button>';
- const direction=i=>{const dx=i%AW-h.i%AW,dy=Math.floor(i/AW)-Math.floor(h.i/AW);return (dx?Math.abs(dx)+(dx>0?'E ':'W '):'')+(dy?Math.abs(dy)+(dy>0?'S':'N'):'')||'Here'};
- modal('Adventure · Rune',`
- <p>Day ${day()} · ${town?.name||(h.i==h.home?s.title:biomes[s.world.land[h.i]])} · ${Math.max(0,h.hp)} HP · ${h.food} rations · ${h.gold} gold · ${h.relics}/3 seals</p>
- <canvas id="trail" width="544" height="288" style="width:100%;margin-top:10px"></canvas>
- <p>Gold ◆ ruins · White ■ home · Blue ■ town · Use the compass buttons or arrow keys</p>
- <p>Home ${direction(h.home)} · ${h.ruins.length?'Ruins '+h.ruins.map(direction).join(' / '):h.quest?'Quest complete':'Return the seals'}</p>
- ${s.over?'The fortress has fallen.':h.hp<=0?'<button onclick="expedition();adventure()">New expedition</button>':h.foe?'<p class="warn">Crag stalker · '+h.foe.hp+' HP</p>'+btn('fight','Fight')+btn('flee','Flee'):'<span id="heroPad">'+['West','North','South','East'].map(k=>btn(k)).join(' ')+ '</span><br>'+btn('rest','Camp')+btn('forage','Forage')+(town?btn('visit','Negotiate'):h.i==h.home?btn('home','Bank & resupply'):'')}
- <div>${s.over||h.hp<=0?'':'<button id="autoStep" onclick="stepHero()">Rune chooses</button> <button id="autoRun" onclick="toggleScout()"> '+(scouting?'Pause journey':'Auto journey')+'</button>'}</div>
- <h3>Trail journal</h3>${h.journal.slice(0,3).map(m=>'<p>'+m+'</p>').join('')}
- <p>Each move advances the fortress clock. Close to resume fortress control.</p>`);
- const g=$('trail').getContext('2d');
- for(let y=-4;y<=4;y++)for(let x=-8;x<=8;x++){
-  let i=h.i+x+y*AW,u=(x+8)*32,v=(y+4)*32,b=h.i%AW+x<0||h.i%AW+x>=AW?0:s.world.land[i]||0;
-  g.fillStyle=['#245067','#b98c50','#335c3a','#65616a','#a3babb','#34778b','#628748'][b];g.fillRect(u,v,31,31);
-  if(!b)continue;
-  if(b==2)g.drawImage(sprite('T'),u+2,v,28,28);
-  if([3,4].includes(b)){g.fillStyle='#ccc7b5';g.beginPath();g.moveTo(u+4,v+26);g.lineTo(u+16,v+6);g.lineTo(u+28,v+26);g.fill()}
-  g.fillStyle=i==h.home?'white':'#7bd6f8';
-  if(i==h.home||s.world.towns.some(t=>t.i==i))g.fillRect(u+6,v+6,20,20);
-  if(h.ruins.includes(i)){g.fillStyle='#ffcf4d';g.font='26px Georgia';g.fillText('◆',u+3,v+25)}
- }
- g.imageSmoothingEnabled=false;g.drawImage(kinSprite(s.world.peoples[h.people??s.polity.people],h),256,128,32,32)
-}
-let scouting=false,scoutTimer;
-function toggleScout(){scouting=!scouting;clearTimeout(scoutTimer);if(scouting)stepHero();else adventure()}
-function stepHero(k){
- clearTimeout(scoutTimer);if(k)scouting=false;
- travel(k);if(s.over||s.hero.hp<=0||s.hero.quest)scouting=false;
- update();draw();adventure();
- if(scouting)scoutTimer=setTimeout(()=>{if($('panel').open&&$('trail'))stepHero();else scouting=false},400)
-}
-document.getElementById('panel').addEventListener('close',()=>{clearTimeout(scoutTimer);scouting=false})
-document.addEventListener('keydown',e=>{
- if(!$('panel').open||!$('trail'))return;
- const k={ArrowUp:'North',ArrowDown:'South',ArrowLeft:'West',ArrowRight:'East'}[e.key];
- if(k){e.preventDefault();stepHero(k)}
-})
 function decisionLab(a){
  const t=a.trace;
  modal('Decision replay · '+a.name,`
@@ -14757,7 +14826,7 @@ async function restoreDungeon(id,slot,play=true){
    }
   }
   restoreCamera();hover=-1;pan=drag=null;select(0);
-  clearTimeout(scoutTimer);scouting=false;
+
   $('people').replaceChildren();update();draw();
   await vaultTx(true,store=>store.put(id,'current33'));
   activeSlot=id;saveBlocked=false;
@@ -14859,7 +14928,7 @@ function presetTools(plan,apply,league=false){
  $('savePreset').onclick=async()=>{
   const issue=expeditionIssue(plan)||crestIssue(plan);if(issue)return alert(issue);
   const label=await archiveDialog('Name this expedition preset',slotInfo(pick.value)?.label||plan.title);if(!label)return;
-  
+
   const old=list.find(m=>m.label.toLowerCase()===label.toLowerCase());
   if(old&&!await archiveDialog('Update preset “'+label+'”?',null,'Update'))return;
   const id=old?.id||slotKey();
@@ -14882,7 +14951,7 @@ function mainMenu(page='home'){
  panel.innerHTML=`<div id="expedition"><div id="court">
  <canvas id="dusk" width="640" height="360" aria-hidden="true"></canvas>
  <div id="courtLayout"><div id="courtNav">
- <small>Fortress chronicles &nbsp; ◆ &nbsp; 4.7</small>
+ <small>Fortress chronicles &nbsp; ◆ &nbsp; 4.8</small>
  <h1>Dwarf<br>Dungeon</h1>
  <nav>${running?'<button id="livingWorld" onclick="livingPanel()">Living world</button><button id="continueGame">'+(s.over?'Inspect ruins · ':'Continue · ')+escapeTitle(s.title)+'</button>':''}
  <button id="beginDungeon">New Dungeon</button>
@@ -17189,7 +17258,7 @@ function tell(msg){$('notice').textContent=msg;clearTimeout(toastTimer);toastTim
 let saveBlocked=false,loadingRealm=false;
 function switchFort(slot){
  const next=forts()[slot];if(!next)return;
- rememberCamera();$('panel').close();clearTimeout(scoutTimer);scouting=false;
+ rememberCamera();$('panel').close();
  focusFort(next);restoreCamera();pan=drag=null;hover=-1;select(0);clamp();
  $('people').replaceChildren();update();draw();save()
 }
@@ -17309,6 +17378,7 @@ $('where').textContent=hover<0?'Inspect a tile  ·  Right-drag to pan  ·  M for
 function update(){
  if(s)$('bubbleToggle').textContent='Bubbles · '+bubbleMode();
 if(!s)return;
+ $('overseer48').textContent=s.bench48?.pending?'◆ Ruling due':'Overseer';
  $('community').textContent=s.hydro?.alert?'Community · Flood warning':s.community?.active?'Community · '+occasions[s.community.active.kind][0]:'Community';
  $('realm').textContent=s.front?'Realm ⚔':s.occupation?'Realm ⚑':'Realm';
 $('hold').textContent=s.sealed?'Sealed':'Hold';$('council').textContent='Projects · '+(s.autonomy?'Auto':'Manual');
@@ -17340,7 +17410,7 @@ function guide(){modal('Field guide',`
 <h3>Land and industry</h3><p>Open Community → Resources to plant trees, sow grain and sink mines. Supply harvesters and drills through Power. Place belts beside plots and connect elevators to move goods between levels. Use Industry to choose recipes.</p><h3>Keep the hearth burning</h3><p>Open World to preview seeded realms and choose a site. Each new dungeon has a separate autosave. Open Menu for Save As, Worlds, expedition presets and fortress heraldry. Start at 1× to watch residents choose sites and build. Work lets you mark rock, trees, fishing banks and seasonal crops. Build opens the furniture workshop and room designer. Structure places floors, walls, doors and lights. Yellow marks are orders. Remove cancels an order and refunds its cost, or dismantles a finished building.</p>
 <h3>Every 24 seconds at 1×</h3><p>Each dwarf needs one food and one ale daily. Farms yield food by crop and season. Sown plots grow to maturity for a separate harvest. Stills use surplus food. Missing provisions or beds can drain health. Spare beds and food attract settlers every fourth day. Click a citizen to change their specialty.</p>
 <h3>Prepare for day seven</h3><p>Mine copper-colored iron veins and build a forge. Place guard posts before the weekly raid. Posts hit raiders within 12 tiles. Open Militia to mobilize civilians, or assign wardens from citizen profiles. Two steel buys personal armor. Wounded arms slow work and attacks, legs slow travel and head injuries reduce accuracy. Sleep in beds to heal. Trade spare stone or steel for gold to buy supplies.</p>
-<h3>Realm</h3><p>See the elected steward, families, trades, colonies and treaties. Close foreign spending there to reserve supplies. Click the fortress name to switch maps. All holds advance together while the clock runs.</p><h3>Citizens and construction</h3><p>Hold lists workshop recipes, recent output and discovered caves. Use Upstairs on Main and extend the landing with Deck on Above. Projects coordinates up to three crews. They sink stair galleries, mine veins and carve rooms. Dashed outlines show plans. Use Show on map to visit each level. Disable it to reserve construction choices for yourself. Wall (Q) costs one stone. Door (E) costs one wood. Use Inspect to toggle public access. Citizens can pass either way. Use Remove to dismantle.</p><h3>Supplies and travel</h3><p>Only stored goods are spendable. Paint stockpiles near farms and mines. Haulers can carry twelve units per trip. AMP shows what each citizen knows and lets you favor building or supply trips. Adventure sends Rune across the realm to collect three seals. Camp to heal, forage to eat and bank gold at home.</p><h3>Restore the runes</h3><p>Build stairs on open floor, then use ▼. Dig to the turquoise rune on Underground at (41,19), (43,20) and (45,21). The upper stair connects Main to Above. All orders need a reachable approach.</p>
+<h3>Realm</h3><p>See the elected steward, families, trades, colonies and treaties. Close foreign spending there to reserve supplies. Click the fortress name to switch maps. All holds advance together while the clock runs.</p><h3>Citizens and construction</h3><p>Hold lists workshop recipes, recent output and discovered caves. Use Upstairs on Main and extend the landing with Deck on Above. Projects coordinates up to three crews. They sink stair galleries, mine veins and carve rooms. Dashed outlines show plans. Use Show on map to visit each level. Disable it to reserve construction choices for yourself. Wall (Q) costs one stone. Door (E) costs one wood. Use Inspect to toggle public access. Citizens can pass either way. Use Remove to dismantle.</p><h3>Supplies and travel</h3><p>Only stored goods are spendable. Paint stockpiles near farms and mines. Haulers can carry twelve units per trip. AMP shows what each citizen knows and lets you favor building or supply trips. You guide the realm as an unseen overseer. Open Overseer to hear petitions. Compare residents’ advice, choose a ruling and give your reason. Your precedent shapes later advice.</p><h3>Restore the runes</h3><p>Build stairs on open floor, then use ▼. Dig to the turquoise rune on Underground at (41,19), (43,20) and (45,21). The upper stair connects Main to Above. All orders need a reachable approach.</p>
 <h3>Controls and saves</h3><p>Inspect a tile for local actions. Choose Follow to track a resident. M toggles the map. Undo or Ctrl/⌘ Z cancels your last unfinished orders in this fortress. Demolition and finished work are permanent.</p><p>On touchscreens, swipe to pan and pinch to zoom. Tap a tile to inspect or use the selected tool. Hold a tile with a work or construction tool, then drag to mark an area. Tap Inspect to stop placing orders.</p><p>Space pauses. Number keys choose tools. Right-drag or WASD pans, the wheel zooms, and [ ] changes depth. Esc selects Inspect. This browser saves locally every 15 seconds and when you leave. Reloading starts paused.</p>
 <button onclick="atlas()">Choose a new world</button>`)}
 function point(e){let r=map.getBoundingClientRect(),a=Math.floor((e.clientX-r.left-ox)/size),b=Math.floor((e.clientY-r.top-oy)/size);return a>=0&&a<W&&b>=0&&b<H?at(a,b,z):-1}
@@ -17388,7 +17458,7 @@ window.onkeydown=e=>{if($('panel').open)return;let k=e.key.toLowerCase();
 setInterval(()=>{if(s&&!$('expedition'))pumpVoices()},300);
 window.onresize=draw;window.onpagehide=()=>save();setInterval(()=>save(),15000);
 let clockCredit=0;
-setInterval(()=>{if($('panel').open||!speed||!s||!forts().some(f=>!f.over)){clockCredit=0;return}clockCredit+=speed;if(clockCredit>=5){clockCredit-=5;const fallen=s.over;tick();update();draw();if(s.over&&!fallen)modal(s.title+' has fallen','<p>The last citizen died on day '+day()+'. You recovered '+s.runes+' of 3 runes.</p><button onclick="livingPanel()">Living world · Reclaim</button> <button onclick="fortressPanel()">View fortresses</button> <button onclick="atlas()">World</button>')}},tickMillis/5);update();draw();bootLibrary();requestAnimationFrame(animateWorkers);
+setInterval(()=>{if($('panel').open||!speed||!s||!forts().some(f=>!f.over)){clockCredit=0;return}clockCredit+=speed;if(clockCredit>=5){clockCredit-=5;const fallen=s.over;tick();update();draw();prompt48();if(s.over&&!fallen)modal(s.title+' has fallen','<p>The last citizen died on day '+day()+'. You recovered '+s.runes+' of 3 runes.</p><button onclick="livingPanel()">Living world · Reclaim</button> <button onclick="fortressPanel()">View fortresses</button> <button onclick="atlas()">World</button>')}},tickMillis/5);update();draw();bootLibrary();requestAnimationFrame(animateWorkers);
 
 
 </script><script>
