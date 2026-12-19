@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Dwarf Dungeon 4.3</title>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Dwarf Dungeon 4.4</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#101519;color:#eee2c4;font:14px "Segoe UI",sans-serif;overflow:hidden;--gold:#f5bf65;--line:#384044;--dark:#141b1f}button,select{font:inherit;color:inherit;background:#222b30;border:1px solid #424b4c;border-radius:5px;padding:7px 11px;cursor:pointer}button:hover,button.active{background:#443827;border-color:#db9d4c;color:#ffcf78}button:disabled{opacity:.45;cursor:default}header,footer,.row,#stocks,.group{display:flex;align-items:center;gap:8px}header,footer{height:72px;padding:0 20px;background:#151b1e;border-bottom:1px solid #554630;justify-content:space-between}h1,h2,h3,p{margin:0}h1,h2{font: bold 24px Georgia;color:#ffcf7c}h1{font-size:21px;letter-spacing:1px}small,h3{display:block;font:bold 10px "Segoe UI";letter-spacing:1.5px;text-transform:uppercase;color:#a9ada6}h3{color:#d8b477;font-size:11px;margin-bottom:12px}#stocks{gap:clamp(8px,2vw,38px)}#stocks b{font: bold 17px Georgia}canvas{image-rendering:pixelated}main{display:grid;grid-template-columns:1fr 302px;height:calc(100vh - 158px)}#field{position:relative;overflow:hidden}#map{display:block;width:100%;height:100%;cursor:crosshair;touch-action:none}aside{background:#161d21;overflow:auto;border-left:1px solid #554630;scrollbar-width:thin;scrollbar-color:#504a3f transparent}section{padding:17px 18px;border-bottom:1px solid var(--line)}p{line-height:1.5;color:#c1c7c3;margin-top:6px}.split{justify-content:space-between}.person{display:flex;width:100%;align-items:center;text-align:left;padding:4px;background:none;border:1px solid transparent;gap:9px}.person span{flex:1}.person em{font:12px "Segoe UI";color:#acbdbd}.meter{height:5px;background:#343c40;margin:10px 0 0}.meter div{background:#88b586;height:100%}.person i{width:7px;height:7px;background:#9ac581;border-radius:50%}#history p{font-size:13px}#history b{color:#cea66c;margin-right:7px}.float{position:absolute;background:#10171bee;padding:8px;box-shadow:0 4px 14px #0006;border:1px solid #635439;border-radius:6px}#depth{top:16px;left:16px}#where{bottom:12px;left:16px;color:#e2d7ba;pointer-events:none}#zoom{right:16px;top:16px}footer{height:86px;border-top:1px solid #554630;padding:0 16px}#bar{display:flex;gap:6px;flex:1}#bar button{position:relative;width:90px;padding:4px;font-size:12px}#bar canvas{display:block;margin:auto}kbd{position:absolute;top:4px;left:6px;color:#aaa;font-size:10px}#tip{width:24%;font-size:13px;color:#bfcbc7}dialog{color:inherit;background:#182025;border:1px solid #ba9054;border-radius:8px;width:min(500px,95vw);padding:24px}dialog::backdrop{background:#060a10aa}dialog button{margin-top:12px}dialog h3{margin-top:20px}#notice{position:absolute;bottom:52px;left:50%;transform:translateX(-50%);background:#101519ee;color:#ffd593;padding:9px;pointer-events:none}#notice:empty{display:none}strong{color:var(--gold)}@media(max-width:1150px){#tip,#brand small,#stocks small{display:none}main{grid-template-columns:1fr 250px}#bar button{flex:1}header{padding:0 8px}#stocks{gap:7px}h1{font-size:16px}}@media(max-width:800px){aside,#brand,#stocks canvas{display:none}main{grid-template-columns:1fr}button{padding:5px}footer{overflow:auto}#bar button{min-width:60px}#stocks small{display:block;font-size:8px}}
 dialog:has(#atlas){width:min(700px,96vw)}#atlas{display:block;width:100%;margin-top:14px;background:#102331}input{background:#0d151a;color:#ffcf7c;padding:9px;width:130px;border:1px solid #635439}.scroll{max-height:220px;overflow:auto}.warn{color:#ff9579}#raid{top:70px;left:16px;color:#ffba92}#raid[hidden]{display:none}@media(max-width:800px){aside{display:block;position:absolute;right:0;top:128px;max-height:42vh;width:210px}}#bar{min-width:0}#bar button{flex:1;max-width:90px}#bar{overflow-x:auto}#bar button{min-width:60px}#tip{padding-left:8px}@media(max-width:1080px){aside section button{padding:6px}} dialog:has(#blueprints){width:min(670px,96vw)}.bluecard{border-top:1px solid var(--line);margin:14px 0;padding:0 0 10px}.blueprint{display:grid;gap:2px;line-height:21px;font-family:monospace;text-align:center}.planbody{display:flex;gap:20px;flex-wrap:wrap;align-items:center;margin:15px 0}
@@ -576,6 +576,20 @@ body:has(#tileCard:not([hidden])) #commandName{visibility:hidden}
 .genes43 summary{cursor:pointer;color:#a0e0d0;padding:10px 0}
 .genes43 button{min-height:42px;max-width:100%;white-space:normal}
 #panel:has(.genes43)>.row.split>button{flex-shrink:0;white-space:nowrap}
+
+#constitution44{overflow-wrap:anywhere;line-height:1.45}
+#constitution44 .seal44,#constitution44 article,#notice44{border:1px solid #48575f;border-left:3px solid var(--tint,#e8bd77);background:#101f28;padding:14px;border-radius:5px}
+#constitution44 .seal44{background:linear-gradient(110deg,#1c3841,#16222d)}
+#constitution44 h2,#constitution44 h4{margin:6px 0;color:#fce1ae}
+#constitution44 strong{color:var(--tint,#ffe4a7);font:bold 18px Georgia}
+#constitution44 p{margin:8px 0}
+#constitution44 small{display:block;color:#b8cfcf}
+#constitution44 .grid44{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:10px}
+#constitution44 .track44{margin:6px 0;height:8px;border-radius:2px;overflow:hidden;background:#344655}
+#constitution44 .track44 i{display:block;height:100%}
+#constitution44 button,#constitution44 summary{min-height:42px;max-width:100%;white-space:normal}
+#constitution44 summary{color:#abe4ce;cursor:pointer;padding:9px 0}
+#panel:has(#constitution44)>.row.split>button{flex-shrink:0;white-space:nowrap}
 </style></head><body>
 <header><div class="row" id="brand"><span id="logo"></span><div><h1>DWARF DUNGEON</h1><small>Fortress chronicles</small></div></div><div id="stocks"></div><div class="group" id="speed"></div><div id="hudActions"><button id="sideToggle" aria-controls="fortPanel">Fortress</button><button id="more" aria-controls="extras">More</button><div id="extras"><button id="mainMenu" onclick="visitMenu()">Menu</button> <button id="newDungeon" onclick="save();worldOpening()">New Dungeon</button> <button onclick="save(true)">Save</button> <button onclick="guide()">Guide</button></div></div></header>
 <main><div id="field"><canvas id="map"></canvas><canvas id="actors" aria-hidden="true" style="position:absolute;inset:0;width:100%;height:100%;pointer-events:none"></canvas>
@@ -590,6 +604,8 @@ body:has(#tileCard:not([hidden])) #commandName{visibility:hidden}
 <script>
 "use strict";
 const occasions={
+ Forum44:['Charter debate','Consider a proposed form of government.'],
+ Protest44:['Demonstration','Organize for a change of government.'],
  Anniversary:['Anniversary','Celebrate another year together.'],
  Wedding:['Wedding','Partners exchange vows and strengthen household ties.'],
  Welcome:['Naming day','Welcome a child and support the parents.'],
@@ -666,7 +682,7 @@ function beginGathering(){
  const e=c.queue.filter(v=>v.due<=day()).sort((a,b)=>Number(b.kind==='Funeral')-Number(a.kind==='Funeral')||a.due-b.due||a.id-b.id)[0];
  if(!e)return;
  c.queue.splice(c.queue.indexOf(e),1);
- const candidates=s.folk.filter(d=>d.hp>0&&!confined(d)&&(!(e.house||e.rite42!=null)||e.guests.includes(d.id)));
+ const candidates=s.folk.filter(d=>d.hp>0&&!confined(d)&&(!(e.house||e.rite42!=null||e.kind==="Protest44")||e.guests.includes(d.id)));
  const weight=d=>Number(e.guests.includes(d.id))*100+(e.kind==='Lesson'?(d.rank||0)*20:0)+traits(d)[1]*10+d.lonely/8;
  e.venue=eventVenue(e);e.place=venueAt(e.venue)?.[0]||'Hearth';e.places={};e.mourners={};e.young={};e.start=s.t;e.end=s.t+24;e.invited=[];e.receipts=[];
  for(const d of candidates.sort((a,b)=>weight(b)-weight(a))){
@@ -716,6 +732,7 @@ function endGathering(interrupt=false){
  const solemn=e.kind==='Funeral'||e.kind==='Vigil';
  const choice=host&&civicChoice(host,'gathering',suggest(solemn?{honor:60,comfort:45+(host.grief||0)}:{toast:62,mentor:42+(host.rank||0)*10},hint,60),{occasion:e.kind,attendance:here.length},k=>k+' · '+e.title);
  if(choice){e.receipts.push(host.publicChoice.receipt);e.hostName=host.name;e.host=host.id;e.address=choice}
+ if(e.motion44)debate44(e,here);
  if(e.rite42!=null)observeRite(e,here);
  e.day=day();e.attendees=here.map(d=>d.name);e.ids=here.map(d=>d.id);e.food=food;e.ale=ale;
  if(hint&&choice===hint)e.words=j.lines[0].statement;
@@ -2610,7 +2627,7 @@ recordJob(d,j,o);if(d.requestedJob===j)delete d.requestedJob;confirmWork(d,'work
 function count(c){return s.map.reduce((n,x)=>n+(x==c),0)}
 function dawn(){
 let a=s.stock,n=s.folk.length,b=count('B');
-youthDawn();if(s.over)return;workshops();armoryDay();dialogueDay();if(!s.slot)civilization();civicDay();economyDay();polityDay();communityDawn();assignHomes();planVenue();historyDawn();scholarshipDawn();evolve42();sample43();
+youthDawn();if(s.over)return;workshops();armoryDay();dialogueDay();if(!s.slot)civilization();civicDay();economyDay();polityDay();communityDawn();assignHomes();planVenue();historyDawn();scholarshipDawn();evolve42();sample43();politicsDay44();
 if(a.Food<n||a.Ale<n)log('Supplies low. Expand farms and stills.');
 
 if(!s.sealed&&!s.recall&&!s.autoClose&&day()%4==0&&b>s.folk.length+childCount()+reservedBeds()&&a.Food>=n&&s.folk.length+childCount()<16){recruit();log(s.folk.at(-1).name+' joined the settlement.')}
@@ -5121,6 +5138,265 @@ function conversationsView(){
  return socialDirectory()+'<h3>Nearby conversations</h3><p>Neighbors stop to talk or chat while walking in the same direction or working side by side. Children join in, too. Urgent needs, sleep and danger interrupt exchanges.</p><button id="pauseChats">'+(c.pauseChats?'Resume conversations':'Pause conversations')+'</button> '+
  queue.map(j=>'<p>'+j.subject+' · speaking at '+j.facts.place+'</p>').join('')+
  ((c.chats||[]).map(e=>'<article class="lifeCard"><strong>'+e.result+'</strong><p>Day '+e.day+' · '+e.place+' · '+e.before+(e.after!==e.before?' → '+e.after:'')+'</p>'+e.lines.map(line).join('')+'</article>').join('')||'<p>Start the clock to hear nearby residents.</p>')
+}
+
+</script><script>
+"use strict";
+// Constitutional coalitions cut across the three local parties. Views travel with a resident.
+const charters44=[
+ {name:'Founding Council',ideal:'Pluralism',group:'Civic League',value:'Accord',term:12,color:'#9fc4ec',rule:'The steward, guild masters and party leaders vote on laws. All eligible adults elect the steward.',policy:'Rotate proposals among represented parties.'},
+ {name:'Popular Assembly',ideal:'Solidarity',group:'Common Table',value:'Fellowship',term:8,color:'#8ce0ad',rule:'Every eligible adult votes on laws and elects the steward.',policy:'Propose poor relief during shortages.'},
+ {name:'Guild Republic',ideal:'Craft autonomy',group:'Guild Compact',value:'Mastery',term:16,color:'#f1ca7d',rule:'Guild masters and the steward vote on laws. Guild members elect the steward.',policy:'Raise the public wage.'},
+ {name:'Trade League',ideal:'Free enterprise',group:'Open Roads',value:'Independence',term:10,color:'#c7a7fc',rule:'Business owners, landholders and the steward vote on laws. All eligible adults elect the steward.',policy:'Reduce license fees and sales taxes.'},
+ {name:'Protectorate',ideal:'Collective security',group:'Shield Pact',value:'Security',term:20,color:'#ff9982',rule:'The steward decides laws. Wardens and public officers elect the steward.',policy:'Increase the food reserve.'}
+];
+function state44(){
+ return s.politics44??={form:0,since:1,trust:68,unrest:0,history:[],coalitions:[],votes:[],terms:[],serial:0,next:1}
+}
+function citizens44(){return s.folk.filter(d=>d.hp>0&&!confined(d))}
+function charter44(){return charters44[s.politics44?.form||0]}
+function register44(p,text){
+ p.history.unshift({day:day(),text});if(p.history.length>28)p.history.pop()
+}
+function voters44(law=false){
+ const all=citizens44(),form=s.politics44?.form||0,e=s.economy;
+ const lead=steward();
+ const heads=ids=>[...new Set([lead,...ids.map(resident)].filter(d=>d&&all.includes(d)))];
+ if(!law){
+  const eligible=form===2?all.filter(d=>guildFor(d)):form===4?all.filter(d=>d.role==='Warden'||Object.values(e.officers).includes(d.id)):all;
+  return eligible.length?eligible:all
+ }
+ if(form===1)return all;
+ if(form===2)return heads(e.guilds.map(g=>g.master));
+ if(form===3)return heads([...e.parcels.map(v=>v.owner),...e.firms.filter(v=>!v.closed).map(v=>v.owner)]);
+ if(form===4)return heads([]);
+ return heads([...e.guilds.map(g=>g.master),...e.parties.map(p=>p.leader)])
+}
+function survey44(p,people){
+ const e=s.economy,n=people.length,leader=steward();
+ const scarce=s.stock.Food+s.stock.Meal<s.folk.length+childCount();
+ const war=!!(s.front||s.enemies.length||s.alert);
+ const scandal=e.justice.bribes.some(b=>b.exposed&&day()-(b.day??b.until??0)<=12);
+ const worried=people.filter(d=>d.hunger>90||d.thirst>90).length;
+ const shortage=scarce||worried>n/3;
+ const wealth=people.map(d=>balance(account(d)));
+ const poverty=wealth.filter(v=>v<6).length;
+ const highTax=Math.max(0,e.tax-15);
+ const causes=[];
+ if(shortage)causes.push('Food or water stress');
+ if(scandal)causes.push('Exposed bribery');
+ if(highTax)causes.push('High taxes');
+ if(poverty>n/3)causes.push('Poverty');
+ if(war)causes.push('Border danger');
+ if(people.filter(d=>d.mood<38).length>n/3)causes.push('Low morale');
+ p.causes=causes;
+ const changes=[];
+ for(const [i,d] of people.entries()){
+  const old=d.politics44,party=partyOf(d)?.name,poor=wealth[i]<6,owner=e.firms.some(f=>!f.closed&&f.owner===d.id);
+  const stress=Number(shortage)*18+Number(d.hunger>90||d.thirst>90)*17+Number(poor)*13+Number(scandal)*20+Math.min(25,highTax*1.4);
+  const scores=charters44.map((c,j)=>livedValue(d,c.value)*.65+Number(old?.ideal===j)*5+Number(s.culture42?.lead!=null&&paths42[s.culture42.lead].value===c.value)*6);
+  scores[0]+=12+Number(!causes.length)*6;
+  scores[1]+=Number(shortage)*21+Number(poor)*14+Number(party==='Hearth Union')*8+Number(scandal)*12;
+  scores[2]+=Number(!!guildFor(d))*10+Math.min(12,(d.rank||0)*4)+Number(party==='Stone Assembly')*7;
+  scores[3]+=Number(owner)*18+Math.min(18,highTax)+Number(party==='Free Traders')*9;
+  scores[4]+=Number(war)*25+Number(d.role==='Warden')*15+Math.min(9,s.battles||0);
+  const views=scores.map((v,j)=>Math.round((old?.views[j]??v)*.58+v*.42));
+  const ideal=views.indexOf(Math.max(...views));
+  const approval=Math.round(bound(48+d.mood*.38-stress+(ideal===p.form?10:-6)+bound(d.bonds?.[leader?.id]||0,-10,10)));
+  changes.push([d,{ideal,views,approval,site:s.slot,since:old?.ideal===ideal?old.since:day(),reason:causes[0]||'Values and livelihood'}])
+ }
+ for(const [d,v] of changes)d.politics44=v;
+ p.trust=Math.round(people.reduce((sum,d)=>sum+d.politics44.approval,0)/n);
+ p.unrest=Math.round(bound(p.unrest*.85+Math.max(0,48-p.trust)*.65-(p.trust>55?5:0)));
+ p.coalitions=charters44.map((form,i)=>{
+  const members=people.filter(d=>d.politics44.ideal===i).sort((a,b)=>traits(b)[2]-traits(a)[2]||a.id-b.id);
+  const old=p.coalitions.find(g=>g.form===i);
+  if(members.length>=2&&(!old||old.members.length<2))register44(p,form.group+' organized under '+members[0].name);
+  if(members.length<2&&old?.members.length>=2)register44(p,form.group+' lost organized support');
+  return {form:i,leader:members[0]?.id,members:members.map(d=>d.id),since:old?.members.length>=2?old.since:day()}
+ });
+ p.trend??=[];p.trend.push({day:day(),trust:p.trust,unrest:p.unrest});if(p.trend.length>28)p.trend.shift()
+}
+function policy44(form){
+ const e=s.economy;
+ return ['', 'When shortages rise above 0, grant 2 marks to the poor daily.', 'Set the public wage to '+bound(e.wage+1,4,16)+' marks.', 'Set the license fee to 0 marks. Set the sales tax to '+Math.max(2,e.tax-2)+' percent.', 'Set the food reserve to 3.'][form]
+}
+function electionWeight44(d,voter){
+ const p=s.politics44;
+ if(!(p?.terms.length||p?.motion)||!voter.politics44||!d.politics44)return 0;
+ return (voter.politics44.ideal===d.politics44.ideal?18:0)+(d===steward()?Math.round((voter.politics44.approval-50)/3):0)
+}
+function factionWeight44(d,j){
+ if(!(s.politics44?.terms.length||s.politics44?.motion)||!d.politics44)return 0;
+ return [[0,1],[3],[2,4]][j].includes(d.politics44.ideal)?12:0
+}
+function blocked44(){
+ return !!(s.over||s.occupation||s.front||s.enemies.length||s.recall||!s.civic.enabled||!s.autonomy)
+}
+function propose44(form,publicCall=false){
+ const p=state44(),target=charters44[form];
+ if(!target||form===p.form||p.motion||blocked44()||day()<p.next||!steward())return false;
+ const people=citizens44();if(people.length<3)return false;
+ if(!p.coalitions.length||people.some(d=>d.politics44?.site!==s.slot))survey44(p,people);
+ const group=p.coalitions[form],d=resident(group.leader)||people.slice().sort((a,b)=>(b.politics44?.views[form]||0)-(a.politics44?.views[form]||0))[0];
+ if(!d||confined(d))return false;
+ const action=civicChoice(d,'legislation',{sponsor:58+Math.min(30,group.members.length*6)+Number(publicCall)*15,wait:32+Number(d===steward())*12},{rate:s.economy.tax,proposal:target.name,unrest:p.unrest},k=>k+' · '+target.name);
+ if(action!=='sponsor')return false;
+ p.motion={id:++p.serial,form,day:day(),due:day()+2,phase:'Convention',sponsor:d.name,actor:d.id,receipt:d.publicChoice.receipt};
+ const title=d.name+' proposed the '+target.name;
+ register44(p,title);chronicle('Convention',title,[d]);
+ lifeEvent('Forum44','Charter debate · '+target.name,[d.id,...group.members.filter(n=>n!==d.id)],{motion44:p.motion.id});
+ return true
+}
+function recordVote44(p,people,stage,decide){
+ const rows=[];
+ for(const d of people){
+  const action=decide(d);
+  rows.push({id:d.id,name:d.name,action:action||'abstain',receipt:action?d.publicChoice.receipt:null})
+ }
+ const vote={day:day(),stage,form:p.motion.form,rows,id:p.motion.id};
+ p.votes.unshift(vote);if(p.votes.length>8)p.votes.pop();
+ return rows
+}
+function endMotion44(p,result,pass=false){
+ const m=p.motion,old=p.form,form=charters44[m.form],revolt=result==='Revolution';
+ const queue=community().queue;
+ for(let j=queue.length-1;j>=0;j--)if(queue[j].motion44===m.id)queue.splice(j,1);
+ delete p.motion;p.next=day()+(pass?14:7);
+ register44(p,result+' · '+form.name);
+ if(!pass){p.unrest=Math.max(0,p.unrest-22);return}
+ const previous=s.civic.leader;
+ p.form=m.form;p.since=day();p.unrest=Math.round(p.unrest*.25);
+ p.terms.unshift({day:day(),previous,from:old,form:m.form,result,sponsor:m.sponsor});if(p.terms.length>16)p.terms.pop();
+ election(revolt?previous:null);offices();
+ const leader=steward(),text=result+' · '+s.title+' adopted the '+form.name;
+ chronicle(revolt?'Revolution':'Constitution',text,[leader]);
+ for(const d of citizens44()){
+  const favored=d.politics44?.ideal===p.form;
+  remember(d,text,favored?7:revolt?-6:-2);
+  if(favored)learnOutlook(d,form.value,2,form.name)
+ }
+ const proposal=policy44(m.form);
+ if(proposal)petition(form.name+' programme '+p.serial,proposal,leader)
+}
+function resolve44(p,people){
+ const m=p.motion,form=charters44[m.form];
+ if(m.phase==='Convention'){
+  const votes=recordVote44(p,people,'Charter ballot',d=>{
+   const v=d.politics44;
+   const yes=bound(42+(m.debate?.find(v=>v.id===d.id)?.shift||0)+(v.views[m.form]-v.views[p.form])*.65+Number(v.ideal===m.form)*26+(50-v.approval)*.36+bound(d.bonds?.[m.actor]||0,-8,8),5,98);
+   return civicChoice(d,'legislation',{enact:Math.round(yes),retain:49+Number(d===steward())*10},{bill:m.id,constitution:form.name,trust:v.approval,unrest:p.unrest},k=>k+' · '+form.name)
+  });
+  const yes=votes.filter(v=>v.action==='enact').length;
+  register44(p,yes+' of '+votes.length+' supported '+form.name);
+  if(yes*3>=votes.length*2)return endMotion44(p,'Charter ratified',true);
+  if(p.unrest<55||yes*3<votes.length)return endMotion44(p,'Reform defeated');
+  m.phase='Protests';m.due=day()+2;
+  lifeEvent('Protest44','Demonstration · '+form.name,votes.filter(v=>v.action==='enact').map(v=>v.id),{motion44:m.id});register44(p,'Petitioners called for a change of government');return
+ }
+ if(p.unrest<40)return endMotion44(p,'Protests dispersed');
+ if(m.phase==='Protests'){
+  const votes=recordVote44(p,people,'Protests',d=>civicChoice(d,'military',{protest:Math.round(33+p.unrest*.38+Number(d.politics44.ideal===m.form)*22),comply:25+d.politics44.approval*.64},{unrest:p.unrest,mandate:form.name},k=>k+' · '+form.name));
+  const protest=votes.filter(v=>v.action==='protest').length;
+  if(protest*2<=people.length)return endMotion44(p,'Protests failed');
+  const leader=steward();
+  const response=civicChoice(leader,'military',{conciliate:30+traits(leader)[1]*48,garrison:32+traits(leader)[2]*45},{protest,unrest:p.unrest,mandate:form.name},k=>k+' · '+form.name);
+  if(!response){m.due=day()+1;return}
+  m.response=leader.publicChoice?.receipt;
+  if(response==='conciliate')return endMotion44(p,'Negotiated transition',true);
+  m.phase='Uprising';m.due=day()+2;register44(p,leader.name+' refused to yield. Residents are choosing sides.');return
+ }
+ const rows=recordVote44(p,people,'Uprising',d=>civicChoice(d,'military',{rebel:Math.round(18+p.unrest*.6+Number(d.politics44.ideal===m.form)*24),comply:26+d.politics44.approval*.55+Number(d===steward()||d.role==='Warden')*28},{unrest:p.unrest,mandate:form.name},k=>k+' · '+form.name));
+ const rebels=rows.filter(v=>v.action==='rebel').length;
+ if(rebels*2>people.length)return endMotion44(p,'Revolution',true);
+ p.unrest=Math.round(p.unrest*.6);endMotion44(p,'Uprising defeated')
+}
+function politicsDay44(){
+ if(s.over||!s.civic.enabled||!steward())return;
+ const p=state44(),people=citizens44();
+ if(!people.length||p.day===day())return;
+ p.day=day();survey44(p,people);
+ if(blocked44()||people.length<3)return;
+ if(p.motion){if(day()>=p.motion.due)resolve44(p,people);return}
+ if(day()<p.next)return;
+ const top=p.coalitions.filter(g=>g.form!==p.form&&g.members.length>=2).sort((a,b)=>b.members.length-a.members.length)[0];
+ if(!top)return;
+ if(p.unrest>=55||(day()-p.since>=18&&day()%6===0&&top.members.length*2>people.length))propose44(top.form)
+}
+
+function politicsGraph44(f,{node,id,edge,person,home}){
+ const p=f.politics44;if(!p)return;
+ const key=id(1020+f.slot,1);
+ node(key,'constitution',charters44[p.form].name,{since:p.since,approval:p.trust,unrest:p.unrest,stage:p.motion?.phase||'In force'});
+ edge(home,'governed_under',key);
+ for(const g of p.coalitions){
+  if(!g.members.length)continue;
+  const k=id(1020+f.slot,10+g.form),v=charters44[g.form];
+  node(k,'political_movement',v.group,{ideology:v.ideal,goal:v.name,formed:g.since});
+  edge(k,'active_in',home);
+  for(const n of g.members)if(f.folk.some(d=>d.id===n))edge(person(n),'supports_movement',k)
+ }
+}
+function politicalMind44(d){
+ const v=d.politics44;if(!v||v.site!==s.slot)return '';
+ const c=charters44[v.ideal];
+ return '<h3>Political outlook</h3><p><b>'+c.ideal+'</b> · '+c.group+' · Since day '+v.since+'</p><p>'+sheetText(partyOf(d)?.name||'Independent')+' · '+v.approval+'% approval · '+v.reason+'</p><button onclick="economicPanel(\'Constitution\')">Constitution</button>'
+}
+function constitutionView44(){
+ const p=state44(),k=charter44(),m=p.motion,folk=citizens44();
+ const locked=blocked44()||!steward()||folk.length<3||p.next>day()||m;
+ const hint=s.occupation?'Domestic reform is suspended under occupation.':blocked44()?'Reform waits for autonomous civic life to resume in safety.':!steward()?'The first election is due at dawn.':folk.length<3?'Conventions require three eligible adults.':p.next>day()?'Another convention can begin on day '+p.next+'.':'Choose a charter to request a convention. A sponsor must agree. Two thirds of eligible residents must approve the change.';
+ const meter=(label,value,color)=>'<div><b>'+label+' · '+value+'%</b><div class="track44"><i style="width:'+value+'%;background:'+color+'"></i></div></div>';
+ const groupView=(v,j)=>{
+  const group=p.coalitions[j],members=(group?.members||[]).map(resident).filter(Boolean);
+  const people=members.map(d=>'<button data-owner="'+d.id+'">'+sheetText(d.name)+'</button>').join(' ');
+  return '<article style="--tint:'+v.color+'"><strong>'+v.group+'</strong><small>'+v.ideal+' · '+members.length+' supporters</small>'+
+   '<h4>'+v.name+' · '+v.term+' days</h4><p>'+v.rule+'</p><p>'+v.policy+'</p>'+
+   (members.length?'<details><summary>'+ (members.length>1?'Led by ':'Advocate · ')+sheetText(members[0].name)+'</summary>'+people+'</details>':'')+
+   (j===p.form?'<b>Current charter</b>':locked?'':'<button data-proposal44="'+j+'">Request convention</button>')+'</article>'
+ };
+ const recorded=p.votes.map(v=>{
+  const tally={};for(const row of v.rows)tally[row.action]=(tally[row.action]||0)+1;
+  return '<details><summary>Day '+v.day+' · '+v.stage+' · '+charters44[v.form].name+'</summary><p>'+Object.entries(tally).map(([a,b])=>a+' '+b).join(' · ')+'</p>'+
+    v.rows.map(r=>'<p>'+sheetText(r.name)+' · <b>'+r.action+'</b></p>').join('')+'</details>'
+ }).join('');
+ return '<section id="constitution44"><div class="seal44"><small>'+sheetText(s.title)+' · Day '+day()+'</small><h2>'+k.name+'</h2><p>'+sheetText(steward()?.name||'Vacant')+' · '+k.term+' day term'+(steward()?' · Election due day '+s.civic.until:'')+'</p><p>'+k.rule+'</p>'+
+ '<div class="grid44">'+meter('Approval',p.trust,'#73d5a8')+meter('Unrest',p.unrest,'#f89579')+'</div>'+
+ '<p>'+(p.causes?.join(' · ')||(p.day?'No major grievances':'First survey at dawn'))+'</p></div>'+
+ '<p><button data-econ="Politics">Parties & laws</button> <button data-econ="Campaigns">Campaigns</button></p>'+
+ '<div id="notice44" role="status">'+(m?'<strong>'+m.phase+' · '+charters44[m.form].name+'</strong><p>Sponsored by '+sheetText(m.sponsor)+' · Next decision on day '+m.due+'</p>'+(m.debate?'<p>'+m.debate.filter(v=>v.shift>0).length+' of '+m.debate.length+' attendees endorsed the proposal.</p>':'')+(blocked44()?hint:''):hint)+'</div>'+
+ '<h3>Movements</h3><p>Residents can share a constitutional goal across party lines. Two supporters form an organized faction.</p>'+
+ '<div class="grid44">'+charters44.map(groupView).join('')+'</div>'+
+ '<h3>Charter votes and protests</h3>'+(recorded||'<p>No votes yet.</p>')+
+ '<details><summary>How government changes</summary><p>After 18 days a majority movement can call for reform. At 55% unrest an organized opposition can call earlier. A failed ballot with at least one third in favor can trigger protests. A majority protest can win concessions or escalate to an uprising. A successful uprising bars the deposed steward from the replacement election.</p><p>Eligible adults are living residents outside custody. When a restricted electorate is empty, all eligible adults vote. Existing laws stay in force until changed.</p></details>'+
+ '<h3>Political history</h3>'+ (p.history.map(v=>'<p>Day '+v.day+' · '+sheetText(v.text)+'</p>').join('')||'<p>The founding charter is in force.</p>')+
+ '<h3>Other settlements</h3>'+ (forts().filter(f=>f!==s&&!f.over).map(f=>'<p>'+sheetText(f.title)+' · '+charters44[f.politics44?.form||0].name+(f.occupation?' · Occupied':'')+'</p>').join('')||'<p>No other active settlements.</p>')+'</section>'
+}
+function wirePolitics44(){
+ for(const button of $('constitution44').querySelectorAll('[data-proposal44]'))button.onclick=()=>{
+  const ok=propose44(+button.dataset.proposal44,true);
+  if(ok){economicPanel('Constitution');save()}
+  else $('notice44').textContent='No sponsor agreed to open this convention.';
+  $('notice44').scrollIntoView({block:'center'})
+ }
+}
+
+function debate44(e,here){
+ const p=s.politics44,m=p?.motion;
+ if(!m||m.id!==e.motion44||!here.length)return;
+ if(e.kind==='Protest44'&&m.phase==='Protests'){
+  p.unrest=bound(p.unrest+here.length*2);
+  register44(p,here.length+' residents joined a demonstration');
+  return
+ }
+ if(e.kind!=='Forum44'||m.phase!=='Convention')return;
+ const form=charters44[m.form];
+ m.debate=here.map(d=>{
+  const backing=d.politics44?.ideal===m.form;
+  const offer=civicChoice(d,'campaigning',{endorse:Math.round(25+livedValue(d,form.value)*.42+Number(backing)*24+bound(d.bonds[m.actor]||0,-10,10)),decline:48},{pledge:form.name,term:s.civic.term},k=>k+' · '+form.name);
+  return {id:d.id,shift:offer==='endorse'?9:offer==='decline'?-4:0,receipt:offer?d.publicChoice.receipt:null}
+ });
+ register44(p,m.debate.filter(v=>v.shift>0).length+' of '+here.length+' endorsed '+form.name+' at the debate')
 }
 
 </script><script>
@@ -8938,18 +9214,19 @@ function mandate(d){
   Fellowship:care+Number(d.trait==='Sociable')*.3,Security:(drive+fear)/2+Number(d.role==='Warden')*.35};
  return Object.keys(scores).sort((a,b)=>scores[b]-scores[a])[0]
 }
-function election(){
- const c=s.civic,folk=s.folk.filter(d=>d.hp>0);
- if(!folk.length)return;
+function election(deposed=null){
+ const c=s.civic,folk=voters44();
+ const eligible=citizens44().filter(d=>d.id!==deposed);
+ if(!folk.length||!eligible.length)return;
  caucuses();
  const merit=d=>traits(d)[0]*22+traits(d)[2]*16+Math.min(d.xp,30)+d.mood*.3+Object.keys(d.bonds).length*3;
- const candidates=folk.slice().sort((a,b)=>merit(b)-merit(a)||a.id-b.id).slice(0,3);
+ const candidates=eligible.slice().sort((a,b)=>merit(b)-merit(a)||a.id-b.id).slice(0,3);
  const tally=candidates.map(d=>({id:d.id,name:d.name,platform:mandate(d),votes:0}));
  const keys=['first','second','third'];
  for(const voter of folk){
   const weights={};
   candidates.forEach((d,i)=>{
-   weights[keys[i]]=Math.round(merit(d)+campaignBonus(d,voter)+affinity(voter,d)*5+(voter.partner===d.id?12:0)+
+   weights[keys[i]]=Math.round(merit(d)+campaignBonus(d,voter)+electionWeight44(d,voter)+affinity(voter,d)*5+(voter.partner===d.id?12:0)+
     (partyOf(d)&&partyOf(voter)===partyOf(d)?18:0)+(mandate(voter)===tally[i].platform?22:0)+(d.id===voter.id?traits(voter)[2]*10:0))
   });
   civicChoice(voter,'election',weights,{candidates:candidates.length,term:c.term+1},k=>{
@@ -8958,7 +9235,7 @@ function election(){
  }
  const winner=tally.slice().sort((a,b)=>b.votes-a.votes)[0];
  const bloc=partyOf(resident(winner.id));if(bloc)bloc.wins++;
- c.term++;c.leader=winner.id;c.platform=winner.platform;c.until=day()+12;c.ballots=tally;campaignResult(winner);
+ c.term++;c.leader=winner.id;c.platform=winner.platform;c.until=day()+charter44().term;c.ballots=tally;campaignResult(winner);
  const msg=winner.name+' elected steward · '+winner.votes+' of '+folk.length+' votes · '+c.platform;
  term('steward',s.slot,winner.id,true);chronicle('Election',msg,[steward()]);ARK.record(steward(),msg)
 }
@@ -9776,7 +10053,7 @@ function caucuses(){
   const prior=partyOf(d),scores={};
   for(const [j,[name,p]] of Object.entries(platforms).entries()){
    const affinity=p.values.reduce((n,k)=>n+(d.character.strengths[k]||0)/3+(d.character.core.includes(k)?11:0),0);
-   scores[['union','traders','assembly'][j]]=Math.round(affinity+(p.roles.includes(d.role)?14:0)+(prior?.name===name?7:0)+
+   scores[['union','traders','assembly'][j]]=Math.round(affinity+factionWeight44(d,j)+(p.roles.includes(d.role)?14:0)+(prior?.name===name?7:0)+
     (j===0&&balance(account(d))<10?21:j===1&&e.firms.some(f=>!f.closed&&f.owner===d.id)?20:j===2&&e.shortages?12:0))
   }
   if(prior&&day()%6!==0)continue;
@@ -9884,7 +10161,7 @@ function caucusDraft(){
 function voteOnBill(bill,session=null){
  const e=s.economy;
  if(!steward()||!bill||bill.status!=='Pending'||!e.bills.includes(bill))return false;
- const council=[...new Set([steward(),...e.guilds.map(g=>resident(g.master)),...e.parties.map(p=>resident(p.leader))].filter(d=>d&&!confined(d)))];
+ const council=voters44(true);if(!council.length)return false;
  const rate=bill.clauses.find(c=>c.key==='tax')?.n??e.tax;
  for(const d of council){
   const party=partyOf(d)?.name;
@@ -10456,6 +10733,7 @@ function economicGraph({id,site,person,node,edge,entities,facts}){
   wallet(treasury(f),id(325,n),office(1),f.title+' · treasury');
   justiceGraph({node,id,edge,f,person,home});
   civicGraph({id,person,node,edge,office,wallet,f,home});
+  politicsGraph44(f,{node,id,edge,person,home});
   for(const p of e.parcels){
    const key=id(400+n,p.id);
    node(key,'parcel',f.title+' · Plot '+p.id,{tiles:p.tiles.join(', '),price:p.price,arrears:p.arrears});
@@ -12109,8 +12387,8 @@ function realmPanel(tab='Council'){
  else if(tab==='Peoples')body=peoplesPanel();
  else if(tab==='Forum')body=forumPanel();
  else if(tab==='Council'){
-  body='<h3>'+(head?head.name+' · '+c.platform:'Election at the next dawn')+'</h3>'+
-   (head?'<p>Term '+c.term+' ends on day '+c.until+'. Each adult casts one vote. Nomination order breaks ties using merit, then seniority. A vacancy triggers a new vote at dawn.</p>':'')+
+  body='<button onclick="economicPanel(\'Constitution\')">Constitution · '+charter44().name+'</button><h3>'+(head?head.name+' · '+c.platform:'Election at the next dawn')+'</h3>'+
+   (head?'<p>Term '+c.term+' ends on day '+c.until+'. '+charter44().rule+' Nomination order breaks ties using merit, then seniority. A vacancy triggers a new vote at dawn.</p>':'')+
    c.ballots.map(b=>row(b.name+' · '+b.platform+bar(b.votes,c.ballots.reduce((n,r)=>n+r.votes,0)),b.votes+' votes')).join('')+
    '<h3>Realm chronicle</h3><div class="scroll">'+c.events.map(e=>row(e.text,'Day '+e.day)).join('')+'</div>'
  }else if(tab==='Households'){
@@ -12271,7 +12549,7 @@ function priceLine(row){
 }
 function economicPanel(tab='Dashboard'){
  const e=s.economy,ledger=mint(),last=e.series.at(-1),all=forts();
- const tabs=['Dashboard','Market','Bank','Loans','Property','Land','Businesses','Contracts','Guilds','Government','Campaigns','Politics','Draft','Court','Prison','Appeals','Crime','Ledger'];
+ const tabs=['Dashboard','Market','Bank','Loans','Property','Land','Businesses','Contracts','Guilds','Government','Constitution','Campaigns','Politics','Draft','Court','Prison','Appeals','Crime','Ledger'];
  const table=(heads,rows)=>'<div class="econTable"><table><thead><tr>'+heads.map(x=>'<th>'+x+'</th>').join('')+'</tr></thead><tbody>'+
  rows.map(cells=>'<tr>'+cells.map(v=>'<td>'+v+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>';
  const person=n=>realmState().people[AMPBridge.actor({id:n})]?.name||memberName(n);
@@ -12291,6 +12569,7 @@ function economicPanel(tab='Dashboard'){
  else if(['Bank','Loans','Court','Campaigns'].includes(tab))body=institutionPage(tab,e,person,table);
  else if(['Politics','Draft','Land','Businesses'].includes(tab))body=civicPages(tab,e,person,table);
  else if(tab==='Dashboard')body=tradeDashboard(e,table);
+ else if(tab==='Constitution')body=constitutionView44();
  else if(tab==='Market'){
   body='<p>The market is '+(e.rules.open?'open':'closed')+'. Three sessions a day adjust prices in marks. Supply includes stored goods and available private offers. Demand reflects needs, active projects and recent withdrawals.</p>'+
    table(['Good','Price','Change','Supply','Demand','Sold','14 days'],Object.entries(e.prices).map(([k,p])=>[k,'<strong>'+(e.rules.bans[k]?'Banned':marketQuote(k))+'</strong>',(p.price>p.previous?'+':'')+(p.price-p.previous),p.stock,p.demand,p.volume,priceLine(p)]))+
@@ -12306,11 +12585,11 @@ function economicPanel(tab='Dashboard'){
    (e.contracts.length?table(['Contract','Party','Marks','Terms','Due','Status'],e.contracts.slice().reverse().map(c=>['#'+c.id+' '+c.kind,person(c.party),c.amount,c.good||(c.pledge?'Pledge #'+c.pledge:'One job'),c.due,c.status+(c.extension?' · extended':'')])):'<p>No contracts signed yet.</p>')+
    '<h3>Court rulings</h3>'+ (e.court.slice().reverse().map(v=>'<p>Day '+v.day+' · '+person(v.judge)+' · '+v.action+(v.loan?' loan #'+v.loan:' contract #'+v.contract)+' · '+v.reason+'</p>').join('')||'<p>No hearings yet.</p>')
  }else if(tab==='Guilds'){
-  body='<p>Two residents in related trades can found a guild. Guild leaders vote on laws and collect '+e.rules.dues+' marks every fourth day from members with more than eight marks.</p>'+
+  body='<p>Two residents in related trades can found a guild. Guild leaders collect '+e.rules.dues+' marks every fourth day from members with more than eight marks.</p>'+
    (e.guilds.map(g=>'<section class="bluecard"><small>Day '+g.formed+' · '+balance(guildAccount(g))+' marks in fund</small><h3>'+g.name+'</h3><p>Leader · '+(g.master==null?'Vacant':person(g.master))+'<br>'+g.members.map(person).join(' · ')+'</p><p>Collected '+g.dues+' marks · Members with fewer than six can receive three marks in relief.</p>'+(g.facility?'<p>'+g.facility.output+' facility · '+g.facility.batches+' bonus batches</p>':'')+'</section>').join('')||'<p>Guilds organize at dawn.</p>')
  }else if(tab==='Government'){
-  body=table(['Office','Officer','Authority'],[['Council','Laws and reserves'],['Treasury','Contracts and relief'],['Court','Defaults and extensions']].map(([name,power])=>[name,e.officers[name]==null?'Vacant':person(e.officers[name]),power]))+
-  '<h3>Policy history</h3><p>The steward, faction leaders and guild leaders vote on changes. Each delegate has one vote. A majority is required.</p>'+
+  body='<button data-econ="Constitution">Constitution · '+charter44().name+'</button>'+table(['Office','Officer','Authority'],[['Council','Laws and reserves'],['Treasury','Contracts and relief'],['Court','Defaults and extensions']].map(([name,power])=>[name,e.officers[name]==null?'Vacant':person(e.officers[name]),power]))+
+  '<h3>Policy history</h3><p>'+charter44().rule+' A majority is required.</p>'+
   e.laws.slice().reverse().map(v=>'<section class="bluecard"><small>Day '+v.start+' – '+(v.end||'present')+'</small><h3>'+v.title+'</h3><p>'+v.tax+'% tax · '+v.wage+' mark wage · '+v.reserve+' provisions per resident reserved for each staple</p>'+v.votes.map(b=>person(b.id)+' · '+b.action).join(' / ')+'</section>').join('')+
   (e.ballot&&!e.ballot.approved?'<p>Day '+e.ballot.day+' · Last proposal rejected · '+e.ballot.proposal+'</p>':'')+
   (last?'<p>Largest purse · '+last.concentration+'% of private money. '+last.poor+' residents have fewer than six marks.</p>':'')
@@ -12323,7 +12602,7 @@ function economicPanel(tab='Dashboard'){
  modal(s.title+' · Economy',`<div id="economyView"><div id="realmStats">${badge(balance(treasury()),'Treasury')}${badge(e.tax+'%','Tax')}${badge(e.wage,'Wage')}${badge(e.contracts.filter(c=>!c.closed).length,'Open contracts')}${badge(e.shortages,'Shortages')}</div>
  <div class="realmTabs">${tabs.map(k=>'<button data-econ="'+k+'" class="'+(tab===k?'active':'')+'">'+k+'</button>').join('')}</div>${body}</div>`);
  for(const el of $('panel').querySelectorAll('[data-econ]'))el.onclick=()=>economicPanel(el.dataset.econ);
- bindCivicPages(tab);if(tab==='Dashboard')wireTradeDesk();
+ bindCivicPages(tab);if(tab==='Constitution')wirePolitics44();if(tab==='Dashboard')wireTradeDesk();
  const strip=$('economyView').querySelector('.realmTabs'),active=strip.querySelector('.active');
  if(active)strip.scrollLeft=active.offsetLeft-strip.offsetLeft-12;
  for(const el of $('panel').querySelectorAll('[data-owner]'))el.onclick=()=>citizen(resident(+el.dataset.owner))
@@ -12356,7 +12635,7 @@ function civicPages(tab,e,person,table){
  table(['Field','Current','Range'],Object.entries(lawFields).map(([k,v])=>[k,r[k],v.join(' – ')]))+
  '<p>Use cap Meal 5, ban Ale, allow Ale, grant poor 2 or repeal 1. Grants pay poor, workers, owners or all daily if funded. Repeals require an active bill number.</p>'+
  '<p>Except for repeal, prefix any rule with when population >= 8 then. Compare treasury, population, shortages, day or stock using &lt; &lt;= = >= >.</p><p>Goods · '+Object.keys(basePrice).join(', ')+'</p></details></form>';
- return '<p>Steward, guild masters and faction leaders each cast one vote per person. A majority passes the bill. Later clauses override earlier settings.</p>'+
+ return '<p>'+charter44().rule+'</p><button data-econ="Constitution">Constitution and movements</button><p> A majority passes the bill. Later clauses override earlier settings.</p>'+
  e.parties.filter(p=>p.members.length).map(p=>'<section class="bluecard"><small>'+p.wins+' elections won · Led by '+person(p.leader)+'</small><h3 style="color:'+platforms[p.name].color+'">'+p.name+'</h3>'+platforms[p.name].goal+'<p>'+p.members.map(person).join(' · ')+'</p></section>').join('')+
  '<h3>Bill register</h3>'+(e.bills.slice().reverse().map(b=>'<details class="bluecard"><summary>#'+b.id+' · '+b.status+' · '+safe(b.title)+'</summary><p>Day '+b.day+' · '+b.faction+(b.language==='English'?' · English':'')+(b.sponsor==null?'':' · '+person(b.sponsor))+'</p><p style="white-space:pre-wrap">'+safe(b.body)+'</p><div class="statute">'+safe(b.source)+'</div><p>'+b.votes.map(v=>person(v.id)+' · '+v.action).join(' / ')+'</p></details>').join('')||'Use Draft to submit a petition.')
 }
@@ -12792,7 +13071,7 @@ function citizen(d,tab='Overview'){
  <p>Wounds · ${injuries(d)}<br>Combat experience · ${d.skill} hits</p>
  <p>Wardens defend the hold. A healer improves recovery during sleep. Other specialists speed up their trade or raise production.</p>
  <p>Blood · ${d.blood??100}% · Deliveries · ${d.deliveries||0}</p><p>${Object.entries(d.damage||{}).map(([k,w])=>k+' · '+['','minor','serious','severe'][w.severity]+(w.bleed?' · bleeding':'')).join('<br>')}</p>
-</div><div data-pane="Mind">${sheetMind(d,m)}</div>
+</div><div data-pane="Mind">${sheetMind(d,m)}${politicalMind44(d)}</div>
 <div data-pane="Memories">${sheetJournal(d,m)}</div>
 <div data-pane="Relationships"><button onclick="communityPanel('Families')">Families</button> <button onclick="socialPanel(${d.id})">Social life &amp; memories</button>${sheetNetwork(d)}</div>
 <div data-pane="Ambitions">${sheetAmbitions(d,m)}</div>
@@ -13693,7 +13972,7 @@ function mainMenu(page='home'){
  panel.innerHTML=`<div id="expedition"><div id="court">
  <canvas id="dusk" width="640" height="360" aria-hidden="true"></canvas>
  <div id="courtLayout"><div id="courtNav">
- <small>Fortress chronicles &nbsp; ◆ &nbsp; 4.3</small>
+ <small>Fortress chronicles &nbsp; ◆ &nbsp; 4.4</small>
  <h1>Dwarf<br>Dungeon</h1>
  <nav>${running?'<button id="livingWorld" onclick="livingPanel()">Living world</button><button id="continueGame">'+(s.over?'Inspect ruins · ':'Continue · ')+escapeTitle(s.title)+'</button>':''}
  <button id="beginDungeon">New Dungeon</button>
@@ -15036,13 +15315,13 @@ function storeStory(d,story){
  stories.unshift(story);stories.length=Math.min(stories.length,16)
 }
 function publicNews(event,actors){
- if(!['Election','Profession','Family','Charter','Trade','Diplomacy','Gathering','Battle','Victory'].includes(event.kind))return;
+ if(!['Convention','Constitution','Revolution','Election','Profession','Family','Charter','Trade','Diplomacy','Gathering','Battle','Victory'].includes(event.kind))return;
  const present=actors.filter(d=>d&&d.hp>0&&d.clan==null);
  if(!present.length)present.push(steward()||s.folk[0]);
  for(const d of present.filter(Boolean)){
   if(actors.includes(d)){
    episode(d,event.kind,event.text,'Pride',16,null,null,event.id);
-   if(['Family','Profession','Victory','Election','Charter'].includes(event.kind))keepTale(d,{key:'event-'+event.id,day:day(),origin:d.name,site:s.title,text:event.text,trade:event.kind==='Profession'?d.specialty||d.role:null,depth:0})
+   if(['Family','Profession','Victory','Election','Charter','Revolution','Constitution'].includes(event.kind))keepTale(d,{key:'event-'+event.id,day:day(),origin:d.name,site:s.title,text:event.text,trade:event.kind==='Profession'?d.specialty||d.role:null,depth:0})
   }
   storeStory(d,{key:'event-'+event.id,day:day(),kind:'news',text:event.text.slice(0,125),origin:d.name,from:d.name,hops:0,confidence:1})
  }
