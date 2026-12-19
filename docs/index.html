@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Dwarf Dungeon 5.0</title>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Dwarf Dungeon 5.1</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#101519;color:#eee2c4;font:14px "Segoe UI",sans-serif;overflow:hidden;--gold:#f5bf65;--line:#384044;--dark:#141b1f}button,select{font:inherit;color:inherit;background:#222b30;border:1px solid #424b4c;border-radius:5px;padding:7px 11px;cursor:pointer}button:hover,button.active{background:#443827;border-color:#db9d4c;color:#ffcf78}button:disabled{opacity:.45;cursor:default}header,footer,.row,#stocks,.group{display:flex;align-items:center;gap:8px}header,footer{height:72px;padding:0 20px;background:#151b1e;border-bottom:1px solid #554630;justify-content:space-between}h1,h2,h3,p{margin:0}h1,h2{font: bold 24px Georgia;color:#ffcf7c}h1{font-size:21px;letter-spacing:1px}small,h3{display:block;font:bold 10px "Segoe UI";letter-spacing:1.5px;text-transform:uppercase;color:#a9ada6}h3{color:#d8b477;font-size:11px;margin-bottom:12px}#stocks{gap:clamp(8px,2vw,38px)}#stocks b{font: bold 17px Georgia}canvas{image-rendering:pixelated}main{display:grid;grid-template-columns:1fr 302px;height:calc(100vh - 158px)}#field{position:relative;overflow:hidden}#map{display:block;width:100%;height:100%;cursor:crosshair;touch-action:none}aside{background:#161d21;overflow:auto;border-left:1px solid #554630;scrollbar-width:thin;scrollbar-color:#504a3f transparent}section{padding:17px 18px;border-bottom:1px solid var(--line)}p{line-height:1.5;color:#c1c7c3;margin-top:6px}.split{justify-content:space-between}.person{display:flex;width:100%;align-items:center;text-align:left;padding:4px;background:none;border:1px solid transparent;gap:9px}.person span{flex:1}.person em{font:12px "Segoe UI";color:#acbdbd}.meter{height:5px;background:#343c40;margin:10px 0 0}.meter div{background:#88b586;height:100%}.person i{width:7px;height:7px;background:#9ac581;border-radius:50%}#history p{font-size:13px}#history b{color:#cea66c;margin-right:7px}.float{position:absolute;background:#10171bee;padding:8px;box-shadow:0 4px 14px #0006;border:1px solid #635439;border-radius:6px}#depth{top:16px;left:16px}#where{bottom:12px;left:16px;color:#e2d7ba;pointer-events:none}#zoom{right:16px;top:16px}footer{height:86px;border-top:1px solid #554630;padding:0 16px}#bar{display:flex;gap:6px;flex:1}#bar button{position:relative;width:90px;padding:4px;font-size:12px}#bar canvas{display:block;margin:auto}kbd{position:absolute;top:4px;left:6px;color:#aaa;font-size:10px}#tip{width:24%;font-size:13px;color:#bfcbc7}dialog{color:inherit;background:#182025;border:1px solid #ba9054;border-radius:8px;width:min(500px,95vw);padding:24px}dialog::backdrop{background:#060a10aa}dialog button{margin-top:12px}dialog h3{margin-top:20px}#notice{position:absolute;bottom:52px;left:50%;transform:translateX(-50%);background:#101519ee;color:#ffd593;padding:9px;pointer-events:none}#notice:empty{display:none}strong{color:var(--gold)}@media(max-width:1150px){#tip,#brand small,#stocks small{display:none}main{grid-template-columns:1fr 250px}#bar button{flex:1}header{padding:0 8px}#stocks{gap:7px}h1{font-size:16px}}@media(max-width:800px){aside,#brand,#stocks canvas{display:none}main{grid-template-columns:1fr}button{padding:5px}footer{overflow:auto}#bar button{min-width:60px}#stocks small{display:block;font-size:8px}}
 dialog:has(#atlas){width:min(700px,96vw)}#atlas{display:block;width:100%;margin-top:14px;background:#102331}input{background:#0d151a;color:#ffcf7c;padding:9px;width:130px;border:1px solid #635439}.scroll{max-height:220px;overflow:auto}.warn{color:#ff9579}#raid{top:70px;left:16px;color:#ffba92}#raid[hidden]{display:none}@media(max-width:800px){aside{display:block;position:absolute;right:0;top:128px;max-height:42vh;width:210px}}#bar{min-width:0}#bar button{flex:1;max-width:90px}#bar{overflow-x:auto}#bar button{min-width:60px}#tip{padding-left:8px}@media(max-width:1080px){aside section button{padding:6px}} dialog:has(#blueprints){width:min(670px,96vw)}.bluecard{border-top:1px solid var(--line);margin:14px 0;padding:0 0 10px}.blueprint{display:grid;gap:2px;line-height:21px;font-family:monospace;text-align:center}.planbody{display:flex;gap:20px;flex-wrap:wrap;align-items:center;margin:15px 0}
@@ -2693,7 +2693,7 @@ recordJob(d,j,o);if(d.requestedJob===j)delete d.requestedJob;confirmWork(d,'work
 function count(c){return s.map.reduce((n,x)=>n+(x==c),0)}
 function dawn(){
 let a=s.stock,n=s.folk.length,b=count('B');
-youthDawn();if(s.over)return;workshops();armoryDay();dialogueDay();if(!s.slot)civilization();civicDay();economyDay();polityDay();communityDawn();assignHomes();planVenue();historyDawn();scholarshipDawn();evolve42();sample43();politicsDay44();loreDawn46();questDay47();petitionsTick48();
+youthDawn();if(s.over)return;workshops();armoryDay();dialogueDay();if(!s.slot)civilization();civicDay();economyDay();polityDay();communityDawn();assignHomes();planVenue();historyDawn();scholarshipDawn();evolve42();sample43();politicsDay44();loreDawn46();questDay47();petitionsTick48();accordDay51();if(s.free51)movementDay50();
 if(a.Food<n||a.Ale<n)log('Supplies low. Expand farms and stills.');
 
 if(!s.sealed&&!s.recall&&!s.autoClose&&day()%4==0&&b>s.folk.length+childCount()+reservedBeds()&&a.Food>=n&&s.folk.length+childCount()<16){recruit();log(s.folk.at(-1).name+' joined the settlement.')}
@@ -5411,6 +5411,8 @@ function politicsGraph44(f,{node,id,edge,person,home}){
   const k=id(1020+f.slot,10+g.form),v=charters44[g.form];
   node(k,'political_movement',v.group,{ideology:v.ideal,goal:v.name,formed:g.since});
   edge(k,'active_in',home);
+  const delegate=f.assembly50?.leaders51?.[g.form];
+  if(delegate&&f.folk.some(d=>d.id===delegate.id))edge(person(delegate.id),'leads',k);
   for(const n of g.members)if(f.folk.some(d=>d.id===n))edge(person(n),'supports_movement',k)
  }
 }
@@ -6230,6 +6232,242 @@ function learningPane(d){
 
 </script><script>
 "use strict";
+// Political delegations use the existing native MYNDSET actions. Only residents decide.
+function mandate51(d,weights,sense){
+ assembly50().ballot51??=0;
+ const state=Object.fromEntries(Object.keys(weights).map(k=>[k,1]));
+ const plan=AMPBridge.plan(d,{domain:'overseer',sense:{margin:0,...sense},weights,deltas:state,policy:s.amp.policy},state,weights,++assembly50().ballot51);
+ return plan.engine.recommended_action_id
+}
+function leaders51(){
+ const g=assembly50(),people=citizens44();
+ g.ballot51??=0;
+ const posts=g.leaders51??={};
+ for(let i=0;i<charters44.length;i++){
+  const bloc=people.filter(d=>faction50(d)===i),prior=posts[i];
+  if(!bloc.length){delete posts[i];continue}
+  if(prior&&day()<prior.until&&bloc.some(d=>d.id===prior.id))continue;
+  const score=d=>{
+   const [duty,care,drive]=traits(d);
+   return duty*20+care*15+drive*30+d.mood*.12+Number(d.id===prior?.id)*4+
+    bloc.reduce((sum,v)=>sum+bound(v.bonds?.[d.id]||0,-20,20),0)/bloc.length
+  };
+  const [first,second]=bloc.slice().sort((a,b)=>score(b)-score(a));
+  const votes=second?bloc.filter(v=>{
+   const affinity=d=>Math.round(25+score(d)+bound(v.bonds?.[d.id]||0,-15,15)+Number(v.id===d.id)*8+Number(d.stance50.action===v.stance50.action)*12);
+   return mandate51(v,{endorse:affinity(first),challenge:affinity(second)},{election:i,first:first.id,second:second.id})==='endorse'
+  }).length:1;
+  const winner=votes*2>=bloc.length?first:second;
+  posts[i]={id:winner.id,name:winner.name,since:prior?.id===winner.id?prior.since:day(),until:day()+7,votes:Math.max(votes,bloc.length-votes),size:bloc.length};
+  if(bloc.length>1&&prior?.id!==winner.id)landmark('Election',charters44[i].group+' elected '+winner.name+' as delegate.',[winner])
+ }
+}
+function delegate51(list,group){
+ const ids=Object.values(assembly50().leaders51||{}).map(v=>v.id);
+ const rank=d=>Number(ids.includes(d.id))*30+Number(faction50(d)===group)*15+traits(d)[2]*12+traits(d)[0]*5;
+ return list.slice().sort((a,b)=>rank(b)-rank(a))[0]
+}
+function sides51(a){
+ const all=citizens44(),left=all.filter(d=>a.ids.includes(d.id)),right=all.filter(d=>!a.ids.includes(d.id)&&d.stance50?.action==='support');
+ return [left,right]
+}
+function conflict51(a,rebels,loyal){
+ if(rebels.length<2||loyal.length<2)return false;
+ a.ids=rebels.map(d=>d.id);a.stage='Civil war';a.announced=false;
+ a.war={start:day(),balance:0,loss:0,round:0,turns:[]};
+ a.due=day()+4;
+ log50('Civil war',delegate51(rebels,a.group).name+' broke with the council. '+delegate51(loyal).name+' leads the loyalists.',[...rebels,...loyal],a);
+ state44().unrest=bound(state44().unrest+12);
+ return true
+}
+function parley51(a,people,terms){
+ const leader=delegate51(people,a.group);if(!leader)return true;
+ const [duty,care,drive,fear]=traits(leader);
+ const fatigue=a.war?.round||0;
+ const offer=terms==='relief'?28:terms==='autonomy'?65:terms==='separate'?48+drive*30:0;
+ const reconcile=Math.round(20+care*19+fear*13+duty*9+trust49(leader)*.35+offer+fatigue*6);
+ const rebel=Math.round(42+drive*28+Math.max(0,35-trust49(leader))*.42+Math.max(0,a.war?.balance||0));
+ return mandate51(leader,{reconcile,rebel},{terms,trust:trust49(leader),round:fatigue,group:a.group})==='reconcile'
+}
+function endWar51(a,text,delta){
+ const g=assembly50();
+ close50(a,'Peace',text,delta);
+ state44().unrest=bound(state44().unrest-18);
+ g.next=day()+7;g.peace51={day:day(),text};
+}
+function dayWar51(a){
+ a.ids=citizens44().filter(d=>d.stance50.action==='defy'||a.ids.includes(d.id)&&d.stance50.action!=='support').map(d=>d.id);
+ const [rebels,loyal]=sides51(a),war=a.war;
+ if(!rebels.length)return endWar51(a,'The breakaway faction disbanded.',0);
+ if(!loyal.length){assembly50().autonomy=day()+5;return endWar51(a,'The council yielded five days of self-rule.',3)}
+ const lead=delegate51(rebels,a.group),marshal=delegate51(loyal);
+ function force(list,chief){
+  const [duty,care,drive,fear]=traits(chief);
+  const tactic=mandate51(chief,{fortify:Math.round(38+fear*34+duty*12),assault:Math.round(34+drive*41)},{war:a.id,round:war.round});
+  let power=0;
+  for(const d of list){
+   power+=Math.max(.15,1+d.hp/200+(d.role==='Warden'?.45:0)-d.fatigue/200);
+   d.fatigue=bound(d.fatigue+(tactic==='assault'?12:6),0,130);
+   remember(d,'Civil strife · '+chief.name,-3)
+  }
+  return {power,tactic}
+ }
+ const x=force(rebels,lead),y=force(loyal,marshal);
+ const assault=x.tactic==='assault'||y.tactic==='assault';
+ const cost=Math.min(s.stock.Food,assault?2:1);if(cost)change('Food',-cost);
+ war.loss+=cost;war.round++;
+ const swing=(x.power-y.power)*3+Number(x.tactic==='assault')-Number(y.tactic==='assault');
+ war.balance=bound(war.balance+Math.round(swing),-30,30);
+ const text=lead.name+' chose '+x.tactic+' against '+marshal.name+' ('+y.tactic+'). '+cost+' food lost.';
+ war.turns.unshift(text);log50('Battle',text,[lead,marshal],a);
+ if(day()<a.due)return;
+ if(war.balance>=0&&secede51(a,rebels))return;
+ if(war.balance>=0)assembly50().autonomy=day()+5;
+ endWar51(a,war.balance>=0?'The rebels secured five days of self-rule.':'The loyalists held the fortress. The opposition laid down arms.',-4)
+}
+function exitSite51(rebels){
+ if(s.sealed||s.occupation||s.front||s.over||forts().length>=16)return null;
+ const volunteers=rebels.filter(d=>!pendingCase(d,s)&&d.partner==null&&!s.civic.families.some(h=>h.parents.includes(d.id)&&h.children.some(k=>!k.grown&&!k.died)));
+ const site=charterLand(true);
+ if(!volunteers.length||site==null||s.folk.length<3)return null;
+ return {site,volunteers}
+}
+function secede51(a,rebels){
+ const exit=exitSite51(rebels);if(!exit)return false;
+ const {site,volunteers}=exit,origin=s,leader=delegate51(volunteers,a.group);
+ const party=[leader,...volunteers.filter(d=>d!==leader)].slice(0,Math.min(5,s.folk.length-2));
+ const name=['Lantern','Rowan','Anvil','Wayfarer','Bastion'][a.group]+' Haven '+forts().length;
+ const t={name,i:site,people:leader.people??s.polity.people,clan:0,colony:true,pact:'Independent',independent51:true,pioneer:leader,
+  founded:day(),founder:{name:leader.name,id:leader.id,profession:career(leader),role:leader.role},grain:15,wealth:3,pop:1,relation:0,homes:0,fields:0,shops:0,watch:0};
+ identity(t,s.world.seed+site);initRelations(t);
+ for(const d of party){
+  depart(d,name);s.folk.splice(s.folk.indexOf(d),1);
+  delete d.stance50;delete d.politics44;delete d.trace;delete d.interlude;delete d.nextPlan;delete d.resumeJob;delete d.requestedJob
+ }
+ s.world.towns.push(t);
+ const states=s.world.states;
+ if(states)for(const other of neighbors())other.embassies.push({...other.embassies[s.slot]});
+ newFort(t);
+ const f=forts()[t.slot];
+ f.free51={from:origin.slot,day:day(),founder:leader.id,group:a.group};
+ atFort(f,()=>{
+  for(const d of party.slice(1)){
+   d.i=campSpawn(s.folk.length);d.path=[];d.memory=[];d.known={};d.joined=day();s.folk.push(d);registerCitizen(d)
+  }
+  // New households join under the same frontier provisioning rules as charter towns.
+  while(s.folk.length<3)recruit();
+  s.civic.leader=leader.id;s.civic.until=day()+7;term('steward',s.slot,leader.id);
+  state44().form=a.group;
+  const event=landmark('Secession',name+' proclaimed independence from '+origin.title+'.',party,{cause:a.last});
+  for(const d of party)react49(d,4,'Resettled in '+name,event.id);
+  publish(s)
+ });
+ if(states){
+  states.claims[site]=f.slot;
+  for(const v of forts().slice(0,-1))states.pairs.push({a:v.slot,b:f.slot,standing:0,pact:'Truce',since:day(),next:day()+7,clashes:0})
+ }
+ endWar51(a,name+' became an independent settlement under '+leader.name+'.',2);
+ messageBetween(origin,f,name+' seceded from '+origin.title+'.');
+ return f
+}
+
+
+function accordDay51(){
+ const g=s.assembly50,pledge=g?.pledge51;
+ if(!pledge||day()<pledge.next||s.over)return;
+ pledge.next=day()+2;
+ const kept=s.stock.Food>=1;
+ if(kept)change('Food',-1);
+ const text=kept?'The peace kitchen served another meal.':'The peace kitchen missed a promised meal.';
+ const event=landmark('Peace',text,[],{cause:pledge.record});
+ for(const d of citizens44()){
+  if(kept)d.hunger=Math.max(0,d.hunger-8);
+  react49(d,kept?6:-8,text,event.id);remember(d,text,kept?3:-5)
+ }
+ log(text);if(!--pledge.left)delete g.pledge51
+}
+function offer51(id,kind){
+ const g=assembly50(),a=g.active;
+ if(!a||a.id!==id||g.pledge51&&kind==='relief'||!['Civil war','Rebellion'].includes(a.stage)||a.offerDay===day()||s.over)return;
+ const [rebels]=sides51(a);
+ if(!rebels.length||!['relief','autonomy','separate','truce'].includes(kind)||kind==='relief'&&s.stock.Gold<2||kind==='separate'&&!exitSite51(rebels))return;
+ const leader=delegate51(rebels,a.group);
+ const accepted=parley51(a,rebels,kind);
+ a.offerDay=day();
+ const name={truce:'A ceasefire',relief:'Reparations',autonomy:'Local government',separate:'An independent homeland'}[kind];
+ const text=leader.name+(accepted?' accepted ':' declined ')+name.toLowerCase()+'.';
+ const id51=log50('Diplomacy',text,[leader],a);
+ const offers=['truce','relief','autonomy','separate'],index=offers.indexOf(kind),principle=[3,1,0,2][index];
+ const options=[[2,0,0,4],[1,4,1,-1],[4,1,-1,1],[0,1,4,-2]].map(appeal=>({appeal}));
+ const c=charter48(),row={record:id51,day:day(),place:s.title,title:'Peace talks',choice:name,note:text,principle,negotiation:true};
+ profile49();c.counts[principle]++;infer49({options},options[index],principle,row);
+ c.history.unshift(row);c.history.length=Math.min(24,c.history.length);
+ if(!accepted){a.counter=leader.name+' declined. Try greater concessions tomorrow.';return text}
+ if(kind==='separate'){secede51(a,rebels);return text}
+ if(kind==='relief'){
+  change('Gold',-2);g.pledge51={left:3,next:day()+2,record:id51}
+ }
+ if(kind==='autonomy')g.autonomy=day()+7;
+ endWar51(a,text,kind==='truce'?4:10);
+ for(const d of citizens44())if(!a.ids.includes(d.id))react49(d,3,'Peace restored',id51);
+ caucus50();return text
+}
+function outreach51(kind){
+ const f=s.free51;if(!f||s.over||f.contact===day())return;
+ const origin=forts()[f.from];if(!origin||origin.over)return;
+ if(kind==='aid'){
+  if(origin.stock.Food<3)return;
+  atFort(origin,()=>change('Food',-3));change('Food',3);
+  const text=origin.title+' sent three food in solidarity.';
+  const e=landmark('Relief',text);
+  for(const d of citizens44())react49(d,6,text,e.id);
+  f.contact=day();return text
+ }
+ if(kind!=='union'||day()-f.day<7||s.world.states)return;
+ const people=citizens44();if(!people.length)return;
+ f.contact=day();
+ const yes=people.filter(d=>mandate51(d,{endorse:Math.round(trust49(d)+traits(d)[1]*12),challenge:Math.round(52+traits(d)[2]*14)},{referendum:true,trust:trust49(d)})==='endorse');
+ const joined=yes.length>people.length/2;
+ const text=yes.length+' of '+people.length+' voted for federation. '+(joined?'The settlement rejoined.':'Independence continues.');
+ landmark('Diplomacy',text,people);
+ if(joined){
+  const town=s.world.towns.find(t=>t.slot===s.slot);
+  delete town.independent51;town.parent=f.from;town.pact='Federation';
+  delete s.free51;assembly50().next=day()+7
+ }
+ return text
+}
+function diplomacy51(){
+ const g=assembly50(),a=g.active,f=s.free51,esc=sheetText;
+ let html='';
+ if(a&&['Rebellion','Civil war'].includes(a.stage)){
+  const [rebels,loyal]=sides51(a),w=a.war;
+  html+='<article class="scroll46 rank46-1"><small>'+a.stage+' · Day '+day()+' · Decision day '+a.due+'</small><h3>Peace talks</h3><p>'+esc(delegate51(rebels,a.group)?.name||'Assembly')+' · '+rebels.length+' dissidents &nbsp; / &nbsp; '+esc(delegate51(loyal)?.name||'Council')+' · '+loyal.length+' loyalists</p>'+
+   (w?'<p>'+w.round+' of 4 rounds · '+w.loss+' food lost · '+(w.balance===0?'Contested':w.balance>0?'Rebels advancing':'Council advancing')+'</p><p>Residents lose food, morale and rest each day. A rebel lead or stalemate at the deadline can split the settlement. Without a viable site the rebels take temporary control.</p>':'<p>Two or more defiant residents facing two or more loyalists can trigger civil war.</p>')+
+   '<p>One offer per day. Talks shape your MYNDSET profile. The opposition leader weighs trust, personality and war fatigue.</p>'+
+   (a.offerDay===day()?'<p>'+esc(a.counter||'In talks')+'</p>':'<button data-offer51="truce">Propose ceasefire</button><button data-offer51="relief" '+(s.stock.Gold<2||g.pledge51?'disabled':'')+'>Pay 2 gold and pledge 3 meals</button><button data-offer51="autonomy">Offer 7 days of self-rule</button><button data-offer51="separate" '+(exitSite51(rebels)?'':'disabled')+'>Recognize independence</button>')+
+   '<p>Reparations require one food every two days. Kept meals restore 6 trust each. Missing one costs 8. Independence requires open land and a volunteer without dependents.</p></article>'
+ }
+ if(g.pledge51)html+='<p>Peace kitchen · '+g.pledge51.left+' meals remaining · Next on day '+g.pledge51.next+'</p>';
+ if(f){
+  const home=forts()[f.from];
+  html+='<article class="scroll46"><h3>Independent since day '+f.day+'</h3><p>Local leaders govern. Build trust with aid from '+esc(home.title)+' ('+home.stock.Food+' food).</p><button data-contact51="aid" '+(home.over||home.stock.Food<3||f.contact===day()?'disabled':'')+'>Send 3 food · +6 trust</button>'+
+   (s.world.states?'<p>Use sovereign diplomacy for relations between nations.</p>':'<button data-contact51="union" '+(home.over||day()-f.day<7||f.contact===day()?'disabled':'')+'>Federation vote from day '+(f.day+7)+'</button>')+'</article>'
+ }
+ for(const child of forts().filter(v=>v.free51?.from===s.slot))html+='<button onclick="switchFort('+child.slot+')">Visit '+esc(child.title)+' · Independent</button>';
+ return html
+}
+function wire51(){
+ const id=s.assembly50.active?.id;
+ for(const b of $('sagas46').querySelectorAll('[data-offer51],[data-contact51]'))b.onclick=()=>{
+  const text=b.dataset.offer51?offer51(id,b.dataset.offer51):outreach51(b.dataset.contact51);
+  update();factions50(text||'Conditions changed. Review the current terms.')
+ }
+}
+
+
+</script><script>
+"use strict";
 // Civic movements retain their constitutional goals. Allegiance to the Overseer is personal.
 function assembly50(){
  return s.assembly50??={serial:0,log:[],next:1}
@@ -6297,16 +6535,18 @@ function close50(a,outcome,text,delta){
 }
 function caucus50(){
  const g=assembly50(),a=g.active;
- const pressure=a?(a.refused?15:0)+(a.stage==='Protest'?12:a.stage==='Rebellion'?24:0):0;
- for(const d of citizens44())d.stance50=stance50(d,pressure)
+ const pressure=a?(a.refused?15:0)+(a.stage==='Protest'?12:a.stage==='Rebellion'||a.war?24:0):0;
+ for(const d of citizens44())d.stance50=stance50(d,pressure);
+ leaders51()
 }
 function movementDay50(){
- if(s.over||!s.civic?.enabled||!s.bench48?.round)return;
+ if(s.over||!s.civic?.enabled||!s.bench48?.round&&!s.free51)return;
  const g=assembly50();
  if(g.day===day())return;
  g.day=day();caucus50();
  const citizens=citizens44(),a=g.active;
- if(!citizens.length)return;
+ if(!citizens.length||s.free51)return;
+ if(a?.war)return dayWar51(a);
  const allies=citizens.filter(d=>d.stance50.action==='support');
  const critics=citizens.filter(d=>d.stance50.action!=='support');
  const rebels=critics.filter(d=>d.stance50.action==='defy');
@@ -6333,9 +6573,11 @@ function movementDay50(){
   }
   const majority=rebels.length>citizens.length/2;
   if(a.stage==='Protest'){
+   if(!majority&&a.refused&&conflict51(a,rebels,allies))return;
    if(majority)return stage50(a,'Rebellion',rebels);
    return close50(a,'Settlement','The walkout ended without a majority for rebellion.',-3)
   }
+  if(conflict51(a,rebels,allies))return;
   if(!majority)return close50(a,'Settlement','A majority withdrew support for the rebellion.',2);
   g.autonomy=day()+5;
   const b=bench48();delete b.policy49;
@@ -6345,23 +6587,24 @@ function movementDay50(){
  if(g.autonomy>day()||day()<g.next||critics.length<minimum||allies.length>citizens.length*.66)return;
  const groups=charters44.map((_,i)=>critics.filter(d=>d.stance50.faction===i));
  const group=groups.findIndex(v=>v.length===Math.max(...groups.map(w=>w.length)));
- const leader=groups[group].slice().sort((x,y)=>traits(y)[2]-traits(x)[2])[0];
+ const leader=delegate51(groups[group],group);
  const movement=g.active={id:++g.serial,group,leader:leader.name,ids:critics.map(d=>d.id),opened:day(),last:leader.overseer49?.memories[0]?.record};
  stage50(movement,'Petition',critics)
 }
-function selfRule50(){return s.assembly50?.autonomy>day()}
+function selfRule50(){return !!(s.free51||s.assembly50?.active?.war||s.assembly50?.autonomy>day())}
 function dissent50(d){
  const g=s.assembly50,a=g?.active;
  if(!g||s.recall||s.enemies.length||d.hunger>95||d.thirst>95||d.fatigue>105)return false;
  if(g.holiday===day()&&s.t%120<30){d.action='Negotiated rest';return true}
  if(!a||a.stage==='Petition'||!a.ids.includes(d.id)||d.stance50?.site!==s.slot||d.stance50.action==='support')return false;
+ if(a.war){d.action='Holding rebel lines';return true}
  if(a.stage==='Protest'&&s.t%120>=30)return false;
  if(a.stage==='Rebellion'&&d.stance50.action!=='defy')return false;
  d.action=a.stage==='Protest'?'On strike':'Defying the Overseer';return true
 }
 function answer50(id,stage,choice){
  const g=assembly50(),a=g.active;
- if(!a||s.over||a.id!==id||a.stage!==stage||a.answered===stage||![0,1,2].includes(choice))return;
+ if(!a||a.war||s.over||a.id!==id||a.stage!==stage||a.answered===stage||![0,1,2].includes(choice))return;
  const [demand,,cost]=demands50[a.group];
  if(choice===0&&!afford(cost))return;
  const group=charters44[a.group].group;
@@ -6406,7 +6649,7 @@ function standing50(d){
 }
 function factions50(feedback=''){
  const g=assembly50(),a=g.active,people=citizens44(),esc=sheetText;
- if(people.some(d=>d.stance50?.site!==s.slot||d.stance50.day!==day()))caucus50();
+ if(!g.leaders51||people.some(d=>d.stance50?.site!==s.slot||d.stance50.day!==day()))caucus50();
  const count=k=>people.filter(d=>d.stance50.action===k).length;
  let issue='';
  if(a){
@@ -6423,17 +6666,18 @@ function factions50(feedback=''){
  const cards=charters44.map((c,i)=>{
   const list=people.filter(d=>d.stance50.faction===i);
   if(!list.length)return '';
-  return '<article class="scroll46" style="border-left:3px solid '+c.color+'"><small>'+c.ideal+' · '+list.length+' members</small><h3>'+c.group+'</h3><p>'+c.policy+'</p>'+
+  const leader=g.leaders51?.[i];
+  return '<article class="scroll46" style="border-left:3px solid '+c.color+'"><small>'+c.ideal+' · '+list.length+' members</small><h3>'+c.group+'</h3>'+(leader?'<p>Delegate · '+esc(leader.name)+' · '+leader.votes+'/'+leader.size+' votes · Election day '+leader.until+'</p>':'')+'<p>'+c.policy+'</p>'+
   list.map(d=>'<details><summary>'+esc(d.name)+' · '+d.stance50.action+' · '+trust49(d)+' trust</summary>'+standing50(d)+resident49(d)+'</details>').join('')+'</article>'
  }).join('');
- modal('Factions & petitions','<section id="sagas46" class="ruling48"><button id="back50" onclick="counsel48()">← Overseer</button>'+
+ modal('Factions & petitions','<section id="sagas46" class="ruling48"><button id="back50" onclick="'+(s.free51||a?.war?'fortressPanel()':'counsel48()')+'">← '+(s.free51||a?.war?'Fortresses':'Overseer')+'</button>'+
  '<div class="mast46"><small>'+esc(s.title)+' · Day '+day()+'</small><h2>Voices of the fortress</h2><p>'+count('support')+' support · '+count('challenge')+' challenge · '+count('defy')+' defy</p></div>'+
  '<p role="status" id="reply50">'+esc(feedback)+'</p>'+
- (selfRule50()?'<p>Self-rule until day '+g.autonomy+'. Local government controls the settlement. Overseer hearings resume afterward.</p>':issue||'<p>No active petition. Residents reassess the Overseer each dawn after the first hearing.</p>')+
+ diplomacy51()+(s.free51||a?.war?'':selfRule50()?'<p>Self-rule until day '+g.autonomy+'. Local government controls the settlement. Overseer hearings resume afterward.</p>':issue||'<p>No active petition. Residents reassess the Overseer each dawn after the first hearing.</p>')+
  (g.holiday>=day()?'<p>Negotiated morning off · Day '+g.holiday+'</p>':'')+
  '<details><summary>How movements organize</summary><p>At least two people and 30% of eligible adults must challenge or defy the Overseer to start a petition. The largest dissenting faction leads. Trusted supporters can mediate before a walkout. Support above two thirds dissolves a movement. A rebellion needs more than half of all eligible adults to defy. Residents finish assigned duties before withholding labor. Urgent needs and defense take priority.</p></details>'+
  cards+'<h3>Movement history</h3>'+g.log.map(e=>'<div class="source46"><small>Day '+e.day+' · '+e.kind+'</small><p>'+esc(e.text)+'</p></div>').join('')+'</section>');
- $('panel').scrollTop=0;
+ $('panel').scrollTop=0;wire51();
  if(a){
   const stage=a.stage;
   for(const el of $('sagas46').querySelectorAll('[data-act50]'))el.onclick=()=>{
@@ -6785,12 +7029,13 @@ function counsel48(){
  const ledger=()=>'<details id="ledger48"><summary>Ruling history · '+c.counts.reduce((a,b)=>a+b,0)+' decisions</summary>'+
   '<p>MYNDSET signals reflected in your stated reasons across this world. These counts track the reasons you selected.</p>'+
   principles48.map(([label],i)=>'<small>'+label+' · '+c.counts[i]+'</small>').join(' &nbsp; ')+
-  c.history.map(r=>'<div class="source46"><small>'+esc(r.place)+' · Day '+r.day+' · '+principles48[r.principle][0]+'</small><p>'+esc(r.title)+' · '+esc(r.choice)+'</p>'+esc(r.note)+(r.approval!=null?'<p>Trust after ruling · '+r.approval+'/100</p>':'')+'<p>'+r.support+' supported · '+r.dissent+' disagreed'+(r.arrival?' · Delivered day '+r.arrival:r.due?' · Due day '+r.due:'')+'</p></div>').join('')+'</details>';
+  c.history.map(r=>'<div class="source46"><small>'+esc(r.place)+' · Day '+r.day+' · '+principles48[r.principle][0]+'</small><p>'+esc(r.title)+' · '+esc(r.choice)+'</p>'+esc(r.note)+(r.approval!=null?'<p>Trust after ruling · '+r.approval+'/100</p>':'')+'<p>'+(r.negotiation?'Peace proposal':r.support+' supported · '+r.dissent+' disagreed')+(r.arrival?' · Delivered day '+r.arrival:r.due?' · Due day '+r.due:'')+'</p></div>').join('')+'</details>';
  const mast=(title,body)=>'<div class="mast46"><small>'+esc(s.title)+' · Day '+day()+' · Time paused</small><h2>'+esc(title)+'</h2><p>'+esc(body)+'</p></div>';
  function show(html){
   modal('Overseer','<section id="sagas46" class="ruling48">'+summary49()+html+ledger()+'</section>');
   $('panel').scrollTop=0;update()
  }
+ if(s.free51||s.assembly50?.active?.war)return factions50();
  if(selfRule50())return show(mast('Local self-rule','The assembly suspended Overseer rulings until day '+s.assembly50.autonomy+'.'))
  if(!p||s.over)return show(mast('Council in recess',s.over?'This fortress has fallen.':'The next petition can come before you on day '+(Math.floor(b.next/120)+1)+'. Residents continue to run the settlement.'))
  const reasons=['wants the settlement to keep its commitments','puts the needs of others first','wants decisive action','is concerned about the risk of loss'];
@@ -7062,7 +7307,7 @@ const genres46=[
  ['Origins','Foundation Reclamation Heritage Ruins Renaming Expedition Charter','threshold','a key cut from a fallen star','the mountain opened a door where no door had stood','Discovery'],
  ['Kinship','Family Courtship Relationship Estate Education Ambition Profession','hearth','a bowl with a rim of silver','every empty chair drew up to the fire','Fellowship'],
  ['Conflict','Heroism Setback Conflict Battle Victory Siege March Assault Conquest Withdrawal Restoration Support War','watchfire','a shield with a split rim','the shadows of the fallen stood watch until dawn','Security'],
- ['Power','Mediation Petition Protest Rebellion Settlement Stewardship Ruling Revolution Constitution Convention Election Law Politics Corruption Court Appeal','crown','a bell cast without a tongue','the stones of the council floor spoke in turn','Independence'],
+ ['Power','Peace Secession Mediation Petition Protest Rebellion Settlement Stewardship Ruling Revolution Constitution Convention Election Law Politics Corruption Court Appeal','crown','a bell cast without a tongue','the stones of the council floor spoke in turn','Independence'],
  ['Craft','Technology Construction Summit Guild Invention Business','hammer','a copper nail that never bent','a river of sparks ran uphill into the sky','Mastery'],
  ['Custom','Omen Quest Relic Culture Faith Gathering Tradition','lantern','a lamp fed with snow','the stars came down to listen at the windows','Accord'],
  ['Roads','Relief Trade Diplomacy Lost Arrival Departure alliance exchange declare ceasefire','road','a compass carved from bread','the old roads folded until two distant gates touched','Fellowship']
@@ -10848,12 +11093,12 @@ function depart(d,where){
  const partner=resident(d.partner);if(partner&&where==='Deceased'){delete partner.partner;remember(partner,'Lost '+d.name,-18)}
  if(d.id===c.leader)c.leader=null
 }
-function charterLand(){
+function charterLand(free=false){
  const w=s.world,home=siteInfo().i,seen=new Set([home]),options=[];
  for(const i of seen){
   const distance=worldDistance(home,i);
   if(distance>18)continue;
-  if(distance>=4&&[1,2,3,6].includes(w.land[i])&&!w.sites.some(v=>v.i===i)&&!w.towns.some(v=>worldDistance(i,v.i)<3)&&!s.hero?.ruins.includes(i))options.push(i);
+  if((!free||w.states?.claims[i]==null)&&distance>=4&&[1,2,3,6].includes(w.land[i])&&!w.sites.some(v=>v.i===i)&&!w.towns.some(v=>worldDistance(i,v.i)<3)&&!s.hero?.ruins.includes(i))options.push(i);
   for(const j of [i-1,i+1,i-AW,i+AW])if(w.land[j]&&worldDistance(i,j)===1)seen.add(j)
  }
  const score=i=>worldDistance(home,i)-(w.land[i]===6?3:w.land[i]===2?2:0);
@@ -10861,7 +11106,7 @@ function charterLand(){
 }
 function charter(){
  const c=s.civic,n=s.folk.length,head=steward(),a=s.stock;
- if(!head||day()<c.nextCharter||n<7||provinces().length>=3||s.enemies.length||a.Food<n+5||a.Ale<n+2||a.Wood<3||a.Gold<2)return;
+ if(s.free51||!head||day()<c.nextCharter||n<7||provinces().length>=3||s.enemies.length||a.Food<n+5||a.Ale<n+2||a.Wood<3||a.Gold<2)return;
  const site=charterLand();if(site==null)return;
  const sponsor=neighbors().filter(t=>t.pact!=='War'&&t.relation>=20&&t.pop>=24).sort((a,b)=>b.relation-a.relation)[0];
  if(!sponsor)return;
@@ -12966,6 +13211,7 @@ function realmOntology(snapshot,headers,id){
   const town=provinces().find(t=>t.slot===f.slot);
   if(town){
    if(town.parent!=null)edge(home,'chartered_by',site(town.parent));
+   if(f.free51)edge(home,'seceded_from',site(f.free51.from));
    const sponsor=neighbors().find(t=>t.name===town.partner);
    if(sponsor)edge(home,'sponsored_by',id(11,sponsor.i));
    edge(id(11,town.i),'represents',home);
@@ -13135,7 +13381,7 @@ function publish(f){
  t.pop=f.folk.length;t.grain=f.stock.Food+f.stock.Meal;t.wealth=f.stock.Gold;
  t.homes=buildings.B||0;t.fields=buildings.F||0;t.watch=buildings.D||0;
  t.shops=['A','K','P','Y','M'].reduce((n,k)=>n+(buildings[k]||0),0);
- t.status=f.over?'Fallen':f.sealed?'Sealed':f.enemies.length?'Under siege':f.priority||'Building';
+ t.status=f.over?'Fallen':f.free51?'Independent':f.sealed?'Sealed':f.enemies.length?'Under siege':f.priority||'Building';
 }
 function tick(){
  const view=s,all=forts();
@@ -13331,10 +13577,10 @@ function federationDay(){
  if(capital.world.states)for(const f of forts())atFort(f,treatyDay);else treatyDay();
  foreignArrivals();
  if(capital.world.states){sovereignDay();return}
- const all=forts(),active=all.filter(f=>openRoute(f)&&atFort(f,()=>!!steward()));
+ const all=forts(),active=all.filter(f=>!f.free51&&openRoute(f)&&atFort(f,()=>!!steward()));
  const envoys=active.filter(f=>!f.enemies.length);
  if(envoys.length)atFort(envoys[day()%envoys.length],diplomacy);
- frontier(all);
+ frontier(all.filter(f=>!f.free51));
  if(active.length>1){
   for(const b of active)seekRelief(b,active);
   const bySize=active.slice().sort((a,b)=>b.folk.length-a.folk.length);
@@ -13848,7 +14094,7 @@ function fortButtons(){
 function fortressPanel(){
  const all=forts();
  const cards=all.map(f=>{
-  const status=f.over?'Fallen':f.occupation||f.front?powerStatus(f):f.sealed?'Sealed':f.enemies.length?'Siege · '+f.enemies.length+' raiders':f.alert?'Border warning':f.priority||'Building';
+  const status=f.over?'Fallen':f.free51?'Independent':f.assembly50?.active?.war?'Civil war':f.occupation||f.front?powerStatus(f):f.sealed?'Sealed':f.enemies.length?'Siege · '+f.enemies.length+' raiders':f.alert?'Border warning':f.priority||'Building';
   const projects=(f.districts||[]).filter(p=>!p.done&&!p.stopped).map(p=>districts[p.kind][0]);
   return `<article class="fortCard ${f===s?'here':''}">
    <canvas width="180" height="120" data-preview="${f.slot}"></canvas>
@@ -15385,7 +15631,7 @@ function mainMenu(page='home'){
  panel.innerHTML=`<div id="expedition"><div id="court">
  <canvas id="dusk" width="640" height="360" aria-hidden="true"></canvas>
  <div id="courtLayout"><div id="courtNav">
- <small>Fortress chronicles &nbsp; ◆ &nbsp; 5.0</small>
+ <small>Fortress chronicles &nbsp; ◆ &nbsp; 5.1</small>
  <h1>Dwarf<br>Dungeon</h1>
  <nav>${running?'<button id="livingWorld" onclick="livingPanel()">Living world</button><button id="continueGame">'+(s.over?'Inspect ruins · ':'Continue · ')+escapeTitle(s.title)+'</button>':''}
  <button id="beginDungeon">New Dungeon</button>
@@ -17813,7 +18059,7 @@ $('where').textContent=hover<0?'Inspect a tile  ·  Right-drag to pan  ·  M for
 function update(){
  if(s)$('bubbleToggle').textContent='Bubbles · '+bubbleMode();
 if(!s)return;
- $('overseer48').textContent=selfRule50()?'Self-rule':s.assembly50?.active?'◆ '+s.assembly50.active.stage:s.bench48?.pending?'◆ Ruling due':'Overseer';
+ $('overseer48').textContent=s.free51?'Independent':s.assembly50?.active?.war?'Civil war':selfRule50()?'Self-rule':s.assembly50?.active?'◆ '+s.assembly50.active.stage:s.bench48?.pending?'◆ Ruling due':'Overseer';
  $('community').textContent=s.hydro?.alert?'Community · Flood warning':s.community?.active?'Community · '+occasions[s.community.active.kind][0]:'Community';
  $('realm').textContent=s.front?'Realm ⚔':s.occupation?'Realm ⚑':'Realm';
 $('hold').textContent=s.sealed?'Sealed':'Hold';$('council').textContent='Projects · '+(s.autonomy?'Auto':'Manual');
