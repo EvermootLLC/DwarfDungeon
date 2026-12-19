@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Dwarf Dungeon 4.5</title>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Dwarf Dungeon 4.6</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#101519;color:#eee2c4;font:14px "Segoe UI",sans-serif;overflow:hidden;--gold:#f5bf65;--line:#384044;--dark:#141b1f}button,select{font:inherit;color:inherit;background:#222b30;border:1px solid #424b4c;border-radius:5px;padding:7px 11px;cursor:pointer}button:hover,button.active{background:#443827;border-color:#db9d4c;color:#ffcf78}button:disabled{opacity:.45;cursor:default}header,footer,.row,#stocks,.group{display:flex;align-items:center;gap:8px}header,footer{height:72px;padding:0 20px;background:#151b1e;border-bottom:1px solid #554630;justify-content:space-between}h1,h2,h3,p{margin:0}h1,h2{font: bold 24px Georgia;color:#ffcf7c}h1{font-size:21px;letter-spacing:1px}small,h3{display:block;font:bold 10px "Segoe UI";letter-spacing:1.5px;text-transform:uppercase;color:#a9ada6}h3{color:#d8b477;font-size:11px;margin-bottom:12px}#stocks{gap:clamp(8px,2vw,38px)}#stocks b{font: bold 17px Georgia}canvas{image-rendering:pixelated}main{display:grid;grid-template-columns:1fr 302px;height:calc(100vh - 158px)}#field{position:relative;overflow:hidden}#map{display:block;width:100%;height:100%;cursor:crosshair;touch-action:none}aside{background:#161d21;overflow:auto;border-left:1px solid #554630;scrollbar-width:thin;scrollbar-color:#504a3f transparent}section{padding:17px 18px;border-bottom:1px solid var(--line)}p{line-height:1.5;color:#c1c7c3;margin-top:6px}.split{justify-content:space-between}.person{display:flex;width:100%;align-items:center;text-align:left;padding:4px;background:none;border:1px solid transparent;gap:9px}.person span{flex:1}.person em{font:12px "Segoe UI";color:#acbdbd}.meter{height:5px;background:#343c40;margin:10px 0 0}.meter div{background:#88b586;height:100%}.person i{width:7px;height:7px;background:#9ac581;border-radius:50%}#history p{font-size:13px}#history b{color:#cea66c;margin-right:7px}.float{position:absolute;background:#10171bee;padding:8px;box-shadow:0 4px 14px #0006;border:1px solid #635439;border-radius:6px}#depth{top:16px;left:16px}#where{bottom:12px;left:16px;color:#e2d7ba;pointer-events:none}#zoom{right:16px;top:16px}footer{height:86px;border-top:1px solid #554630;padding:0 16px}#bar{display:flex;gap:6px;flex:1}#bar button{position:relative;width:90px;padding:4px;font-size:12px}#bar canvas{display:block;margin:auto}kbd{position:absolute;top:4px;left:6px;color:#aaa;font-size:10px}#tip{width:24%;font-size:13px;color:#bfcbc7}dialog{color:inherit;background:#182025;border:1px solid #ba9054;border-radius:8px;width:min(500px,95vw);padding:24px}dialog::backdrop{background:#060a10aa}dialog button{margin-top:12px}dialog h3{margin-top:20px}#notice{position:absolute;bottom:52px;left:50%;transform:translateX(-50%);background:#101519ee;color:#ffd593;padding:9px;pointer-events:none}#notice:empty{display:none}strong{color:var(--gold)}@media(max-width:1150px){#tip,#brand small,#stocks small{display:none}main{grid-template-columns:1fr 250px}#bar button{flex:1}header{padding:0 8px}#stocks{gap:7px}h1{font-size:16px}}@media(max-width:800px){aside,#brand,#stocks canvas{display:none}main{grid-template-columns:1fr}button{padding:5px}footer{overflow:auto}#bar button{min-width:60px}#stocks small{display:block;font-size:8px}}
 dialog:has(#atlas){width:min(700px,96vw)}#atlas{display:block;width:100%;margin-top:14px;background:#102331}input{background:#0d151a;color:#ffcf7c;padding:9px;width:130px;border:1px solid #635439}.scroll{max-height:220px;overflow:auto}.warn{color:#ff9579}#raid{top:70px;left:16px;color:#ffba92}#raid[hidden]{display:none}@media(max-width:800px){aside{display:block;position:absolute;right:0;top:128px;max-height:42vh;width:210px}}#bar{min-width:0}#bar button{flex:1;max-width:90px}#bar{overflow-x:auto}#bar button{min-width:60px}#tip{padding-left:8px}@media(max-width:1080px){aside section button{padding:6px}} dialog:has(#blueprints){width:min(670px,96vw)}.bluecard{border-top:1px solid var(--line);margin:14px 0;padding:0 0 10px}.blueprint{display:grid;gap:2px;line-height:21px;font-family:monospace;text-align:center}.planbody{display:flex;gap:20px;flex-wrap:wrap;align-items:center;margin:15px 0}
@@ -605,6 +605,24 @@ body:has(#tileCard:not([hidden])) #commandName{visibility:hidden}
 #herd45 meter::-webkit-meter-optimum-value{background:#7bc5a1}
 #notice45:not(:empty){color:#bdebd3;background:#213b39;padding:10px}
 #panel:has(#herd45)>.row.split>button{flex-shrink:0;white-space:nowrap}
+
+#sagas46{max-width:790px;line-height:1.5;overflow-wrap:anywhere}
+#sagas46 .mast46,#sagas46 .scroll46{padding:16px;margin:10px 0;background:#142531;border:1px solid #42555c;border-left:4px solid var(--hue46,#88cdb8);border-radius:5px}
+#sagas46 .mast46{background:linear-gradient(115deg,#214247,#192031);border-left-color:#d5a962}
+#sagas46 .rank46-1{--hue46:#edbd6b}
+#sagas46 .rank46-2{--hue46:#c0a3ff;background:linear-gradient(120deg,#25243b,#192432)}
+#sagas46 h2,#sagas46 h3{font:700 22px Georgia;color:#fae0b4;letter-spacing:0;text-transform:none;margin:6px 0}
+#sagas46 h2{font-size:26px}
+#sagas46 p{margin:8px 0}
+#sagas46 small{color:var(--hue46,#afd6ce)}
+#sagas46 blockquote{font:18px/1.55 Georgia;color:#f8e7ca;margin:12px 0}
+#sagas46 .source46{padding:10px;background:#0d1d25;border-radius:4px;margin:8px 0}
+#sagas46 button,#sagas46 select{min-height:42px;white-space:normal;max-width:100%;margin:3px}
+#sagas46 button[aria-pressed=true]{background:#63482c;border-color:#d4ab6a;color:#ffebbe}
+#sagas46 summary{color:#a7decc;cursor:pointer;padding:11px 0}
+#sagas46 #notice46:not(:empty){padding:10px;color:#ffdf98;background:#273639}
+#panel:has(#sagas46)>.row.split>button{flex-shrink:0;white-space:nowrap}
+@media(max-width:460px){#sagas46 .scroll46,#sagas46 .mast46{padding:10px}#sagas46 h2,#sagas46 h3{font-size:19px}}
 </style></head><body>
 <header><div class="row" id="brand"><span id="logo"></span><div><h1>DWARF DUNGEON</h1><small>Fortress chronicles</small></div></div><div id="stocks"></div><div class="group" id="speed"></div><div id="hudActions"><button id="sideToggle" aria-controls="fortPanel">Fortress</button><button id="more" aria-controls="extras">More</button><div id="extras"><button id="mainMenu" onclick="visitMenu()">Menu</button> <button id="newDungeon" onclick="save();worldOpening()">New Dungeon</button> <button onclick="save(true)">Save</button> <button onclick="guide()">Guide</button></div></div></header>
 <main><div id="field"><canvas id="map"></canvas><canvas id="actors" aria-hidden="true" style="position:absolute;inset:0;width:100%;height:100%;pointer-events:none"></canvas>
@@ -619,6 +637,7 @@ body:has(#tileCard:not([hidden])) #commandName{visibility:hidden}
 <script>
 "use strict";
 const occasions={
+ Story46:['Story night','Hear a story from the realm archive.'],
  Forum44:['Charter debate','Consider a proposed form of government.'],
  Protest44:['Demonstration','Organize for a change of government.'],
  Anniversary:['Anniversary','Celebrate another year together.'],
@@ -698,7 +717,7 @@ function beginGathering(){
  if(!e)return;
  c.queue.splice(c.queue.indexOf(e),1);
  const candidates=s.folk.filter(d=>d.hp>0&&!confined(d)&&(!(e.house||e.rite42!=null||e.kind==="Protest44")||e.guests.includes(d.id)));
- const weight=d=>Number(e.guests.includes(d.id))*100+(e.kind==='Lesson'?(d.rank||0)*20:0)+traits(d)[1]*10+d.lonely/8;
+ const weight=d=>Number(e.storyteller46===d.id)*130+Number(e.guests.includes(d.id))*100+(e.kind==='Lesson'?(d.rank||0)*20:0)+traits(d)[1]*10+d.lonely/8;
  e.venue=eventVenue(e);e.place=venueAt(e.venue)?.[0]||'Hearth';e.places={};e.mourners={};e.young={};e.start=s.t;e.end=s.t+24;e.invited=[];e.receipts=[];
  for(const d of candidates.sort((a,b)=>weight(b)-weight(a))){
   if(e.invited.length>=6||!route(d.i,e.venue))continue;
@@ -756,6 +775,7 @@ function endGathering(interrupt=false){
   const reply=civicChoice(other,'gathering',suggest(solemn?{comfort:60,honor:50}:{toast:45,mentor:56},advice(j,1),58),{occasion:e.kind,place:e.place},k=>k+' · '+e.title);
   if(reply===advice(j,1)){e.reply=j.lines[1].statement;e.guest=other.name;e.receipts.push(other.publicChoice.receipt);other.bonds[host.id]=(other.bonds[host.id]||0)+1}
  }
+ gathering46(e,host,here);
  const skill=host?.specialty||host?.role;
  for(const [i,d] of here.entries()){
   d.lonely=Math.max(0,d.lonely-38);
@@ -2642,7 +2662,7 @@ recordJob(d,j,o);if(d.requestedJob===j)delete d.requestedJob;confirmWork(d,'work
 function count(c){return s.map.reduce((n,x)=>n+(x==c),0)}
 function dawn(){
 let a=s.stock,n=s.folk.length,b=count('B');
-youthDawn();if(s.over)return;workshops();armoryDay();dialogueDay();if(!s.slot)civilization();civicDay();economyDay();polityDay();communityDawn();assignHomes();planVenue();historyDawn();scholarshipDawn();evolve42();sample43();politicsDay44();
+youthDawn();if(s.over)return;workshops();armoryDay();dialogueDay();if(!s.slot)civilization();civicDay();economyDay();polityDay();communityDawn();assignHomes();planVenue();historyDawn();scholarshipDawn();evolve42();sample43();politicsDay44();loreDawn46();
 if(a.Food<n||a.Ale<n)log('Supplies low. Expand farms and stills.');
 
 if(!s.sealed&&!s.recall&&!s.autoClose&&day()%4==0&&b>s.folk.length+childCount()+reservedBeds()&&a.Food>=n&&s.folk.length+childCount()<16){recruit();log(s.folk.at(-1).name+' joined the settlement.')}
@@ -4388,7 +4408,7 @@ function childPanel(id){
  '<p>Parents · '+c.parents.map(memberName).join(' and ')+'<br>Caregiver · '+(carer?.name||'None')+'<br>Coming of age · Day '+(c.born+24)+'</p>'+
  '<button onclick="locate('+c.i+')">Find on map</button> <button onclick="communityPanel(\'Tree\',\'\','+c.id+')">Family tree</button>'+
  '<div class="childNeeds">'+Object.entries({Health:c.hp,Morale:c.mood,Energy:100-c.fatigue,Fullness:100-c.hunger,Hydration:100-c.thirst,Company:100-c.lonely}).map(([k,v])=>'<div>'+k+' · '+Math.round(bound(v))+'<div class="meter"><div style="width:'+bound(v)+'%"></div></div></div>').join('')+'</div>'+
- '<details id="childGenes43"><summary>Genetics</summary>'+geneticsPane(c)+'</details>'+
+ talesKnown46(c)+'<details id="childGenes43"><summary>Genetics</summary>'+geneticsPane(c)+'</details>'+
  '<details><summary>Knowledge &amp; Learning</summary>'+learningPane(c)+'</details><h3>Education</h3><p>'+edu.lessons+' lessons · Reading '+edu.reading+' · Arithmetic '+edu.math+'</p>'+
  '<label>Curriculum <select id="subject"><option value="Auto">Balanced</option><option value="reading">Reading</option><option value="math">Arithmetic</option></select></label>'+
  '<p>School begins at six. Children study at the hearth if a school is unavailable. Apprenticeships begin at twelve with the consent of both participants.</p>'+
@@ -5635,6 +5655,7 @@ function experiment42(c,people){
  c.known.push(k);teachMethod(a,k);c.inbox=c.inbox.filter(v=>v.n!==n);
  delete c.project;if(c.focus===n)c.focus=-1;
  cultureLog(c,a.name+(plan?' adapted ':' invented ')+p.tech+(plan?' from '+plan.from:''));
+ landmark('Invention',a.name+(plan?' adapted ':' invented ')+p.tech+' in '+s.title,[a]);
  remember(a,'Proved '+p.tech,7)
 }
 function localRite(c,people){
@@ -5643,7 +5664,7 @@ function localRite(c,people){
   const founder=people.slice().sort((a,b)=>livedValue(b,p.value)+b.devotion-livedValue(a,p.value)-a.devotion)[0];
   if(founder&&civicChoice(founder,'worship',{worship:50+founder.devotion*.45,wait:38},{faith:founder.faith,rite:p.rite,devotion:founder.devotion},k=>k+' · '+p.rite)==='worship'){
    const r={n,faith:founder.faith,founder:founder.name,day:day(),cause:c.witness[n],next:day(),held:0,receipt:founder.publicChoice.receipt};
-   c.rites.push(r);cultureLog(c,r.founder+' founded '+p.rite+' within '+r.faith)
+   c.rites.push(r);landmark('Tradition',r.founder+' founded '+p.rite+' within '+r.faith,[founder]);cultureLog(c,r.founder+' founded '+p.rite+' within '+r.faith)
   }
  }
  for(const r of c.rites){
@@ -6163,6 +6184,333 @@ function learningPane(d){
  '<h3>Knowledge and beliefs</h3>'+ (beliefs.length?beliefs.slice(0,4).map(fact).join(''):'<p>No observations shared yet.</p>')+
  (beliefs.length>4?'<details><summary>More beliefs</summary>'+beliefs.slice(4,30).map(fact).join('')+'</details>':'')+
  '<details><summary>How to read the ledger</summary><p>Chance is the expected likelihood of a positive outcome. Confidence measures the strength of the evidence. A resident can be confident a plan rarely works. Timed forecasts compare actual and expected duration. The ledger keeps 32 recent outcomes and up to 48 patterns per resident.</p></details></section>'
+}
+
+</script><script>
+"use strict";
+// The event ledger is the source of truth. Oral versions reference it by event ID.
+const genres46=[
+ ['Origins','Foundation Reclamation Heritage Ruins Renaming Expedition Charter','threshold','a key cut from a fallen star','the mountain opened a door where no door had stood','Discovery'],
+ ['Kinship','Family Courtship Relationship Estate Education Ambition Profession','hearth','a bowl with a rim of silver','every empty chair drew up to the fire','Fellowship'],
+ ['Conflict','Conflict Battle Victory Siege March Assault Conquest Withdrawal Restoration Support War','watchfire','a shield with a split rim','the shadows of the fallen stood watch until dawn','Security'],
+ ['Power','Revolution Constitution Convention Election Law Politics Corruption Court Appeal','crown','a bell cast without a tongue','the stones of the council floor spoke in turn','Independence'],
+ ['Craft','Technology Construction Summit Guild Invention Business','hammer','a copper nail that never bent','a river of sparks ran uphill into the sky','Mastery'],
+ ['Custom','Culture Faith Gathering Tradition','lantern','a lamp fed with snow','the stars came down to listen at the windows','Accord'],
+ ['Roads','Relief Trade Diplomacy Lost Arrival Departure alliance exchange declare ceasefire','road','a compass carved from bread','the old roads folded until two distant gates touched','Fellowship']
+];
+const genresByKind46=Object.fromEntries(genres46.flatMap((v,i)=>v[1].split(' ').map(k=>[k,i])));
+const rank46=['Account','Legend','Myth'];
+function annals46(){
+ const r=realmState();
+ return r.sagas46??={stories:[],index:0,pins:[],nights:0}
+}
+function day46(e){return Math.floor(e.tick/120)+1}
+function record46(id){return realmState().events[id-1]}
+function saga46(id){return realmState().sagas46?.stories.find(v=>v.id===id)}
+function witnesses46(e){
+ return (e.witnesses||[]).map(uid=>realmState().people[uid]?.name).filter(Boolean)
+}
+function storySeed46(e){
+ const genre=genresByKind46[e.kind],g=genres46[genre],rng=randomStream(s.world.seed^Math.imul(e.id,17041)^Math.imul(e.site+1,1789));
+ const adjectives=['silent','amber','winter','lost','hollow','iron','last','singing','ashen','hidden','golden','broken'];
+ const offset=Math.floor(rng()*adjectives.length);
+ const used=annals46().stories.filter(v=>v.site===e.site&&v.genre===genre);
+ let epithet=adjectives[offset];
+ for(let j=1;j<=adjectives.length&&used.some(v=>v.title.startsWith('The '+epithet+' '));j++)epithet=adjectives[(offset+j)%adjectives.length];
+ const place=forts()[e.site]?.title||'Settlement '+e.site;
+ return {id:e.id,site:e.site,place,genre,title:'The '+epithet+' '+g[2]+' of '+place,
+  rank:0,tellings:0,versions:[],voices:[],audience:[],sites:[e.site],depth:0}
+}
+function index46(){
+ const r=realmState(),a=annals46();
+ for(;a.index<r.events.length;a.index++){
+  const e=r.events[a.index];
+  if(!Object.hasOwn(genresByKind46,e.kind)||e.story46)continue;
+  const notable=['Foundation','Reclamation','Ruins','Revolution','Conquest','Restoration','Heritage','Technology','Summit','Invention'].includes(e.kind);
+  if(!notable&&a.stories.slice(0,12).some(v=>v.site===e.site&&record46(v.id).kind===e.kind&&day46(record46(v.id))===day46(e)))continue;
+  a.stories.unshift(storySeed46(e));
+  if(a.stories.length>96){
+   // Protect player selections and the most widely transmitted oral accounts.
+   const choices=a.stories.slice(16).filter(v=>!a.pins.includes(v.id));
+   const weight=v=>v.rank*8+Math.min(6,v.tellings)+Number(record46(v.id).kind==='Foundation')*12;
+   const oldest=choices.reduce((a,b)=>weight(a)<weight(b)?a:b);
+   a.stories.splice(a.stories.indexOf(oldest),1)
+  }
+ }
+ return a
+}
+function knows46(d,v){
+ return d.lore46?.find(k=>k.id===v.id)||((record46(v.id).witnesses||[]).includes(AMPBridge.actor(d))?{id:v.id,depth:0}:null)
+}
+function learn46(d,v,depth,from,medium){
+ const old=knows46(d,v);
+ if(!d.lore46?.some(k=>k.id===v.id)){
+  const list=d.lore46??=[];
+  list.unshift({id:v.id,depth:old?.depth??depth,day:day(),from,medium});if(list.length>16)list.pop()
+ }
+ return !old
+}
+function select46(d,list){
+ const value=leadingValue(d),uid=AMPBridge.actor(d);
+ const score=v=>{
+  const event=record46(v.id),g=genres46[v.genre];
+  const carried=v.tellings>0&&v.rank<2&&!v.voices.includes(d.id)&&knows46(d,v);
+  return (carried?38:0)+Number(value===g[5])*16+Number(v.site===s.slot)*7+Number(event.witnesses?.includes(uid))*12+
+   Number(!!knows46(d,v))*8+Number(v.rank>0)*6+Number(v.genre===2&&d.grief>0)*16+
+   Math.max(0,7-(day()-day46(event)))-Number(v.voices.includes(d.id))*10+Number(annals46().pins.includes(v.id))*9
+ };
+ return list.map(v=>({v,n:score(v)})).sort((a,b)=>b.n-a.n)[0]?.v
+}
+function voice46(d,v){
+ const event=record46(v.id),witness=!!event.witnesses?.includes(AMPBridge.actor(d));
+ const lens=leadingValue(d),g=genres46[v.genre];
+ const weights={honor:36+Number(witness)*15+Number(lens==='Security'||lens==='Accord')*20,
+  mentor:35+Number(lens==='Mastery'||lens==='Discovery')*23+Number(g[0]==='Craft')*12,
+  comfort:26+Math.min(35,d.grief||0)+Number(lens==='Fellowship')*23+Number(['Conflict','Kinship'].includes(g[0]))*14,
+  toast:28+Number(lens==='Independence')*24+Number(v.rank>0)*12};
+ const sense={margin:0,occasion:'Story night',event:event.kind,place:v.place,witness,retellings:v.tellings,belief:lens};
+ const plan=AMPBridge.plan(d,{domain:'gathering',sense,weights,deltas:{honor:2,mentor:2,comfort:2,toast:2},policy:s.amp.policy},{honor:1,mentor:1,comfort:1,toast:1},weights,++annals46().nights);
+ const action=plan.engine.recommended_action_id;
+ return {action,lens,witness,actor:AMPBridge.actor(d)}
+}
+function verse46(v,d,voice){
+ const e=record46(v.id),g=genres46[v.genre],name=witnesses46(e)[0]||v.place;
+ const season=seasonNames[seasonIndex(day46(e))].toLowerCase();
+ const seed=randomStream(s.world.seed^Math.imul(v.id,11299)^Math.imul(d.id+1,12347)^v.tellings);
+ const pick=list=>list[Math.floor(seed()*list.length)];
+ const saying={
+  honor:pick(['Speak the names slowly. A name is the last thing a house can lose.','Our children should know whose hands brought us here.','Leave a place by the door for those who came before.']),
+  mentor:pick(['I would put that lesson in every apprentice’s first book.','When you teach the next pair of hands, start here.','Watch what happens next. That is the part worth learning.']),
+  comfort:pick(['When the lamps burn low, it helps to know that others lived through such days.','There is room by this fire for anyone who remembers.','Sit here a little longer. No one should carry a memory alone.']),
+  toast:pick(['Raise a cup for the next fool brave enough to try.','Beat the table twice if you know how the song ends!','Let the far end of the hall hear us sing it!'])
+ }[voice.action];
+ const memory=voice.witness?'I was there that '+season+'.':d.lore46?.find(t=>t.id===v.id)?.from;
+ const start=voice.witness?memory:memory?'I heard it from '+memory+'.':'The records of '+v.place+' place it in '+season+'.';
+ const detail=e.text.replace(/[.?!]+$/,'')+'.';
+ if(!v.rank)return start+' '+detail+' '+saying;
+ const object=g[3],legend=pick(['The singers give '+name+' '+object+'.','In the oldest verse, someone leaves '+object+' at the gates of '+v.place+'.','Every telling begins with '+object+' and ends with the name of '+v.place+'.']);
+ if(v.rank===1)return start+' '+detail+' '+legend+' '+saying;
+ const spirit=['the Keeper of Doors','the Ash Mother','the Sleepless Guard','the Judge Below','the First Smith','the Listener','the Road Weaver'][v.genre];
+ return 'The old song begins with '+object+'. When '+spirit+' came to '+v.place+', '+g[4]+'. '+refrain46(v,voice,seed)+' '+pick(['Some still say','In the refrain, the children sing that','The last verse says'])+' the '+g[2]+' will remember '+name+' after the mountains turn to dust. '+saying
+}
+function tell46(d,listeners,v,medium){
+ if(!d||!v||!listeners.length||d.hp<=0)return;
+ const audience=[...new Set(listeners.filter(b=>b&&b!==d&&b.hp>0))];
+ if(!audience.length||v.lastTick===s.t&&v.lastActor===d.id)return;
+ const voice=voice46(d,v),prior=knows46(d,v),depth=(prior?.depth??0)+1;
+ learn46(d,v,0,null,voice.witness?'Witness':'Archive');
+ const add=(arr,k)=>{if(!arr.includes(k)&&arr.length<48)arr.push(k)};
+ add(v.voices,d.id);add(v.sites,s.slot);
+ for(const b of audience){
+  add(v.audience,b.id);
+  learn46(b,v,depth,d.name,medium)
+ }
+ v.depth=Math.max(v.depth,depth);v.tellings++;v.lastTick=s.t;v.lastActor=d.id;
+ const old=v.rank;
+ if(!v.rank&&v.audience.length>=2&&v.voices.length>=2)v.rank=1;
+ else if(v.rank===1&&v.tellings>=4&&v.voices.length>=3&&(v.depth>=3||v.sites.length>=2||day()-day46(record46(v.id))>=7))v.rank=2;
+ const text=verse46(v,d,voice);
+ const version={...voice,text,name:d.name,day:day(),site:s.slot,medium,rank:v.rank,heard:audience.map(f=>f.name).slice(0,8)};
+ v.versions.unshift(version);
+ if(v.versions.length>8){
+  const j=v.versions.findLastIndex((x,i,all)=>i>0&&i<all.length-1&&all[i+1].rank===x.rank);
+  v.versions.splice(j>0?j:1,1)
+ }
+ if(old!==v.rank){
+  v.promoted??={};v.promoted[v.rank]=day();
+  recordPromotion46(v,rank46[v.rank]+' · '+v.title+' as told by '+d.name,d);
+  for(const b of audience){
+   if(!b.minor)learnOutlook(b,voice.lens,1,v.title);
+   episode(b,'Story',d.name+' told '+v.title,'Hope',9,d)
+  }
+ }
+ if(!s.community?.pauseChats&&['Family','Hearth','Story night'].includes(medium)&&talkMode(d,audience[0])){
+  const b=audience[0],excerpt=text.split('. ').slice(0,2).join('. ');
+  voiceState().visit={day:day(),tick:s.t%120,a:d.id,b:b.id,lines:[
+   {name:d.name,action:'story',source:'AMP',statement:excerpt.slice(0,140)+(excerpt.length>140?'…':'.')},
+   {name:b.name,action:'accept',source:'AMP',statement:v.rank?'Is that how they tell it in '+v.place+'?':'I’ll remember that when I tell it.'}
+  ]}
+ }
+ return version
+}
+function recordPromotion46(v,text,d){
+ landmark('Folklore',text,[d],{story46:v.id,rank:v.rank})
+}
+function share46(a,b,key,medium){
+ if(typeof key!=='string'||!key.startsWith('event-'))return;
+ const id=Number(key.slice(6));if(id>annals46().index)index46();const v=saga46(id);
+ if(v)tell46(a,[b],v,medium)
+}
+function gathering46(e,host,here){
+ if(!host||!s.civic.enabled)return;
+ const book=index46(),requested=e.tale46;
+ if(!requested&&(!s.autonomy||!['Music','Vigil','Anniversary','Majority','Feast'].includes(e.kind)))return;
+ const audience=[...here,...childrenOf().filter(c=>e.young?.[c.id]&&ageYears(c)>=4)].filter(d=>d!==host);
+ if(!audience.length)return;
+ const v=requested?saga46(requested):select46(host,book.stories.filter(v=>v.site===s.slot||knows46(host,v)));
+ const version=tell46(host,audience,v,requested?'Story night':e.title);
+ if(version){e.words=version.text;e.tale46=v.id}
+}
+function loreDawn46(){
+ const book=index46();
+ if(s.over||s.community?.pauseChats||!s.civic.enabled||!s.autonomy||!gatheringOpen()||s.lastLore46===day())return;
+ s.lastLore46=day();
+ const people=[...s.folk,...childrenOf()].filter(d=>canChat(d)&&activityAt(d)!=='Sleep'&&(!d.minor||ageYears(d)>=6));
+ if(people.length<2)return;
+ const candidates=book.stories.filter(v=>v.site===s.slot||people.some(d=>knows46(d,v)));
+ if(!candidates.length)return;
+ // A short oral exchange at a shared hearth. Only co-located listeners learn the story.
+ const rng=randomStream(s.world.seed^Math.imul(day(),1151)^s.slot);
+ const start=Math.floor(rng()*people.length);
+ for(let j=0;j<people.length;j++){
+  const d=people[(start+j)%people.length];
+  const listeners=people.filter(b=>b!==d&&distance(d.i,b.i)<=2&&talkMode(d,b)&&(!d.minor||familyLink(d,b)));
+  if(!listeners.length)continue;
+  const eligible=(b,v)=>!knows46(b,v)||v.rank<2&&(!v.audience.includes(b.id)||day()-Math.floor(v.lastTick/120)-1>=4);
+  const options=candidates.filter(v=>(!d.minor&&v.site===s.slot||knows46(d,v))&&listeners.some(b=>eligible(b,v)));
+  const v=select46(d,options);if(!v)continue;
+  const b=listeners.find(b=>eligible(b,v));
+  tell46(d,[b],v,familyLink(d,b)?'Family':'Hearth');break
+ }
+}
+
+function schedule46(v){
+ if(!v||s.over)return 'This settlement cannot host a gathering.';
+ const c=community();
+ if(c.active?.kind==='Story46'||c.queue.some(e=>e.kind==='Story46'))return 'A story night is already on the calendar.';
+ const guests=s.folk.filter(d=>d.hp>0&&!confined(d)).sort((a,b)=>Number(v.voices.includes(a.id))-Number(v.voices.includes(b.id))||Number(!!knows46(b,v))-Number(!!knows46(a,v))||livedValue(b,genres46[v.genre][5])-livedValue(a,genres46[v.genre][5]));
+ if(guests.length<2)return 'Two available adults are needed for a story night.';
+ const host=guests[0];
+ const choice=civicChoice(host,'gathering',{attend:79,wait:25+host.fatigue*.3},{occasion:'Story night',topic:v.title,guests:guests.length},k=>k+' · '+v.title);
+ if(choice!=='attend')return host.name+' declined to host today.';
+ const event=lifeEvent('Story46','Story night · '+v.title,guests.slice(0,6).map(d=>d.id),{tale46:v.id,storyteller46:host.id,invitation:host.publicChoice.receipt});
+ return host.name+' invited the settlement to hear this story from day '+event.due+'. Attendance depends on schedules and safety.'
+}
+function year46(e){return 1+Math.floor((day46(e)-1)/28)}
+function source46(e){
+ const names=witnesses46(e),site=forts()[e.site]?.title||'Former settlement';
+ return '<div class="source46"><small>Record #'+e.id+' · Day '+day46(e)+' · '+sheetText(site)+' · '+sheetText(e.kind)+'</small><p>'+sheetText(e.text)+'</p>'+
+ (names.length?'<small>Recorded witnesses · '+names.map(sheetText).join(', ')+'</small>':'')+'</div>'
+}
+function sagaCard46(v,expanded=false){
+ const e=record46(v.id),latest=v.versions[0],pinned=annals46().pins.includes(v.id);
+ const version=x=>'<p><b>'+rank46[x.rank]+' · '+sheetText(x.name)+'</b> · Day '+x.day+' · '+sheetText(forts()[x.site]?.title)+'<br>'+sheetText(x.text)+'</p><small>'+sheetText(x.medium)+' · '+x.lens+' · '+x.action+' · Heard by '+x.heard.map(sheetText).join(', ')+'</small>';
+ return '<article class="scroll46 rank46-'+v.rank+'" id="tale46-'+v.id+'"><small>'+rank46[v.rank]+' · '+genres46[v.genre][0]+' · Day '+day46(e)+'</small><h3>'+sheetText(v.title)+'</h3>'+
+ (latest?'<blockquote>'+sheetText(latest.text)+'</blockquote><p>As told by '+sheetText(latest.name)+' · Day '+latest.day+'</p>':source46(e))+
+ '<small>'+v.tellings+(v.tellings===1?' telling':' tellings')+' · '+v.voices.length+(v.voices.length===1?' narrator':' narrators')+' · '+v.sites.length+(v.sites.length===1?' settlement':' settlements')+'</small>'+
+ '<details '+(expanded?'open':'')+'><summary>Sources and retellings</summary>'+
+ (latest?source46(e):'')+
+ (e.cause&&record46(e.cause)?source46(record46(e.cause)):'')+
+ (v.versions.length?'<h4>Oral tradition</h4>'+v.versions.map(version).join(''):'<p>No oral versions yet. A story night can start one.</p>')+
+ '</details><button data-pin46="'+v.id+'">'+(pinned?'Unpin':'Preserve')+'</button> <button data-night46="'+v.id+'">Plan story night</button></article>'
+}
+function chapters46(events){
+ const groups=new Map();
+ for(const e of events){
+  const key=e.site+'-'+Math.floor((day46(e)-1)/7);
+  if(!groups.has(key))groups.set(key,[]);
+  groups.get(key).push(e)
+ }
+ return [...groups.values()].sort((a,b)=>b.at(-1).tick-a.at(-1).tick)
+}
+function chapterCard46(rows){
+  const first=rows[0],place=forts()[first.site]?.title||'Former settlement';
+  const known=rows.filter(e=>Object.hasOwn(genresByKind46,e.kind));
+  const lead=known.find(e=>['Revolution','Reclamation','Ruins','Conquest','Foundation','Relief','Restoration','Siege','Invention'].includes(e.kind))||known[0]||first;
+  const theme=genres46[genresByKind46[lead.kind]]?.[0]||'Town life';
+  const picks=[...new Set([known[0]||first,lead,known.at(-1)||rows.at(-1)])].sort((a,b)=>a.tick-b.tick);
+  const lines=picks.map((e,j)=>{
+   const prev=picks[j-1],delta=prev?day46(e)-day46(prev):0;
+   const when=!prev?'On day '+day46(e):delta===0?'That same day':delta===1?'The next day':delta+' days later';
+   return '<p><b>'+when+'</b> · '+sheetText(e.text)+'</p>'
+  });
+  const links=[...new Set(known.map(e=>saga46(e.id)).filter(Boolean))];
+  return '<article class="scroll46"><small>Year '+year46(first)+' · '+seasonNames[seasonIndex(day46(first))]+' · '+sheetText(place)+'</small><h3>'+theme+' in '+sheetText(place)+'</h3>'+chapterIntro46(rows,place)+lines.join('')+
+   '<details><summary>Read all '+rows.length+' records</summary>'+rows.map(source46).join('')+'</details>'+
+   (links.length?'<details><summary>Related stories · '+links.length+'</summary>'+links.map(v=>'<button data-story46="'+v.id+'">'+sheetText(v.title)+'</button>').join(' ')+'</details>':'')+'</article>'
+}
+function chronicles46(focus=null){
+ const a=index46(),r=realmState(),all=forts(),years=[...new Set(r.events.map(year46))].sort((a,b)=>b-a);
+ const opts=(list,fn)=>list.map((v,i)=>'<option value="'+i+'">'+sheetText(fn(v))+'</option>').join('');
+ modal('Chronicles & legends','<section id="sagas46"><div class="mast46"><small>Realm archive · Year '+(1+Math.floor((day()-1)/28))+'</small><h2>Stories of the realm</h2><p>'+r.events.length+' records · '+a.stories.filter(v=>v.rank===1).length+' legends · '+a.stories.filter(v=>v.rank===2).length+' myths</p></div>'+
+ '<nav>'+['Stories','Chapters','Legends','Myths','Preserved'].map(k=>'<button data-tab46="'+k+'">'+k+'</button>').join('')+'</nav>'+
+ '<select aria-label="Settlement" id="site46"><option value="">All settlements</option>'+opts(all,v=>v.title)+'</select> <select aria-label="Year" id="year46"><option value="">All years</option>'+opts(years,v=>'Year '+v)+'</select>'+
+ '<details><summary>How a story changes</summary><p>The archive groups records by settlement and season. An account becomes a legend after two narrators and two listeners. A legend becomes a myth after four tellings by at least three people, once it crosses settlements, passes through three listeners in sequence or reaches seven days of age.</p><p>Myths are imaginative retellings. The original record stays in Chapters. The collection holds 96 stories with up to eight versions each. Preserve up to 12 favorites.</p></details>'+
+ '<p id="notice46" role="status"></p><div id="list46"></div><div id="pages46"></div><button onclick="archivePanel(\'Timeline\')">Full timeline</button> <button onclick="communityPanel(\'Calendar\')">Community calendar</button></section>');
+ const box=$('sagas46');let tab='Stories',page=0;
+ function render(){
+  const y=$('year46').value,site=$('site46').value;
+  const match=e=>(site===''||e.site===+site)&&(y===''||year46(e)===years[+y]);
+  for(const b of box.querySelectorAll('[data-tab46]'))b.setAttribute('aria-pressed',String(b.dataset.tab46===tab));
+  const chapters=tab==='Chapters';
+  const rows=chapters?chapters46(r.events.filter(match)):a.stories.filter(v=>match(record46(v.id))&&(tab==='Stories'||tab==='Preserved'&&a.pins.includes(v.id)||tab==='Legends'&&v.rank===1||tab==='Myths'&&v.rank===2)).sort((a,b)=>Number(b.id===focus)-Number(a.id===focus)||(b.lastTick??record46(b.id).tick)-(a.lastTick??record46(a.id).tick));
+  const count=Math.max(1,Math.ceil(rows.length/6));page=Math.min(page,count-1);
+  $('list46').innerHTML=rows.slice(page*6,page*6+6).map(v=>chapters?chapterCard46(v):sagaCard46(v,v.id===focus)).join('')||'<p>No entries yet. Explore another year or plan a story night from Stories.</p>';
+  $('pages46').innerHTML=count===1?'':'<button data-page46="-1" '+(!page?'disabled':'')+'>Previous</button> '+(page+1)+' / '+count+' <button data-page46="1" '+(page+1===count?'disabled':'')+'>Next</button>'
+ }
+ $('site46').onchange=$('year46').onchange=()=>{page=0;focus=null;render()};
+ box.onclick=ev=>{
+  const b=ev.target.closest('button');if(!b)return;
+  const v=b.dataset;
+  if(v.tab46||v.story46||v.page46){
+   if(v.page46)page+=+v.page46;
+   else {tab=v.tab46||'Stories';focus=+v.story46||null;page=0}
+   $('notice46').textContent='';render();$('panel').scrollTop=0;return
+  }
+  const story=saga46(+(v.pin46||v.night46));if(!story)return;
+  if(v.pin46){
+   const j=a.pins.indexOf(story.id);
+   if(j>=0){a.pins.splice(j,1);$('notice46').textContent='Story unpinned.'}
+   else if(a.pins.length<12){a.pins.push(story.id);$('notice46').textContent='Preserved in this world.'}
+   else $('notice46').textContent='Unpin a story to make room.';
+   render()
+  }else $('notice46').textContent=schedule46(story);
+  save();$('notice46').scrollIntoView({block:'center'})
+ };
+ render();$('panel').scrollTop=0
+}
+function talesKnown46(d){
+ const known=(d.lore46||[]).map(k=>saga46(k.id)).filter(Boolean);
+ if(!known.length)return '';
+ return '<h3>Stories carried</h3>'+known.map(v=>'<button onclick="chronicles46('+v.id+')">'+sheetText(v.title)+' · '+rank46[v.rank]+'</button>').join(' ')
+}
+
+function loreGraph46({id,node,edge,site,person}){
+ for(const v of realmState().sagas46?.stories||[]){
+  if(!v.tellings)continue;
+  const story=id(1050,v.id),entry=id(1051,v.id),e=record46(v.id);
+  node(entry,'historical_event',e.kind,{record:e.id,tick:e.tick,description:e.text});
+  node(story,'oral_tradition',v.title,{form:rank46[v.rank],tellings:v.tellings,depth:v.depth});
+  edge(entry,'occurred_in',site(v.site));edge(story,'based_on',entry);
+  for(const actor of v.voices)edge(person(actor),'narrated',story);
+  for(const slot of v.sites)edge(story,'retold_in',site(slot))
+ }
+}
+function refrain46(v,voice,seed){
+ const subjects=['the first key','a hearth coal','the last shield','the council bell','the maker’s nail','the vigil lamp','a scrap of the map'];
+ const verses={
+  Fellowship:['From hand to hand they passed ','No household could claim '],
+  Security:['Each night someone stood guard over ','Beneath the gate they buried '],
+  Discovery:['Beyond the last trail the children found ','The river carried back '],
+  Accord:['As a pledge of peace, the neighbors exchanged ','When the two choirs sang as one, they lifted '],
+  Independence:['No ruler could command ','Without asking leave, a child carried off '],
+  Mastery:['For seven winters an apprentice worked to copy ','The guild still sings of the hands that shaped ']
+ };
+ return verses[voice.lens][Math.floor(seed()*2)]+subjects[v.genre]+'.'
+}
+function chapterIntro46(rows,place){
+ const count=new Map();
+ for(const e of rows)for(const uid of new Set(e.witnesses||[]))count.set(uid,(count.get(uid)||0)+1);
+ const [uid,n]=[...count].sort((a,b)=>b[1]-a[1])[0]||[];
+ const name=realmState().people[uid]?.name;
+ const other=rows.find(e=>e.from!=null&&e.to!=null&&e.from!==e.to);
+ const partner=other&&forts()[other.from===other.site?other.to:other.from];
+ const lines=[];
+ if(name&&n>1)lines.push(name+' appears in '+n+' of the '+rows.length+' records kept in '+place+' this season.');
+ if(partner)lines.push('The local account also reaches beyond the settlement to '+partner.title+'.');
+ const start=rows.find(e=>e.kind==='Siege'),end=rows.find(e=>e.kind==='Conquest'||e.kind==='Withdrawal');
+ if(start&&end&&end.tick>start.tick&&start.to===end.to&&start.from===end.from)lines.push('The siege ended in '+(end.kind==='Conquest'?'conquest':'withdrawal')+' on day '+day46(end)+'.');
+ return lines.length?'<p>'+sheetText(lines.join(' '))+'</p>':''
 }
 
 </script><script>
@@ -11503,6 +11851,7 @@ function landmark(kind,text,actors=[],extra={}){
   (d.life??=[]).push(event.id);
   event.witnesses??=[];event.witnesses.push(AMPBridge.actor(d))
  }
+ if(kind==='Foundation'||kind==='Ruins'||kind==='Reclamation')index46();
  return event
 }
 function census(d){
@@ -11815,7 +12164,7 @@ function realmOntology(snapshot,headers,id){
   if(t.kind==='resident')edge(t.subject,'resides_in',site(t.target),{effective_from:t.start});
   if(t.kind==='steward')edge(person(t.target),'holds_office',id(25,t.subject),{effective_from:t.start})
  }
- generationGraph({id,node,edge,site,person});communityGraph({id,node,edge,site,person});stateGraph({id,node,edge,site});civilizationGraph({id,person,node,edge,site});peopleGraph({id,person,node,edge});forumGraph({node,edge,person,id,site});
+ loreGraph46({id,node,edge,site,person}); generationGraph({id,node,edge,site,person});communityGraph({id,node,edge,site,person});stateGraph({id,node,edge,site});civilizationGraph({id,person,node,edge,site});peopleGraph({id,person,node,edge});forumGraph({node,edge,person,id,site});
  const economy=economicGraph({id,site,person,node,edge,entities,facts});
  for(const e of links.values())for(const key of [e.source_id,e.target_id])if(!entities.has(key))
   node(key,'historical','Former resident',{});
@@ -12711,7 +13060,7 @@ function realmPanel(tab='Council'){
   body='<button onclick="economicPanel(\'Constitution\')">Constitution · '+charter44().name+'</button><h3>'+(head?head.name+' · '+c.platform:'Election at the next dawn')+'</h3>'+
    (head?'<p>Term '+c.term+' ends on day '+c.until+'. '+charter44().rule+' Nomination order breaks ties using merit, then seniority. A vacancy triggers a new vote at dawn.</p>':'')+
    c.ballots.map(b=>row(b.name+' · '+b.platform+bar(b.votes,c.ballots.reduce((n,r)=>n+r.votes,0)),b.votes+' votes')).join('')+
-   '<h3>Realm chronicle</h3><div class="scroll">'+c.events.map(e=>row(e.text,'Day '+e.day)).join('')+'</div>'
+   '<button onclick="chronicles46()">Chronicles &amp; legends</button><h3>Realm chronicle</h3><div class="scroll">'+c.events.map(e=>row(e.text,'Day '+e.day)).join('')+'</div>'
  }else if(tab==='Households'){
   body='<p>Both partners must agree. Children grow up over 24 days. Open Community to guide their schooling. Children inherit their household ties.</p>'+
    (c.families.map(h=>'<h3>House '+h.id+' · Day '+h.since+'</h3>'+row(h.parents.map((id,i)=>resident(id)?link(resident(id)):h.names[i]+' · '+c.records.find(r=>r.id===id)?.where).join(' & '),h.children.length?'Family':'Partners')+
@@ -12808,8 +13157,9 @@ function travelPhrase(x){
  const n=x.eta-x.deadline+2;return n+' day'+(n===1?'':'s')
 }
 function archivePanel(tab='Relief'){
+ if(tab==='Chronicles')return chronicles46();
  const r=realmState(),all=forts(),events=new Map(r.events.map(e=>[e.id,e]));
- const nav=['Relief','Plans','Timeline','Terms'].map(t=>'<button class="'+(t===tab?'active':'')+'" data-archive="'+t+'">'+t+'</button>').join(' ');
+ const nav=['Chronicles','Relief','Plans','Timeline','Terms'].map(t=>'<button class="'+(t===tab?'active':'')+'" data-archive="'+t+'">'+t+'</button>').join(' ');
  const body=tab==='Plans'?missionCards():tab==='Relief'?`
   <h3>Famine relief agreement</h3><p>When food and meals fall below one per resident, the steward can ask another settlement for help. The donor keeps three food per resident. Aid is due within two days.</p>
   ${r.agreements.slice().reverse().map(a=>`<section class="bluecard">
@@ -13163,7 +13513,7 @@ function campaignsPanel(){
 }
 
 function communityPanel(tab='Calendar',note='',focus){
- const c=community(),tabs=['Calendar','City','Water','Power','Industry','Resources','Jobs','Families','Tree','Lineages','Education','Library','Culture & Knowledge','Rooms','Design','Furniture','Venues','Routines','Conversations','Activities','Estates','Memorials'];
+ const c=community(),tabs=['Calendar','Chronicles','City','Water','Power','Industry','Resources','Jobs','Families','Tree','Lineages','Education','Library','Culture & Knowledge','Rooms','Design','Furniture','Venues','Routines','Conversations','Activities','Estates','Memorials'];
  const name=id=>resident(id)?.name||memberName(id);
  const person=d=>'<button data-citizen="'+d.id+'">'+d.name+'</button>';
  const line=(left,right)=>'<div class="civicRow"><div>'+left+'</div><div>'+right+'</div></div>';
@@ -13241,6 +13591,7 @@ function communityPanel(tab='Calendar',note='',focus){
  $('lifeView').onclick=ev=>{
   const b=ev.target.closest('button');if(!b)return;
   const v=b.dataset;
+  if(v.life==='Chronicles')return chronicles46();
   if(v.life)return communityPanel(v.life);
   if(v.genes43!=null){
    const d=talker(+v.genes43);if(!d)return;
@@ -13393,7 +13744,7 @@ function citizen(d,tab='Overview'){
  <p>Wardens defend the hold. A healer improves recovery during sleep. Other specialists speed up their trade or raise production.</p>
  <p>Blood · ${d.blood??100}% · Deliveries · ${d.deliveries||0}</p><p>${Object.entries(d.damage||{}).map(([k,w])=>k+' · '+['','minor','serious','severe'][w.severity]+(w.bleed?' · bleeding':'')).join('<br>')}</p>
 </div><div data-pane="Mind">${sheetMind(d,m)}${politicalMind44(d)}</div>
-<div data-pane="Memories">${sheetJournal(d,m)}</div>
+<div data-pane="Memories">${talesKnown46(d)}${sheetJournal(d,m)}</div>
 <div data-pane="Relationships"><button onclick="communityPanel('Families')">Families</button> <button onclick="socialPanel(${d.id})">Social life &amp; memories</button>${sheetNetwork(d)}</div>
 <div data-pane="Ambitions">${sheetAmbitions(d,m)}</div>
 <div data-pane="Possessions"> <p>${balance(account(d))} marks · ${guildFor(d)?.name||'Independent'} · ${d.property.length} private items <button id="wallet38" onclick="personalLedger(${d.id})">Finances</button> <button onclick="economicPanel('Property')">Property</button></p>
@@ -14293,7 +14644,7 @@ function mainMenu(page='home'){
  panel.innerHTML=`<div id="expedition"><div id="court">
  <canvas id="dusk" width="640" height="360" aria-hidden="true"></canvas>
  <div id="courtLayout"><div id="courtNav">
- <small>Fortress chronicles &nbsp; ◆ &nbsp; 4.5</small>
+ <small>Fortress chronicles &nbsp; ◆ &nbsp; 4.6</small>
  <h1>Dwarf<br>Dungeon</h1>
  <nav>${running?'<button id="livingWorld" onclick="livingPanel()">Living world</button><button id="continueGame">'+(s.over?'Inspect ruins · ':'Continue · ')+escapeTitle(s.title)+'</button>':''}
  <button id="beginDungeon">New Dungeon</button>
@@ -15662,6 +16013,7 @@ function passStory(a,b,v){
   story.text=story.original.replace('has a short temper','can be difficult to work with').replace('is a good listener','knows how to comfort people').replace('is a patient teacher','might make a good mentor').replace('is trying to make amends','may want to start over')
  }
  storeStory(b,story);
+ if(!hearsay)share46(a,b,v.key,'Conversation');
  if(hearsay){
   const third=talker(v.subject);
   if(third){
@@ -15993,6 +16345,7 @@ function passTale(a,b,t=nextTale(a,b),inherited=false){
  if(!t)return;
  const copy={...t,value:t.value||leadingValue(a),depth:t.depth+1,from:a.name,received:day()};
  if(!keepTale(b,copy))return;
+ share46(a,b,t.key,inherited?'Inheritance':'Family');
  inheritedLesson(a,b,{...t,value:copy.value});
  episode(b,'Family',(inherited?'Inherited a story from ':'Heard from ')+a.name+' — '+t.text,'Hope',14,a);
  advanceAspiration(b,'learn')
