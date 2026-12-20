@@ -20136,8 +20136,7 @@ void main(){
  if(style==2){
   float broad=noise(p.xz*.77)-.5;
   paint*=.943+.112*broad+.082*grain;
-  vec2 d=abs(fract(p.xz)-.5);
-  paint*=1.-.13*smoothstep(.477,.504,max(d.x,d.y));
+  // Natural terrain uses continuous world-space grain across tile boundaries.
  }else if(style==1&&col.b>col.r*1.18){
   vec2 q=p.xz*vec2(3.,16.)-vec2(0.,cam.w*1.75);
   float wave=noise(q+noise(q*.61)*.61);
@@ -20153,6 +20152,8 @@ void main(){
  }
  color=vec4(paint,1.);
 }`
+// Square-edged ground meets its neighbors exactly, even at eye level.
+const seamlessGround=new Set(['grass','snow','sand','stone','dirt','mud','moss','forest'])
 class Stage{
  constructor(canvas,cacheScenery=false){
   this.cacheScenery=cacheScenery
@@ -20228,7 +20229,7 @@ class Stage{
   this.cameraKey=[width,height,px,cx,cy,yaw,aspect].join();this.px=px;this.time=time;this.batches=[];this.triangles=0
  }
  put(id,x,z,y=0,yaw=0,scale=1,tone=1,action=0,phase=0,tool=0,opacity=1,outfit=null){
-  const far=this.px<35||this.cacheScenery&&this.px<64&&!!this.models.entries[id]?.body||this.px<64&&['Vegetation','Terrain'].includes(this.models.entries[id]?.category)&&!id.includes('vein')&&id!=='cliff'
+  const far=seamlessGround.has(id)||this.px<35||this.cacheScenery&&this.px<64&&!!this.models.entries[id]?.body||this.px<64&&['Vegetation','Terrain'].includes(this.models.entries[id]?.category)&&!id.includes('vein')&&id!=='cliff'
   const b=this.create(id,far,outfit?.[5])
   if(!b.count)this.batches.push(b)
   const i=b.count++*16
@@ -20482,7 +20483,7 @@ window.ClayGame=(()=>{
     }
     const ground=z===1||c===','?'stone':snow?'snow':biome===1?'sand':biome===4?'snow':'grass'
     const floor=({Planks:'boards',Flagstone:'flagstone',Mosaic:'inlay'})[f]||(r?.built&&!r.court55?['boards','brick','inlay','flagstone','cobble'][r.floor52]||'boards':roadAt(i)?'cobble':field||c==='F'?'farmland':ground)
-    put(floor,0,1,0,.967+(n%9)*.008)
+    put(floor,0,1,0,floor===ground?1:.967+(n%9)*.008)
     if(r&&!r.built||s.orders[i]&&workKind(s.orders[i],i)==='Build'){
      const progress=jobProgress(r&&!r.built?constructionOrder(r):s.orders[i])
      if(progress<.1)put('stakes')
