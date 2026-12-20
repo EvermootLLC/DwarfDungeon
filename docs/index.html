@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Dwarf Dungeon 5.7</title>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Dwarf Dungeon 5.8</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#101519;color:#eee2c4;font:14px "Segoe UI",sans-serif;overflow:hidden;--gold:#f5bf65;--line:#384044;--dark:#141b1f}button,select{font:inherit;color:inherit;background:#222b30;border:1px solid #424b4c;border-radius:5px;padding:7px 11px;cursor:pointer}button:hover,button.active{background:#443827;border-color:#db9d4c;color:#ffcf78}button:disabled{opacity:.45;cursor:default}header,footer,.row,#stocks,.group{display:flex;align-items:center;gap:8px}header,footer{height:72px;padding:0 20px;background:#151b1e;border-bottom:1px solid #554630;justify-content:space-between}h1,h2,h3,p{margin:0}h1,h2{font: bold 24px Georgia;color:#ffcf7c}h1{font-size:21px;letter-spacing:1px}small,h3{display:block;font:bold 10px "Segoe UI";letter-spacing:1.5px;text-transform:uppercase;color:#a9ada6}h3{color:#d8b477;font-size:11px;margin-bottom:12px}#stocks{gap:clamp(8px,2vw,38px)}#stocks b{font: bold 17px Georgia}canvas{image-rendering:pixelated}main{display:grid;grid-template-columns:1fr 302px;height:calc(100vh - 158px)}#field{position:relative;overflow:hidden}#map{display:block;width:100%;height:100%;cursor:crosshair;touch-action:none}aside{background:#161d21;overflow:auto;border-left:1px solid #554630;scrollbar-width:thin;scrollbar-color:#504a3f transparent}section{padding:17px 18px;border-bottom:1px solid var(--line)}p{line-height:1.5;color:#c1c7c3;margin-top:6px}.split{justify-content:space-between}.person{display:flex;width:100%;align-items:center;text-align:left;padding:4px;background:none;border:1px solid transparent;gap:9px}.person span{flex:1}.person em{font:12px "Segoe UI";color:#acbdbd}.meter{height:5px;background:#343c40;margin:10px 0 0}.meter div{background:#88b586;height:100%}.person i{width:7px;height:7px;background:#9ac581;border-radius:50%}#history p{font-size:13px}#history b{color:#cea66c;margin-right:7px}.float{position:absolute;background:#10171bee;padding:8px;box-shadow:0 4px 14px #0006;border:1px solid #635439;border-radius:6px}#depth{top:16px;left:16px}#where{bottom:12px;left:16px;color:#e2d7ba;pointer-events:none}#zoom{right:16px;top:16px}footer{height:86px;border-top:1px solid #554630;padding:0 16px}#bar{display:flex;gap:6px;flex:1}#bar button{position:relative;width:90px;padding:4px;font-size:12px}#bar canvas{display:block;margin:auto}kbd{position:absolute;top:4px;left:6px;color:#aaa;font-size:10px}#tip{width:24%;font-size:13px;color:#bfcbc7}dialog{color:inherit;background:#182025;border:1px solid #ba9054;border-radius:8px;width:min(500px,95vw);padding:24px}dialog::backdrop{background:#060a10aa}dialog button{margin-top:12px}dialog h3{margin-top:20px}#notice{position:absolute;bottom:52px;left:50%;transform:translateX(-50%);background:#101519ee;color:#ffd593;padding:9px;pointer-events:none}#notice:empty{display:none}strong{color:var(--gold)}@media(max-width:1150px){#tip,#brand small,#stocks small{display:none}main{grid-template-columns:1fr 250px}#bar button{flex:1}header{padding:0 8px}#stocks{gap:7px}h1{font-size:16px}}@media(max-width:800px){aside,#brand,#stocks canvas{display:none}main{grid-template-columns:1fr}button{padding:5px}footer{overflow:auto}#bar button{min-width:60px}#stocks small{display:block;font-size:8px}}
 dialog:has(#atlas){width:min(700px,96vw)}#atlas{display:block;width:100%;margin-top:14px;background:#102331}input{background:#0d151a;color:#ffcf7c;padding:9px;width:130px;border:1px solid #635439}.scroll{max-height:220px;overflow:auto}.warn{color:#ff9579}#raid{top:70px;left:16px;color:#ffba92}#raid[hidden]{display:none}@media(max-width:800px){aside{display:block;position:absolute;right:0;top:128px;max-height:42vh;width:210px}}#bar{min-width:0}#bar button{flex:1;max-width:90px}#bar{overflow-x:auto}#bar button{min-width:60px}#tip{padding-left:8px}@media(max-width:1080px){aside section button{padding:6px}} dialog:has(#blueprints){width:min(670px,96vw)}.bluecard{border-top:1px solid var(--line);margin:14px 0;padding:0 0 10px}.blueprint{display:grid;gap:2px;line-height:21px;font-family:monospace;text-align:center}.planbody{display:flex;gap:20px;flex-wrap:wrap;align-items:center;margin:15px 0}
@@ -938,6 +938,14 @@ body.walking56{grid-template-rows:auto minmax(0,1fr)}
 @media(min-width:1001px) and (pointer:fine){#stick56{display:none}}
 @media(max-width:380px){#enterAvatar{padding:0 6px;font-size:13px}#enterAvatar svg{display:none}#walk56 button,#bearing56{font-size:12px;padding:0 7px}#view56{padding:3px;gap:2px}}
 @media(max-height:450px){#stick56{bottom:12px}#hint56{right:8px;left:auto;transform:none}}
+#quiet58{top:60px;right:10px}
+#inspect58{bottom:110px;right:12px;max-width:calc(100% - 145px);color:#bdeaff!important;overflow-wrap:anywhere}
+body.walking56.quiet58{grid-template-rows:0 minmax(0,1fr)}
+body.quiet58>header,body.quiet58 :is(#hint56,#bearing56,#aim56){visibility:hidden}
+body.quiet58 #quiet58{top:10px}
+body.quiet58 :is(#quiet58,#exitAvatar,#stick56){opacity:.48}
+body.quiet58 :is(#quiet58,#exitAvatar,#stick56):hover{opacity:1}
+@media(max-height:400px){#inspect58{right:155px;bottom:56px;max-width:calc(100% - 292px)}}
 </style></head><body>
 <header><div class="row" id="brand"><span id="logo"></span><div><h1>DWARF DUNGEON</h1><small>Fortress chronicles</small></div></div><div id="stocks"></div><div class="group" id="speed"></div><div id="hudActions"><button id="sideToggle" aria-controls="fortPanel">Fortress</button><button id="more" aria-controls="extras">More</button><div id="extras"><button id="mainMenu" onclick="visitMenu()">Menu</button> <button id="newDungeon" onclick="save();worldOpening()">New Dungeon</button> <button onclick="save(true)">Save</button> <button onclick="guide()">Guide</button></div></div></header>
 <main><div id="field"><canvas id="map"></canvas><canvas id="actors" aria-hidden="true" style="position:absolute;inset:0;width:100%;height:100%;pointer-events:none"></canvas>
@@ -16010,7 +16018,7 @@ function activity(d){return d.action||(d.path.length?'Walking':d.job!=null?tools
 function injuries(d){return Object.keys(d.damage||d.wounds).join(', ')||'None'}
 function citizen(d,tab='Overview'){
  commandHUD.detach();
- cx=X(d.i)+.5;cy=Y(d.i)+.5;z=Z(d.i);hover=-1;draw();
+ if(!window.avatar56?.eye){cx=X(d.i)+.5;cy=Y(d.i)+.5;z=Z(d.i);hover=-1;draw()}
  const bars=[['Health',d.hp],['Morale',d.mood],['Fullness',100-d.hunger],['Hydration',100-d.thirst],['Energy',100-d.fatigue],['Company',100-d.lonely]];
  const m=lifeMind(d),tabs=['Overview','Mind','Memories','Relationships','Ambitions','Possessions','Decisions','Knowledge & Learning','Genetics'];
  const short=['Overview','Mind','Memories','Bonds','Goals','Gear','Decisions','Learning','Genetics'];
@@ -16947,7 +16955,7 @@ function mainMenu(page='home'){
  panel.innerHTML=`<div id="expedition"><div id="court">
  <canvas id="dusk" width="640" height="360" aria-hidden="true"></canvas>
  <div id="courtLayout"><div id="courtNav">
- <small>Fortress chronicles &nbsp; ◆ &nbsp; 5.7</small>
+ <small>Fortress chronicles &nbsp; ◆ &nbsp; 5.8</small>
  <h1>Dwarf<br>Dungeon</h1>
  <nav>${running?'<button id="livingWorld" onclick="livingPanel()">Living world</button><button id="continueGame">'+(s.over?'Inspect ruins · ':'Continue · ')+escapeTitle(s.title)+'</button>':''}
  <button id="beginDungeon">New Dungeon</button>
@@ -17233,10 +17241,11 @@ function drawTool(g,kind,phase,targetX,targetY,hand){
 }
 function drawResident(g,d,x,y,clock,pose,walk){
  const moving=walk?.moving??(d.path.length>0),hauling=pose?.kind==='Haul',busy=pose&&!hauling;
- const state=demeanor(d,pose);
+ const state=feeling58(d,pose);
  const dir=pose?.target??d.path.at(-1)??state.buddy?.i??d.i;
  const dx=X(dir)-X(d.i),dy=Y(dir)-Y(d.i),face=(walk?.moving?walk.dx:dx)<0?-1:1;
- const gait=moving?Math.sin(walk?walk.progress*Math.PI*4:clock*.018+d.id):0,bounce=Math.abs(gait)*2;
+ const hurt=d.wounds?.leg||d.hp<36;
+ const gait=moving?Math.sin(walk?walk.progress*Math.PI*4:clock*.018+d.id):0,bounce=Math.abs(gait)*(hurt&&gait<0?.3:2);
  const cycle=pose?.kind==='Fish'?1060:pose?.kind==='Build'?390:560;
  const phase=(clock/cycle+d.id*.37)%1;
  const lean=busy&&pose.kind!=='Fish'?Math.max(0,1-Math.abs(phase-.72)*4):0;
@@ -17244,7 +17253,7 @@ function drawResident(g,d,x,y,clock,pose,walk){
  const skin=palette(skinForm43(group,d),4)[d.attire?.skin??kinLook(d)%4];
  g.save();g.translate(x+size/2,y);g.scale(face*size/32,size/32);g.translate(-16,0);
  g.fillStyle='#14182166';g.beginPath();g.ellipse(16,30,12,2.5,0,0,Math.PI*2);g.fill();
- g.save();g.translate(16,30-bounce);g.rotate(lean*.2+(hauling?.095:0));g.translate(-16,-30);
+ g.save();g.translate(16,30-bounce);g.rotate(lean*.2+(hauling?.095:0)+(hurt?.09+.06*gait:state.name==="Exhausted"?.12:state.name==="Irritated"?.07:state.name==="Confident"?-.045:0));g.scale(1,1+.014*Math.sin(clock*.0028+d.id));g.translate(-16,-30);
  if(moving){
   g.drawImage(figure,0,0,32,27,0,0,32,27);
   for(let i=0;i<2;i++)g.drawImage(figure,16*i,27,16,5,i*16+(i?1:-1)*Math.round(gait*3),27-Math.max(0,(i?1:-1)*gait*3),16,5)
@@ -17302,7 +17311,8 @@ function walkerPose(d){
   walkerMotion.set(d,w)
  }
  const progress=w.from===w.i?1:Math.min(1,(s.t-w.tick+walkFraction)/w.span);
- return {x:X(w.from)+w.dx*progress,y:Y(w.from)+w.dy*progress,dx:w.dx,dy:w.dy,progress,moving:progress<1}
+ const stride=progress+(d.wounds?.leg?.038:0)*Math.sin(2*Math.PI*progress);
+ return {x:X(w.from)+w.dx*stride,y:Y(w.from)+w.dy*stride,dx:w.dx,dy:w.dy,progress,moving:progress<1}
 }
 function drawActors(){
  if(!s)return;
@@ -17348,6 +17358,34 @@ function animateWorkers(now){
  readingTime+=Math.min(100,now-lastPaint);
  motionTime+=Math.min(80,now-lastPaint)*Math.min(speed,2.5);lastPaint=now;
  if(window.ClayGame?.active||window.commandHUD?.following())draw();else drawActors()
+}
+
+// Presentation state stays outside saves and never consumes simulation randomness.
+const expression58=new WeakMap();
+function feeling58(d,pose){
+ const last=expression58.get(d);
+ if(last&&last.world===s&&last.tick===s.t&&last.kind===pose?.kind&&last.partner===pose?.partner)return last.value;
+ const value=demeanor(d,pose);
+ expression58.set(d,{world:s,tick:s.t,kind:pose?.kind,partner:pose?.partner,value});
+ return value
+}
+function embrace58(d,p){
+ if(!p||p.partner!==d.id||d.partner!==p.id||p===d||distance(d.i,p.i)!==1||Z(p.i)!==Z(d.i)||
+  d.path?.length||p.path?.length||d.hp<40||p.hp<40||s.enemies.length||d.mood<35||p.mood<35||
+  seating.has(seatFixture(d.i))||seating.has(seatFixture(p.i))||walkerPose(p).moving)return 0;
+ const other=socialPose(p);
+ if(other?.kind!=='Talk'||other.partner!==d)return 0;
+ const beat=(motionTime*.001+(d.id+p.id)*.71)%10;
+ return Math.min(1,Math.max(0,1.65-Math.abs(beat-5)*1.55))
+}
+function floor58(x,y){
+ const a=Math.floor(x),b=Math.floor(y),c=s.map[at(a,b,z)];
+ if(c==='=')return .079;
+ if(c==='S'||c==='U'||c==='R'){
+  const k=c==='R'?.83:1;
+  return .025+k*bound(.5-(y-b-.5)/k,0,1)
+ }
+ return .049
 }
 
 </script><script>
@@ -17546,6 +17584,12 @@ function drawInteraction(g,d,x,y,clock,pose){
   g.restore();return
  }
  const festive=k==='Celebrate',silent=k==='Vigil',talk=k==='Talk';
+ const hug=talk?embrace58(d,pose.partner):0;
+ if(hug){
+  const dx=X(pose.partner.i)-X(d.i),dy=Y(pose.partner.i)-Y(d.i);
+  g.translate(Math.abs(dx)*hug*8,dy*hug*9);
+  if(hug>.4){g.drawImage(spriteArt,0,0);hand(28,18);hand(24,22,-1);g.restore();return}
+ }
  const speakingTurn=currentLine(d);
  if(speakingTurn&&talk){
   const refused=speakingTurn.action==='decline';
@@ -19892,7 +19936,7 @@ if(typeof module!=='undefined'&&module.exports)module.exports=ClayRegistry
 </script><script>
 // Local meshes shared by all sites. A new profile is read from live map cells on each draw.
 const Terrain57=(()=>{
- const materials={'ground57':6,'ridge57':6,'stream57':7,'ore57':0,'nugget57':0,'scree57':0,'reed57':0,'twig57':0};
+ const materials={'quilt58':0,'ground57':6,'ridge57':6,'stream57':7,'ore57':0,'nugget57':0,'scree57':0,'reed57':0,'twig57':0};
  function mesh(id){
   const data=[],idx=[];
   function vertex(x,y,z,normal,col){
@@ -19912,7 +19956,19 @@ const Terrain57=(()=>{
     face(a,c,b,tint);face(c,d,b,tint);face(c,[x+.09*w,y+h,z],d,tint)
    }
   }
-  if(materials[id]>=6){
+  if(id==='quilt58'){
+   // Arched cross-sections over the mattress, with a folded edge and seam.
+   const rows=[[-.51,.18],[-.475,.55],[-.41,.88],[-.28,.94],[-.12,1],[.02,1.06],[.11,1.07],[.14,1.11],[.175,1.08],[.18,.81]];
+   const atPoint=(i,j)=>{
+    const [x,h]=rows[i],u=(j-8)/8;
+    return [x,.395+.325*h*Math.sqrt(Math.max(0,1-u*u))-.067*Math.pow(u,12)+.008*Math.cos(i*3+j),u*.37]
+   };
+   for(let i=1;i<rows.length;i++)for(let j=1;j<=16;j++){
+    const a=atPoint(i-1,j-1),b=atPoint(i-1,j),c=atPoint(i,j),d=atPoint(i,j-1);
+    const color=i===7?[.91,.62,.31]:i>=8?[.73,.35,.29]:i===3?[.67,.29,.24]:[.51,.17,.21];
+    face(a,b,c,color);face(a,c,d,color)
+   }
+  }else if(materials[id]>=6){
    const n=id==='ground57'?1:8;
    for(let j=0;j<=n;j++)for(let i=0;i<=n;i++){
     const k=vertex(i/n-.5,0,j/n-.5,[0,1,0],[1,1,1]);
@@ -20043,6 +20099,7 @@ void main(){
  bool walk=state==1,work=state>=5&&state<=8||state==13,carry=state==9;
  col=mat.rgb*stretch.w;
  if(style==3&&rigScale.x>0.){
+  int accent=state>>5;state=state&31;walk=state==1;work=state>=5&&state<=8||state==13;carry=state==9;
   int packedKit=int(anim.w+.1),kit=packedKit&1023;
   float figure=float((packedKit>>10)-100)*.01;
   v+=fuller*max(figure,0.)+leaner*max(-figure,0.);
@@ -20108,15 +20165,51 @@ void main(){
   }
   if(i==3||i==4||(i>=7&&i<=11)){
    bool right=i!=3;
-   a=state==3?-1.95+.21*b:state==11?-1.4+.2*b:work&&right?-.96+1.02*sin(6.*t):state==2&&right?-.76+.32*b:state==12&&right?-.55+.13*b:.055*b;
+   a=state==3?-1.95+.21*b:state==11?-1.4+.2*b:work&&right?-.98+.94*sin(t*(state==8?3.55:6.)):state==2&&right?((accent&32)!=0?0.:(accent&64)!=0?-2.13+.28*b:(accent&128)!=0?-.24+.09*b:-.83+.33*b):state==12&&right?-.55+.13*b:.055*b;
    v.yz=rot(a)*(v.yz-vec2(joint.y,0.))+vec2(joint.y,0.);n.yz=rot(a)*n.yz;
   }
 
   v=mix(rest,v,influence);n=normalize(mix(norm,n,influence));
   v.z*=.89;
   v.y+=state==3?.15*abs(b):.009*(1.+b);
-  if(state==14){if(i==5||i==6){v.z+=.17;v.y+=.093;}v.y-=.062;}
-  if(state==10){v.yz=rot(-1.57)*(v.yz-vec2(.5,0.))+vec2(.48,0.);n.yz=rot(-1.57)*n.yz;}
+
+  if(state==10){v.yz=rot(1.5708)*(v.yz-vec2(.74*rigScale.y,0.));v.x*=.81;v.z*=.63/rigScale.y;n.yz=rot(1.5708)*n.yz;}
+  }
+  // Per-instance pose accents, applied after the imported clip.
+  int mood=accent&7;
+  bool seated=(accent&8)!=0,limp=(accent&16)!=0,hug=(accent&32)!=0;
+  float breath=sin(2.55*t),nervous=sin(7.4*t);
+  if(state!=10){
+   float upper=smoothstep(.55,1.06,rest.y/rigScale.y);
+   float slope=mood==1?-.07:mood==2?.18:mood==3?.09+.025*nervous:mood==4?.12:mood==5?-.045:0.;
+   if(work)slope+=.17*pow(max(0.,sin(t*6.)),2.);
+   if(limp&&(walk||carry||state==17)){
+    float load=max(0.,sin((float((accent>>8)&31)/31.)*6.283185));
+    v.x+=.064*upper*load;v.y-=.06*upper*load;
+   }
+   v.y+=upper*(.011*breath+(mood==5?.018*b:0.));
+   vec2 hip=vec2(.62*rigScale.y,0.);
+   mat2 bend=rot(slope*upper);
+   v.yz=hip+bend*(v.yz-hip);n.yz=bend*n.yz;
+   float glance=(float((accent>>13)&63)-32.)*.021;
+   if((accent>>13)==0)glance=0.;
+   if(i==1||i==2||(i>=16&&i<=18)){
+    float lookAngle=glance+(state==0?.14*sin(.86*t)+.06*sin(2.2*t):0.);
+    v.xz=rot(-lookAngle*influence)*v.xz;n.xz=rot(-lookAngle*influence)*n.xz;
+   }
+   if(hug&&(i==3||i==4)){
+    vec2 shoulder=vec2(joint.y,0.);
+    mat2 reach=rot((-1.14+(i==3?.135:-.04))*influence);
+    v.yz=shoulder+reach*(v.yz-shoulder);n.yz=reach*n.yz;
+   }
+   if(seated){
+    // Fold the thigh forward, keeping the shin beneath the knee.
+    float h=rest.y/rigScale.y;
+    float thigh=clamp(.68-h,0.,.32);
+    v.z+=thigh*.95;v.y+=thigh*rigScale.y;
+    v.y-=.68*rigScale.y-.265/stretch.y;
+    v.y=max(v.y,.012);
+   }
   }
  }else if(style==3){
   v.y+=state==1?.045*abs(sin(8.*t)):.006*(1.+b);
@@ -20318,8 +20411,8 @@ class Stage{
   g.activeTexture(g.TEXTURE0)
   canvas.addEventListener('webglcontextrestored',()=>{this.lost=true})
  }
- create(id,far,wardrobe){
-  let key=id+(far?'!':'')+(wardrobe||''),batch=this.cache.get(key)
+ create(id,far,wardrobe,dynamic=false){
+  let key=(dynamic?'@':'')+id+(far?'!':'')+(wardrobe||''),batch=this.cache.get(key)
   if(batch)return batch
   const g=this.g,entry=this.models.entries[id],plane=id==='shadow'||id==='grid'
   const custom=typeof Terrain57!=='undefined'&&Object.hasOwn(Terrain57.materials,id)
@@ -20341,7 +20434,7 @@ class Stage{
   for(let i=0;i<4;i++)attr(i+3,4,64,i*16,1)
   const j=entry?.joints
   const style=custom?Terrain57.materials[id]:id==='grid'?5:id==='shadow'?4:entry.category==='Characters'?3:entry.states.includes('flow')?1:entry.category==='Terrain'?2:0
-  batch={vao,buffer,n:idx.length,style,instances:new Float32Array(16*8),count:0,anchors:[j?.head?.[1]||0,j?.armL?.[1]||0,j?.legR?.[1]||0,j?.hinge?.[2]||0]}
+  batch={dynamic,vao,buffer,n:idx.length,style,instances:new Float32Array(16*8),count:0,anchors:[j?.head?.[1]||0,j?.armL?.[1]||0,j?.legR?.[1]||0,j?.hinge?.[2]||0]}
   if(skin)batch.rigScale=[j.armR[0]/.18,j.armR[1]/1.065,entry.body==='Female'?this.models.motion.width/2:0]
   this.cache.set(key,batch);return batch
  }
@@ -20358,7 +20451,7 @@ class Stage{
  }
  put(id,x,z,y=0,yaw=0,scale=1,tone=1,action=0,phase=0,tool=0,opacity=1,outfit=null){
   const far=seamlessGround.has(id)||this.px<35||this.cacheScenery&&this.px<64&&!!this.models.entries[id]?.body||this.px<64&&['Vegetation','Terrain'].includes(this.models.entries[id]?.category)&&!id.includes('vein')&&id!=='cliff'
-  const b=this.create(id,far,outfit?.[5])
+  const b=this.create(id,far,outfit?.[5],outfit?.held===true||id==='door'||id==='reinforced')
   if(!b.count)this.batches.push(b)
   const i=b.count++*16
   if(i===b.instances.length){let a=new Float32Array(i*2);a.set(b.instances);b.instances=a}
@@ -20366,7 +20459,7 @@ class Stage{
   v[i]=x;v[i+1]=y;v[i+2]=z;v[i+3]=yaw
   if(typeof scale==='number')v[i+4]=v[i+5]=v[i+6]=scale
   else{v[i+4]=scale[0];v[i+5]=scale[1];v[i+6]=scale[2]}
-  v[i+7]=tone;v[i+8]=action;v[i+9]=phase;v[i+10]=tool;v[i+11]=b.style===3?opacity+1024*(100+(outfit?.[4]??this.models.entries[id].figure??0)):opacity
+  v[i+7]=tone;v[i+8]=action+32*(outfit?.[7]||0);v[i+9]=phase;v[i+10]=tool;v[i+11]=b.style===3?opacity+1024*(100+(outfit?.[4]??this.models.entries[id].figure??0)):opacity
   v[i+12]=outfit?.[0]||0;v[i+13]=outfit?.[1]||0;v[i+14]=outfit?.[2]||0;v[i+15]=outfit?.[3]||0
   if(b.rigScale){
    const {idle,walk,run,look,crouch}=this.models.motion.clips
@@ -20400,7 +20493,7 @@ class Stage{
   if(this.first||!this.cacheScenery){this.lastKey=null;this.pass(this.batches,null,true);return}
   this.targets(w,h)
   const still=[],moving=[]
-  for(let b of this.batches)(b.style===0||b.style===2||b.style===6?still:moving).push(b)
+  for(let b of this.batches)(!b.dynamic&&(b.style===0||b.style===2||b.style===6)?still:moving).push(b)
   let dirty=this.lastKey!==this.cameraKey||this.lastStill?.length!==still.length
   // Include every transform, height, orientation, tint and door state. No gameplay dirty flags.
   for(let i=0;i<still.length;i++){
@@ -20499,7 +20592,7 @@ window.ClayGame=(()=>{
  const turns=new WeakMap()
  function actor(d){
   const walk=walkerPose(d),{dx,dy,moving:walking}=walk
-  const x=walk.x+.5,y=walk.y+.5
+  let x=walk.x+.5,y=walk.y+.5
   const pose=socialPose(d)||visibleTask(d)
   let state=walking&&pose?.kind!=='Haul'?1:actions[pose?.kind]||0
   if(!state&&d.mood<24)state=4
@@ -20508,8 +20601,16 @@ window.ClayGame=(()=>{
    if(d.sneaking||d.stealth===true)state=17
    else if((d.enemy||pose?.kind==='Combat'||d.plan==='Fleeing')&&!d.wounds?.leg)state=15
   }
-  const target=pose?.target?.i??pose?.target
-  let yaw=walking?Math.atan2(dx,dy):Number.isInteger(target)&&target>=0&&target<3*N?Math.atan2(X(target)-X(d.i),Y(target)-Y(d.i)):(d.id%2?.45:-.45)
+  const eye=window.avatar56?.eye,feeling=d.enemy?{}:feeling58(d,pose)
+  const seat=!walking&&[2,11,14].includes(state)&&seating.has(seatFixture(d.i))
+  const buddy=pose?.partner||feeling.buddy||(d.chatPause?.mode==="walk"&&talker(d.chatPause.id))
+  const hug=state===2?embrace58(d,pose.partner):0
+  const table=seat?around(d.i).find(j=>counters.has(seatFixture(j))):null
+  const target=pose?.strike?.target??pose?.hit?.source??pose?.partner?.i??pose?.target?.i??pose?.target??table??buddy?.i
+  const watching=eye?.focus===d&&!walking&&!pose&&!s.enemies.length
+  if(watching&&motionTime-eye.since58<1750)state=2
+  let yaw=walking?Math.atan2(dx,dy):watching?Math.atan2(eye.x-x,eye.y-y):Number.isInteger(target)&&target!==d.i&&target>=0&&target<3*N?Math.atan2(X(target)-X(d.i),Y(target)-Y(d.i)):seat?0:(d.id%2?.45:-.45)
+  if(hug){x+=Math.sin(yaw)*.31*hug;y+=Math.cos(yaw)*.31*hug}
   const {id,colors,kit}=appearance(peopleOf(d),d,state)
   const scale=d.minor?.52+ageYears(d)/60:.96
   // Ease changes of heading and the idle/stride handoff without resetting between adjacent steps.
@@ -20527,11 +20628,33 @@ window.ClayGame=(()=>{
    turns.set(d,{time:motionTime,yaw,mix,gait:state,phase})
   }else turns.set(d,{time:motionTime,yaw,mix:0})
   colors[3]=walking||colors[6]>0?phase+1:-1
-  const height=state===10?.81:1.22*(stage.models.entries[id]?.joints.head[1]||1)*scale+.08
+  const mood=({Confident:1,Exhausted:2,Hurt:2,Mourning:2,Downcast:2,Afraid:3,Uneasy:3,Irritated:4,Fierce:4,Delighted:5,Friendly:5,Affectionate:5})[feeling.name]||0
+  let glance=0
+  if(walking&&buddy&&distance(d.i,buddy.i)<4){
+   const diff=Math.atan2(X(buddy.i)-X(d.i),Y(buddy.i)-Y(d.i))-yaw
+   glance=bound(Math.atan2(Math.sin(diff),Math.cos(diff)),-.61,.61)
+  }
+  colors[7]=mood|(seat?8:0)|(d.wounds?.leg||d.hp<36?16:0)|(hug>.4?32:0)|(watching?64:0)|
+   (state===2&&currentLine(d)?.speaking===false?128:0)|(Math.round(walk.progress*31)<<8)|((32+Math.round(glance/.021))<<13)
+  const head=stage.models.entries[id]?.joints.head[1]||1
+  const height=state===10?.81:1.22*head*scale+.08-(seat?.31:0)
   actorHeights.set(d,height)
   hits.push({x,y:y-height*.49,i:d.i,scale,height})
-  stage.shadow(x,y,scale);stage.shadow(x+.22*scale,y-.156*scale,scale*1.085)
-  stage.put(stage.models.entries[id]?id:'folk-stone',x,y,.052,state===10?angle:yaw,scale,d.enemy?.79:1,state,d.id*.863||0,toolsFor[state]||0,kit,colors)
+  const base=floor58(x,y),bed=state===10&&(s.map[d.i]==='B'||seatFixture(d.i)==='bed')
+  if(state===10){
+   if(bed)stage.put('quilt58',x,y,0)
+  }else{
+   stage.shadow(x,y,scale,base+.008);stage.shadow(x+.22*scale,y-.156*scale,scale*1.085,base+.008)
+  }
+  const [width,tall]=({stone:[1.07,.97],elf:[.94,1.03],goblin:[.96,.97],orc:[1.09,1.02]})[id.split('-')[1]]||[1,1]
+  stage.put(stage.models.entries[id]?id:'folk-stone',x,y,state===10?(bed?.539:.177):base,state===10?angle:yaw,[scale*width,scale*tall,scale],d.enemy?.79:1,state,d.id*.863||0,toolsFor[state]||0,state===10?kit|128:kit,colors)
+  if(state===11||state===9&&d.load?.k){
+   const meal=state===11,drink=pose?.kind==='Drink'
+   const item=meal?(drink?'mug':'food-pile-1'):({Wood:'wood',Stone:'stone',Steel:'steel',Ore:'iron',Gold:'gold',Food:'food',Ale:'ale',Fiber:'crops'})[d.load.k]+'-pile-1'
+   const lift=meal?.81*head-.073*Math.sin((motionTime*.001+d.id*.863)*4):.91*head
+   const reach=(meal?.39:.43)*scale
+   if(stage.models.entries[item])stage.put(item,x+Math.sin(yaw)*reach,y+Math.cos(yaw)*reach,base+lift*scale*tall-(seat?.34:0),yaw,(drink?.58:.37)*scale,1,0,0,0,1,{held:true})
+  }
  }
  function refreshRooms(){
   const key=(s.rooms||[]).map(r=>r.i+'/'+r.width+'/'+r.height).join(',')
@@ -20583,6 +20706,24 @@ window.ClayGame=(()=>{
    const visible=i=>Z(i)===z&&X(i)>=left&&X(i)<right&&Y(i)>=top&&Y(i)<bottom
    const crowd=[...s.folk,...childrenOf(),...s.enemies].filter(d=>visible(d.i))
    const occupied=new Set(crowd.map(d=>d.i)),inside=new Set(crowd.map(d=>lookup.get(d.i)))
+   const doors=new Map(),seatYaw=new Map()
+   function approach(x,y){
+    for(const a of [Math.floor(x),Math.floor(x)-1,Math.floor(x)+1])for(const b of [Math.floor(y),Math.floor(y)-1,Math.floor(y)+1]){
+     const i=at(a,b,z)
+     if(s.map[i]==='H'||s.map[i]==='J'){
+      const w=bound((1.45-Math.hypot(a+.5-x,b+.5-y))/.91,0,1)
+      doors.set(i,Math.max(doors.get(i)||0,w*w*(3-2*w)))
+     }
+    }
+   }
+   for(const d of crowd){
+    const p=walkerPose(d);approach(p.x+.5,p.y+.5)
+    if(!p.moving&&lookup.has(d.i)&&seating.has(seatFixture(d.i))){
+     const goal=socialPose(d)?.partner?.i??around(d.i).find(j=>counters.has(seatFixture(j)))
+     if(goal!=null)seatYaw.set(d.i,Math.atan2(X(goal)-X(d.i),Y(goal)-Y(d.i)))
+    }
+   }
+   if(eye)approach(eye.x,eye.y)
    const cut=lookup.get(hover),snow=weatherAt().season===3,biome=siteInfo().type
    const overlay=[],glows=[];hits.length=0
    for(let cy0=top&~7;cy0<bottom;cy0+=8)for(let cx0=left&~7;cx0<right;cx0+=8)
@@ -20651,7 +20792,7 @@ window.ClayGame=(()=>{
      const style=f==='Palisade'?'plank':['plank','rough','finished','timber','rough'][r?.wall52]||'finished'
      const scale=eye?[1,1.85,1]:occupied.has(i-W)||hover===i-W?[1,.34,1]:1
      if(c==='W')put(r&&window55(r,i)?'window':style+'-'+m,r&&window55(r,i)?yaw:0,scale)
-     else put(f==='Gate'?'reinforced':'door',yaw,scale,.024,c==='J'?.72:1,occupied.has(i)||eye&&Math.hypot(eye.x-x,eye.y-y)<1.25?1:0)
+     else put(f==='Gate'?'reinforced':'door',yaw,scale,.024,c==='J'?.72:1,doors.get(i)||0)
      stage.shadow(x,y,1.23)
     }else{
      let piece=({B:'bed',A:'brew',K:'forge',D:'pillar',C:'cook',S:'stairs',U:'stairs'})[c]
@@ -20668,7 +20809,7 @@ window.ClayGame=(()=>{
       if(!stage.models.entries[piece])piece='crate'
       if(['forge','torch','lantern','candle'].includes(piece)&&(roof==='Cut'||!r||r===cut))glows.push([x,y,piece])
       if(!field&&c!=='F')stage.shadow(x,y,.96)
-      put(piece,0,occupied.has(i)&&!['bed','stairs','rug'].includes(piece)?.68:occupied.has(i-W)&&piece==='forge'?[1,.48,1]:1,.041)
+      put(piece,seatYaw.get(i)||0,occupied.has(i)&&!['bed','stairs','rug','chair','bench','stool'].includes(piece)?.68:occupied.has(i-W)&&piece==='forge'?[1,.48,1]:1,.041)
      }else if(c==='.'&&!r&&!f&&!s.piles[i]&&floor==='grass'&&!rock&&!stream&&(eye||size>21)){
       const sprig=n%37===0?'flowers':n%12===1?'tuft':n%67===3?'bush':n%57===4?'twig57':n%79===7?'mushrooms':n%71===2?'scree57':null
       if(sprig)stage.put(sprig,x+((n>>>8)%19-9)*.023,y+((n>>>16)%19-9)*.023,.006,n%12*.52,.61+(n>>>5)%17*.023)
@@ -21304,6 +21445,7 @@ window.avatar56=(()=>{
    <button id="exitAvatar">‹ Exit Avatar</button>
    <output id="bearing56"></output>
    <span id="aim56"></span>
+   <button id="quiet58" aria-pressed="false">Hide HUD</button><button id="inspect58" hidden></button>
    <button id="cross56" hidden></button>
    <div id="stick56" aria-label="Drag to walk"><span></span></div>
    <div id="hint56"></div>
@@ -21314,6 +21456,7 @@ window.avatar56=(()=>{
  function legal(x,y){
   if(x<0||x>=W||y<0||y>=H)return false;
   const i=at(Math.floor(x),Math.floor(y),z);
+  if(['table','counter','feast','desk','bookshelf','altar'].includes(seatFixture(i)))return false;
   return (open(i)||s.map[i]==='R')&&!concealed(i)&&!['B','K','A','D','C'].includes(s.map[i])
  }
  function spawn(x,y,clear=false){
@@ -21326,14 +21469,50 @@ window.avatar56=(()=>{
   return best
  }
  function reset(){
-  keys.clear();dragLook=null;stickId=null;ax=ay=0;last=0;stick.firstChild.style.transform=''
+  if(eye){eye.vx=0;eye.vy=0}keys.clear();dragLook=null;stickId=null;ax=ay=0;last=0;stick.firstChild.style.transform=''
  }
  function leave(redraw=true){
   if(!eye)return;
-  reset();eye=null;layer.hidden=true;document.body.classList.remove('walking56');
+  reset();eye=null;layer.hidden=true;document.body.classList.remove('walking56','quiet58');quiet.textContent='Hide HUD';quiet.setAttribute('aria-pressed','false');
   if(redraw){update();draw()}
  }
+ const inspect=$('inspect58'),quiet=$('quiet58');
+ function focus(){
+  let chosen=null,best=Infinity;
+  const sin=Math.sin(eye.yaw),cos=Math.cos(eye.yaw);
+  for(const d of s.folk){
+   if(Z(d.i)!==z||Math.abs(X(d.i)-eye.x)>5||Math.abs(Y(d.i)-eye.y)>5)continue;
+   const p=walkerPose(d),dx=p.x+.5-eye.x,dy=p.y+.5-eye.y;
+   const depth=dx*sin-dy*cos,side=Math.abs(dx*cos+dy*sin);
+   if(depth<.36||depth>4.2||side>.29+depth*.115)continue;
+   const height=eye.height+Math.tan(eye.pitch)*depth;
+   if(height<-.18||height>1.9)continue;
+   const score=depth*.15+side;
+   if(score>=best)continue;
+   let clear=true;
+   for(let a=.12;a<depth-.32;a+=.14){
+    const i=at(Math.floor(eye.x+dx*a/depth),Math.floor(eye.y+dy*a/depth),z);
+    if(concealed(i)||'#ogrWT'.includes(s.map[i])){clear=false;break}
+   }
+   if(clear){best=score;chosen=d}
+  }
+  if(chosen!==eye.focus)eye.since58=motionTime;
+  eye.focus=chosen;
+  inspect.hidden=!chosen;
+  if(chosen){
+   const label='F · Inspect '+chosen.name;
+   if(inspect.textContent!==label)inspect.textContent=label
+  }
+ }
+ inspect.onclick=()=>{if(eye?.focus&&s.folk.includes(eye.focus)){reset();citizen(eye.focus)}};
+ quiet.onclick=()=>{
+  const on=document.body.classList.toggle('quiet58');
+  quiet.setAttribute('aria-pressed',String(on));
+  quiet.textContent=on?'Show HUD':'Hide HUD';
+  look.focus({preventScroll:true});draw()
+ };
  function status(){
+  focus();
   const i=index(),dir=directions[(Math.round(eye.yaw*4/Math.PI)%8+8)%8];
   const text=dir+'  ·  '+floorTitles[z]+'  ·  '+X(i)+', '+Y(i);
   if($('bearing56').textContent!==text)$('bearing56').textContent=text;
@@ -21385,19 +21564,23 @@ window.avatar56=(()=>{
   const dt=last?Math.min(.06,(now-last)/1000):0;last=now;
   const key=k=>Number(keys.has(k));
   const side=ax+key('d')-key('a'),ahead=ay+key('w')-key('s');
-  const stride=(key('shift')?4.1:2.45)*dt/Math.max(1,Math.hypot(side,ahead));
+  const stride=(key('shift')?4.1:2.45)/Math.max(1,Math.hypot(side,ahead));
   turn((key('arrowright')-key('arrowleft'))*dt*2.25,(key('arrowup')-key('arrowdown'))*dt*1.5);
   const sin=Math.sin(eye.yaw),cos=Math.cos(eye.yaw);
-  const dx=(ahead*sin+side*cos)*stride,dy=(-ahead*cos+side*sin)*stride;
+  const mix=reduced.matches?1:1-Math.exp(-dt*(side||ahead?13:23));
+  eye.vx=(eye.vx||0)*(1-mix)+(ahead*sin+side*cos)*stride*mix;
+  eye.vy=(eye.vy||0)*(1-mix)+(-ahead*cos+side*sin)*stride*mix;
+  const dx=Math.abs(eye.vx)>.009?eye.vx*dt:0,dy=Math.abs(eye.vy)>.009?eye.vy*dt:0;
   const x=eye.x,y=eye.y;
   if(dx&&room(x+dx,y))eye.x+=dx;
   if(dy&&room(eye.x,y+dy))eye.y+=dy;
   const moved=Math.hypot(eye.x-x,eye.y-y);
   phase+=moved*5;
-  eye.height=1.23+(moved&&!reduced.matches ? .017*Math.sin(phase):0);
+  const aim=1.181+floor58(eye.x,eye.y)+(moved&&!reduced.matches?.017*Math.sin(phase):0);
+  eye.height+=reduced.matches||Math.abs(aim-eye.height)<.001?aim-eye.height:(aim-eye.height)*(1-Math.exp(-dt*14));
   lighting();
   status();
-  if(!speed){const keyFrame=[eye.x,eye.y,eye.pitch,eye.yaw,eye.height,z].join();if(eye.frame!==keyFrame){eye.frame=keyFrame;draw()}}
+  if(!speed){const keyFrame=[eye.x,eye.y,eye.pitch,eye.yaw,eye.height,z,eye.focus?.id].join();if(eye.frame!==keyFrame){eye.frame=keyFrame;draw()}}
  }
  const reduced=matchMedia('(prefers-reduced-motion: reduce)');
  $('enterAvatar').onclick=enter;$('exitAvatar').onclick=()=>leave();cross.onclick=travel;
@@ -21407,6 +21590,8 @@ window.avatar56=(()=>{
   if(k===' '&&e.target.tagName==='BUTTON')return;
   if(k===' '){e.preventDefault();if(!e.repeat){speed=speed?0:1;update()}}
   else if(k==='escape')leave();
+  else if(k==='f'){if(!e.repeat)inspect.click()}
+  else if(k==='h'){if(!e.repeat)quiet.click()}
   else if(k==='e'){if(!e.repeat)travel()}
   else if(['w','a','s','d','shift','arrowup','arrowdown','arrowleft','arrowright'].includes(k))keys.add(k);
   else if(k==='tab'||k==='enter')return;
