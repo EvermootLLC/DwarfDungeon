@@ -910,6 +910,15 @@ body #fortPanel.revealed{display:block;position:absolute;z-index:10;right:0;top:
 
 #panel:has(.reportHead56) button svg,#panel:has(.reportHead56) summary svg{pointer-events:none}
 #panel:has(.reportHead56) .reportFold56>summary{line-height:1.35}
+
+/* One view switch, aligned with the level control on the opposite edge. */
+#clayToggle{position:absolute;z-index:4;top:8px;right:8px;display:flex;align-items:center;justify-content:center;gap:6px;min-height:44px;min-width:96px;margin:0;padding:0 12px;border:1px solid #536976;border-radius:7px;background:#11202bf5;box-shadow:0 3px 10px #0006;font:700 15px/1 system-ui;letter-spacing:.3px;touch-action:manipulation}
+#clayToggle:hover{border-color:#89c9eb}
+#clayToggle span{pointer-events:none;color:#c4cad1;text-shadow:none;transition:color .15s,text-shadow .15s}
+#clayToggle span:nth-child(2){color:#768d9c;font-weight:400}
+#clayToggle[aria-pressed=false] span:first-child,#clayToggle[aria-pressed=true] span:last-child{color:#a4e7ff;text-shadow:0 0 5px #4ec5ff,0 0 12px #249fffcc}
+@media(max-height:500px){#field #miniBox{top:58px;max-height:calc(100% - 66px);overflow:auto}}
+@media(prefers-reduced-motion:reduce){#clayToggle span{transition:none}}
 </style></head><body>
 <header><div class="row" id="brand"><span id="logo"></span><div><h1>DWARF DUNGEON</h1><small>Fortress chronicles</small></div></div><div id="stocks"></div><div class="group" id="speed"></div><div id="hudActions"><button id="sideToggle" aria-controls="fortPanel">Fortress</button><button id="more" aria-controls="extras">More</button><div id="extras"><button id="mainMenu" onclick="visitMenu()">Menu</button> <button id="newDungeon" onclick="save();worldOpening()">New Dungeon</button> <button onclick="save(true)">Save</button> <button onclick="guide()">Guide</button></div></div></header>
 <main><div id="field"><canvas id="map"></canvas><canvas id="actors" aria-hidden="true" style="position:absolute;inset:0;width:100%;height:100%;pointer-events:none"></canvas>
@@ -19456,7 +19465,7 @@ window.commandHUD=(()=>{
  const field=$('field'),small=matchMedia('(max-width:920px), (pointer:coarse) and (max-width:1180px)');
  field.insertAdjacentHTML('beforeend',`
  <div id="navigator">
-  <button id="clayToggle">3D</button><button hidden id="clayRoof">Roof</button>
+  <button id="clayToggle" type="button" aria-label="3D rendering" aria-pressed="false"><span>2D</span><span aria-hidden="true">/</span><span>3D</span></button><button hidden id="clayRoof">Roof</button>
   <button id="miniToggle" aria-controls="miniBox" title="Toggle minimap (M)">◇ Map</button>
   <button id="undoOrder" title="Cancel last pending orders (Ctrl or Command Z)" disabled>↶ Undo</button>
   <button id="tracking" hidden title="Stop following"></button>
@@ -20484,8 +20493,8 @@ window.ClayGame=(()=>{
   return hits.findLast(p=>Math.hypot((x-p.x)/(.33*p.scale),(y-p.y)/(.56*p.height))<1)?.i
  }
  function labels(){
-  $('clayToggle').textContent=enabled?'2D':'3D'
-  $('clayToggle').title=enabled?'Switch to classic view':'Switch to sculpted clay'
+  $('clayToggle').setAttribute('aria-pressed',String(enabled))
+  $('clayToggle').title=enabled?'Switch to 2D':'Switch to 3D'
   $('clayRoof').hidden=!enabled;$('clayRoof').textContent='Roof · '+roof
  }
  function setMode(v){enabled=v;labels();draw()}
@@ -20916,8 +20925,8 @@ window.hud56=(()=>{
  control($('sideToggle'),'fort','Fortress',fort);
  control($('more'),'menu','Menu',$('extras'));
  const view=control(document.createElement('button'),'view','View',camera,'Map controls');
- view.id='view56';field.append(view);view.append($('floor'));
- camera.append($('depth'),$('zoom'),$('miniToggle'),$('clayToggle'),$('clayRoof'));
+ view.id='view56';field.append(view,$('clayToggle'));view.append($('floor'));
+ camera.append($('depth'),$('zoom'),$('miniToggle'),$('clayRoof'));
  $('depth').children[0].append(' Up');$('depth').children[1].append(' Down');
  const inventory=control(document.createElement('button'),'Economy','Supplies',stocks);
  inventory.id='inventory56';inventory.replaceChildren(...Array.from($('stocks').children).slice(0,2));
