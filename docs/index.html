@@ -19263,36 +19263,160 @@ function commandIcon(title,pic){
 }
 
 </script><script>
+function* visitFort59(f,run){
+ const prior=s
+ try{focusFort(f);yield null;return yield* run()}finally{focusFort(prior)}
+}
 function* tick59(){
  const view=s,all=forts();
  
  try{
   for(const f of all){yield null;
-   focusFort(f);
-   if(f.over){markRuins(f);f.t++;continue}
-   (yield* tickLocal59());markRuins(f)
+   {yield null;focusFort(f);}
+   if(f.over){{yield null;markRuins(f);}f.t++;continue}
+   {yield null;(yield* tickLocal59());}{yield null;markRuins(f)}
   }
-  focusFort(capital);
+  {yield null;focusFort(capital);}
   if(capital.t%120===0){
-   if(capital.over)civilization();
-   realizeTowns();
-   federationDay();livingDawn();worldWatch47()
+   if(capital.over){yield null;(yield* civilization59());}
+   {yield null;realizeTowns();}
+   {yield null;(yield* federationDay59());}{yield null;livingDawn();}{yield null;worldWatch47()}
   }
- }finally{focusFort(view)}
+ }finally{{yield null;focusFort(view)}}
  if(view.over){
   const survivor=forts().find(f=>!f.over);
   if(!survivor)speed=0
  }
 }
+function* federationDay59(){
+ {yield null;arrive();}
+ if(capital.world.states)for(const f of forts()){yield null;(yield* visitFort59(f,treatyDay59));}else {yield null;(yield* treatyDay59());}
+ {yield null;foreignArrivals();}
+ if(capital.world.states){{yield null;(yield* sovereignDay59());}return}
+ const all=forts(),active=all.filter(f=>!f.free51&&openRoute(f)&&atFort(f,()=>!!steward()));
+ const envoys=active.filter(f=>!f.enemies.length);
+ if(envoys.length){yield null;(yield* visitFort59(envoys[day()%envoys.length],diplomacy59));}
+ {yield null;frontier(all.filter(f=>!f.free51));}
+ if(active.length>1){
+  for(const b of active){yield null;seekRelief(b,active);}
+  const bySize=active.slice().sort((a,b)=>b.folk.length-a.folk.length);
+  if(day()%4===0){yield null;resettle(bySize[0],bySize.at(-1));}
+  for(const b of active){yield null;
+   const partners=active.filter(a=>a!==b).sort((a,c)=>worldDistance(fortLocation(a),fortLocation(b))-worldDistance(fortLocation(c),fortLocation(b)));
+   {yield null;atFort(b,()=>federationCouncil(b,partners));}
+   if(day()%2===0||b.alert)partners.some(a=>exchangeGoods(a,b))
+  }
+ }
+ all.forEach(publish)
+}
+function* sovereignDay59(){
+ const w=capital.world,r=w.states,all=forts();
+ if(r.turn===day())return;r.turn=day();
+ {yield null;militaryDay();}
+ for(const f of all){yield null;if(openRoute(f)){yield null;(yield* visitFort59(f,()=>expandNation59(f)));}}
+ const busy=new Set();
+ for(const p of r.pairs){yield null;
+  if(p.pact==='Truce'&&day()-p.since>=6){yield null;shiftPact(p,'Neutral');}
+  if(!p.pending)continue;
+  const a=all[p.pending.from],b=all[p.a+p.b-a.slot],j=a.forum?.queue.find(v=>v.id===p.pending.id);
+  if(!j){delete p.pending;continue}
+  busy.add(a);busy.add(b);
+  if(waitingFor(j)&&(day()-j.day>=3||!atFort(a,voicesOn)||!atFort(b,voicesOn)))j.failed=true;
+  if(!waitingFor(j)){yield null;(yield* summit59(a,b,p,j))}
+ }
+ const eligible=r.pairs.filter(p=>!p.pending&&p.next<=day()).sort((u,v)=>u.next-v.next||Number(v.pact==='War')-Number(u.pact==='War'));
+ for(const p of eligible){yield null;
+  const a=all[p.reverse?p.b:p.a],b=all[p.reverse?p.a:p.b];
+  if((a.front?.from===b.slot||b.front?.from===a.slot)||busy.has(a)||busy.has(b)||!openRoute(a)||!openRoute(b)||a.enemies.length||b.enemies.length)continue;
+  busy.add(a);busy.add(b);p.reverse=!p.reverse;{yield null;(yield* summit59(a,b,p))}
+ }
+ for(const f of all){yield null;
+  if(!openRoute(f)||!ruler(f))continue;
+  const allies=all.filter(g=>g!==f&&foreignPair(g,f).pact==='Alliance'&&openRoute(g)&&ruler(g));
+  if(allies.length){yield null;seekRelief(f,allies);}
+  if(day()%4===0){
+   const dest=allies.sort((a,b)=>a.folk.length-b.folk.length)[0];
+   if(dest){yield null;resettle(f,dest)}
+  }
+ }
+ const visiting=all[day()%all.length];
+ if(openRoute(visiting)&&!visiting.enemies.length&&ruler(visiting)){yield null;(yield* visitFort59(visiting,diplomacy59));}
+ all.forEach(publish)
+}
+function* summit59(a,b,p,j){
+ const x=ruler(a),y=ruler(b),lot=j?j.facts.lot:barter(a,b);
+ const close=(msg,receipts=[])=>{if(j)atFort(a,()=>recordTalk(j,msg,receipts));p.next=day()+3;delete p.pending};
+ if(!x||!y||!openRoute(a)||!openRoute(b)||a.enemies.length||b.enemies.length||
+    j&&(j.cast[0].id!==x.id||j.cast[1].id!==y.id||j.facts.pact!==p.pact))return close('Talks suspended');
+ const canTrade=lot&&[a,b].every((f,i)=>{const k=i?lot.take:lot.give;return f.stock[k]>=2+(['Food','Ale'].includes(k)?f.folk.length*2:0)});
+ const options=optionsFor(a,b,p,canTrade?lot:null);
+ const facts={pact:p.pact,standing:p.standing,lot,terms:'Exchange two units each. An alliance supplies defenders. A truce lasts six days.',battles:p.clashes,
+  initiator:a.title,recipient:b.title,policy:a.polity.priority?.[b.slot],provisions:[a.stock.Food,b.stock.Food],lands:[territory(a).length,territory(b).length]};
+ if(!j&&atFort(a,voicesOn)&&atFort(b,voicesOn)){
+  const cast=[a,b].map((f,i)=>atFort(f,()=>({...speaker(i?y:x,i?'Responding ruler':'Proposing ruler',i?['accept','decline','defend']:Object.keys(options)),seat:f.slot,nation:f.title})));
+  const talk=atFort(a,()=>consult('summit-'+p.a+'-'+p.b,'Summit',a.title+' and '+b.title,facts,cast));
+  if(talk){p.pending={from:a.slot,id:talk.id};return}
+ }
+ const action=(yield* councilVote59(a,x,options,{...facts,partner:b.title},advice(j,0)));
+ if(!action||action==='wait')return close('No offer');
+ const ids=[x.publicChoice.receipt],hostile=['declare','campaign'].includes(action);
+ let response;
+ if(action!=='withdraw'){
+  const weights=hostile?{defend:90,wait:23}:{accept:action==='ceasefire'?52+p.clashes*15+(day()-p.since)*4:74+p.standing*.42,decline:38};
+  response=(yield* councilVote59(b,y,weights,{...facts,partner:a.title,proposal:action},advice(j,0)===action?advice(j,1):null));
+  if(!response)return close('No answer',ids);
+  ids.push(y.publicChoice.receipt)
+ }
+ let msg=a.title+' → '+b.title+' · ';
+ if(hostile){
+  if(action==='declare'){shiftPact(p,'War');msg+='Declared war'}
+  else{launchCampaign(a,b,p,response);msg+='Launched a campaign'}
+ }else if(action==='withdraw'){shiftPact(p,'Neutral');msg+='Left the alliance'}
+ else if(response!=='accept'){p.standing-=4;msg+='Rejected '+action}
+ else if(action==='exchange'){
+  transit(a,b,{[lot.give]:2});transit(b,a,{[lot.take]:2});p.standing+=9;msg+='Traded 2 '+lot.give+' for 2 '+lot.take
+ }else if(action==='alliance'){shiftPact(p,'Alliance');p.standing+=12;msg+='Signed a defensive alliance'}
+ else if(action==='ceasefire'){shiftPact(p,'Truce');msg+='Signed a six-day truce'}
+ else{p.standing+=14;msg+='Exchanged envoys'}
+ p.standing=bound(p.standing,-100,100);close(msg,ids);
+ nationEvent(a,b,action,msg,ids)
+}
+function* councilVote59(f,head,weights,context,hint){
+ return (yield* visitFort59(f,()=>civicChoice59(head,'statecraft',suggest(weights,hint,62),{...context,food:f.stock.Food,available:f.stock[context.lot?.give]??0},k=>k+' · '+context.partner)))
+}
+function* expandNation59(f){
+ const w=f.world,r=w.states,p=f.polity,head=steward();
+ if(!head||confined(head)||s.enemies.length)return;
+ const held=territory(f),home=fortLocation(f);
+ if(day()%4===0){
+  const plots=held.filter(i=>i!==home);
+  if(plots.length){
+   const good=frontierGood(plots[(day()/4)%plots.length]);
+   change(good,1+Math.floor(plots.length/4)+Number(knowsBranch('yield')));p.tribute=good
+  }
+ }
+ if(day()<(p.surveyDue||2)||p.surveyOff||s.stock.Food<=s.folk.length+2||s.stock.Wood<2)return;
+ const border=[...new Set(held.flatMap(marches))].filter(i=>r.claims[i]==null&&i!==fortLocation(capital)&&!w.towns.some(t=>t.i===i));
+ const score=i=>worldDistance(home,i)+(s.stock[frontierGood(i)]||0)*.05-(w.land[i]===biomes.indexOf(w.peoples[p.people].terrain)?3:0);
+ const tile=border.sort((a,b)=>score(a)-score(b)||a-b)[0];
+ if(tile==null)return;
+ const vote=(yield* civicChoice59(head,'survey',{found:72+Number(s.civic.platform==='Commerce')*12,wait:held.length*2+10},{district:tile,product:frontierGood(tile),stores:s.stock.Food},k=>k+' · '+biomes[w.land[tile]]));
+ if(vote!=='found')return;
+ pay({Wood:1,Food:2});r.claims[tile]=f.slot;p.surveyDue=day()+(knowsBranch('survey')?2:3);
+ for(const rival of new Set(marches(tile).map(j=>r.claims[j]).filter(n=>n!=null&&n!==f.slot))){yield null;
+  const link=foreignPair(f,forts()[rival]);if(link.pact!=='Alliance')link.standing=Math.max(-100,link.standing-14)
+ }
+ nationEvent(f,f,'Territory',f.title+' claimed '+biomes[w.land[tile]]+' ('+tile%AW+', '+Math.floor(tile/AW)+') · '+frontierGood(tile),[head.publicChoice.receipt])
+}
 function* tickLocal59(){
  if(s.over)return;
- s.t++;{yield null;waterTick();}{yield null;natureTick();}
+ s.t++;{yield null;waterTick();}{yield null;(yield* natureTick59());}
  if(s.t%120===54&&s.economy?.firms.some(f=>!f.closed&&f.inventory.length)){yield null;retailMorning(true);}
  if(!s.mountain&&!s.sealed&&s.t%120===0){yield null;formMountain();}
  if(s.mountain?.climber!=null&&(s.recall||s.enemies.length||!resident(s.mountain.climber)||confined(resident(s.mountain.climber))))delete s.mountain.climber;
  if(s.autoClose&&s.t%12===0){yield null;provisionHold();}
  for(let d of s.folk){{yield null;yield null;lifeMind(d);}{yield null;vitals(d);}{yield null;(yield* needs59(d))}}
- {yield null;gatheringTick();}{yield null;prepareTalks();}{yield null;childhoodTick();}{yield null;routineTick();}{yield null;conversationTick();}
+ {yield null;gatheringTick();}{yield null;prepareTalks();}{yield null;childhoodTick();}{yield null;routineTick();}{yield null;(yield* conversationTick59());}
  if(s.recall&&!s.enemies.length){{yield null;recallCrew();}{yield null;casualties();}if(s.t%120===0){yield null;(yield* dawn59());}return}
  {yield null;pioneerTurn();}{yield null;cityTick();}{yield null;(yield* initiative59());}
  if(s.enemies.length){yield null;battle();}
@@ -19353,7 +19477,7 @@ function* needs59(d){
 }
 function* dawn59(){
 let a=s.stock,n=s.folk.length,b=count('B');
-{yield null;youthDawn();}if(s.over)return;{yield null;workshops();}{yield null;armoryDay();}{yield null;dialogueDay();}if(!s.slot){yield null;civilization();}{yield null;(yield* civicDay59());}{yield null;(yield* economyDay59());}{yield null;polityDay();}{yield null;communityDawn();}{yield null;assignHomes();}{yield null;planVenue();}{yield null;historyDawn();}{yield null;scholarshipDawn();}{yield null;evolve42();}{yield null;sample43();}{yield null;(yield* politicsDay4459());}{yield null;loreDawn46();}{yield null;questDay47();}{yield null;petitionsTick48();}{yield null;accordDay51();}if(s.free51){yield null;movementDay50();}
+{yield null;youthDawn();}if(s.over)return;{yield null;workshops();}{yield null;(yield* armoryDay59());}{yield null;dialogueDay();}if(!s.slot){yield null;(yield* civilization59());}{yield null;(yield* civicDay59());}{yield null;(yield* economyDay59());}{yield null;(yield* polityDay59());}{yield null;communityDawn();}{yield null;assignHomes();}{yield null;planVenue();}{yield null;historyDawn();}{yield null;scholarshipDawn();}{yield null;evolve42();}{yield null;sample43();}{yield null;(yield* politicsDay4459());}{yield null;(yield* loreDawn4659());}{yield null;questDay47();}{yield null;petitionsTick48();}{yield null;accordDay51();}if(s.free51){yield null;movementDay50();}
 if(a.Food<n||a.Ale<n){yield null;log('Supplies low. Expand farms and stills.');}
 
 if(!s.sealed&&!s.recall&&!s.autoClose&&day()%4==0&&b>s.folk.length+childCount()+reservedBeds()&&a.Food>=n&&s.folk.length+childCount()<16){{yield null;recruit();}{yield null;log(s.folk.at(-1).name+' joined the settlement.')}}
@@ -19381,7 +19505,7 @@ function* initiative59(){
 }
 function* convene59(idle){
  const r=survey(),needs=districtNeeds(r),sites={};
- for(const k of Object.keys(needs))if(!(sites[k]=projectSite(k,r)))delete needs[k];
+ for(const k of Object.keys(needs)){yield null;if(!(sites[k]=projectSite(k,r)))delete needs[k];}
  const keys=Object.keys(needs).sort((a,b)=>needs[b]-needs[a]).slice(0,7);
  if(!keys.length)return;
  const start=Math.floor(s.t/60)%idle.length;
@@ -19394,7 +19518,7 @@ function* convene59(idle){
   plans.push({d,t,k,priority:Math.round(weights[k])})
  }
  // A trusted co-sponsor can break a close vote.
- for(const p of plans)for(const q of plans)if(q!==p&&q.k===p.k)p.priority+=3+affinity(p.d,q.d);
+ for(const p of plans)for(const q of plans){yield null;if(q!==p&&q.k===p.k)p.priority+=3+affinity(p.d,q.d);}
  const scenario={schema_version:'0.2.0',id:'council',context:{world_id:s.gateway.session,revision:s.amp.revision,facts:{slot:0}},rules:[]};
  const proposals=plans.map(({d,k,priority})=>({actor_id:AMPBridge.actor(d),priority,rule:{id:'bid-'+d.id,action_id:k+'-'+d.id,preconditions:[],effects:[{key:'slot',op:'set',value:d.id+1}]}}));
  deliberate(plans,scenario);
@@ -19663,6 +19787,375 @@ function* forecast59(a,context,state,effects){
  s.amp.traces.unshift(trace);if(s.amp.traces.length>24)s.amp.traces.length=24;
  a.trace=trace;return trace
 }
+function* civilization59(){
+ const towns=neighbors();
+ 
+ for(let t of towns){yield null;
+  const other=towns.filter(x=>x!==t).sort((a,b)=>worldDistance(a.i,t.i)-worldDistance(b.i,t.i))[0];
+  const c={grain:t.grain,wealth:t.wealth,relation:t.relation,neighbor:other.name,clan:t.clan};
+  const state={harvest:2,trade:1,pressure:1,reserve:t.grain-45,value:0};
+  const p=bound(other.wealth/150,.15,.8);
+  let trace=(yield* forecast59(t,c,state,{
+   harvest:[[1,{reserve:26,value:1},'Refill granaries']],
+   trade:[[.8,{reserve:-6,value:6},'Exchange surplus'],[.2,{reserve:-4,value:-2},'Road losses']],
+   pressure:[[p,{reserve:-8,value:-10},'Neighbor resists'],[1-p,{reserve:4,value:12},'Collect tribute']]
+  }));
+  const act=trace.ranking.find(k=>k=='harvest'||t.grain>=40&&(k!='pressure'||other.clan!=t.clan));
+  let result='',delivered;if(!dispatchAction(t,trace,act,()=>{
+  if(act=='harvest'){t.grain+=26;result='replenished its granaries'}
+  if(act=='trade'){
+   const ok=delivered=Math.random()<.8;t.grain-=ok?6:4;t.wealth+=ok?6:-2;
+   if(ok){other.grain+=4;other.wealth+=2}
+   result=ok?'traded with '+other.name:'lost a caravan'
+  }
+  if(act=='pressure'){
+   const resisted=Math.random()<p;
+   t.grain+=resisted?-8:4;t.wealth+=resisted?-10:12;
+   other.wealth=Math.max(0,other.wealth-(resisted?0:12));
+   t.relation=Math.max(-100,t.relation-3);
+   result=resisted?'was turned back by '+other.name:'took tribute from '+other.name
+  }
+  t.grain=bound(t.grain-9);t.wealth=bound(t.wealth);t.pop=bound(t.pop+(t.grain<20?-5:1+Math.floor(t.wealth/40)),20,5000);
+  t.status=result;return result}))continue;trace.result=result;trace.event=ARK.record(t,result,trace.id);t.lastCouncil={day:day(),action:act,report:result,receipt:trace.gateway?.id,event:trace.event};
+  if(act=='trade')trackForecast(trace,delivered);
+  characterPolicy.learn(t,act=='pressure'?2:act=='trade'?1:3,.5,trace.event);
+  if(t.name==siteInfo().ally||t.name==siteInfo().rival)news(t.name+' '+result+'.')
+ }
+ const site=siteInfo(),ally=towns.find(t=>t.name==site.ally),rival=towns.find(t=>t.name==site.rival);
+ site.trade=ally.wealth>=65||ally.relation>45?2:0;
+ site.risk=bound(Number(rival.wealth>45)+Number(rival.relation<-48)-Number(rival.relation>=0),0,2);
+ if(!s.over&&!s.sealed&&day()%5==0&&ally.pact!=='War'&&ally.wealth>=50){change('Gold',1);log(ally.name+' sent a trade dividend.')}
+}
+function* natureTick59(){
+ if(s.t%6)return;
+ const e=nature(),w=e.weather=weatherAt();
+ if(!e.decisions)e.decisions=0;
+ herd45(e);
+ if(s.t%120===0){
+  if((day()-1)%7===0)wildNote(e,seasonNames[w.season]+' begins');
+  habitat45(e,w)
+ }
+ for(const a of e.animals){yield null;
+  if(a.energy<=0)continue;
+  if(!a.plan||s.t-a.plan.tick>=120)(yield* wildDecision59(a,e));
+  stepBeast(a,e)
+ }
+ removeBeasts45(e)
+}
+function* wildDecision59(a,e){
+ const hunter=a.kind==='Fox',bad=e.weather.sky==='Storm'||e.weather.sky==='Snow';
+ const food=patchAt(e,a.i).grass;
+ animal45(e,a);const actor=wildObserver(a,s);
+ identity(actor,s.world.seed^actor.id);
+ actor.profile.values[signals[2]]=a.bold;
+ const weights={harvest:Math.round(115-a.energy+(hunter?12:food*.24)),wait:bad?105:24,explore:food<30?94:36+a.bold*.4};
+ const sense={margin:Math.floor(a.energy-35),weather:e.weather.sky,forage:Math.floor(food),role:actor.role,season:seasonNames[e.weather.season],population:e.animals.length,domestic:!!a.tame,trust:a.trust||0};
+ const plan=(yield AMPBridge.plan(actor,{domain:'wildlife',sense,weights,deltas:{harvest:7,wait:0,explore:2},policy:s.amp.policy},{harvest:1,wait:1,explore:1},weights,++e.decisions,perf59.submit));
+ const action=plan.engine.recommended_action_id;
+ a.plan={action,tick:s.t,actor:AMPBridge.actor(actor),sense};
+ a.intent=action==='wait'?'Sheltering':action==='explore'?'Roaming':hunter?'Hunting':wildKinds[a.kind][0]==='Grazer'?'Grazing':'Pollinating'
+}
+function* armoryDay59(){
+ if(!s.autonomy||s.over||!s.civic.enabled||s.lastArmoryDay===day())return;
+ s.lastArmoryDay=day();
+ const crew=s.folk.filter(d=>d.hp>0&&!confined(d)&&d.fatigue<90);
+ if(!crew.length)return;
+ const forge=count('K')>0;
+ const smith=crew.slice().sort((a,b)=>Number(b.role==='Smith')-Number(a.role==='Smith')||gearGrade(b)-gearGrade(a))[0];
+ const danger=!!(s.alert||s.enemies.length),bids=[];
+ for(const d of crew){yield null;
+  restoreGear(d);
+  const [duty,care,drive,fear]=traits(d);
+  const priority=(d.role==='Warden'?28:0)+(danger?24:0);
+  for(const slot of ['arm','mail']){yield null;
+   const old=d.gear?.[slot],type=preferredDesign(d,slot);
+   const score=priority+(slot==='arm'?drive*20+(d.role==='Forester'?10:0):fear*20+duty*4);
+   const bid=(job,v)=>{
+    if(!afford(job.cost))return;
+    if(job.kind!=='Repair'&&Object.entries(job.cost).some(([k,n])=>s.stock[k]-n<(danger?0:({Wood:7,Stone:5,Steel:2,Tools:1,Fuel:1}[k]||0))))return;
+    bids.push({d,job,score:v})
+   };
+   if(old&&old.hp<gearStats(old).max*(.35+duty*.35))bid(gearJob(d,slot,'Repair'),score+(old.hp?85:135));
+   if(old&&old.hp===0)continue;
+   if(old&&old.profession!==d.role&&old.type!==type&&day()-old.made>=5&&(forge||old.material<2)){
+    bid(gearJob(d,slot,'Reforge',{slot,type,material:old.material,quality:old.quality}),score+24+duty*6)
+   }
+   if(old&&old.quality<3&&forge&&gearGrade(smith)>=old.quality)
+    bid(gearJob(d,slot,'Improve'),score+20+duty*10);
+   for(const material of [3,2,1,0]){yield null;
+    if(material>=2&&!forge)continue;
+    if(old&&material<=old.material)continue;
+    const spec={slot,type,material,quality:old?.quality||0};
+    const thrift=material>=2?care*7:0;
+    bid(gearJob(d,slot,old?'Reforge':'Craft',spec),score+(old?21:44)+material*6-thrift)
+   }
+  }
+ }
+ if(!bids.length)return;
+ bids.sort((a,b)=>b.score-a.score);
+ const owner=bids[0].d,offers=bids.filter(b=>b.d===owner).slice(0,5);
+ const keys=offers.map(({job},j)=>job.kind+gearLabel(job.slot)+j);
+ const weights=Object.fromEntries(offers.map(({score},i)=>[keys[i],score]));
+ weights.wait=danger?3:14;
+ const sense={role:owner.role,heritage:peopleOf(owner).name,smith:smith.name,forge,danger,options:offers.map(({job})=>gearDescription(job.spec))};
+ const selected=(yield* civicChoice59(owner,'production',rankedWorks(weights),sense,k=>k==='wait'?'Conserve stores':'Request '+sense.options[keys.indexOf(k)]));
+ if(!selected||selected==='wait')return;
+ const job=offers[keys.indexOf(selected)]?.job;if(!job)return;
+ const request=owner.publicChoice.receipt;
+ const [duty,care]=traits(smith);
+ const consent=(yield* civicChoice59(smith,'production',{work:65+duty*14+care*15,wait:10+smith.fatigue*.35},{request,client:owner.name,job:job.kind,cost:gearCostText(job.cost)},k=>{
+  if(k!=='work')return 'Deferred smithing';
+  return performGearJob(smith,owner,job)||'Materials unavailable'
+ }));
+ if(consent==='work'){
+  const item=owner.gear[job.slot];item.request=request;item.receipt=smith.publicChoice.receipt
+ }
+}
+function* loreDawn4659(){
+ const book=index46();
+ if(s.over||s.community?.pauseChats||!s.civic.enabled||!s.autonomy||!gatheringOpen()||s.lastLore46===day())return;
+ s.lastLore46=day();
+ const people=[...s.folk,...childrenOf()].filter(d=>canChat(d)&&activityAt(d)!=='Sleep'&&(!d.minor||ageYears(d)>=6));
+ if(people.length<2)return;
+ const candidates=book.stories.filter(v=>v.site===s.slot||people.some(d=>knows46(d,v)));
+ if(!candidates.length)return;
+ // A short oral exchange at a shared hearth. Only co-located listeners learn the story.
+ const rng=randomStream(s.world.seed^Math.imul(day(),1151)^s.slot);
+ const start=Math.floor(rng()*people.length);
+ for(let j=0;j<people.length;j++){yield null;
+  const d=people[(start+j)%people.length];
+  const listeners=people.filter(b=>b!==d&&distance(d.i,b.i)<=2&&talkMode(d,b)&&(!d.minor||familyLink(d,b)));
+  if(!listeners.length)continue;
+  const eligible=(b,v)=>!knows46(b,v)||v.rank<2&&(!v.audience.includes(b.id)||day()-Math.floor(v.lastTick/120)-1>=4);
+  const options=candidates.filter(v=>(!d.minor&&v.site===s.slot||knows46(d,v))&&listeners.some(b=>eligible(b,v)));
+  const v=select46(d,options);if(!v)continue;
+  const b=listeners.find(b=>eligible(b,v));
+  tell46(d,[b],v,familyLink(d,b)?'Family':'Hearth');break
+ }
+}
+function* polityDay59(){
+ const p=s.polity;
+ if(!p||p.turn===day()||!s.civic.enabled||s.over)return;
+ p.turn=day();
+ if(p.chosen){(yield* researchDay59());(yield* serviceDay59())}
+ (yield* dailyVisit59())
+}
+function* researchDay59(){
+ const p=s.polity,c=civSpec(),tree=researchTree();
+ if(!p.auto)return;
+ const next=p.project?tree.find(t=>t[0]===p.project.name):[...(p.preferBranch?[0,2,1,3]:[0,1,2,3])].filter(i=>researchReady(i,tree,p)).map(i=>tree[i]).find(t=>!p.known.includes(t[0])&&s.stock[t[2]]>t[3]);
+ if(!next)return;
+ const head=steward();if(!head||confined(head))return;
+ const [name,desc,material,cost]=next;
+ if(!p.project){
+  if(s.stock[material]<cost+1)return;
+  const decision=(yield* civicChoice59(head,'research',{invent:68+Number(head.character?.core?.includes(c.value))*12,wait:38+Number(s.enemies.length>0)*55},
+   {technology:name,material,cost,available:s.stock[material]},k=>k+' · '+name));
+  if(decision!=='invent')return;
+  change(material,-cost);p.project={name,started:day(),receipt:head.publicChoice.receipt}
+ }
+ const scholars=s.folk.filter(d=>!confined(d)&&d.hp>0);
+ if(!scholars.length)return;
+ p.progress+=1+Number(!!s.scholarship?.studies.some(v=>v.topic===s.world.peoples[p.people].trade))+Number(scholars.some(d=>d.role===s.world.peoples[p.people].trade||d.specialty===s.world.peoples[p.people].trade));
+ if(p.progress>=8){
+  p.known.push(name);p.progress=0;delete p.project;
+  landmark('Technology',s.title+' discovered '+name,[head]);log('Discovered '+name+'. '+desc)
+ }
+}
+function* serviceDay59(){
+ const p=s.polity,c=civSpec();
+ if(!p.observance||day()%c.period||s.stock[c.feast]<=s.folk.length||s.enemies.length)return;
+ const worshippers=[];
+ for(const d of s.folk.filter(d=>!confined(d)&&d.hp>0&&d.faith===c.faith)){yield null;
+  const action=(yield* civicChoice59(d,'worship',{worship:30+d.devotion*.6+(100-d.mood)*.3,wait:47},
+   {faith:c.faith,rite:c.rite,devotion:d.devotion},k=>k+' · '+c.rite));
+  if(action==='worship')worshippers.push(d)
+ }
+ if(!worshippers.length)return;
+ change(c.feast,-1);
+ for(const d of worshippers){yield null;
+  if(c.rite==='First Rain')d.hunger=Math.max(0,d.hunger-12);
+  else if(c.rite==='Skywake')d.fatigue=Math.max(0,d.fatigue-14);
+  else practice(d,{'Vigil of Names':'Miner',Leafsong:'Forester','Night of Sparks':'Smith','Raising Day':'Builder',Leafwake:'Forester','Lantern Run':'Hauler','Shield Ring':'Warden'}[c.rite],2);
+  d.devotion=Math.min(100,d.devotion+2);d.lonely=Math.max(0,d.lonely-35);remember(d,'Joined '+c.rite,6)
+ }
+ p.services.unshift({day:day(),rite:c.rite,people:worshippers.map(d=>d.id)});p.services.length=Math.min(10,p.services.length);
+ landmark('Faith',s.title+' observed '+c.rite,worshippers)
+}
+function* dailyVisit59(){
+ const p=s.polity,book=forum();
+ const j=book.queue.find(v=>v.kind==='Everyday');
+ if(j){
+  if(waitingFor(j)&&(!voicesOn()||day()-j.day>=3))j.failed=true;
+  if(waitingFor(j))return;
+  return (yield* finishVisit59(currentSpeaker(j.cast[0]),currentSpeaker(j.cast[1]),j))
+ }
+ if(s.enemies.length||s.recall||!p.chosen&&!voicesOn())return;
+ const free=s.folk.filter(d=>d.hp>0&&!confined(d));
+ if(free.length<2)return;
+ const b=free.slice().sort((x,y)=>(y.lonely+y.hunger-y.mood)-(x.lonely+x.hunger-x.mood))[0];
+ const candidates=free.filter(x=>x!==b&&distance(x.i,b.i)<=10&&route(x.i,b.i));
+ if(!candidates.length)return;
+ const a=candidates.sort((x,y)=>affinity(y,b)-affinity(x,b)||x.id-y.id)[day()%candidates.length];
+ const choices=['comfort','mentor','teachWords','prayTogether'];
+ if(s.stock.Food>residents(s))choices.push('shareMeal');
+ const talk=voicesOn()?consult('visit-'+day(),'Everyday',a.name+' and '+b.name,
+  {bond:a.bonds[b.id]||0,trade:a.role,food:s.stock.Food,listenerMood:b.mood,listenerHunger:Math.round(b.hunger),listenerLoneliness:Math.round(b.lonely),
+   language:nativeSpeech(a).language,faith:a.faith,custom:nativeSpeech(a).ethos,listenerFluency:b.languages[nativeSpeech(a).language]||0,rule:'Make a friendly offer based on the listener’s needs. They may refuse.'},
+  [speaker(a,'Neighbor',choices),speaker(b,'Listener',['accept','decline'])]):null;
+ if(!talk)(yield* finishVisit59(a,b,null))
+}
+function* finishVisit59(a,b,j){
+ if(!a||!b||a.hp<=0||b.hp<=0||confined(a)||confined(b)||s.enemies.length||!route(a.i,b.i)){
+  recordTalk(j,'Visit interrupted');return
+ }
+ const lang=nativeSpeech(a),skill=a.specialty||a.role,fluency=b.languages[lang.language]||0;
+ const weights={comfort:45+Math.round((100-b.mood+b.lonely)/4),mentor:47+(a.rank||0)*10,teachWords:fluency<70?65:12,prayTogether:a.faith===b.faith?44:22};
+ if(s.stock.Food>residents(s))weights.shareMeal=20+Math.round(b.hunger*.75);
+ const custom=['mentor','shareMeal','mentor','mentor','teachWords'][a.heritage[0]];
+ if(weights[custom]&&(custom!=='teachWords'||fluency<100))weights[custom]+=12;
+ suggest(weights,advice(j,0),48);
+ const offer=(yield* civicChoice59(a,'conversation',weights,{listener:b.id,skill,fluency,hunger:Math.round(b.hunger),bond:a.bonds[b.id]||0},k=>k+' · '+b.name));
+ if(!offer){recordTalk(j,'Offer withdrawn');return}
+ const answer=(yield* civicChoice59(b,'conversation',suggest({accept:62+Math.min(20,affinity(b,a)*3)+Math.round(fluency/10),decline:34+Math.round(b.fatigue/6)},offer===advice(j,0)?advice(j,1):null,55),
+  {proposal:offer,from:a.id,language:lang.language,fluency},k=>k+' · '+a.name));
+ if(!answer){recordTalk(j,'No reply');return}
+ let result='Declined';
+ if(answer==='accept'){
+  for(const [x,y] of [[a,b],[b,a]]){yield null;
+   x.bonds[y.id]=(x.bonds[y.id]||0)+1;x.lonely=Math.max(0,x.lonely-32);
+   remember(x,'Spoke with '+y.name+' · '+talkText[offer],2)
+  }
+  b.languages[lang.language]=Math.min(100,fluency+(offer==='teachWords'?25:5));
+  if(offer==='shareMeal'){change('Food',-1);b.hunger=Math.max(0,b.hunger-70);result='Shared one food'}
+  if(offer==='comfort'){b.mood=bound(b.mood+8);result='Raised morale'}
+  if(offer==='mentor'){practice(b,skill,fluency>=50?3:1);result='Practiced '+skill}
+  if(offer==='teachWords')result=lang.language+' · '+b.languages[lang.language]+'% fluent';
+  if(offer==='prayTogether'){b.devotion=Math.min(100,b.devotion+4);result='Shared a prayer'}
+  belief(b,'neighbor-'+a.id,{skill,offer,language:lang.language},a.name,1)
+ }
+ const receipts=[a.publicChoice.receipt,b.publicChoice.receipt];
+ s.polity.encounters.unshift({day:day(),a:a.id,b:b.id,offer,answer,result,greeting:phrase(a,offer),reply:phrase(b,answer),receipts});
+ s.polity.encounters.length=Math.min(20,s.polity.encounters.length);
+ recordTalk(j,a.name+' · '+talkText[offer]+' · '+result,receipts)
+}
+function* conversationTick59(){
+ const safe=!s.recall&&!s.front&&!s.enemies.length&&!s.community?.pauseChats;
+ const pending=s.forum?.queue.filter(j=>j.kind==='Conversation')||[];
+ for(const j of pending){yield null;
+  const [a,b]=j.cast.map(p=>talker(p.id));
+  if(!safe||!canChat(a)||!canChat(b)||!talkMode(a,b)){recordTalk(j,'Conversation interrupted');continue}
+  if(waitingFor(j)&&voicesOn()&&s.t-j.started<(typeof webQwen!=='undefined'?180:72))continue;
+  if(waitingFor(j))j.failed=true;
+  (yield* exchangeWords59(a,b,j,j.facts.place))
+ }
+ if(!safe||s.t%12!==6)return;
+ const group=[...s.folk,...childrenOf()].filter(d=>activityAt(d)!=="Sleep"&&canChat(d)&&!d.chatPause&&s.t-(d.spokeAt??-120)>=60&&!pending.some(j=>j.cast.some(p=>p.id===d.id)));
+ group.sort((a,b)=>(voicesOn()?(a.voiceAt??-120)-(b.voiceAt??-120):0)||(a.spokeAt??-120)-(b.spokeAt??-120));
+ let slots=Math.max(0,(typeof webQwen!=='undefined'?1:2)-pending.length);
+ const used=new Set();
+ for(const a of group){yield null;
+  if(used.has(a))continue;
+  const score=b=>affinity(a,b)+socialPreference(a,b)+Number(a.partner===b.id)*4-distance(a.i,b.i)+b.lonely/20-Number(a.lastChat===b.id)*12;
+  const b=group.filter(v=>v!==a&&!used.has(v)&&talkMode(a,v)&&!(a.lastChat===v.id&&s.t-a.spokeAt<120)).sort((x,y)=>score(y)-score(x))[0];
+  if(!b)continue;
+  used.add(a);used.add(b);a.lastChat=b.id;b.lastChat=a.id;a.spokeAt=b.spokeAt=s.t;
+  const r=roomAt(a.i),place=r?.built?r.space54||r.use53||suites[r.type].name:labels[s.map[a.i]]||'Settlement';
+  let j;
+  if(slots&&voicesOn()&&forum().queue.length<6){
+   const facts={place,memory:socialContext(a,b),relationship:relation(a,b),speakerAge:ageYears(a),listenerAge:ageYears(b),activity:a.action||a.role,listenerActivity:b.action||b.role,listenerMood:Math.round(b.mood),sharedFaith:a.faith===b.faith,rule:'Use your memories and current relationship. Rumors are unverified. Never invent events. Respect refusals. Keep the exchange appropriate to both ages.'};
+   j=consult('chat-'+s.t+'-'+a.id,'Conversation',a.name+' and '+b.name,facts,[speaker(a,'Neighbor',Object.keys(smallTalkOptions(a,b))),speaker(b,'Listener',['accept','decline'])]);
+   if(j){a.voiceAt=b.voiceAt=j.started=s.t;slots--}
+  }
+  if(!j)(yield* exchangeWords59(a,b,null,place));
+  if(used.size>=4)break
+ }
+}
+function* exchangeWords59(a,b,j,place){
+ const before=relation(a,b),weights=conversationWeights(a,b,smallTalkOptions(a,b)),context=socialContext(a,b);
+ const offer=(yield* civicChoice59(a,'conversation',suggest(weights,advice(j,0),56),{listener:b.id,relationship:before,place,trust:context.trust,lastTopic:context.previous?.topic,loneliness:Math.round(b.lonely)},k=>k+' · '+b.name));
+ if(!offer){recordTalk(j,'No offer');return}
+ const first=a.publicChoice.receipt,trial=startConversationStudy(a,b,offer,place,first);
+ const reply=(yield* civicChoice59(b,'conversation',suggest(responseWeights(a,b,offer),offer===advice(j,0)?advice(j,1):null,60),{from:a.id,offer,relationship:before,trust:context.replyTrust},k=>k+' · '+a.name));
+ endExperience(a,trial,reply?Number(reply==='accept'):null,reply==='accept'?'Accepted':'Declined');
+ if(!reply){recordTalk(j,'No reply');return}
+ converse(a,b);
+ const receipts=[first,b.publicChoice.receipt];
+  const lines=spokenTurns(a,b,j,offer,reply,context);
+ beginTalk(a,b,lines);
+ rememberExchange(a,b,offer,reply,place,lines,receipts);
+ if(reply==='accept'){
+  for(const [d,f] of [[a,b],[b,a]]){yield null;
+   d.lonely=bound(d.lonely-12,0,130);
+   d.bonds[f.id]=Math.min(100,(d.bonds[f.id]||0)+1);
+   remember(d,'Spoke with '+f.name+' · '+(topicNames[offer]||talkText[offer]||offer),1)
+  }
+  if(offer==='comfort'){b.mood=bound(b.mood+3);b.grief=Math.max(0,(b.grief||0)-2)}
+  if(offer==='mentor'){
+   const trade=a.specialty||a.role;
+   if(b.minor)b.craft[trade]=(b.craft[trade]||0)+1;else practice(b,trade,1)
+  }
+  if(offer==='teachWords'){
+   const lang=nativeSpeech(a).language;b.languages[lang]=Math.min(100,(b.languages[lang]||0)+4)
+  }
+  if(offer==='prayTogether'&&a.order42&&a.rite42!=null&&!b.order42&&s.culture42?.rites.some(r=>r.order===a.order42)&&livedValue(b,paths42[a.rite42].value)>=50){
+   b.order42=a.order42;b.rite42=a.rite42;learnOutlook(b,paths42[a.rite42].value,1,a.order42)
+  }
+  if(offer==='prayTogether')for(const d of [a,b])d.devotion=bound((d.devotion||0)+2);
+  if(offer==='play')for(const d of [a,b])d.mood=bound(d.mood+2)
+ }
+ const result=a.name+' '+chatVerbs[offer]+' · '+b.name+(reply==='accept'?' accepted':' declined');
+ const c=community();c.chats??=[];
+ c.chats.unshift({day:day(),tick:s.t%120,a:a.id,b:b.id,paired:a.chatPause?.id===b.id,place,result,before,after:relation(a,b),receipts,lines});
+ c.chats.length=Math.min(48,c.chats.length);
+ recordTalk(j,result,receipts)
+}
+function* diplomacy59(){
+ const foreign=neighbors().sort((a,b)=>worldDistance(siteInfo().i,a.i)-worldDistance(siteInfo().i,b.i));
+ const rival=foreign.find(t=>t.name===siteInfo().rival);
+ const trading=foreign.find(t=>t.name===siteInfo().ally);
+ const enemy=foreign.find(t=>t.pact==='War'&&t.cooldown<=day());
+ const t=enemy||[rival,trading,foreign[day()%foreign.length]][day()%3];
+ (yield* foreignTurn59(t))
+}
+function* foreignTurn59(t,session=null){
+ const c=s.civic,head=steward(),n=s.folk.length,a=s.stock;
+ if(!head||!outsideOpen()||missions().some(m=>!m.closed&&m.town===t.i&&m.status==='Traveling'&&m.from===s.slot&&t.fatigue<10))return;
+ const [duty,care,drive,fear]=traits(head),war=t.pact==='War',ally=t.pact==='Alliance',free=t.cooldown<=day();
+ const weights={wait:26};
+ const item=session?.facts.item||(a.Ale<a.Food?'Ale':'Food');
+ if(war){
+  if(free)weights.ceasefire=45+12*t.fatigue+care*30;
+  if(a.Food>2*n+3&&a.Steel>=2&&free)weights.campaign=40+drive*55+(c.platform==='Security'?22:0)
+ }else{
+  if(t.relation<25&&a.Gold>=1)weights.envoy=55+care*30+(c.platform==='Fellowship'?30:0);
+  if(free&&t.relation>=40&&!ally)weights.alliance=96+care*12;
+  if(free&&t.relation<=-45&&t.pact!=='Truce')weights.declare=35+drive*52+(c.platform==='Security'?40:0);
+  if(t.relation>=0&&t.grain>=35&&a.Gold>=2&&a[item]<4*n)weights.purchase=53+(a[item]<n*2?65:0)+(c.platform==='Commerce'?20:0);
+  if(t.relation>=0&&a.Stone>=15&&t.wealth>=3)weights.sell=50+20*duty+(a.Gold<4?45:0);
+  if(ally&&a.Gold&&t.grain<30&&a.Food>3*n)weights.aid=80
+ }
+ if(!session&&voicesOn()&&talkForeign(t,head,weights,item))return;
+ const proposed=advice(session,0),reply=advice(session,1);
+ if(proposed){
+  if(!weights[proposed]||session.facts.pact!==t.pact){recordTalk(session,'Terms no longer available');return}
+  for(const k of Object.keys(weights)){yield null;if(k!==proposed&&k!=='wait')delete weights[k];}
+  suggest(weights,proposed,reply==='counter'?-18:24);
+  if(reply==='counter')weights.wait+=16
+ }
+ const k=(yield* civicChoice59(head,'diplomacy',weights,{town:t.name,standing:t.relation,war,counter:reply==='counter',food:a.Food,gold:a.Gold,stone:a.Stone,steel:a.Steel,weariness:t.fatigue,travel:Math.min(5,1+Math.floor(worldDistance(siteInfo().i,t.i)/12))},act=>'Proposed '+act+' at '+t.name));
+ if(!k||k==='wait'){recordTalk(session,'Negotiations deferred',[head.publicChoice?.receipt]);return}
+ const m=beginForeign(t,k,item,k===proposed?reply:null);
+ if(session){m.session=session.id;recordTalk(session,k+' · '+m.status,m.votes.map(v=>v.receipt))}
+ return m
+}
+function* treatyDay59(){
+ for(const t of neighbors()){yield null;
+  if(t.pact==='Truce'&&day()>=t.cooldown){t.pact='Neutral';term('treaty',s.world.states?s.slot+'-'+t.i:t.i,'Neutral')};
+  if(t.pact==='War'&&!s.sealed)t.fatigue++;
+  if(t.pact==='Alliance'&&t.relation<0)treaty(t,'Neutral',4)
+ }
+}
 function* civicDay59(){
  const c=s.civic;
  if(!c.enabled||!s.folk.length)return;
@@ -19733,7 +20226,7 @@ function* households59(){
  }
  if(day()%3!==0||s.enemies.length)return;
  const pairs=[];
- for(const a of s.folk)for(const b of s.folk)if(a.id<b.id&&familyEligible(a,b)&&affinity(a,b)>=2)pairs.push([a,b]);
+ for(const a of s.folk)for(const b of s.folk){yield null;if(a.id<b.id&&familyEligible(a,b)&&affinity(a,b)>=2)pairs.push([a,b]);}
  const pair=pairs.sort(([a,b],[x,y])=>Number(courtship(x,y))-Number(courtship(a,b))||affinity(x,y)-affinity(a,b))[0];if(!pair)return;
  const [a,b]=pair;
  for(const [d,f] of [[a,b],[b,a]]){yield null;
@@ -19743,7 +20236,7 @@ function* households59(){
  }
  const h={id:c.families.length+1,parents:[a.id,b.id],lineage:[a.id,b.id,...a.lineage,...b.lineage],names:[a.name,b.name],since:day(),children:[]};
  c.families.push(h);a.partner=b.id;b.partner=a.id;
- for(const [d,f] of [[a,b],[b,a]])if(impression(d,f))impression(d,f).dating=false;
+ for(const [d,f] of [[a,b],[b,a]]){yield null;if(impression(d,f))impression(d,f).dating=false;}
  for(const [d,f] of [[a,b],[b,a]]){yield null;d.bonds[f.id]=(d.bonds[f.id]||0)+4;remember(d,'Founded a household with '+f.name,12)}
  lifeEvent('Wedding',a.name+' & '+b.name+' · Wedding',h.parents);
  chronicle('Family',a.name+' and '+b.name+' founded House '+h.id+'.',[a,b])
@@ -19858,9 +20351,9 @@ function* voteOnBill59(bill,session=null){
  bill.status=approved?'Enacted':'Rejected';bill.decided=day();
  e.ballot={day:day(),proposal:'Bill '+bill.id,votes:bill.votes,approved};
  if(approved){
-  for(const c of bill.clauses)if(c.op==='repeal'){
+  for(const c of bill.clauses){yield null;if(c.op==='repeal'){
    const old=e.bills[c.n-1];if(old?.status==='Enacted'){old.status='Repealed';old.end=day()}
-  }
+  }}
   enforceLaws();e.laws.at(-1).end=day();
   e.laws.push({id:e.laws.length+1,bill:bill.id,title:'Act '+bill.id,tax:e.tax,reserve:e.reserve,wage:e.wage,start:day(),votes:bill.votes});e.version++
  }
@@ -19882,18 +20375,18 @@ function* caucusDraft59(){
 }
 function* businessDay59(){
  const e=s.economy;
- for(const p of e.parcels)if(p.owner!=null&&p.assessed!==day()){
+ for(const p of e.parcels){yield null;if(p.owner!=null&&p.assessed!==day()){
   p.assessed=day();
   const due=e.rules.landTax+p.arrears;
   if(transfer('citizen-'+p.owner,treasury(),due,'Land tax',p.id)){p.arrears=0;e.taxes+=due;p.missed=0}
   else{p.arrears=due;p.missed=(p.missed||0)+1;if(p.missed>=3)recordTitle(p,null,0,'Tax foreclosure')}
- }
+ }}
  if(!e.rules.open||s.recall)return;
  const limit=Math.max(1,Math.ceil(s.folk.length/3));
  if(e.parcels.filter(accessiblePlot).length<limit){
-  for(let y=9;y<31;y++){
+  for(let y=9;y<31;y++){yield null;
    let found=false;
-   for(let x=19;x<39;x++)if(surveyPlot(at(x,y,s.sealed?1:0))){found=true;break}
+   for(let x=19;x<39;x++){yield null;if(surveyPlot(at(x,y,s.sealed?1:0))){found=true;break}}
    if(found)break
   }
  }
@@ -19924,14 +20417,14 @@ function* businessDay59(){
   }
   (yield* civicChoice59(d,'enterprise',scores,{plot:plot.id,marks:balance(account(d)),license:e.rules.license},k=>k==='wait'?'Saved capital':openFirm(plot,d,k)&&'Opened '+k))
  }
- for(const f of e.firms)if(!f.closed&&accessiblePlot(e.parcels[f.plot-1])){
+ for(const f of e.firms){yield null;if(!f.closed&&accessiblePlot(e.parcels[f.plot-1])){
   const key=firmKey(f),owner=resident(f.owner);
   if(!owner)continue;
   if(balance(key)>20)transfer(key,account(owner),balance(key)-16,'Dividend',f.id);
   const made=(yield* produceBatch59(f));stockCounter(f);
   if(made||f.inventory.length)f.idle=0;
   else if((f.idle=(f.idle||0)+1)>=5)closeFirm(f,'Five idle days')
- }
+ }}
 }
 function* clearMarket59(){
  const e=s.economy;
@@ -19956,7 +20449,7 @@ function* clearMarket59(){
   }
  }
  for(const d of s.folk)for(const o of d.property)list(d,o);
- for(const f of e.firms)if(!f.closed&&accessiblePlot(e.parcels[f.plot-1]))for(const o of f.inventory)list(resident(f.owner),o,f);
+ for(const f of e.firms){yield null;if(!f.closed&&accessiblePlot(e.parcels[f.plot-1]))for(const o of f.inventory)list(resident(f.owner),o,f);}
  let volume=0,turnover=0;
  const approvals=new Map();
  for(const {seller,buyer,o,firm,ask,bid} of offers.sort((a,b)=>(b.bid-b.ask)-(a.bid-a.ask)||b.need-a.need)){yield null;
@@ -20052,7 +20545,7 @@ function* organizeGuilds59(){
    const leader=candidates.sort((a,b)=>(b.craft[b.role]||0)-(a.craft[a.role]||0)||traits(b)[0]-traits(a)[0])[0];
    if(g.master!==(leader?.id??null)){g.master=leader?.id??null;e.version++}
   }
-  if(day()%4===0)for(const d of candidates)if(balance(account(d))>8&&transfer(account(d),guildAccount(g),e.rules.dues,'Guild dues'))g.dues+=e.rules.dues;
+  if(day()%4===0)for(const d of candidates){yield null;if(balance(account(d))>8&&transfer(account(d),guildAccount(g),e.rules.dues,'Guild dues'))g.dues+=e.rules.dues;}
   const poor=candidates.filter(d=>balance(account(d))<6).sort((a,b)=>balance(account(a))-balance(account(b)))[0];
   if(poor&&balance(guildAccount(g))>=3)transfer(guildAccount(g),account(poor),3,'Guild relief')
  }
@@ -20060,7 +20553,7 @@ function* organizeGuilds59(){
 function* publicWork59(){
  const e=s.economy,head=resident(e.officers.Treasury);
  if(!head)return;
- for(const c of e.contracts)if(!c.closed)settleContract(c,resident(c.party));
+ for(const c of e.contracts){yield null;if(!c.closed)settleContract(c,resident(c.party));}
  const available=s.folk.filter(d=>!confined(d)&&!e.contracts.some(c=>!c.closed&&c.party===d.id));
  const candidate=available.sort((a,b)=>balance(account(a))-balance(account(b))||(b.reputation||0)-(a.reputation||0))[0];
  if(candidate&&balance(treasury())>=e.wage){
@@ -20160,7 +20653,7 @@ function* bankDay59(){
  b.turn=day();
  if(!b.opened&&balance(treasury())>=250&&transfer(treasury(),vault(),160,'Bank charter')){b.opened=day();e.version++}
  if(!b.opened)return;
- for(const l of b.loans)if(!l.closed)(yield* serviceLoan59(l,resident(l.borrower)));
+ for(const l of b.loans){yield null;if(!l.closed)(yield* serviceLoan59(l,resident(l.borrower)));}
  for(const d of s.folk){yield null;
   const p=customer(d),saved=balance(savingsKey(d.id)),cash=balance(account(d));
   if(day()%6===0&&saved){
@@ -20336,7 +20829,7 @@ const perf59=(()=>{
     const step=iter.next(value);value=undefined;
     const elapsed=performance.now()-mark;
     if(step.done){largest=Math.max(largest,elapsed);break}
-    if(!step.value&&elapsed<7)continue;
+    if(!step.value&&elapsed<4)continue;
     largest=Math.max(largest,elapsed);
     const fort=s;
     focusFort(view);
