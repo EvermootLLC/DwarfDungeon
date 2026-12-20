@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Dwarf Dungeon 5.6</title>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Dwarf Dungeon 5.7</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#101519;color:#eee2c4;font:14px "Segoe UI",sans-serif;overflow:hidden;--gold:#f5bf65;--line:#384044;--dark:#141b1f}button,select{font:inherit;color:inherit;background:#222b30;border:1px solid #424b4c;border-radius:5px;padding:7px 11px;cursor:pointer}button:hover,button.active{background:#443827;border-color:#db9d4c;color:#ffcf78}button:disabled{opacity:.45;cursor:default}header,footer,.row,#stocks,.group{display:flex;align-items:center;gap:8px}header,footer{height:72px;padding:0 20px;background:#151b1e;border-bottom:1px solid #554630;justify-content:space-between}h1,h2,h3,p{margin:0}h1,h2{font: bold 24px Georgia;color:#ffcf7c}h1{font-size:21px;letter-spacing:1px}small,h3{display:block;font:bold 10px "Segoe UI";letter-spacing:1.5px;text-transform:uppercase;color:#a9ada6}h3{color:#d8b477;font-size:11px;margin-bottom:12px}#stocks{gap:clamp(8px,2vw,38px)}#stocks b{font: bold 17px Georgia}canvas{image-rendering:pixelated}main{display:grid;grid-template-columns:1fr 302px;height:calc(100vh - 158px)}#field{position:relative;overflow:hidden}#map{display:block;width:100%;height:100%;cursor:crosshair;touch-action:none}aside{background:#161d21;overflow:auto;border-left:1px solid #554630;scrollbar-width:thin;scrollbar-color:#504a3f transparent}section{padding:17px 18px;border-bottom:1px solid var(--line)}p{line-height:1.5;color:#c1c7c3;margin-top:6px}.split{justify-content:space-between}.person{display:flex;width:100%;align-items:center;text-align:left;padding:4px;background:none;border:1px solid transparent;gap:9px}.person span{flex:1}.person em{font:12px "Segoe UI";color:#acbdbd}.meter{height:5px;background:#343c40;margin:10px 0 0}.meter div{background:#88b586;height:100%}.person i{width:7px;height:7px;background:#9ac581;border-radius:50%}#history p{font-size:13px}#history b{color:#cea66c;margin-right:7px}.float{position:absolute;background:#10171bee;padding:8px;box-shadow:0 4px 14px #0006;border:1px solid #635439;border-radius:6px}#depth{top:16px;left:16px}#where{bottom:12px;left:16px;color:#e2d7ba;pointer-events:none}#zoom{right:16px;top:16px}footer{height:86px;border-top:1px solid #554630;padding:0 16px}#bar{display:flex;gap:6px;flex:1}#bar button{position:relative;width:90px;padding:4px;font-size:12px}#bar canvas{display:block;margin:auto}kbd{position:absolute;top:4px;left:6px;color:#aaa;font-size:10px}#tip{width:24%;font-size:13px;color:#bfcbc7}dialog{color:inherit;background:#182025;border:1px solid #ba9054;border-radius:8px;width:min(500px,95vw);padding:24px}dialog::backdrop{background:#060a10aa}dialog button{margin-top:12px}dialog h3{margin-top:20px}#notice{position:absolute;bottom:52px;left:50%;transform:translateX(-50%);background:#101519ee;color:#ffd593;padding:9px;pointer-events:none}#notice:empty{display:none}strong{color:var(--gold)}@media(max-width:1150px){#tip,#brand small,#stocks small{display:none}main{grid-template-columns:1fr 250px}#bar button{flex:1}header{padding:0 8px}#stocks{gap:7px}h1{font-size:16px}}@media(max-width:800px){aside,#brand,#stocks canvas{display:none}main{grid-template-columns:1fr}button{padding:5px}footer{overflow:auto}#bar button{min-width:60px}#stocks small{display:block;font-size:8px}}
 dialog:has(#atlas){width:min(700px,96vw)}#atlas{display:block;width:100%;margin-top:14px;background:#102331}input{background:#0d151a;color:#ffcf7c;padding:9px;width:130px;border:1px solid #635439}.scroll{max-height:220px;overflow:auto}.warn{color:#ff9579}#raid{top:70px;left:16px;color:#ffba92}#raid[hidden]{display:none}@media(max-width:800px){aside{display:block;position:absolute;right:0;top:128px;max-height:42vh;width:210px}}#bar{min-width:0}#bar button{flex:1;max-width:90px}#bar{overflow-x:auto}#bar button{min-width:60px}#tip{padding-left:8px}@media(max-width:1080px){aside section button{padding:6px}} dialog:has(#blueprints){width:min(670px,96vw)}.bluecard{border-top:1px solid var(--line);margin:14px 0;padding:0 0 10px}.blueprint{display:grid;gap:2px;line-height:21px;font-family:monospace;text-align:center}.planbody{display:flex;gap:20px;flex-wrap:wrap;align-items:center;margin:15px 0}
@@ -16947,7 +16947,7 @@ function mainMenu(page='home'){
  panel.innerHTML=`<div id="expedition"><div id="court">
  <canvas id="dusk" width="640" height="360" aria-hidden="true"></canvas>
  <div id="courtLayout"><div id="courtNav">
- <small>Fortress chronicles &nbsp; ◆ &nbsp; 5.6</small>
+ <small>Fortress chronicles &nbsp; ◆ &nbsp; 5.7</small>
  <h1>Dwarf<br>Dungeon</h1>
  <nav>${running?'<button id="livingWorld" onclick="livingPanel()">Living world</button><button id="continueGame">'+(s.over?'Inspect ruins · ':'Continue · ')+escapeTitle(s.title)+'</button>':''}
  <button id="beginDungeon">New Dungeon</button>
@@ -19890,6 +19890,70 @@ if(typeof module!=='undefined'&&module.exports)module.exports=ClayRegistry
 
 
 </script><script>
+// Local meshes shared by all sites. A new profile is read from live map cells on each draw.
+const Terrain57=(()=>{
+ const materials={'ground57':6,'ridge57':6,'stream57':7,'ore57':0,'nugget57':0,'scree57':0,'reed57':0,'twig57':0};
+ function mesh(id){
+  const data=[],idx=[];
+  function vertex(x,y,z,normal,col){
+   data.push(x,y,z,...normal,...col,0);return data.length/10-1
+  }
+  function face(a,b,c,tint){
+   const u=b.map((n,i)=>n-a[i]),v=c.map((n,i)=>n-a[i]);
+   let n=[u[1]*v[2]-u[2]*v[1],u[2]*v[0]-u[0]*v[2],u[0]*v[1]-u[1]*v[0]];
+   const length=Math.hypot(...n)||1;
+   n=n.map(k=>k/length);
+   for(const p of [a,b,c])idx.push(vertex(...p,n,tint))
+  }
+  function pebble(x,y,z,w,h,tint){
+   const sides=7,point=(j,r,y0)=>[x+Math.cos(j*2*Math.PI/sides)*r*w,y+h*y0,z+Math.sin(j*2*Math.PI/sides)*w*r*.79];
+   for(let j=0;j<sides;j++){
+    const a=point(j,1,0),b=point(j+1,1,0),c=point(j,.68,.64+.09*Math.sin(j*4)),d=point(j+1,.68,.64+.09*Math.sin((j+1)*4));
+    face(a,c,b,tint);face(c,d,b,tint);face(c,[x+.09*w,y+h,z],d,tint)
+   }
+  }
+  if(materials[id]>=6){
+   const n=id==='ground57'?1:8;
+   for(let j=0;j<=n;j++)for(let i=0;i<=n;i++){
+    const k=vertex(i/n-.5,0,j/n-.5,[0,1,0],[1,1,1]);
+    if(j&&i)idx.push(k-n-2,k-1,k,k-n-2,k,k-n-1)
+   }
+  }else if(id==='reed57'){
+   for(let i=0;i<9;i++){
+    const a=i*2.4,x=Math.cos(a)*.113,z=Math.sin(a)*.1,h=.31+.16*Math.cos(a*3);
+    const tip=[x*1.53,h,z*1.75],col=i%2?[.55,.65,.24]:[.335,.515,.22];
+    face([x-.023,0,z],tip,[x+.023,0,z],col);face([x,0,z-.022],tip,[x,0,z+.022],col);
+    if(i%3===0)pebble(tip[0],h-.04,tip[2],.028,.117,[.65,.373,.16])
+   }
+  }else if(id==='twig57'){
+   for(const [x,z,dx,dz,r] of [[-.4,-.1,.48,.03,.036],[.08,-.07,.29,.22,.027],[.02,-.066,.2,-.16,.018]]){
+    const a=[x,0,z-r],b=[x,2*r,z],c=[x,0,z+r],d=[x+dx,.034,z+dz],t=[.41,.248,.135];
+    face(a,b,d,t);face(b,c,d,t)
+   }
+  }else{
+   const gold=id==='nugget57',tone=gold?[1,.655,.092]:id==='ore57'?[.92,.405,.221]:[.535,.49,.435];
+   for(const [x,z,w,h] of [[-.13,.01,.174,.19],[.13,.105,.117,.151],[.11,-.12,.08,.113],[-.24,.165,.058,.076]])
+    pebble(x,-.035,z,w,h,tone)
+  }
+  return {data:new Float32Array(data),idx:new Uint32Array(idx)}
+ }
+ function profile(x,y){
+  let rock=0,stream=0,bit=1;
+  for(let b=y-1;b<=y+1;b++)for(let a=x-1;a<=x+1;a++,bit<<=1){
+   const code=s.map[at(Math.min(W-1,Math.max(0,a)),Math.min(H-1,Math.max(0,b)),z)];
+   if('#ogr'.includes(code))rock|=bit;
+   if(code==='~'||code==='=')stream|=bit
+  }
+  return {rock,stream}
+ }
+ function height(x,y,eye){
+  const ridge=Math.sin(x*.51+y*.32)*Math.cos(y*.54-x*.38);
+  return (.82+.43*ridge+.22*Math.abs(Math.sin(x*1.32+y*.62+Math.sin(y*1.65)*.64))+.16*Math.abs(Math.sin(y*2.15-x*.46+Math.sin(x*1.3)*.78)))*(eye?1.68:1)
+ }
+ return {mesh,materials,profile,height}
+})()
+
+</script><script>
 // Orthographic shear keeps the ground grid identical to the strategy map.
 const ClayRender=(()=>{
 let library
@@ -19943,6 +20007,29 @@ mat3x4 skinAt(float frame){
   m+=weights[k]*((1.-fract(frame))*bone(x,row)+fract(frame)*bone(x,row+1));
  }
  return m;
+}
+
+// The four nearest cell centres agree on both sides of each patch edge.
+float blend57(int bits,vec2 q){
+ ivec2 dir=ivec2(sign(q));
+ int x=dir.x,y=dir.y*3;
+ vec2 f=abs(q);
+ return mix(mix(float((bits>>4)&1),float((bits>>(4+x))&1),f.x),
+  mix(float((bits>>(4+y))&1),float((bits>>(4+x+y))&1),f.x),f.y);
+}
+float ridge57(vec2 p){
+ float rolling=sin(p.x*.51+p.y*.32)*cos(p.y*.54-p.x*.38);
+ float rift=abs(sin(p.x*1.32+p.y*.62+sin(p.y*1.65)*.64));
+ float ledge=abs(sin(p.y*2.15-p.x*.46+sin(p.x*1.3)*.78));
+ return (.82+.43*rolling+.22*rift+.16*ledge)*(eyeView.x>0.?1.68:1.);
+}
+vec3 relief57(vec2 q){
+ vec2 world=loc.xz+q;
+ float rock=blend57(int(anim.y),q),stream=blend57(int(anim.z),q);
+ float wrinkle=.055*sin(world.x*3.2+world.y*2.6)+.039*cos(world.y*4.1-world.x*1.8);
+ float coast=stream+wrinkle*4.*stream*(1.-stream);
+ float ridge=smoothstep(.46,.86,rock+wrinkle*rock*(1.-rock)*2.);
+ return vec3(rock,coast,ridge*ridge57(world)-.092*smoothstep(.23,.53,coast));
 }
 void main(){
  if(style==-1){
@@ -20039,6 +20126,16 @@ void main(){
   v.xz=rot(-side*anim.x*1.49)*(v.xz-hinge)+hinge;n.xz=rot(-side*anim.x*1.49)*n.xz;
  }
  uv=pos.xz;alpha=style==3?1.:anim.w;
+ if(style==6||style==7){
+  vec3 h=relief57(pos.xz);
+  v.y=h.z;uv=h.xy;
+  if(anim.y>0.||anim.z>0.){
+   vec2 delta=vec2(.046,0.);
+   n=normalize(vec3(relief57(pos.xz-delta).z-relief57(pos.xz+delta).z,.092,
+                    relief57(pos.xz-delta.yx).z-relief57(pos.xz+delta.yx).z));
+  }
+  col=anim.x<.5?vec3(.48,.56,.25):anim.x<1.5?vec3(.77,.66,.44):anim.x<2.5?vec3(.79,.86,.87):vec3(.385,.345,.395);
+ }
  v*=stretch.xyz;n/=stretch.xyz;
  v.xz=rot(-loc.w)*v.xz;n.xz=rot(-loc.w)*n.xz;
  p=v+loc.xyz;normal=normalize(n);
@@ -20119,6 +20216,7 @@ void main(){
   grain+=.37*sin(140.*(p.z+p.y)+6.*noise(coord*5.));
  }
  vec3 n=normalize(normal+vec3(.046*grain,.032*grit,-.069*grain));
+
  float sun=max(0.,dot(n,vec3(-.48,.798,.36)));
  float edge=pow(1.-abs(dot(n,normalize(vec3(0.,1.,.71)))),3.);
  float shadow=1.;
@@ -20133,7 +20231,36 @@ void main(){
  }
  vec3 paint=col*(vec3(.49,.46,.49)+vec3(.69,.64,.57)*sun+.068*n.y+grit*.052+grain*.065)+vec3(.121,.094,.086)*edge;
  paint*=mix(vec3(.84,.86,.99),vec3(1.),shadow)*shadow;
- if(style==2){
+ if(style==6||style==7){
+  vec2 land=p.xz;
+  float rock=uv.x,wet=uv.y;
+  float patches=noise(land*.97)*.64+noise(land*2.63)*.26+noise(land*8.)*.1;
+  vec3 soil=col*(.84+.27*patches+.08*grain);
+  if(col.g>col.r&&col.r<.72){
+   float variation=noise(land*.27+vec2(.6,1.34));
+   soil=mix(vec3(.31,.445,.225),vec3(.68,.66,.32),variation)*(.87+.26*patches+.087*grain);
+   soil=mix(soil,vec3(.61,.48,.30),smoothstep(.62,.86,patches));
+   soil=mix(soil,vec3(.31,.45,.20),1.-smoothstep(.16,.43,patches));
+  }
+  float chips=noise(land*4.3+p.y*1.4);
+  float stone=smoothstep(.30,.62,rock+.23*(chips-.5));
+  float stratum=sin(17.*p.y+1.3*land.x+3.1*noise(land*1.35));
+  vec3 granite=mix(vec3(.31,.262,.31),vec3(.64,.55,.53),patches*.7+chips*.3);
+  granite*=.97+.04*stratum+.065*grain;
+  granite=mix(granite,vec3(.39,.475,.218),smoothstep(.53,.78,patches)*max(n.y,0.)*.84);
+  soil=mix(soil,granite,stone);
+  if(style==7){
+   float bank=wet+.035*grain;
+   soil=mix(soil,vec3(.68,.54,.355)*(.86+.23*chips),smoothstep(.13,.36,bank));
+   soil=mix(soil,vec3(.37,.31,.23),smoothstep(.34,.485,bank));
+   vec3 water=mix(vec3(.28,.665,.606),vec3(.088,.33,.49),smoothstep(.46,.95,bank));
+   float wave=noise(vec2(land.x*2.4,land.y*11.-cam.w*1.42)+vec2(.29*sin(land.y*5.+cam.w),0.));
+   water+=vec3(.12,.19,.21)*(wave-.39)+vec3(.44,.50,.48)*smoothstep(.8,.94,wave);
+   water+=vec3(.18,.21,.18)*(1.-smoothstep(.0,.062,abs(bank-.48)))*(.45+wave);
+   soil=mix(soil,water,smoothstep(.445,.48,bank));
+  }
+  paint=soil*(.59+.55*sun+.058*n.y+grit*.07)*mix(vec3(.84,.86,.99),vec3(1.),shadow)*shadow;
+ }else if(style==2){
   float broad=noise(p.xz*.77)-.5;
   paint*=.943+.112*broad+.082*grain;
   // Natural terrain uses continuous world-space grain across tile boundaries.
@@ -20195,8 +20322,9 @@ class Stage{
   let key=id+(far?'!':'')+(wardrobe||''),batch=this.cache.get(key)
   if(batch)return batch
   const g=this.g,entry=this.models.entries[id],plane=id==='shadow'||id==='grid'
-  if(!entry&&!plane)throw Error('Unknown model '+id)
-  const {data,idx,morph,skin}=plane?{data:new Float32Array([[-.5,-.5],[-.5,.5],[.5,.5],[.5,-.5]].flatMap(([x,y])=>[x,0,y,0,1,0,1,1,1,0])),idx:new Uint32Array([0,1,2,0,2,3])}:this.models.bake(id,far,wardrobe)
+  const custom=typeof Terrain57!=='undefined'&&Object.hasOwn(Terrain57.materials,id)
+  if(!custom&&!entry&&!plane)throw Error('Unknown model '+id)
+  const {data,idx,morph,skin}=custom?Terrain57.mesh(id):plane?{data:new Float32Array([[-.5,-.5],[-.5,.5],[.5,.5],[.5,-.5]].flatMap(([x,y])=>[x,0,y,0,1,0,1,1,1,0])),idx:new Uint32Array([0,1,2,0,2,3])}:this.models.bake(id,far,wardrobe)
   let vao=g.createVertexArray();g.bindVertexArray(vao)
   const bind=(target,values)=>{
    let buf=g.createBuffer();g.bindBuffer(target,buf);if(values)g.bufferData(target,values,g.STATIC_DRAW);return buf
@@ -20212,7 +20340,7 @@ class Stage{
   let buffer=bind(g.ARRAY_BUFFER)
   for(let i=0;i<4;i++)attr(i+3,4,64,i*16,1)
   const j=entry?.joints
-  const style=id==='grid'?5:id==='shadow'?4:entry.category==='Characters'?3:entry.states.includes('flow')?1:entry.category==='Terrain'?2:0
+  const style=custom?Terrain57.materials[id]:id==='grid'?5:id==='shadow'?4:entry.category==='Characters'?3:entry.states.includes('flow')?1:entry.category==='Terrain'?2:0
   batch={vao,buffer,n:idx.length,style,instances:new Float32Array(16*8),count:0,anchors:[j?.head?.[1]||0,j?.armL?.[1]||0,j?.legR?.[1]||0,j?.hinge?.[2]||0]}
   if(skin)batch.rigScale=[j.armR[0]/.18,j.armR[1]/1.065,entry.body==='Female'?this.models.motion.width/2:0]
   this.cache.set(key,batch);return batch
@@ -20272,7 +20400,7 @@ class Stage{
   if(this.first||!this.cacheScenery){this.lastKey=null;this.pass(this.batches,null,true);return}
   this.targets(w,h)
   const still=[],moving=[]
-  for(let b of this.batches)(b.style===0||b.style===2?still:moving).push(b)
+  for(let b of this.batches)(b.style===0||b.style===2||b.style===6?still:moving).push(b)
   let dirty=this.lastKey!==this.cameraKey||this.lastStill?.length!==still.length
   // Include every transform, height, orientation, tint and door state. No gameplay dirty flags.
   for(let i=0;i<still.length;i++){
@@ -20469,21 +20597,41 @@ window.ClayGame=(()=>{
     if(c===' '&&!r&&!s.orders[i])continue
     if(concealed(i)){put('cliff',0,1,0,.72);continue}
     if(s.orders[i]||s.piles[i]||r&&!r.built)overlay.push(i)
-    if('#ogrR^'.includes(c)){
-     put(({o:'iron-vein',g:'gold-vein',r:'gold-vein',R:'highland','^':'highland'})[c]||'cliff',n%4*angle,[1,(eye&&!('R^'.includes(c))?2:1)*(.91+n%16*.009),1],0,.945+n%9*.011)
-     continue
-    }
-    if('~='.includes(c)){
-     const bank=mask(i,'~=',true)
-     put('river-'+bank,0,1,0)
-     if(c==='=')put('bridge',mask(i,'=')&5?angle:0,1,0)
-     else if(n%27===0&&bank)put('river-rock',n%4*angle,.68,0)
-     for(let j=0;j<4;j++){const k=[-W-1,W-1,W+1,1-W][j];if(!(bank&[9,12,6,3][j])&&!('~='.includes(s.map[i+k])))put('inner-bank',j*angle,1,0)}
-     continue
-    }
+
     const ground=z===1||c===','?'stone':snow?'snow':biome===1?'sand':biome===4?'snow':'grass'
     const floor=({Planks:'boards',Flagstone:'flagstone',Mosaic:'inlay'})[f]||(r?.built&&!r.court55?['boards','brick','inlay','flagstone','cobble'][r.floor52]||'boards':roadAt(i)?'cobble':field||c==='F'?'farmland':ground)
-    put(floor,0,1,0,floor===ground?1:.967+(n%9)*.008)
+    const solid='#ogr'.includes(c),water=c==='~'||c==='=',natural=solid||water||floor===ground
+    const {rock,stream}=natural?Terrain57.profile(a,b):{rock:0,stream:0}
+    if(natural){
+     const material=ground==='sand'?1:ground==='snow'?2:ground==='stone'?3:0;
+     stage.put(stream?'stream57':rock?'ridge57':'ground57',x,y,0,0,1,1,material,rock,stream)
+    }else put(floor,0,1,0,.967+(n%9)*.008)
+    if('R^'.includes(c)){
+     put(c==='R'?'stairs':'banner',0,.83,.018)
+     continue
+    }
+    if(solid){
+     const top=Terrain57.height(x,y,eye)
+     if(c!=='#')put(c==='o'?'ore57':'nugget57',n%7,1.25,top-.02)
+     else if(n%11===1)put('scree57',n%9,.96,top-.05)
+     continue
+    }
+    if(water){
+     if(c==='=')put('bridge',mask(i,'=')&5?angle:0,1,0)
+     else if(stream!==511&&n%14===0)put('scree57',n%7,.8,-.08)
+     continue
+    }
+    if(natural&&!r&&!f&&!s.orders[i]&&!s.piles[i]&&c==='.'){
+     const rim=stream||rock
+     if(rim){
+      const dir=[[-1,0,8],[1,0,32],[0,-1,2],[0,1,128]].find(v=>rim&v[2])
+      if(dir&&n%5!==0){
+       const [dx,dy]=dir,along=((n>>5)%21-10)*.022;
+       const reed=stream&&n%3&&!snow
+       stage.put(reed?'reed57':'scree57',x+dx*.34+dy*along,y+dy*.34+dx*along,stream?-.052:.014,n%7,.63+n%11*.042)
+      }
+     }
+    }
     if(r&&!r.built||s.orders[i]&&workKind(s.orders[i],i)==='Build'){
      const progress=jobProgress(r&&!r.built?constructionOrder(r):s.orders[i])
      if(progress<.1)put('stakes')
@@ -20495,7 +20643,9 @@ window.ClayGame=(()=>{
     }
     if(waterDepth(i)>0)put('shallow',0,1,.111+Math.min(.3,waterDepth(i)*.004))
     if(c==='T'){
-     stage.shadow(x,y,1.31);put(n%9===1?'oak':n%9===2?'maple':'fir-'+n%3,n%4*angle,.89+n%17*.013,0)
+     const k=.8+(n>>>8)%31*.016,dx=(n%17-8)*.014,dy=((n>>>4)%17-8)*.014
+     stage.shadow(x+dx,y+dy,1.26*k);stage.put(n%9===1?'oak':n%9===2?'maple':'fir-'+n%3,x+dx,y+dy,0,n%13*.51,k,.89+(n>>>12)%15*.013)
+     if(n%4===0)stage.put('mushrooms',x-.28,y+.23,0,n%6,.76)
     }else if('WHJ'.includes(c)){
      const m=mask(i,'WHJ'),side=(m&5)&&!(m&10),yaw=side?angle:0
      const style=f==='Palisade'?'plank':['plank','rough','finished','timber','rough'][r?.wall52]||'finished'
@@ -20519,10 +20669,9 @@ window.ClayGame=(()=>{
       if(['forge','torch','lantern','candle'].includes(piece)&&(roof==='Cut'||!r||r===cut))glows.push([x,y,piece])
       if(!field&&c!=='F')stage.shadow(x,y,.96)
       put(piece,0,occupied.has(i)&&!['bed','stairs','rug'].includes(piece)?.68:occupied.has(i-W)&&piece==='forge'?[1,.48,1]:1,.041)
-     }else if(c==='.'&&!r&&!f&&!s.piles[i]&&floor==='grass'&&size>24){
-      if(n%31===0)put('flowers',n%5,.73)
-      else if(n%15===1)put('tuft',n%4,.61)
-      else if(n%83===3)put('bush',n%3,.65)
+     }else if(c==='.'&&!r&&!f&&!s.piles[i]&&floor==='grass'&&!rock&&!stream&&(eye||size>21)){
+      const sprig=n%37===0?'flowers':n%12===1?'tuft':n%67===3?'bush':n%57===4?'twig57':n%79===7?'mushrooms':n%71===2?'scree57':null
+      if(sprig)stage.put(sprig,x+((n>>>8)%19-9)*.023,y+((n>>>16)%19-9)*.023,.006,n%12*.52,.61+(n>>>5)%17*.023)
      }else if(!r&&!piece&&!['.',',',' ','u'].includes(c))overlay.push(i)
     }
     if(!eye&&roof!=='Cut'&&!tool&&r?.built&&!r.court55&&!r.deck55?.includes(i)&&z!==1&&r!==cut&&!(cut&&cut.anchor!=null&&cut.anchor===r.anchor)&&!(z===0&&lookup.get(i+2*N)?.built))
