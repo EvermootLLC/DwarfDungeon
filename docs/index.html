@@ -769,6 +769,62 @@ body #fortPanel.revealed{display:block;position:absolute;z-index:10;right:0;top:
  #sagas46.council56 button{font-size:13px}
  .council56 .facts48{font-size:12px}
 }
+/* Resident inspection */
+#panel:has(#sheet36){box-sizing:border-box;max-height:94dvh}
+#panel:has(#sheet36)>.row:first-child h2{margin:0;overflow-wrap:anywhere;font:700 23px Georgia;color:#ffe1ab}
+#panel:has(#sheet36)>.row:first-child button{flex:none;min-height:44px}
+#sheet36{padding:0;font:14px/1.4 system-ui}
+#sheet36 svg{color:#efbf7a;flex:none;vertical-align:middle}
+#sheet36 .sheetHero{padding:9px 0;grid-template-columns:auto minmax(0,1fr) auto}
+#sheet36 .sheetHero small{letter-spacing:.3px}
+#sheet36 #citizenPortrait img{width:72px;height:auto}
+#sheet36 #followResident,#request56,#sheet36 .duty56 button,#sheet36 .fold56 summary,#sheet36 nav button[data-sheet]{display:flex;align-items:center;justify-content:center;gap:6px;font:600 14px system-ui;min-height:44px;margin:0}
+#sheet36 nav{display:grid;grid-template-columns:repeat(9,minmax(0,1fr));gap:4px;padding:2px 0 10px}
+#sheet36 nav button[data-sheet]{min-width:0;grid-column:auto;flex-direction:column;padding:6px 0;font-size:12px;gap:3px}
+#sheet36 nav button[aria-pressed=false] svg{color:#a3ccc9}
+#sheet36 #request56{width:100%;margin:8px 0 0;padding:6px}
+.needs56{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:13px 22px;margin:14px 0}
+.needs56>div{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:4px 7px;font-size:14px;font-variant-numeric:tabular-nums}
+#sheet36 .needs56 svg,.needs56 b{color:#99d6c4}
+#sheet36 .needs56 .low56 svg,.needs56 .low56 b{color:#ff9c76}
+.needs56 .meter{grid-column:1/-1;margin:0;background:#384851;height:5px;border-radius:4px}
+.needs56 .meter div{height:100%;background:#7ec4ae}
+.needs56 .low56 .meter div{background:#ff916a}
+.duty56{display:grid;grid-template-columns:1fr auto auto auto;gap:8px;align-items:center;padding-bottom:10px}
+#sheet36 .duty56 select,#sheet36 .duty56 label{min-width:0;min-height:44px;margin:0;font-size:15px}
+#sheet36 .duty56 label{display:flex;align-items:center;justify-content:center;gap:6px}
+#sheet36 .fold56{border-top:1px solid #40515b;padding:0;margin:0}
+#sheet36 .fold56 summary{justify-content:flex-start;padding:2px;cursor:pointer;color:#ffdc9e;list-style:none;gap:10px}
+#sheet36 .fold56 summary::-webkit-details-marker{display:none}
+#sheet36 .fold56 summary:after{content:'+';margin-left:auto;font-size:18px}
+#sheet36 .fold56[open] summary:after{content:'−'}
+#sheet36 .fold56[open]{padding-bottom:8px}
+#sheet36 .fold56 summary:hover{background:#24343c}
+#sheet36 h3{font:600 16px system-ui;color:#ffda9a;letter-spacing:0;text-transform:none;margin:12px 0 6px}
+#sheet36 p{margin:6px 0}
+@media(max-width:740px){
+ #sheet36 nav{grid-template-columns:repeat(3,minmax(0,1fr))}
+ #sheet36 nav button[data-sheet]{flex-direction:row;font-size:13px}
+ .needs56{grid-template-columns:1fr 1fr;gap:10px 14px}
+ .duty56{grid-template-columns:repeat(2,minmax(0,1fr));gap:5px}
+ #sheet36 .duty56 select{font-size:16px;width:100%}
+ #sheet36 #citizenPortrait{grid-row:auto}
+}
+@media(max-width:500px){
+ #sheet36 .sheetHero{gap:4px 8px}
+ #sheet36 #citizenPortrait img{width:56px}
+ #sheet36 #followResident{padding:4px;font-size:12px;flex-direction:column;gap:2px}
+ #sheet36 nav button[data-sheet]{font-size:12px}
+ #sheet36 nav svg,#sheet36 .needs56 svg{width:16px;height:16px}
+ .needs56>div{font-size:13px;gap:4px}
+}
+@media(max-width:360px){
+ #sheet36 nav button[data-sheet]{flex-direction:column;font-size:11px;gap:1px;padding:2px}
+ .needs56>div{font-size:12px}
+ .needs56{column-gap:9px}
+}
+#sheet36 .choice56 summary{padding:8px 2px}
+#sheet36 .choice56 small{display:block;color:#a4c3c9;font-weight:400;margin-bottom:3px}
 </style></head><body>
 <header><div class="row" id="brand"><span id="logo"></span><div><h1>DWARF DUNGEON</h1><small>Fortress chronicles</small></div></div><div id="stocks"></div><div class="group" id="speed"></div><div id="hudActions"><button id="sideToggle" aria-controls="fortPanel">Fortress</button><button id="more" aria-controls="extras">More</button><div id="extras"><button id="mainMenu" onclick="visitMenu()">Menu</button> <button id="newDungeon" onclick="save();worldOpening()">New Dungeon</button> <button onclick="save(true)">Save</button> <button onclick="guide()">Guide</button></div></div></header>
 <main><div id="field"><canvas id="map"></canvas><canvas id="actors" aria-hidden="true" style="position:absolute;inset:0;width:100%;height:100%;pointer-events:none"></canvas>
@@ -15718,6 +15774,41 @@ function communityPanel(tab='Calendar',note='',focus){
 }
 
 </script><script>
+const residentPaths={
+ Overview:'M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z',
+ Mind:'M9 21v-4H6V7a7 7 0 0 1 14 4v10M6 9l-3 5h3M12 12a3 3 0 1 1 4-4q0 3-2 3',
+ Memories:'M3 11a9 9 0 1 1 2 7M3 5v6h6M12 7v6l4 2',
+ Relationships:'M4 8a3 3 0 1 0 6 0 3 3 0 1 0-6 0M14 8a3 3 0 1 0 6 0 3 3 0 1 0-6 0M2 20v-2a5 5 0 0 1 10 0v2-2a5 5 0 0 1 10 0v2',
+ Ambitions:'M5 22V3h14l-4 5 4 5H5',
+ Possessions:'M4 9h16v12H4zM7 9V7a5 5 0 0 1 10 0v2M4 14h16M10 14v3h4v-3',
+ Decisions:'M12 21v-7l-8-8M12 14l8-8M4 12V6h6M14 6h6v6',
+ 'Knowledge & Learning':'M12 6Q8 3 2 4v15q6-1 10 2 4-3 10-2V4q-6-1-10 2v15',
+ Genetics:'M5 2c0 11 14 9 14 20M19 2C19 13 5 11 5 22M6 5h12M8 9h8M8 15h8M6 19h12',
+ Health:'M12 21 3 12C-2 5 7-1 12 6c5-7 14-1 9 6z',
+ Morale:'M2 12a10 10 0 1 0 20 0 10 10 0 1 0-20 0M8 10v-1m8 1v-1M8 15q4 5 8 0',
+ Fullness:'M7 3v18M3 3v5q4 6 8 0V3M20 21V3q-5 1-5 11h5',
+ Hydration:'M12 2Q5 11 5 15a7 7 0 0 0 14 0Q19 11 12 2zM9 15q0 2 2 3',
+ Energy:'M14 2 4 14h7l-1 8 10-12h-7z',
+ Company:'M3 4h18v13H9l-6 5zM7 10h10',
+ trade:'M4 20 16 8M11 4l3-2 8 8-3 3zM3 21l2-1',
+ clock:'M2 12a10 10 0 1 0 20 0 10 10 0 1 0-20 0M12 6v6l5 3',
+ follow:'M12 2v5m0 10v5M2 12h5m10 0h5M4 12a8 8 0 1 0 16 0 8 8 0 1 0-16 0M11 12h2'
+};
+function residentIcon(name){
+ return '<svg aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="'+residentPaths[name]+'"/></svg>'
+}
+// Keep the main section visible and group secondary headings with their own content.
+function foldResidentSections(root,icon,visible){
+ if(!root)return;
+ for(const h of root.querySelectorAll(':scope > h3')){
+  if(visible.some(v=>h.textContent.startsWith(v)))continue;
+  const block=document.createElement('details'),title=document.createElement('summary');
+  block.className='fold56';title.innerHTML=residentIcon(icon);title.append(h.textContent);block.append(title);
+  while(h.nextSibling&&h.nextSibling.nodeName!=='H3')block.append(h.nextSibling);
+  if(block.childElementCount===1&&!block.textContent.slice(title.textContent.length).trim())h.remove();
+  else h.replaceWith(block)
+ }
+}
 // The inspection window renders saved evidence, never a new AMP decision.
 const sheetText=v=>String(v??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;');
 function sheetMind(d,m){
@@ -15740,8 +15831,8 @@ function sheetJournal(d,m){
  const legacy=t?'<article><small>Family tradition · '+t.depth+' handoffs</small><b>'+sheetText(t.value)+'</b><p>Passed on by '+sheetText(t.via)+' from '+sheetText(t.origin)+(t.trade?' · '+sheetText(t.trade):'')+'</p></article>':'';
  const tales=m.tales.map(v=>'<p>'+sheetText(v.text)+'<br><small>'+sheetText(v.site)+' · '+(v.depth?'From '+sheetText(v.from)+' · '+v.depth+' handoffs':'Firsthand')+'</small></p>').join('');
  const entries=m.events.map(e=>'<article><small>Day '+e.day+' · '+sheetText(e.kind)+' · '+sheetText(e.site)+'</small>'+sheetText(e.text)+
-  '<p>'+sheetText(e.place)+(e.emotion?' · '+sheetText(e.emotion):'')+' · '+(memoryStrength(e)>=15?'Vivid':memoryStrength(e)>=4?'Clear':'Fading')+(e.repeats?' · Recalled '+e.repeats+'×':'')+'</p></article>').join('');
- return legacy+'<h3>Family stories</h3>'+(tales||'<p>No stories passed down yet.</p>')+'<h3>Personal journal</h3>'+(entries||'<p>The first chapter is still being written.</p>')+
+  '<p>'+sheetText(e.place)+(e.emotion?' · '+sheetText(e.emotion):'')+' · '+(memoryStrength(e)>=15?'Vivid':memoryStrength(e)>=4?'Clear':'Fading')+(e.repeats?' · Recalled '+e.repeats+'×':'')+'</p></article>');
+ return legacy+'<h3>Family stories</h3>'+(tales||'<p>No stories passed down yet.</p>')+'<h3>Personal journal</h3>'+(entries.length?entries.slice(0,2).join('')+(entries.length>2?'<details class="fold56"><summary>Earlier entries · '+(entries.length-2)+'</summary>'+entries.slice(2).join('')+'</details>':''):'<p>The first chapter is still being written.</p>')+
   '<h3>Recent thoughts</h3>'+d.thoughts.slice(0,6).map(([n,v])=>'<p>Day '+n+' · '+sheetText(v)+'</p>').join('')
 }
 function sheetNetwork(d){
@@ -15767,14 +15858,24 @@ function sheetAmbitions(d,m){
 function sheetDecisions(d){
  const active=d.job!=null&&s.orders[d.job];
  return '<h3>Right now</h3><p>'+sheetText(activity(d))+' · '+sheetText(activityAt(d))+' hours'+(active?' · '+sheetText(tools[active.k][0]):'')+'</p>'+
- '<h3>Recent AMP choices</h3>'+(d.decisions?.map(v=>'<article><small>Day '+v.day+' · '+sheetText(v.domain)+'</small><b>'+sheetText(v.summary)+'</b><p>'+sheetText(v.reason||v.target||'')+'</p><p>Chose '+sheetText(v.choice)+(v.other?' over '+sheetText(v.other):'')+(v.score!=null?' · weight '+v.score+(v.alternative!=null?' vs '+v.alternative:''):'')+'</p><p>'+sheetText([v.value,v.feeling,v.goal].filter(Boolean).join(' · '))+'</p><small>'+sheetText(v.receipt)+'</small></article>').join('')||'<p>Confirmed choices will appear here as time advances.</p>')+
+ '<h3>Recent AMP choices</h3>'+(d.decisions?.map(v=>'<details class="fold56 choice56"><summary><span><small>Day '+v.day+' · '+sheetText(v.domain)+'</small><b>'+sheetText(v.summary)+'</b></span></summary><p>'+sheetText(v.reason||v.target||'')+'</p><p>Chose '+sheetText(v.choice)+(v.other?' over '+sheetText(v.other):'')+(v.score!=null?' · weight '+v.score+(v.alternative!=null?' vs '+v.alternative:''):'')+'</p><p>'+sheetText([v.value,v.feeling,v.goal].filter(Boolean).join(' · '))+'</p><small>'+sheetText(v.receipt)+'</small></details>').join('')||'<p>Confirmed choices will appear here as time advances.</p>')+
  '<button onclick="intelligence(\''+d.id+'\')">View AMP records</button>'
 }
 function mountSheet(d,tab){
  const panel=$('panel'),tabs=[...panel.querySelectorAll('[data-sheet]')];
+ for(const [k,keep] of Object.entries({Mind:['Current thought'],Memories:['Personal journal'],Relationships:['Connections'],Ambitions:[],Decisions:['Right now','Recent AMP choices']})){
+  const pane=panel.querySelector('[data-pane="'+k+'"]');
+  if(k==='Ambitions'&&pane.querySelector('h3'))keep.push(pane.querySelector('h3').textContent);
+  foldResidentSections(pane,k,keep)
+ }
+ if($('request56'))$('request56').onclick=()=>open('Ambitions');
  function open(name){
   if(name==='Genetics'&&$('genes43'))$('genes43').innerHTML=geneticsPane(d);
   if(name==='Knowledge & Learning'&&$('learning40'))$('learning40').innerHTML=learningPane(d);
+  if(name==='Genetics'||name==='Knowledge & Learning'){
+   const pane=name==='Genetics'?$('genes43'):$('learning40');
+   foldResidentSections(pane.firstElementChild,name,[])
+  }
   for(const b of tabs)b.setAttribute('aria-pressed',String(b.dataset.sheet===name));
   for(const part of panel.querySelectorAll('[data-pane]'))part.hidden=part.dataset.pane!==name;
   panel.scrollTop=0
@@ -15799,24 +15900,33 @@ function citizen(d,tab='Overview'){
  cx=X(d.i)+.5;cy=Y(d.i)+.5;z=Z(d.i);hover=-1;draw();
  const bars=[['Health',d.hp],['Morale',d.mood],['Fullness',100-d.hunger],['Hydration',100-d.thirst],['Energy',100-d.fatigue],['Company',100-d.lonely]];
  const m=lifeMind(d),tabs=['Overview','Mind','Memories','Relationships','Ambitions','Possessions','Decisions','Knowledge & Learning','Genetics'];
- modal(sheetText(d.name)+' · '+sheetText(d.trait),`
- <div id="sheet36"><div class="sheetHero"><span id="citizenPortrait">${expressiveBadge(peopleOf(d),d,96)}</span><div><small>${sheetText(d.role)} · Age ${ageYears(d)}</small><b>${sheetText(moodCaption(d))}</b><p>${sheetText(activity(d))}</p></div>
- <button id="followResident" onclick="commandHUD.follow(${d.id})">Follow on map</button>
-</div>
- <nav aria-label="Character details">${tabs.map(k=>'<button data-sheet="'+k+'">'+k+(k==="Ambitions"&&m.request?" ◆":"")+'</button>').join("")}</nav>
+ const short=['Overview','Mind','Memories','Bonds','Goals','Gear','Decisions','Learning','Genetics'];
+ const wound=injuries(d),hurt=wound!=='None'||(d.blood??100)<100;
+ const fold=(symbol,title,body,open=false)=>'<details class="fold56" '+(open?'open':'')+'><summary>'+residentIcon(symbol)+title+'</summary>'+body+'</details>';
+ const family=(d.partner!=null?'<p>Partner · '+sheetText(memberName(d.partner))+'</p>':'')+
+  (d.parents?.length?'<p>Parents · '+d.parents.map(n=>sheetText(memberName(n))).join(' & ')+'</p>':'');
+ const skills=Object.entries(d.craft||{}).map(([k,v])=>sheetText(k)+' '+v).join(' · ');
+ const damage=Object.entries(d.damage||{}).map(([k,w])=>sheetText(k)+' · '+['','minor','serious','severe'][w.severity]+(w.bleed?' · bleeding':'')).join('<br>');
+ modal(sheetText(d.name),`
+ <div id="sheet36"><div class="sheetHero"><span id="citizenPortrait">${expressiveBadge(peopleOf(d),d,96)}</span><div>
+ <small>${sheetText(d.role)}${steward()===d?' · Steward':''} · Age ${ageYears(d)} · ${sheetText(d.trait)}</small>
+ <b>${sheetText(moodCaption(d))}</b>${activity(d)===d.role?'':'<p>'+sheetText(activity(d))+'</p>'}</div>
+ <button id="followResident" aria-label="Follow on map" onclick="commandHUD.follow(${d.id})">${residentIcon('follow')}Follow</button>
+ </div>
+ <nav aria-label="Character details">${tabs.map((k,i)=>'<button data-sheet="'+k+'" aria-label="'+k+'" title="'+k+'">'+residentIcon(k)+short[i]+(k==='Ambitions'&&m.request?' ◆':'')+'</button>').join('')}</nav>
  <div data-pane="Overview">
- ${m.request?'<p class="request36">Career request pending · See Ambitions</p>':""}
- <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px 18px;margin-top:14px">${bars.map(([k,v])=>`<div>${k} · ${Math.max(0,Math.round(v))}%<div class="meter"><div style="width:${Math.max(0,v)}%;background:${v<30?'#da795a':'#8db782'}"></div></div></div>`).join('')}</div>
- <h3>${career(d)}${steward()===d?' · Steward':''}</h3>
- <p>${d.partner!=null?'Partner · '+memberName(d.partner)+'<br>':''}${d.parents?'Parents · '+d.parents.map(memberName).join(' & ')+'<br>':''}${Object.entries(d.craft||{}).map(([k,v])=>k+' '+v).join(' · ')}</p>
-<p>Age ${ageYears(d)} · ${ageYears(d)>=60?'Elder':'Adult'} · <button onclick="communityPanel('Tree','',${d.id})">Family tree</button> <button onclick="communityPanel('Estates')">Will</button></p><p>${peopleOf(d)?.name} · ${peopleOf(d)?.origin} · ${peopleOf(d)?.custom}<br>${d.faith} · Devotion ${d.devotion}<br>${Object.entries(d.languages).map(([k,n])=>k+' '+n+'%').join(' · ')}</p><p>${activity(d)} · ${d.xp} jobs completed · ${d.kills} victories · Combat ${Math.min(4,Math.floor(d.skill/3))} · ${d.warAxe?"War axe · ":""}${d.toolUse||0} tool uses left</p>
-<h3>Duty and recovery</h3>
- <select id="role">${roles.map(r=>'<option '+(d.role==r?'selected':'')+'>'+r+'</option>').join('')}</select>
+ ${m.request?'<button id="request56" class="request36">'+residentIcon('Ambitions')+'Review request · '+sheetText(m.request.trade)+' →</button>':''}
+ <div class="needs56">${bars.map(([k,v])=>{
+  const n=Math.max(0,Math.min(100,Math.round(v)));
+  return '<div class="'+(n<30?'low56':'')+'">'+residentIcon(k)+'<span>'+k+'</span><b>'+n+'%</b><div class="meter"><div style="width:'+n+'%"></div></div></div>'
+ }).join('')}</div>
+ <div class="duty56"><select aria-label="Profession" id="role">${roles.map(r=>'<option '+(d.role===r?'selected':'')+'>'+r+'</option>').join('')}</select>
  <label><input type="checkbox" id="locked" style="width:auto" ${d.roleLocked?'checked':''}> Keep role</label>
- <button onclick="editHours(${d.id})">Schedule</button> <button onclick="communityPanel('Jobs')">Jobs</button>
- <p>Wounds · ${injuries(d)}<br>Combat experience · ${d.skill} hits</p>
- <p>Wardens defend the hold. A healer improves recovery during sleep. Other specialists speed up their trade or raise production.</p>
- <p>Blood · ${d.blood??100}% · Deliveries · ${d.deliveries||0}</p><p>${Object.entries(d.damage||{}).map(([k,w])=>k+' · '+['','minor','serious','severe'][w.severity]+(w.bleed?' · bleeding':'')).join('<br>')}</p>
+ <button onclick="editHours(${d.id})">${residentIcon('clock')}Schedule</button><button onclick="communityPanel('Jobs')">${residentIcon('trade')}Jobs</button></div>
+ ${fold('Health',hurt?'Injuries & recovery':'Health · No wounds','<p>Blood · '+(d.blood??100)+'%</p><p>'+(damage||sheetText(wound))+'</p><p>A healer improves recovery during sleep.</p>',hurt)}
+ ${fold('trade','Skills & work history','<b>'+sheetText(career(d))+'</b><p>'+d.xp+' jobs · '+(d.deliveries||0)+' deliveries · '+(d.toolUse||0)+' tool uses left</p>'+(skills?'<p>'+skills+'</p>':'')+'<p>Combat level '+Math.min(4,Math.floor(d.skill/3))+' · '+d.skill+' hits · '+d.kills+' victories'+(d.warAxe?' · War axe':'')+'</p><p>Wardens defend the hold. Specialists work faster or raise production.</p>')}
+ ${fold('Relationships','Family & inheritance',family+'<button onclick="communityPanel(\'Tree\',\'\','+d.id+')">Family tree</button> <button onclick="communityPanel(\'Estates\')">Will</button>')}
+ ${fold('Knowledge & Learning','Heritage & languages','<p>'+sheetText(peopleOf(d)?.name)+' · '+sheetText(peopleOf(d)?.origin)+' · '+sheetText(peopleOf(d)?.custom)+'</p><p>'+sheetText(d.faith)+' · Devotion '+d.devotion+'</p><p>'+Object.entries(d.languages).map(([k,n])=>sheetText(k)+' '+n+'%').join(' · ')+'</p>')}
 </div><div data-pane="Mind">${sheetMind(d,m)}${politicalMind44(d)}</div>
 <div data-pane="Memories">${standing50(d)}${resident49(d)}${heroPanel47(d)}${talesKnown46(d)}${sheetJournal(d,m)}</div>
 <div data-pane="Relationships"><button onclick="communityPanel('Families')">Families</button> <button onclick="socialPanel(${d.id})">Social life &amp; memories</button>${sheetNetwork(d)}</div>
