@@ -730,6 +730,45 @@ body #fortPanel.revealed{display:block;position:absolute;z-index:10;right:0;top:
  #time56,#inventory56{min-height:42px}
 }
 @media(min-width:356px) and (max-width:590px){#time56,#inventory56{min-height:44px}}
+/* Overseer petition */
+#panel:has(.council56){width:min(750px,96vw);max-height:94dvh;box-sizing:border-box;padding:14px 18px}
+#panel:has(.council56)>.row h2{margin:0}
+#sagas46.council56{padding:0;border:0;font:14px/1.4 system-ui}
+#sagas46.council56 .question56{border-top:1px solid #485a60;padding-top:8px;margin-top:6px}
+#sagas46.council56 .question56 h2{font-size:23px;margin:3px 0}
+#sagas46.council56 .question56 p{margin:4px 0}
+#sagas46.council56 h3{font:600 15px system-ui;margin:12px 0 6px;color:#ffdb98}
+.council56 .facts48{font-size:13px}
+#sagas46.council56 button{margin:0;min-height:44px;font:600 14px system-ui}
+#sagas46.council56 .ballot56{width:100%;display:grid;grid-template-columns:16px 1fr auto;gap:3px 10px;align-items:center;text-align:left;padding:9px 12px;background:#172831;border:1px solid #455964;margin:5px 0;color:#ffedca}
+#sagas46 .ballot56:hover:enabled{border-color:#edc180}
+#sagas46 .ballot56:before{content:'';width:13px;height:13px;border:1px solid #93aaa9;border-radius:50%}
+#sagas46 .ballot56[aria-pressed=true]:before{background:#ffd689;box-shadow:inset 0 0 0 3px #523c29;border-color:#ffd689}
+#sagas46 .ballot56[aria-pressed=true],#sagas46 .why48 button[aria-pressed=true]{background:#483823;border-color:#f5bc65}
+.tally56{grid-column:3;grid-row:1/3;min-width:70px;text-align:right;color:#9ee0d5;font-size:13px;font-variant-numeric:tabular-nums}
+.tally56 i{display:block;height:4px;margin-top:5px;border-radius:3px;background:linear-gradient(to right,#8ed2c6 var(--share),#43535a var(--share))}
+.effect56{grid-column:2;color:#d0dcde;font:400 14px/1.35 system-ui}
+.effect56 strong{color:#ffae91}
+.council56 .why48{grid-template-columns:repeat(4,minmax(0,1fr));gap:5px}
+#sagas46 .why48 button{padding:4px}
+.seal56{display:flex;gap:6px;align-items:center;margin:12px 0 0;padding-bottom:10px;border-bottom:1px solid #425055}
+#summary48{font-size:13px;color:#f1d59f;flex:1}
+#sagas46.council56 summary{min-height:44px;box-sizing:border-box}
+.vote56{padding:6px 0;border-bottom:1px solid #334349}
+.vote56 small{display:block}
+@media(max-width:600px){
+ #panel:has(.council56){padding:9px 10px}
+ #sagas46.council56 .question56 h2{font-size:20px}
+ #sagas46.council56 .ballot56{padding:8px;gap:4px 7px}
+ .tally56{grid-row:1;min-width:47px;font-size:12px}
+ .effect56{grid-column:1/-1;font-size:13px}
+ .council56 .why48,.seal56{display:grid;grid-template-columns:1fr 1fr}
+ #summary48{grid-column:1/-1;text-align:center}
+ #summary48:empty{display:none}
+ #sagas46.council56 .question56 p{line-height:1.35}
+ #sagas46.council56 button{font-size:13px}
+ .council56 .facts48{font-size:12px}
+}
 </style></head><body>
 <header><div class="row" id="brand"><span id="logo"></span><div><h1>DWARF DUNGEON</h1><small>Fortress chronicles</small></div></div><div id="stocks"></div><div class="group" id="speed"></div><div id="hudActions"><button id="sideToggle" aria-controls="fortPanel">Fortress</button><button id="more" aria-controls="extras">More</button><div id="extras"><button id="mainMenu" onclick="visitMenu()">Menu</button> <button id="newDungeon" onclick="save();worldOpening()">New Dungeon</button> <button onclick="save(true)">Save</button> <button onclick="guide()">Guide</button></div></div></header>
 <main><div id="field"><canvas id="map"></canvas><canvas id="actors" aria-hidden="true" style="position:absolute;inset:0;width:100%;height:100%;pointer-events:none"></canvas>
@@ -2641,10 +2680,14 @@ function forumGraph({node,edge,person,id,site}){
 </script><script>
 "use strict";
 let W=60,H=40,N=W*H;
+function fortressSize(world){
+ const width=world?.mapWidth;
+ return [60,90,120,160].includes(width)?[width,width===160?120:width*2/3]:[60,40]
+}
 function grid52(world){
- const width=[90,120].includes(world?.mapWidth)?world.mapWidth:60;
+ const [width,height]=fortressSize(world);
  if(width===W)return;
- W=width;H=W*2/3;N=W*H;
+ W=width;H=height;N=W*H;
  neighborsByTile=Array.from({length:3*N},(_,i)=>adjacentTiles(i));routeScratch=undefined
 }
 const at=(x,y,z=0)=>x+y*W+z*N,X=i=>i%W,Y=i=>Math.floor(i/W)%H,Z=i=>Math.floor(i/N),pick=a=>a[Math.floor(Math.random()*a.length)];
@@ -2695,30 +2738,41 @@ s.map=siteTiles(world,region);s.frontier={camp:chooseCamp(s.map,world.seed+regio
 }
 function siteTiles(world,region){
  // Survey previews may belong to a different world than the loaded fortress.
- const W=[90,120].includes(world.mapWidth)?world.mapWidth:60,H=W*2/3,N=W*H,at=(x,y,z=0)=>x+y*W+z*N;
+ const [W,H]=fortressSize(world),N=W*H,at=(x,y,z=0)=>x+y*W+z*N;
  const dx=(W-60)*.6,dy=(H-40)/2;
 
 const tiles=[],random=randomStream(world.seed+region.i);
 const terrain=world.geography?landscape(world,region.i):null;
-let lastRiver;
+let lastLeft,lastRight;
 const bend=1+random()*2,phase=random()*6;
-for(let z=0;z<2;z++)for(let y=0;y<H;y++)for(let x=0;x<W;x++){
-let v=random(),b=29+dx+Math.round(2*Math.sin(y*.45+phase)+Math.cos(y*.87)),river=16+(W-60)*.25+Math.round(bend*Math.sin((y-20)*.32));
-if(terrain){
- const t=terrain;
- // Vary channel width and cliff shape by local terrain.
- const bank=Math.min(1,Math.abs(y-20-dy)/10);
- river=Math.round(16+(W-60)*.25+bank*(t.shift+t.sweep*Math.sin(y*.21+phase)+1.6*Math.sin(y*.42)));
- if(y&&lastRiver!=null)river=Math.max(lastRiver-1,Math.min(lastRiver+1,river));
- lastRiver=river;
- b=Math.round(29+dx+t.cliff*Math.sin(y*.16+phase)+2*Math.sin(y*.53));
- const grove=.09*Math.cos(x*.71+phase)*Math.sin(y*.51)+.08*Math.sin((x+y)*.37);
- const span=bank>.6?t.width:1;
- const meadow=W>60&&x>b-17&&x<b-1&&Math.abs(y-H/2)<9?0.16:1;
- tiles.push(z||x>=b?v<t.iron+z*.025?'o':v>.978-z*.01?'g':'#':Math.abs(x-river)<=span?'~':v<(t.trees+grove)*meadow?'T':'.');
- continue
-}
-tiles.push(z||x>=b?v<(region.type==3?.12:.065)+z*.025?'o':v>.978-z*.01?'g':'#':Math.abs(x-river)<=1?'~':v<(region.type==2?.44:region.type==1?.13:.27)?'T':'.')
+for(let z=0;z<2;z++)for(let y=0;y<H;y++){
+ const t=terrain,bank=Math.min(1,Math.abs(y-20-dy)/10);
+ const b=t?Math.round(29+dx+t.cliff*Math.sin(y*.16+phase)+2*Math.sin(y*.53)):
+  29+dx+Math.round(2*Math.sin(y*.45+phase)+Math.cos(y*.87));
+ for(let x=0;x<W;x++){
+  const v=random();
+  if(z||x>=b){
+   const iron=t?t.iron:region.type===3?.12:.065;
+   tiles.push(v<iron+z*.025?'o':v>.978-z*.01?'g':'#');
+  }else if(t){
+   const grove=.09*Math.cos(x*.71+phase)*Math.sin(y*.51)+.08*Math.sin((x+y)*.37);
+   const meadow=W>60&&x>b-17&&x<b-1&&Math.abs(y-H/2)<9?0.16:1;
+   tiles.push(v<(t.trees+grove)*meadow?'T':'.')
+  }else tiles.push(v<(region.type==2?.44:region.type==1?.13:.27)?'T':'.')
+ }
+ if(z)continue;
+ // Compute one cross-section per row. Extend only the inner bank when
+ // adjacent sections would otherwise meet diagonally or miss each other.
+ const offset=t?bank*(t.shift+t.sweep*Math.sin(y*.21+phase)+1.6*Math.sin(y*.42)):bend*Math.sin((y-20)*.32);
+ const span=t&&bank>.6?t.width:1;
+ const center=Math.max(1+span,Math.min(b-2-span,Math.round(16+(W-60)*.25+offset)));
+ let left=center-span,right=center+span;
+ if(y){
+  if(left>lastRight)left=lastRight;
+  if(right<lastLeft)right=lastLeft
+ }
+ tiles.fill('~',at(left,y),at(right,y)+1);
+ lastLeft=left;lastRight=right
 }
 // Connected seams and chambers vary by site. Keep the central stair corridor solid.
 for(let depth=1;depth<=1;depth++){
@@ -7993,28 +8047,34 @@ function counsel48(){
   c.history.map(r=>'<div class="source46"><small>'+esc(r.place)+' · Day '+r.day+' · '+principles48[r.principle][0]+'</small><p>'+esc(r.title)+' · '+esc(r.choice)+'</p>'+esc(r.note)+(r.approval!=null?'<p>Trust after ruling · '+r.approval+'/100</p>':'')+'<p>'+(r.negotiation?'Peace proposal':r.support+' supported · '+r.dissent+' disagreed')+(r.arrival?' · Delivered day '+r.arrival:r.due?' · Due day '+r.due:'')+'</p></div>').join('')+'</details>';
  const mast=(title,body)=>'<div class="mast46"><small>'+esc(s.title)+' · Day '+day()+' · Time paused</small><h2>'+esc(title)+'</h2><p>'+esc(body)+'</p></div>';
  function show(html){
-  modal('Overseer','<section id="sagas46" class="ruling48">'+summary49()+html+ledger()+'</section>');
+  modal('Overseer','<section id="sagas46" class="ruling48 council56">'+html+summary49()+ledger()+'</section>');
   $('panel').scrollTop=0;update()
  }
  if(s.free51||s.assembly50?.active?.war)return factions50();
  if(selfRule50())return show(mast('Local self-rule','The assembly suspended Overseer rulings until day '+s.assembly50.autonomy+'.'))
  if(!p||s.over)return show(mast('Council in recess',s.over?'This fortress has fallen.':'The next petition can come before you on day '+(Math.floor(b.next/120)+1)+'. Residents continue to run the settlement.'))
- const reasons=['wants the settlement to keep its commitments','puts the needs of others first','wants decisive action','is concerned about the risk of loss'];
+ const votes=p.options.map(()=>[]);
+ for(const v of p.votes)votes[v.pick].push(v);
  const options=p.options.map((o,i)=>{
-  const group=p.votes.filter(v=>v.pick===i).sort((a,b)=>b.value-a.value),lead=group[0];
-  return '<article class="option48"><button data-choice48="'+i+'" aria-pressed="false" '+(available48(o)?'':'disabled')+'>'+esc(o.name)+'</button><span>'+group.length+' back this</span><p>'+esc(o.note)+'</p>'+
-  (!available48(o)?'<small>Currently unavailable</small>':'')+
-  (lead?'<p><b>'+esc(lead.name)+'</b> · '+esc(lead.role)+' · '+principles48[lead.signal][0]+' '+lead.value+'<br>'+esc(lead.name)+' '+reasons[lead.signal]+'.</p>':'')+'</article>'
+  const count=votes[i].length,enabled=available48(o);
+  return '<button class="ballot56" data-choice48="'+i+'" aria-pressed="false" '+(enabled?'':'disabled')+'>'+
+   '<b>'+esc(o.name)+'</b><span class="tally56">'+count+' vote'+(count===1?'':'s')+
+   '<i aria-hidden="true" style="--share:'+100*count/Math.max(1,p.votes.length)+'%"></i></span>'+
+   '<span class="effect56">'+(enabled?'':'<strong>Unavailable · </strong>')+esc(o.note)+'</span></button>'
  }).join('');
- show(mast(p.title,p.body)+
- '<p>You are the unseen overseer. Weigh the advice, then choose what matters most. Closing leaves the petition open.</p>'+
- '<p class="facts48">Food '+s.stock.Food+'　 Gold '+s.stock.Gold+'　 Wood '+s.stock.Wood+'　 Residents '+s.folk.length+'</p>'+
- (prior?'<p>Last precedent · '+esc(prior.choice)+' — '+principles48[prior.principle][1]+'. This principle carries extra weight in council.</p>':'')+
- '<h3>1 · Choose a ruling</h3>'+options+
- '<details><summary>MYNDSET · All recommendations on day '+p.day+'</summary><p>Residents weigh their live signals, leading value and the realm’s most recent precedent. Supporters gain 3 morale and dissenters lose 3. A matching reason adds 2 to either response.</p>'+
- p.votes.map(v=>'<div class="source46">'+esc(v.name)+' · '+esc(p.options[v.pick].name)+'<br><small>'+principles48[v.signal][0]+' '+v.value+' · '+v.belief+'</small></div>').join('')+'</details>'+
- '<h3>2 · What guides you?</h3><div class="why48">'+principles48.map(([name,label],i)=>'<button data-why48="'+i+'" aria-pressed="false">'+label+'<br><small>'+name+'</small></button>').join('')+'</div>'+
- '<p id="summary48" role="status">Choose a ruling and a reason to seal your decision.</p><button id="seal48" disabled>Seal ruling</button> <button id="later48">Decide later</button>');
+ const advice='<details id="advice56"><summary>Who voted for what? · '+p.votes.length+' votes</summary>'+
+  votes.map((group,i)=>!group.length?'':'<h3>'+esc(p.options[i].name)+'</h3>'+
+   group.slice().sort((a,b)=>b.value-a.value).map(v=>'<div class="vote56"><b>'+esc(v.name)+'</b> · '+esc(v.role)+
+    '<small>'+principles48[v.signal][0]+' '+v.value+' · '+esc(v.belief)+'</small></div>').join('')).join('')+
+  '<p>Supporters gain 3 morale. Dissenters lose 3. A matching reason adds 2 to either response.</p>'+
+  (prior?'<p>Previous ruling · '+esc(prior.choice)+'<br>'+principles48[prior.principle][1]+' carries extra weight in this vote.</p>':'')+'</details>';
+ const reasons=['Keep promises','Help those in need','Take initiative','Prevent loss'];
+ show('<div class="question56"><small>'+esc(s.title)+' · Day '+day()+' · Paused</small><h2>'+esc(p.title)+'</h2><p>'+esc(p.body)+'</p></div>'+
+  '<div class="facts48">Food '+s.stock.Food+' · Gold '+s.stock.Gold+' · Wood '+s.stock.Wood+' · Residents '+s.folk.length+'</div>'+
+  '<div role="group" aria-labelledby="ruling56"><h3 id="ruling56">1. Choose a ruling</h3>'+options+'</div>'+
+  '<h3 id="reason56">2. Choose your reason</h3><div class="why48" role="group" aria-labelledby="reason56">'+
+  principles48.map(([name,label],i)=>'<button data-why48="'+i+'" title="'+name+' · '+label+'" aria-pressed="false">'+reasons[i]+'</button>').join('')+'</div>'+
+  '<div class="seal56"><span id="summary48" role="status"></span><button id="later48">Decide later</button><button id="seal48" disabled>Seal ruling</button></div>'+advice);
  let choice,why;
  const box=$('sagas46');
  box.onclick=e=>{
@@ -8030,8 +8090,9 @@ function counsel48(){
   if(btn.dataset.choice48!=null)choice=+btn.dataset.choice48;
   if(btn.dataset.why48!=null)why=+btn.dataset.why48;
   for(const a of box.querySelectorAll('[data-choice48],[data-why48]'))a.setAttribute('aria-pressed',String(a.dataset.choice48!=null?+a.dataset.choice48===choice:+a.dataset.why48===why));
+  if(choice==null||why==null)$('summary48').textContent='';
   if(choice!=null&&why!=null){
-   $('summary48').textContent=p.options[choice].name+' · '+principles48[why][1];
+   $('summary48').textContent=p.options[choice].name+' · '+reasons[why];
    $('seal48').disabled=false
   }
  }
@@ -10665,10 +10726,14 @@ function hydrology(){
  if(s.hydro)return s.hydro;
  const v=Array(3*N).fill(0),channel=[];
  for(let i=0;i<N;i++)if('~='.includes(s.map[i])){v[i]=70;channel.push(i)}
- const downstream={};
+ // Follow shared edges through bends, including one-cell-wide channels.
+ const downstream={},wet=new Set(channel);
  for(const i of channel){
-  const row=channel.filter(j=>Y(j)===Y(i)),next=channel.filter(j=>Y(j)===Y(i)+1);
-  if(next.length)downstream[i]=next[Math.min(next.length-1,Math.floor((row.indexOf(i)+.5)*next.length/row.length))]
+  if(Y(i)===H-1)continue;
+  if(wet.has(i+W)){downstream[i]=i+W;continue}
+  for(let j=i-1;j>=0&&Y(j)===Y(i)&&wet.has(j);j--)if(wet.has(j+W)){downstream[i]=i-1;break}
+  if(downstream[i]!=null)continue;
+  for(let j=i+1;Y(j)===Y(i)&&wet.has(j);j++)if(wet.has(j+W)){downstream[i]=i+1;break}
  }
  return s.hydro={v,channel,downstream,flow:{},wet:channel.slice(),plants:{},initial:70*channel.length,
   input:0,output:0,drawn:0,pumped:0,drained:0,step:0,flooded:[],history:[],mode:'Auto',storm:false}
@@ -16146,8 +16211,9 @@ function markContinent(a,base,w,site){
  const width=g.measureText(site.name).width+44,u=Math.max(width/2+6,Math.min(1530-width/2,x)),b=y<97?y+66:y-66;
  g.fillStyle='#12212af5';g.fillRect(u-width/2,b-24,width,48);g.lineWidth=2;g.strokeStyle='#efc77d';g.strokeRect(u-width/2,b-24,width,48);g.fillStyle='#ffe1a5';g.fillText(site.name,u,b+10)
 }
-function scoutPreview(canvas,tiles,type){
- const N=tiles.length/3,cols=Math.round(Math.sqrt(N*1.5)),unit=240/cols;
+function scoutPreview(canvas,tiles,type,world){
+ const N=tiles.length/3,[cols,rows]=fortressSize(world),unit=Math.ceil(240/cols);
+ canvas.width=cols*unit;canvas.height=rows*unit;
  const g=canvas.getContext('2d');
  for(let i=0;i<N;i++){
   const v=tiles[i];g.fillStyle=({'.':({1:'#b79555',2:'#54864d',3:'#818062',4:'#bbd3d6'})[type]||'#91ad66',',':'#b89065','#':'#545057',o:'#cc7e50',g:'#e8b359','~':'#4eabb9','=':'#eecf82',T:'#28553e',C:'#fff'})[v]||'#e4bd7b';
@@ -16160,7 +16226,7 @@ function closeExpedition(){
 }
 function worldOpening(w=expeditionWorld(),location,heritage=-1,league=false,plan=null,journey=null){
  speed=0;populatePeoples(w);
- if(!journey&&w!==capital?.world)w.mapWidth??=120;
+ if(!journey&&w!==capital?.world)w.mapWidth??=160;
  const panel=$('panel'),saved=s&&capital&&!saveBlocked;
  let selected=location==null?w.sites[0]:scoutSite(w,location)||w.sites[0];
  panel.innerHTML=`<div id="expedition">
@@ -16177,7 +16243,7 @@ function worldOpening(w=expeditionWorld(),location,heritage=-1,league=false,plan
  <div class="voyageSites">${w.sites.map(v=>'<button data-scout="'+v.i+'"><b>'+v.name+'</b><span>'+biomes[v.type]+'</span></button>').join('')}</div>
  <details><summary>Chronicle &nbsp; · &nbsp; 100 years of history</summary>${w.history.map(([y,h])=>'<p>Year '+y+' &nbsp; '+h+'</p>').join('')}</details></div>
  <section class="sitePanel"><label for="scale52">Fortress map · each level</label>
- <select id="scale52"><option value="120">Expansive · 120 × 80</option><option value="90">Large · 90 × 60</option><option value="60">Classic · 60 × 40</option></select><div id="siteReport" aria-live="polite"></div>
+ <select id="scale52"><option value="160">Vast · 160 × 120</option><option value="120">Expansive · 120 × 80</option><option value="90">Large · 90 × 60</option><option value="60">Classic · 60 × 40</option></select><div id="siteReport" aria-live="polite"></div>
  <label for="founders">Founding people</label>
  <select id="founders"><option value="-1">Mixed expedition</option>${w.peoples.map(p=>'<option value="'+p.id+'">'+p.name+'</option>').join('')}</select>
  <div id="kinGallery" aria-label="Founding races"></div><div id="foundingCustom"></div>
@@ -16214,7 +16280,7 @@ function worldOpening(w=expeditionWorld(),location,heritage=-1,league=false,plan
   <div class="borderReport"><small>Beyond the border</small>
   <p><strong>${relation}</strong><br>${near.pop} residents · ${culture.custom}. Base caravan offer · ${12+v.trade} provisions.</p>
   <div>Nearest rival &nbsp; <strong>${v.rival}</strong></div></div>`;
-  scoutPreview($('localSketch'),tiles,v.type);
+  scoutPreview($('localSketch'),tiles,v.type,w);
   independent.disabled=!!journey||!group||group.roots.length!==1;if(independent.disabled)independent.checked=false;
   $('capitalsOption').hidden=independent.disabled;
   for(const b of $('kinGallery').children)b.setAttribute('aria-pressed',String(+b.dataset.kin===+people.value));
@@ -19237,7 +19303,8 @@ window.commandHUD=(()=>{
  }
  const tint={'.':'#736f49',',':'#66616a','~':'#3583a6','=':'#cd9864','#':'#41424a',' ':'#13202b',T:'#315b42',o:'#a77052',g:'#d29d45',r:'#ba88cd',W:'#b6b2a5',F:'#9eae50','^':'#bcc3c3'};
  function renderMini(){
-  pen.setTransform(60/W,0,0,60/W,0,0);
+  if(mini.width!==W*4||mini.height!==H*4){mini.width=W*4;mini.height=H*4}
+  pen.setTransform(1,0,0,1,0,0);
   $('miniTitle').textContent=floorTitles[z]+' · '+clockText();
   for(let n=0;n<N;n++){
    const i=z*N+n,v=s.map[i];
@@ -19250,7 +19317,7 @@ window.commandHUD=(()=>{
    pen.fillStyle=d.enemy?'#ff6559':d===following?'white':'#63f7dc';pen.fillRect(x,y,4,4)
   }
   const w=map.width/size*4,h=map.height/size*4;
-  pen.strokeStyle='#fff5d0';pen.lineWidth=2;
+  pen.strokeStyle='#fff5d0';pen.lineWidth=Math.max(2,W/40);
   pen.strokeRect(cx*4-w/2,cy*4-h/2,w,h)
  }
  let moving=null;
