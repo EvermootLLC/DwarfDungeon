@@ -919,6 +919,25 @@ body #fortPanel.revealed{display:block;position:absolute;z-index:10;right:0;top:
 #clayToggle[aria-pressed=false] span:first-child,#clayToggle[aria-pressed=true] span:last-child{color:#a4e7ff;text-shadow:0 0 5px #4ec5ff,0 0 12px #249fffcc}
 @media(max-height:500px){#field #miniBox{top:58px;max-height:calc(100% - 66px);overflow:auto}}
 @media(prefers-reduced-motion:reduce){#clayToggle span{transition:none}}
+/* First-person observer */
+#enterAvatar,#walk56 button,#bearing56,#hint56{position:absolute;z-index:4;display:flex;align-items:center;justify-content:center;gap:5px;margin:0;font:600 14px system-ui;color:#e7f4ff;background:#11202bf0;border:1px solid #546977;border-radius:7px;box-shadow:0 3px 10px #0005;min-height:44px;padding:0 10px}
+#enterAvatar{right:110px;top:8px}
+#enterAvatar svg{color:#9de1ff}
+#walk56,#look56{position:absolute;inset:0;touch-action:none;user-select:none;z-index:6}
+#look56{z-index:0;cursor:grab;outline:none}
+#look56:active{cursor:grabbing}
+#walk56 [hidden],#walk56[hidden],.walking56 #field :is(#actors,#enterAvatar,#clayToggle,#view56,#navigator,#miniBox,#tileCard),body.walking56>footer{display:none!important}
+body.walking56{grid-template-rows:auto minmax(0,1fr)}
+#exitAvatar{top:10px;left:10px}
+#bearing56{top:10px;right:10px;pointer-events:none;color:#bfe8ff;font-variant-numeric:tabular-nums}
+#aim56{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);pointer-events:none;width:5px;height:5px;border-radius:50%;background:white;box-shadow:0 0 4px #111}
+#hint56{bottom:12px;left:50%;transform:translateX(-50%);font-size:12px;text-align:center;pointer-events:none;min-height:32px;max-width:95%;width:max-content}
+#cross56{bottom:58px;right:12px}
+#stick56{position:absolute;display:grid;place-items:center;bottom:58px;left:16px;width:108px;height:108px;touch-action:none;background:#101f335e;border-radius:50%;border:2px solid #ffffff85;cursor:move}
+#stick56 span{display:block;width:40px;height:40px;border:1px solid #a9ebff;border-radius:50%;background:#2b607ac9;pointer-events:none}
+@media(min-width:1001px) and (pointer:fine){#stick56{display:none}}
+@media(max-width:380px){#enterAvatar{padding:0 6px;font-size:13px}#enterAvatar svg{display:none}#walk56 button,#bearing56{font-size:12px;padding:0 7px}#view56{padding:3px;gap:2px}}
+@media(max-height:450px){#stick56{bottom:12px}#hint56{right:8px;left:auto;transform:none}}
 </style></head><body>
 <header><div class="row" id="brand"><span id="logo"></span><div><h1>DWARF DUNGEON</h1><small>Fortress chronicles</small></div></div><div id="stocks"></div><div class="group" id="speed"></div><div id="hudActions"><button id="sideToggle" aria-controls="fortPanel">Fortress</button><button id="more" aria-controls="extras">More</button><div id="extras"><button id="mainMenu" onclick="visitMenu()">Menu</button> <button id="newDungeon" onclick="save();worldOpening()">New Dungeon</button> <button onclick="save(true)">Save</button> <button onclick="guide()">Guide</button></div></div></header>
 <main><div id="field"><canvas id="map"></canvas><canvas id="actors" aria-hidden="true" style="position:absolute;inset:0;width:100%;height:100%;pointer-events:none"></canvas>
@@ -17322,6 +17341,7 @@ function drawActors(){
 }
 function animateWorkers(now){
  requestAnimationFrame(animateWorkers);
+ if(window.avatar56?.eye)avatar56.step(now);
  if(!s||!speed||s.over||$('panel').open||document.hidden){freezeWalkPulse();lastPaint=now;return}
  if(now-lastPaint<(window.ClayGame?.active?30:15))return;
  sampleWalkClock(now);
@@ -19260,12 +19280,13 @@ function zoom(d){size=Math.max(16,Math.min(window.ClayGame?.active?120:64,size+d
 function region(i,j){let a=[];if(i<0||j<0)return a;for(let x=Math.min(X(i),X(j));x<=Math.max(X(i),X(j));x++)for(let y=Math.min(Y(i),Y(j));y<=Math.max(Y(i),Y(j));y++)a.push(at(x,y,z));return a}
 function draw(){
 if(!s)return;
-window.commandHUD?.track();
+window.avatar56?.check();window.commandHUD?.track();
 let w=map.clientWidth,h=map.clientHeight;if(map.width!=w||map.height!=h){map.width=w;map.height=h}
 ctx.imageSmoothingEnabled=false;ctx.fillStyle='#10151a';ctx.fillRect(0,0,w,h);
 ox=Math.round(w/2-cx*size);oy=Math.round(h/2-cy*size);
 function tile(t,x,y,n=0){ctx.drawImage(sprite(t,n),x,y,size,size)}
 const clayView=window.ClayGame?.paint(w,h);
+if(clayView&&window.avatar56?.eye)return;
 if(!clayView){
 const atmosphere=weatherAt();
 const climateTint=s.world.geography&&({1:'#daa14c88',2:'#15553d55',3:'#85746366',4:'#daeffacc'})[siteInfo().type];
@@ -19394,7 +19415,7 @@ function guide(){modal('Field guide',`
 <h3>Every 24 seconds at 1×</h3><p>Each dwarf needs one food and one ale daily. Farms yield food by crop and season. Sown plots grow to maturity for a separate harvest. Stills use surplus food. Missing provisions or beds can drain health. Spare beds and food attract settlers every fourth day. Click a citizen to change their specialty.</p>
 <h3>Prepare for day seven</h3><p>Mine copper-colored iron veins and build a forge. Place guard posts before the weekly raid. Posts hit raiders within 12 tiles. Open Militia to mobilize civilians, or assign wardens from citizen profiles. Two steel buys personal armor. Wounded arms slow work and attacks, legs slow travel and head injuries reduce accuracy. Sleep in beds to heal. Trade spare stone or steel for gold to buy supplies.</p>
 <h3>Realm</h3><p>See the elected steward, families, trades, colonies and treaties. Close foreign spending there to reserve supplies. Click the fortress name to switch maps. All holds advance together while the clock runs.</p><h3>Citizens and construction</h3><p>Hold lists workshop recipes, recent output and discovered caves. Use Upstairs on Main and extend the landing with Deck on Above. Projects coordinates up to three crews. They sink stair galleries, mine veins and carve rooms. Dashed outlines show plans. Use Show on map to visit each level. Disable it to reserve construction choices for yourself. Wall (Q) costs one stone. Door (E) costs one wood. Use Inspect to toggle public access. Citizens can pass either way. Use Remove to dismantle.</p><h3>Supplies and travel</h3><p>Only stored goods are spendable. Paint stockpiles near farms and mines. Haulers can carry twelve units per trip. AMP shows what each citizen knows and lets you favor building or supply trips. You guide the realm as an unseen overseer. Open Overseer to hear petitions. Compare residents’ advice, choose a ruling and give your reason. Your precedent shapes later advice.</p><h3>Restore the runes</h3><p>Build stairs on open floor, then use ▼. Dig to the turquoise rune on Underground at ${[1,2,3].map(j=>"("+(39+(W-60)*.6+j*2)+","+(H/2-2+j)+")").join(", ")}. The upper stair connects Main to Above. All orders need a reachable approach.</p>
-<h3>Controls and saves</h3><p>Inspect a tile for local actions. Choose Follow to track a resident. M toggles the map. Undo or Ctrl/⌘ Z cancels your last unfinished orders in this fortress. Demolition and finished work are permanent.</p><p>On touchscreens, swipe to pan and pinch to zoom. Tap a tile to inspect or use the selected tool. Hold a tile with a work or construction tool, then drag to mark an area. Tap Inspect to stop placing orders.</p><p>Space pauses. Number keys choose tools. Right-drag or WASD pans, the wheel zooms, and [ ] changes depth. Esc selects Inspect. This browser saves locally every 15 seconds and when you leave. </p>
+<h3>Avatar · first person</h3><p>Choose Avatar to walk near the center of the map. Drag to look. Walk with WASD or the touch stick. Hold Shift to move faster. You can explore while paused.</p><p>Stand on a stairway, mountain trail or powered elevator and press E or tap the destination. Exit Avatar or press Esc to return to your map. To visit another settlement, switch fortresses on the map first.</p><h3>Controls and saves</h3><p>Inspect a tile for local actions. Choose Follow to track a resident. M toggles the map. Undo or Ctrl/⌘ Z cancels your last unfinished orders in this fortress. Demolition and finished work are permanent.</p><p>On touchscreens, swipe to pan and pinch to zoom. Tap a tile to inspect or use the selected tool. Hold a tile with a work or construction tool, then drag to mark an area. Tap Inspect to stop placing orders.</p><p>Space pauses. Number keys choose tools. Right-drag or WASD pans, the wheel zooms, and [ ] changes depth. Esc selects Inspect. This browser saves locally every 15 seconds and when you leave. </p>
 <button onclick="atlas()">Choose a new world</button>`)}
 function point(e){let r=map.getBoundingClientRect(),a=Math.floor((e.clientX-r.left-ox)/size),b=Math.floor((e.clientY-r.top-oy)/size);return window.ClayGame?.pickActor((e.clientX-r.left-ox)/size,(e.clientY-r.top-oy)/size)??(a>=0&&a<W&&b>=0&&b<H?at(a,b,z):-1)}
 map.oncontextmenu=e=>e.preventDefault();
@@ -19899,6 +19920,7 @@ uniform vec3 rigScale;
 uniform vec2 idleLoop;
 uniform vec4 screen;
 uniform vec4 cam;
+uniform vec4 eyeView;
 uniform vec4 joint;
 uniform highp int style;
 uniform bool depthOnly;
@@ -19923,6 +19945,10 @@ mat3x4 skinAt(float frame){
  return m;
 }
 void main(){
+ if(style==-1){
+  vec2 xy=vec2(gl_VertexID==1?3.:-1.,gl_VertexID==2?3.:-1.);
+  gl_Position=vec4(xy,.99999,1.);uv=xy;alpha=1.;return;
+ }
  vec3 v=pos,n=norm;
  float influence=1.-2.*fract(mat.a);
  int encoded=int(mat.a),i=encoded%32,dye=encoded/32,state=int(anim.x+.1);
@@ -20021,6 +20047,16 @@ void main(){
  vec3 light=vec3((origin+vec2(.65,-.48)*p.y)/extent,-p.y*.1);
  sunUV=light*.5+.5;
  if(depthOnly){gl_Position=vec4(light,1.);return;}
+ if(eyeView.x>0.){
+  vec2 forward=vec2(sin(cam.z),-cos(cam.z));
+  float side=dot(origin,vec2(-forward.y,forward.x));
+  float front=dot(origin,forward),up=p.y-eyeView.x;
+  float depth=front*cos(eyeView.y)+up*sin(eyeView.y);
+  float vertical=up*cos(eyeView.y)-front*sin(eyeView.y);
+  float focal=1.28*max(1.,screen.x/screen.y*.63);
+  gl_Position=vec4(side*focal*screen.y/screen.x,vertical*focal,1.003*depth-.081,depth);
+  return;
+ }
  vec2 ground=rot(cam.z)*origin;
  vec2 pix=vec2(ground.x,ground.y*screen.w-p.y*.86)*screen.z;
  gl_Position=vec4(pix*vec2(2.,-2.)/screen.xy,-(p.y+ground.y*.86)/192.,1.);
@@ -20035,6 +20071,7 @@ in vec3 col,normal,p;
 in vec2 uv;
 flat in float alpha;
 uniform vec4 cam;
+uniform vec4 eyeView;
 uniform highp int style;
 out vec4 color;
 float hash(vec2 v){vec3 q=fract(v.xyx*.1031);q+=dot(q,q.yzx+33.33);return fract((q.x+q.y)*q.z);}
@@ -20042,7 +20079,32 @@ float noise(vec2 v){
  vec2 i=floor(v),f=fract(v);f=f*f*(3.-2.*f);
  return mix(mix(hash(i),hash(i+vec2(1,0)),f.x),mix(hash(i+vec2(0,1)),hash(i+1.),f.x),f.y);
 }
+uniform vec4 screen;
+vec3 horizon(){
+ float l=eyeView.z;
+ float dawn=max(0.,1.-abs(l-.52)*2.1);
+ return mix(mix(vec3(.065,.08,.13),vec3(.72,.84,.91),l),vec3(.98,.72,.54),dawn*.78);
+}
 void main(){
+ if(style==-1){
+  if(eyeView.z==0.){color=vec4(horizon(),1.);return;}
+  float aspect=screen.x/screen.y;
+  vec3 ray=normalize(vec3(uv.x*aspect,uv.y,1.28*max(1.,aspect*.63)));
+  float s=sin(eyeView.y),c=cos(eyeView.y);
+  ray.yz=vec2(c*ray.y+s*ray.z,c*ray.z-s*ray.y);
+  float altitude=clamp(ray.y,0.,1.);
+  ray.xz=vec2(cos(cam.z)*ray.x+sin(cam.z)*ray.z,sin(cam.z)*ray.x-cos(cam.z)*ray.z);
+  float l=eyeView.z;
+  vec3 sky=mix(horizon(),mix(vec3(.012,.024,.08),vec3(.16,.48,.78),l),smoothstep(0.,.76,altitude));
+  vec2 q=ray.xz/(altitude+.09)*3.+vec2(cam.w*.014,0.);
+  float mist=noise(q)+noise(q*2.4)*.46+noise(q*6.)*.19;
+  sky=mix(sky,vec3(1.,.96,.9),l*.49*smoothstep(.9,1.38,mist)*smoothstep(.035,.26,altitude));
+  float angle=eyeView.w;
+  float sun=max(dot(ray,normalize(vec3(cos(angle),sin(angle),.18))),0.);
+  sky+=vec3(1.,.8,.42)*(smoothstep(.999,.9993,sun)+.36*pow(sun,38.))*smoothstep(-.1,.02,ray.y);
+  if(l>0.&&l<.33)sky+=smoothstep(.996,1.,hash(floor(ray.xz*220.)))*smoothstep(.18,.64,altitude);
+  color=vec4(sky,1.);return;
+ }
  if(depthOnly){if(alpha<.6)discard;return;}
  if(style==4){color=vec4(.105,.057,.078,.43*pow(max(0.,1.-dot(uv,uv)*4.),1.8));return;}
  if(style==5){
@@ -20085,6 +20147,10 @@ void main(){
  }else if(style!=3&&col.r>.87&&col.g>.285&&col.b<.49){
   paint+=vec3(.302,.152,.038)*(.76+.15*sin(cam.w*7.+p.x*6.));
  }
+ if(eyeView.x>0.){
+  vec3 haze=horizon();
+  paint=mix(paint*(.69+.31*eyeView.z),haze,smoothstep(6.,16.,length(p.xz-cam.xy)));
+ }
  color=vec4(paint,1.);
 }`
 class Stage{
@@ -20102,7 +20168,7 @@ class Stage{
   g.linkProgram(program)
   if(!g.getProgramParameter(program,g.LINK_STATUS))throw Error(g.getProgramInfoLog(program))
   g.useProgram(program)
-  for(let name of ['cam','screen','joint','style','depthOnly','extent','softness','rigScale','idleLoop'])this[name]=g.getUniformLocation(program,name)
+  for(let name of ['eyeView','cam','screen','joint','style','depthOnly','extent','softness','rigScale','idleLoop'])this[name]=g.getUniformLocation(program,name)
   g.enable(g.DEPTH_TEST);g.depthFunc(g.LEQUAL);g.blendFunc(g.SRC_ALPHA,g.ONE_MINUS_SRC_ALPHA)
   this.sun=g.createTexture();g.bindTexture(g.TEXTURE_2D,this.sun)
   this.res=matchMedia('(pointer: coarse)').matches?768:1536
@@ -20150,11 +20216,14 @@ class Stage{
   if(skin)batch.rigScale=[j.armR[0]/.18,j.armR[1]/1.065,entry.body==='Female'?this.models.motion.width/2:0]
   this.cache.set(key,batch);return batch
  }
- begin(width,height,px,cx,cy,time,yaw=0,aspect=1){
+ begin(width,height,px,cx,cy,time,yaw=0,aspect=1,eye=null){
   const g=this.g,c=this.canvas
   if(this.lost||g.isContextLost())throw Error('WebGL context lost')
   if(c.width!==width||c.height!==height){c.width=width;c.height=height}
-  g.viewport(0,0,width,height);g.clearColor(.103,.137,.16,1);g.clear(g.COLOR_BUFFER_BIT|g.DEPTH_BUFFER_BIT)
+  this.first=!!eye;
+  const l=eye?.light??0
+  g.uniform4f(this.eyeView,eye?.height??0,eye?.pitch??0,l,eye?.sun??0)
+  g.viewport(0,0,width,height);if(eye)g.clearColor(.075+.535*l,.085+.685*l,.13+.73*l,1);else g.clearColor(.103,.137,.16,1);g.clear(g.COLOR_BUFFER_BIT|g.DEPTH_BUFFER_BIT)
   g.uniform4f(this.screen,width,height,px,aspect);g.uniform4f(this.cam,cx,cy,yaw,time)
   this.cameraKey=[width,height,px,cx,cy,yaw,aspect].join();this.px=px;this.time=time;this.batches=[];this.triangles=0
  }
@@ -20199,7 +20268,7 @@ class Stage{
  }
  finish(){
   const g=this.g,w=this.canvas.width,h=this.canvas.height
-  if(!this.cacheScenery){this.pass(this.batches,null,true);return}
+  if(this.first||!this.cacheScenery){this.lastKey=null;this.pass(this.batches,null,true);return}
   this.targets(w,h)
   const still=[],moving=[]
   for(let b of this.batches)(b.style===0||b.style===2?still:moving).push(b)
@@ -20228,7 +20297,7 @@ class Stage{
  pass(batches,target,staticPass){
   const g=this.g
   batches.sort((a,b)=>(a.style===4)-(b.style===4))
-  const extent=.56*Math.hypot(this.canvas.width,this.canvas.height)/this.px+2
+  const extent=this.first?19:.56*Math.hypot(this.canvas.width,this.canvas.height)/this.px+2
   const shadows=this.ready&&this.px>=37
   g.uniform1f(this.extent,extent);g.uniform1f(this.softness,shadows?.016/extent:0)
   for(let depth of staticPass&&shadows?[true,false]:[false]){
@@ -20238,6 +20307,9 @@ class Stage{
    if(depth){g.viewport(0,0,this.res,this.res);g.clear(g.DEPTH_BUFFER_BIT)}
    else g.viewport(0,0,this.canvas.width,this.canvas.height)
    if(!depth&&target&&staticPass)g.clear(g.COLOR_BUFFER_BIT|g.DEPTH_BUFFER_BIT)
+   if(this.first&&!depth){
+    g.bindVertexArray(null);g.uniform1i(this.style,-1);g.drawArrays(g.TRIANGLES,0,3)
+   }
    for(let b of batches){
    if(depth&&[1,4,5].includes(b.style))continue
    if(b.style===4){g.enable(g.BLEND);g.depthMask(false)}
@@ -20369,13 +20441,16 @@ window.ClayGame=(()=>{
  }
  function paint(w,h){
   active=false
-  if(!enabled||!w||!h){surface.style.display='none';return false}
+  const eye=window.avatar56?.eye;
+  if((!enabled&&!eye)||!w||!h){surface.style.display='none';return false}
   try{
    if(!stage||stage.lost)stage=new ClayRender.Stage(surface,true)
    const factor=Math.min(1,Math.sqrt(2050000/(w*h)))
-   stage.begin(Math.round(w*factor),Math.round(h*factor),size*factor,(w/2-ox)/size,(h/2-oy)/size,motionTime*.001)
+   if(eye)stage.begin(Math.round(w*factor),Math.round(h*factor),65,eye.x,eye.y,motionTime*.001,eye.yaw,1,eye)
+   else stage.begin(Math.round(w*factor),Math.round(h*factor),size*factor,(w/2-ox)/size,(h/2-oy)/size,motionTime*.001)
    refreshRooms()
-   const left=Math.max(0,Math.floor(-ox/size)-1),top=Math.max(0,Math.floor(-oy/size)-1),right=Math.min(W,Math.ceil((w-ox)/size)+1),bottom=Math.min(H,Math.ceil((h-oy)/size)+5)
+   const left=eye?Math.max(0,Math.floor(eye.x)-17):Math.max(0,Math.floor(-ox/size)-1),top=eye?Math.max(0,Math.floor(eye.y)-17):Math.max(0,Math.floor(-oy/size)-1),right=eye?Math.min(W,Math.ceil(eye.x)+17):Math.min(W,Math.ceil((w-ox)/size)+1),bottom=eye?Math.min(H,Math.ceil(eye.y)+17):Math.min(H,Math.ceil((h-oy)/size)+5)
+   const fx=Math.sin(eye?.yaw||0),fy=-Math.cos(eye?.yaw||0)
    const visible=i=>Z(i)===z&&X(i)>=left&&X(i)<right&&Y(i)>=top&&Y(i)<bottom
    const crowd=[...s.folk,...childrenOf(),...s.enemies].filter(d=>visible(d.i))
    const occupied=new Set(crowd.map(d=>d.i)),inside=new Set(crowd.map(d=>lookup.get(d.i)))
@@ -20385,12 +20460,16 @@ window.ClayGame=(()=>{
    for(const {a,b,i,n} of chunk(cx0,cy0)){
     if(a<left||a>=right||b<top||b>=bottom)continue
     const x=a+.5,y=b+.5,c=s.map[i],r=lookup.get(i),f=s.finishes?.[i],field=fieldAt(i)
+    if(eye){
+     const dx=x-eye.x,dy=y-eye.y
+     if(dx*dx+dy*dy>306||dx*fx+dy*fy< -2)continue
+    }
     const put=(id,yaw=0,k=1,h=.03,tone=1,state=0)=>stage.put(id,x,y,h,yaw,k,tone,state)
     if(c===' '&&!r&&!s.orders[i])continue
     if(concealed(i)){put('cliff',0,1,0,.72);continue}
     if(s.orders[i]||s.piles[i]||r&&!r.built)overlay.push(i)
     if('#ogrR^'.includes(c)){
-     put(({o:'iron-vein',g:'gold-vein',r:'gold-vein',R:'highland','^':'highland'})[c]||'cliff',n%4*angle,[1,.91+n%16*.009,1],0,.945+n%9*.011)
+     put(({o:'iron-vein',g:'gold-vein',r:'gold-vein',R:'highland','^':'highland'})[c]||'cliff',n%4*angle,[1,(eye&&!('R^'.includes(c))?2:1)*(.91+n%16*.009),1],0,.945+n%9*.011)
      continue
     }
     if('~='.includes(c)){
@@ -20419,9 +20498,9 @@ window.ClayGame=(()=>{
     }else if('WHJ'.includes(c)){
      const m=mask(i,'WHJ'),side=(m&5)&&!(m&10),yaw=side?angle:0
      const style=f==='Palisade'?'plank':['plank','rough','finished','timber','rough'][r?.wall52]||'finished'
-     const scale=occupied.has(i-W)||hover===i-W?[1,.34,1]:1
+     const scale=eye?[1,1.85,1]:occupied.has(i-W)||hover===i-W?[1,.34,1]:1
      if(c==='W')put(r&&window55(r,i)?'window':style+'-'+m,r&&window55(r,i)?yaw:0,scale)
-     else put(f==='Gate'?'reinforced':'door',yaw,scale,.024,c==='J'?.72:1,occupied.has(i)?1:0)
+     else put(f==='Gate'?'reinforced':'door',yaw,scale,.024,c==='J'?.72:1,occupied.has(i)||eye&&Math.hypot(eye.x-x,eye.y-y)<1.25?1:0)
      stage.shadow(x,y,1.23)
     }else{
      let piece=({B:'bed',A:'brew',K:'forge',D:'pillar',C:'cook',S:'stairs',U:'stairs'})[c]
@@ -20445,7 +20524,7 @@ window.ClayGame=(()=>{
       else if(n%83===3)put('bush',n%3,.65)
      }else if(!r&&!piece&&!['.',',',' ','u'].includes(c))overlay.push(i)
     }
-    if(roof!=='Cut'&&!tool&&r?.built&&!r.court55&&!r.deck55?.includes(i)&&z!==1&&r!==cut&&!(cut&&cut.anchor!=null&&cut.anchor===r.anchor)&&!(z===0&&lookup.get(i+2*N)?.built))
+    if(!eye&&roof!=='Cut'&&!tool&&r?.built&&!r.court55&&!r.deck55?.includes(i)&&z!==1&&r!==cut&&!(cut&&cut.anchor!=null&&cut.anchor===r.anchor)&&!(z===0&&lookup.get(i+2*N)?.built))
      roofTile(r,i,x,y,inside.has(r)?.21:roof==='Fade'?.42:1)
    }
    const stacks=new Map()
@@ -20465,8 +20544,9 @@ window.ClayGame=(()=>{
     stage.shadow(x,y,k*.65)
     stage.put('wild-'+a.kind,x,y,flying?.32+Math.sin(motionTime*.007+a.id)*.1:.032+t*(1-t)*.32,dx||dy?Math.atan2(dx,dy):a.id*2.4,k)
    }
-   for(let d of crowd)actor(d)
+   for(let d of crowd)if(!eye||Math.hypot(X(d.i)+.5-eye.x,Y(d.i)+.5-eye.y)>.34)actor(d)
    stage.finish();surface.style.display='block';ctx.clearRect(0,0,w,h)
+   if(eye){active=true;return true}
    ctx.save()
    for(let [x,y,piece] of glows){
     const fire=piece==='forge',u=ox+x*size,v=oy+(y+(fire?.139:-.46))*size
@@ -20485,7 +20565,7 @@ window.ClayGame=(()=>{
    }
    active=true;return true
   }catch(e){
-   surface.style.display='none';console.error(e);stage=null;enabled=false;labels();tell('3D unavailable · '+e.message);return false
+   surface.style.display='none';console.error(e);stage=null;if(eye)avatar56.leave(false);enabled=false;labels();tell('3D unavailable · '+e.message);return false
   }
  }
  function pickActor(x,y){
@@ -21061,6 +21141,149 @@ window.hud56=(()=>{
  if(s)update();
  requestAnimationFrame(draw);
  return {update,compact}
+})();
+
+</script><script>
+// Avatar is a session-only viewpoint. Never add a resident or change a save.
+window.avatar56=(()=>{
+ const field=$('field'),keys=new Set(),directions=['N','NE','E','SE','S','SW','W','NW'];
+ field.insertAdjacentHTML('beforeend',`
+  <button id="enterAvatar" title="Walk in first person"><svg aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="5" r="3"/><path d="M4 21v-3a8 7 0 0 1 16 0v3M9 21v-3m6 3v-3"/></svg>Avatar</button>
+  <div id="walk56" hidden>
+   <div id="look56" tabindex="0" aria-label="First person. Walk with WASD, drag to look, press E to use stairs and Escape to exit."></div>
+   <button id="exitAvatar">‹ Exit Avatar</button>
+   <output id="bearing56"></output>
+   <span id="aim56"></span>
+   <button id="cross56" hidden></button>
+   <div id="stick56" aria-label="Drag to walk"><span></span></div>
+   <div id="hint56"></div>
+  </div>`)
+ const layer=$('walk56'),look=$('look56'),stick=$('stick56'),cross=$('cross56');
+ let eye=null,last=0,phase=0,dragLook=null,stickId=null,ax=0,ay=0,other;
+ const index=()=>at(Math.floor(eye.x),Math.floor(eye.y),z);
+ function legal(x,y){
+  if(x<0||x>=W||y<0||y>=H)return false;
+  const i=at(Math.floor(x),Math.floor(y),z);
+  return (open(i)||s.map[i]==='R')&&!concealed(i)&&!['B','K','A','D','C'].includes(s.map[i])
+ }
+ function spawn(x,y,clear=false){
+  const nearby=clear?s.folk.filter(d=>Z(d.i)===z&&Math.hypot(X(d.i)+.5-x,Y(d.i)+.5-y)<7):[];
+  let best,dist=Infinity;
+  for(let b=0;b<H;b++)for(let a=0;a<W;a++){
+   const cost=(a+.5-x)**2+(b+.5-y)**2;
+   if(cost<dist&&legal(a,b)&&!nearby.some(d=>Math.hypot(X(d.i)-a,Y(d.i)-b)<2.4)){best={x:a+.5,y:b+.5};dist=cost}
+  }
+  return best
+ }
+ function reset(){
+  keys.clear();dragLook=null;stickId=null;ax=ay=0;last=0;stick.firstChild.style.transform=''
+ }
+ function leave(redraw=true){
+  if(!eye)return;
+  reset();eye=null;layer.hidden=true;document.body.classList.remove('walking56');
+  if(redraw){update();draw()}
+ }
+ function status(){
+  const i=index(),dir=directions[(Math.round(eye.yaw*4/Math.PI)%8+8)%8];
+  const text=dir+'  ·  '+floorTitles[z]+'  ·  '+X(i)+', '+Y(i);
+  if($('bearing56').textContent!==text)$('bearing56').textContent=text;
+  other=edges(i).find(j=>Z(j)!==z&&!concealed(j));
+  cross.hidden=other==null;
+  if(other!=null)cross.textContent='E · Go to '+floorTitles[Z(other)]
+ }
+ function travel(){
+  if(!eye)return;
+  status();if(other==null)return;
+  z=Z(other);eye.x=X(other)+.5;eye.y=Y(other)+.5;eye.level=z;reset();status();draw()
+ }
+ function enter(){
+  if(!s||s.over||eye||$('panel').open)return;
+  const pos=spawn(cx,cy,true)||spawn(cx,cy);
+  if(!pos){tell('No walkable ground here. Choose another level.');return}
+  commandHUD.detach();commandHUD.dismiss();commandHUD.toggle(false);select(0);hover=-1;reset();
+  eye={...pos,world:s,level:z,yaw:0,pitch:-.15,height:1.23,light:z===1?0:1,sun:0};
+  // Face nearby activity when entering a settlement.
+  const people=s.folk.filter(d=>Z(d.i)===z).map(d=>({x:X(d.i)+.5-pos.x,y:Y(d.i)+.5-pos.y})).filter(v=>Math.hypot(v.x,v.y)>1.4&&Math.hypot(v.x,v.y)<10);
+  if(people.length)eye.yaw=Math.atan2(people[0].x,-people[0].y);
+  document.body.classList.add('walking56');layer.hidden=false;
+  $('hint56').textContent=matchMedia('(pointer:coarse)').matches?'Left stick to walk · Drag to look':'WASD to walk · Drag or arrows to look · Esc to exit';
+  lighting();status();look.focus({preventScroll:true});draw()
+ }
+ function check(){
+  if(!eye)return;
+  if(eye.world!==s||eye.level!==z||s.over||commandHUD.following()){leave(false);return}
+  if(!legal(eye.x,eye.y)){
+   const next=spawn(eye.x,eye.y);
+   if(!next){leave(false);return}
+   Object.assign(eye,next)
+  }
+ }
+ function room(x,y){
+  for(const dx of [-.16,.16])for(const dy of [-.16,.16])if(!legal(x+dx,y+dy))return false;
+  return true
+ }
+ function turn(dx,dy){
+  eye.yaw+=dx;eye.pitch=Math.max(-1.18,Math.min(1,eye.pitch+dy))
+ }
+ function lighting(){
+  eye.sun=(hourOf(s.t)-6)*Math.PI/12;
+  eye.light=z===1?0:Math.max(.13,Math.min(1,1.25*Math.sin(eye.sun)+.47))
+ }
+ function step(now){
+  if(document.hidden||$('panel').open){reset();return}
+  check();if(!eye)return;
+  const dt=last?Math.min(.06,(now-last)/1000):0;last=now;
+  const key=k=>Number(keys.has(k));
+  const side=ax+key('d')-key('a'),ahead=ay+key('w')-key('s');
+  const stride=(key('shift')?4.1:2.45)*dt/Math.max(1,Math.hypot(side,ahead));
+  turn((key('arrowright')-key('arrowleft'))*dt*2.25,(key('arrowup')-key('arrowdown'))*dt*1.5);
+  const sin=Math.sin(eye.yaw),cos=Math.cos(eye.yaw);
+  const dx=(ahead*sin+side*cos)*stride,dy=(-ahead*cos+side*sin)*stride;
+  const x=eye.x,y=eye.y;
+  if(dx&&room(x+dx,y))eye.x+=dx;
+  if(dy&&room(eye.x,y+dy))eye.y+=dy;
+  const moved=Math.hypot(eye.x-x,eye.y-y);
+  phase+=moved*5;
+  eye.height=1.23+(moved&&!reduced.matches ? .017*Math.sin(phase):0);
+  lighting();
+  status();
+  if(!speed){const keyFrame=[eye.x,eye.y,eye.pitch,eye.yaw,eye.height,z].join();if(eye.frame!==keyFrame){eye.frame=keyFrame;draw()}}
+ }
+ const reduced=matchMedia('(prefers-reduced-motion: reduce)');
+ $('enterAvatar').onclick=enter;$('exitAvatar').onclick=()=>leave();cross.onclick=travel;
+ window.addEventListener('keydown',e=>{
+  if(!eye||$('panel').open||e.ctrlKey||e.metaKey||e.altKey)return;
+  const k=e.key.toLowerCase();
+  if(k===' '&&e.target.tagName==='BUTTON')return;
+  if(k===' '){e.preventDefault();if(!e.repeat){speed=speed?0:1;update()}}
+  else if(k==='escape')leave();
+  else if(k==='e'){if(!e.repeat)travel()}
+  else if(['w','a','s','d','shift','arrowup','arrowdown','arrowleft','arrowright'].includes(k))keys.add(k);
+  else if(k==='tab'||k==='enter')return;
+  e.preventDefault();e.stopImmediatePropagation()
+ },true);
+ window.addEventListener('keyup',e=>keys.delete(e.key.toLowerCase()),true);
+ window.addEventListener('blur',reset);
+ look.onpointerdown=e=>{
+  if(dragLook||e.button!==0)return;
+  look.setPointerCapture(e.pointerId);dragLook={id:e.pointerId,x:e.clientX,y:e.clientY}
+ };
+ look.onpointermove=e=>{
+  if(!eye||dragLook?.id!==e.pointerId)return;
+  turn((e.clientX-dragLook.x)*.005,(dragLook.y-e.clientY)*.005);
+  dragLook.x=e.clientX;dragLook.y=e.clientY
+ };
+ look.onlostpointercapture=()=>dragLook=null;
+ function steer(e){
+  if(stickId!==e.pointerId)return;
+  const r=stick.getBoundingClientRect(),x=e.clientX-r.left-r.width/2,y=e.clientY-r.top-r.height/2;
+  const k=Math.max(r.width*.32,Math.hypot(x,y));
+  ax=x/k;ay=-y/k;stick.firstChild.style.transform='translate('+ax*32+'px,'+(-ay*32)+'px)'
+ }
+ stick.onpointerdown=e=>{if(stickId==null){stick.setPointerCapture(e.pointerId);stickId=e.pointerId;steer(e)}};
+ stick.onpointermove=steer;
+ stick.onlostpointercapture=()=>{ax=ay=0;stickId=null;stick.firstChild.style.transform=''};
+ return {get eye(){return eye},leave,check,step}
 })();
 
 </script></body></html>
