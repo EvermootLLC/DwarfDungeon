@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Degen Dungeon 6.6 — Heir Apparent</title>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Degen Dungeon 6.7 — A Stab at Politics</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#101519;color:#eee2c4;font:14px "Segoe UI",sans-serif;overflow:hidden;--gold:#f5bf65;--line:#384044;--dark:#141b1f}button,select{font:inherit;color:inherit;background:#222b30;border:1px solid #424b4c;border-radius:5px;padding:7px 11px;cursor:pointer}button:hover,button.active{background:#443827;border-color:#db9d4c;color:#ffcf78}button:disabled{opacity:.45;cursor:default}header,footer,.row,#stocks,.group{display:flex;align-items:center;gap:8px}header,footer{height:72px;padding:0 20px;background:#151b1e;border-bottom:1px solid #554630;justify-content:space-between}h1,h2,h3,p{margin:0}h1,h2{font: bold 24px Georgia;color:#ffcf7c}h1{font-size:21px;letter-spacing:1px}small,h3{display:block;font:bold 10px "Segoe UI";letter-spacing:1.5px;text-transform:uppercase;color:#a9ada6}h3{color:#d8b477;font-size:11px;margin-bottom:12px}#stocks{gap:clamp(8px,2vw,38px)}#stocks b{font: bold 17px Georgia}canvas{image-rendering:pixelated}main{display:grid;grid-template-columns:1fr 302px;height:calc(100vh - 158px)}#field{position:relative;overflow:hidden}#map{display:block;width:100%;height:100%;cursor:crosshair;touch-action:none}aside{background:#161d21;overflow:auto;border-left:1px solid #554630;scrollbar-width:thin;scrollbar-color:#504a3f transparent}section{padding:17px 18px;border-bottom:1px solid var(--line)}p{line-height:1.5;color:#c1c7c3;margin-top:6px}.split{justify-content:space-between}.person{display:flex;width:100%;align-items:center;text-align:left;padding:4px;background:none;border:1px solid transparent;gap:9px}.person span{flex:1}.person em{font:12px "Segoe UI";color:#acbdbd}.meter{height:5px;background:#343c40;margin:10px 0 0}.meter div{background:#88b586;height:100%}.person i{width:7px;height:7px;background:#9ac581;border-radius:50%}#history p{font-size:13px}#history b{color:#cea66c;margin-right:7px}.float{position:absolute;background:#10171bee;padding:8px;box-shadow:0 4px 14px #0006;border:1px solid #635439;border-radius:6px}#depth{top:16px;left:16px}#where{bottom:12px;left:16px;color:#e2d7ba;pointer-events:none}#zoom{right:16px;top:16px}footer{height:86px;border-top:1px solid #554630;padding:0 16px}#bar{display:flex;gap:6px;flex:1}#bar button{position:relative;width:90px;padding:4px;font-size:12px}#bar canvas{display:block;margin:auto}kbd{position:absolute;top:4px;left:6px;color:#aaa;font-size:10px}#tip{width:24%;font-size:13px;color:#bfcbc7}dialog{color:inherit;background:#182025;border:1px solid #ba9054;border-radius:8px;width:min(500px,95vw);padding:24px}dialog::backdrop{background:#060a10aa}dialog button{margin-top:12px}dialog h3{margin-top:20px}#notice{position:absolute;bottom:52px;left:50%;transform:translateX(-50%);background:#101519ee;color:#ffd593;padding:9px;pointer-events:none}#notice:empty{display:none}strong{color:var(--gold)}@media(max-width:1150px){#tip,#brand small,#stocks small{display:none}main{grid-template-columns:1fr 250px}#bar button{flex:1}header{padding:0 8px}#stocks{gap:7px}h1{font-size:16px}}@media(max-width:800px){aside,#brand,#stocks canvas{display:none}main{grid-template-columns:1fr}button{padding:5px}footer{overflow:auto}#bar button{min-width:60px}#stocks small{display:block;font-size:8px}}
 dialog:has(#atlas){width:min(700px,96vw)}#atlas{display:block;width:100%;margin-top:14px;background:#102331}input{background:#0d151a;color:#ffcf7c;padding:9px;width:130px;border:1px solid #635439}.scroll{max-height:220px;overflow:auto}.warn{color:#ff9579}#raid{top:70px;left:16px;color:#ffba92}#raid[hidden]{display:none}@media(max-width:800px){aside{display:block;position:absolute;right:0;top:128px;max-height:42vh;width:210px}}#bar{min-width:0}#bar button{flex:1;max-width:90px}#bar{overflow-x:auto}#bar button{min-width:60px}#tip{padding-left:8px}@media(max-width:1080px){aside section button{padding:6px}} dialog:has(#blueprints){width:min(670px,96vw)}.bluecard{border-top:1px solid var(--line);margin:14px 0;padding:0 0 10px}.blueprint{display:grid;gap:2px;line-height:21px;font-family:monospace;text-align:center}.planbody{display:flex;gap:20px;flex-wrap:wrap;align-items:center;margin:15px 0}
@@ -3500,6 +3500,7 @@ function tickLocal(){
   }
  }
  casualties();
+ if(s.civic?.plot67||s.t%120===38)intrigue67();
  if(!s.over&&s.t%120==0)dawn();else if(!s.over&&s.t%40===0)clearMarket()
 }
 
@@ -9150,6 +9151,7 @@ function officePanel62(){
   '<details><summary>How influence works</summary><p>Each dawn brings 1–5 influence from public trust. Keep a promise for +4, miss it for −3, or mediate a truce for +3. Popular decrees that change behavior earn 4. Widespread defiance costs 5.</p>'+
   '<p>Open a portrait to offer food or time off. Residents can refuse. The paperwork is binding only on you.</p>'+
   o.ledger.slice(0,6).map(e=>'<small>Day '+e.day+' · '+esc(e.reason)+' '+(e.n>0?'+':'')+e.n+'</small>').join('')+'</details>'+
+  warningCard67()+
   (requests.length?'<h3>On your desk</h3>'+requests.join(''):'');
  if(!allowed)body+='<p>The settlement is governing itself. Your services have been politely dispensed with.</p>';
  else if(law){
@@ -9202,7 +9204,7 @@ function truce63(a,b){
 }
 function tell63(t,a,b){
  const owner=resident(t.owner),v=t.heard.find(x=>x.id===a.id);
- if(!grown61(owner)||!v||v.doubt||v.hops>=3||t.day+4<day()||t.heard.length>=8||b===owner||t.heard.some(x=>x.id===b.id))return;
+ if(t.used67||!grown61(owner)||!v||v.doubt||v.hops>=3||t.day+4<day()||t.heard.length>=8||b===owner||t.heard.some(x=>x.id===b.id))return;
  const trust=impression(b,a)?.trust||0,loyalty=impression(a,owner)?.trust||0;
  const [duty,care,drive,fear]=traits(a);
  const leak=localChoice61(a,'confidence',{gossip:32+drive*31+a.lonely*.24-loyalty*.55+(v.hops?18:0)+(feud63(a,owner)?25:0),
@@ -9252,7 +9254,7 @@ function whisper63(a,b,place){
  if(!grown61(a)||!grown61(b)||a.chatPause||b.chatPause||s.front||s.community?.pauseChats||a.quiet63>s.t||b.quiet63>s.t||!talkMode(a,b))return false;
  const before=relation(a,b),list=whispers63();
  let pair,offer='gossip';
- const t=list.find(t=>t.day+4>=day()&&t.owner!==b.id&&t.heard.length<8&&!t.heard.some(h=>h.id===b.id)&&t.heard.some(h=>h.id===a.id&&!h.doubt&&h.hops<3));
+ const t=list.find(t=>!t.used67&&t.day+4>=day()&&t.owner!==b.id&&t.heard.length<8&&!t.heard.some(h=>h.id===b.id)&&t.heard.some(h=>h.id===a.id&&!h.doubt&&h.hops<3));
  if(t){
   a.quiet63=s.t+30;
   pair=tell63(t,a,b)
@@ -9669,7 +9671,7 @@ function standing66(h,n,why){
 function houseVote66(d,voter){
  const h=line66(d),v=line66(voter);
  if(!h||!v)return 0;
- return Math.round((h.standing-50)/6)+(h.head===d.id&&d.id!==h.key?3:0)+
+ return intrigueVote67(d,voter)+(h.noble?3:0)+Math.round((h.standing-50)/6)+(h.head===d.id&&d.id!==h.key?3:0)+
   (v.rivals[h.key]&&voter.truce66?.[h.key]!==v.rivals[h.key].day?-10:v.allies[h.key]?5:0)
 }
 function quarrel66(a,b,why){
@@ -9809,10 +9811,209 @@ function dynastySheet66(d){
  const esc=sheetText,roll=s.civic.lines66;
  const head=h.pending?'Contested':h.head==null?'Vacant':memberName(h.head);
  const names=ids=>Object.keys(ids).map(k=>esc(roll[k]?.name||k)).join(', ');
- return '<details id="dynasty66"><summary>♜ '+esc(h.name)+' · '+h.standing+'/100</summary><p>Generation '+d.generation66+' · Head · '+esc(head)+'</p>'+
+ return '<details id="dynasty66"><summary>♜ '+(h.noble?'Noble · ':'')+esc(h.name)+' · '+h.standing+'/100</summary><p>Generation '+d.generation66+' · Head · '+esc(head)+'</p>'+
   (Object.keys(h.rivals).length?'<p>Feuds · '+names(h.rivals)+'</p>':'')+
   (Object.keys(h.allies).length?'<p>Allies · '+names(h.allies)+'</p>':'')+
   h.past.map(e=>'<small>Day '+e.day+' · '+esc(e.why)+' · '+(e.n>0?'+':'')+e.n+'</small>').join('')+'</details>'
+}
+
+</script><script>
+"use strict";
+// One active threat per settlement. Pacts and private knowledge stay with
+// their participants. Public events link back to the warning, if any.
+function peerage67(){
+ const head=steward();
+ for(const h of Object.values(s.civic.lines66||{})){
+  const earned=h.standing>=54||line66(head)===h;
+  if((!h.noble&&!earned)||h.noble&&(earned||h.standing>=46))continue;
+  h.noble=earned?day():null;
+  const text=h.name+(earned?' entered the nobility. The cutlery has been informed.':' lost its title. The creditors kept theirs.');
+  const person=resident(h.head);
+  entry60(book60(),text,person?[person]:[],'Peerage')
+ }
+}
+function pact67(d){
+ const p=d?.pact67;
+ if(!p||p.site!==s.slot||p.until<=s.t)return;
+ const ally=resident(p.id);
+ if(grown61(ally)&&ally.pact67?.id===d.id&&ally.pact67.site===s.slot&&ally.pact67.until===p.until)return ally
+}
+function intrigueVote67(candidate,voter){
+ const p=voter.pact67;
+ if(!p||p.site!==s.slot||p.until<=s.t||p.id!==candidate.id)return 0;
+ return candidate.pact67?.id===voter.id&&candidate.pact67.until===p.until&&candidate.pact67.site===s.slot?18:0
+}
+function courtNote67(d,f,kind,text){
+ d.court67={kind,text,day:day()};
+ episode(d,kind,text,kind==='Secret pact'?'Trust':'Fear',15,f)
+}
+function sign67(a,b){
+ if(!grown61(a)||!grown61(b)||a===b||a.line66===b.line66||pact67(a)||pact67(b)||!line66(a)?.noble)return false;
+ const trust=impression(b,a)?.trust||0;
+ const reply=localChoice61(b,'secret alliance',{accept:21+traits(b)[2]*25+line66(a).standing*.28+trust*.5,
+  decline:22+traits(b)[0]*13+traits(b)[3]*15+(feud63(a,b)?32:0)},{sponsor:a.id,standing:line66(a).standing,trust});
+ if(reply!=='accept'){courtNote67(a,b,'Rebuffed',b.name+' declined a private understanding. Apparently the public one was bad enough.');return false}
+ for(const [d,f] of [[a,b],[b,a]]){
+  d.pact67={site:s.slot,id:f.id,until:s.t+840};
+  courtNote67(d,f,'Secret pact','Promised '+f.name+' seven days of political support. No minutes were taken. Several were regretted.')
+ }
+ return true
+}
+function leverage67(a){
+ return s.circle61?.whispers?.find(t=>t.keeper===a.id&&t.day+4>=day()&&!t.exposed&&!t.scandal&&!t.used67&&t.leak==null&&
+  t.kind!=='Witness'&&grown61(resident(t.owner))&&t.owner!==a.id)
+}
+function blackmail67(a){
+ const t=leverage67(a);if(!t||!grown61(a))return false;
+ const b=resident(t.owner),amount=Math.min(4,balance(account(b)));
+ t.used67=true;
+ const reply=localChoice61(b,'blackmail',{accept:amount?18+traits(b)[3]*49+line66(b).standing*.4:1,
+  decline:21+traits(b)[0]*31+(watch62()?30:0)},{keeper:a.id,amount,standing:line66(b).standing,secret:t.kind});
+ const paid=reply==='accept'&&amount&&transfer(account(b),account(a),amount,'Protection payment');
+ if(paid){
+  t.payment67=mint().sequence;
+  const msg=b.name+' paid '+a.name+' '+amount+' marks for silence. The receipt was rather loud.';
+  courtNote67(a,b,'Blackmail',msg);courtNote67(b,a,'Blackmail',msg);
+  bond61(b,a,-14,msg,true);
+  if(!watch62()&&traits(b)[0]<.65)return true;
+  reportCrime('Extortion',a,b,amount,null,t.payment67)
+ }
+ const text=paid?b.name+' reported '+a.name+' for extortion. The ledger has agreed to testify.':
+  b.name+' exposed '+a.name+'’s blackmail attempt. “I’d rather tell them myself.”';
+ t.exposed=scene61('Betrayal',a,b,text,-15);
+ feudStart63(a,b,text);
+ if(!paid){
+  t.scandal=entry60(book60(),b.name+' admitted the secret. “'+t.words+'”',[b],'Scandal',t.exposed);
+  standing66(line66(b),-2,'Public confession')
+ }
+ return true
+}
+function conspire67(a,b,target,kind){
+ if(s.civic.plot67||!grown61(a)||!grown61(target)||target===a||target===b||pact67(a)!==b||!b||
+  !line66(a)?.noble||!['Coup','Assassination'].includes(kind)||kind==='Coup'&&target!==steward())return false;
+ const [duty,care,drive,fear]=traits(b),trust=impression(b,a)?.trust||0;
+ const lethal=kind==='Assassination';
+ const choice=localChoice61(b,'conspiracy invitation',{accept:25+drive*38+trust*.5-(impression(b,target)?.trust||0)*.45,
+  decline:17+duty*23+fear*18+(lethal?care*36:0)},{leader:a.id,target:target.id,kind,trust});
+ if(choice!=='accept'){
+  courtNote67(a,b,'Rebuffed',b.name+' declined to conspire. A prior engagement with a conscience.');
+  return false
+ }
+ const plot=s.civic.plot67={a:a.id,b:b.id,target:target.id,kind,due:s.t+72,term:s.civic.term};
+ for(const [d,f] of [[a,b],[b,a]])courtNote67(d,f,kind,'Plotting with '+f.name+' against '+target.name+'.');
+ if(watch62()||traits(b)[0]+traits(b)[3]>1||s.economy.rules.patrol>=3)warn67(plot);
+ return true
+}
+function warn67(p){
+ if(p.warned)return;
+ p.warned=dispatch62(p.kind+' warning · '+memberName(p.target)+' may be in danger. The source requests anonymity and a better office.',[],'Intrigue')
+}
+function warning67(){
+ const p=s?.civic?.plot67;
+ return p?.warned&&!p.choice&&p.due>s.t&&authority62()?p:null
+}
+function warningCard67(){
+ const p=warning67();if(!p)return '';
+ const cash=office62().points;
+ return '<h3>⚑ '+p.kind+' warning · '+Math.ceil((p.due-s.t)/5)+'h</h3><p>'+sheetText(memberName(p.target))+' is the target. A warning is not a conviction.</p>'+
+  '<button data-guard67 onclick="answer67('+p.warned+',true)" '+(cash<8?'disabled':'')+'>Assign protection · 8 influence</button>'+
+  '<button onclick="answer67('+p.warned+',false)">Stay out of it</button>'
+}
+function intervene67(id,guard){
+ const p=warning67();if(!p||id!==p.warned||guard&&office62().points<8)return false;
+ p.choice=guard?'guard':'abstain';
+ if(guard)influence62(-8,'Protect '+memberName(p.target));
+ return true
+}
+function answer67(id,guard){intervene67(id,guard);update();officePanel62()}
+function resolve67(p){
+ if(s.civic.plot67!==p||s.t<p.due)return;
+ const c=s.civic,a=resident(p.a),b=resident(p.b),target=resident(p.target),coup=p.kind==='Coup';
+ delete c.plot67;
+ if(!grown61(a)||!grown61(target)||!grown61(b)||pact67(a)!==b||!line66(a)?.noble||
+   coup&&(target!==steward()||c.term!==p.term||s.occupation||s.assembly50?.active)){
+  if(p.warned)entry60(book60(),'The '+p.kind.toLowerCase()+' plot collapsed. Circumstances got there first.',[],'Intrigue',p.warned);
+  return
+ }
+ const guard=p.choice==='guard',trust=impression(b,a)?.trust||0;
+ const turn=localChoice61(b,'political loyalty',{rebel:32+traits(b)[2]*34+trust*.52,
+  reportBribe:14+traits(b)[0]*32+traits(b)[3]*15+(guard?40:0)+(watch62()?16:0)},
+  {ally:a.id,target:target.id,trust,guard,kind:p.kind})==='reportBribe';
+ const shield=(guard?95:0)+(watch62()?22:0)+Math.min(16,s.economy.rules.patrol*3);
+ const success=!turn&&localChoice61(target,'defend office',{defend:22+traits(target)[0]*25+shield+line66(target).standing*.18,
+  withdraw:20+traits(a)[2]*32+line66(a).standing*.28+Math.max(0,-(impression(a,target)?.trust||0))*.2},
+  {conspirator:a.id,ally:b.id,kind:p.kind,guard,shield})==='withdraw';
+ delete a.pact67;delete b.pact67;
+ const h=line66(a);
+ let text;
+ if(!success){
+  text=turn?b.name+' exposed '+a.name+'’s '+p.kind.toLowerCase()+' plot. Honor among conspirators lasted until breakfast.':
+   target.name+' survived '+a.name+'’s attempted '+p.kind.toLowerCase()+'. The congratulatory wreaths have been relabeled.';
+  standing66(h,-12,'Failed '+p.kind.toLowerCase());
+  if(turn){bond61(a,b,-24,text);feudStart63(a,b,text)}
+  if(guard)influence62(3,'Plot foiled')
+ }else if(coup){
+  c.leader=a.id;c.term++;c.platform=mandate(a);c.until=day()+charter44().term;c.ballots=[];delete c.poll59;
+  term('steward',s.slot,a.id,true);
+  text=a.name+' ousted '+target.name+' as steward. The votes were unanimous among those invited.';
+  standing66(h,6,'Seized office');standing66(line66(target),-6,'Deposed');
+  influence62(-4,'Overthrow')
+ }else{
+  text=target.name+' was assassinated. '+a.name+' sent condolences with remarkable punctuality.';
+  target.hp=0;standing66(h,-10,'Assassination')
+ }
+ const record=entry60(book60(),text,[a,b,target],success?p.kind:'Plot foiled',p.warned);
+ courtNote67(a,target,p.kind,text);courtNote67(b,a,p.kind,text);
+ bond61(target,a,-25,text);quarrel66(a,target,text);
+ if(!coup){
+  const file=reportCrime(success?'Assassination':'Attempted assassination',a,target,0,turn?b:null);
+  file.fine=s.economy.rules.extortionFine*(success?3:2);file.jail+=success?3:1;
+  file.plot67={record,confession:turn,guard};
+  if(success)casualties()
+ }
+}
+function intrigue67(){
+ const c=s.civic;if(!c?.enabled||s.over||!s.economy)return;
+ const p=c.plot67;
+ if(p){
+  if(!p.warned&&watch62()&&s.t<p.due-5)warn67(p);
+  if(p.due<=s.t)resolve67(p);
+  return
+ }
+ if(s.t%120!==38||s.enemies.length||s.occupation||s.recall||s.assembly50?.active)return;
+ peerage67();
+ const ruler=steward();
+ if(!grown61(ruler))return;
+ const heads=s.folk.filter(d=>line66(d)?.noble&&line66(d).head===d.id&&grown61(d));
+ if(!heads.length)return;
+ const a=heads[(c.cursor67??0)%heads.length];c.cursor67=(c.cursor67??0)+1;
+ const b=pact67(a),target=s.folk.find(d=>d!==a&&d!==b&&grown61(d)&&feud63(a,d)&&(impression(a,d)?.trust||0)<-30);
+ const [duty,care,drive,fear]=traits(a);
+ const options={wait:27+duty*14+fear*10};
+ if(leverage67(a))options.extort=20+drive*44-care*18+(balance(account(a))<7?20:0);
+ if(!b)options.partner=26+drive*31;
+ else if(b.pact67.until>s.t+72){
+  if(a!==ruler&&b!==ruler)options.rebel=18+drive*38+Math.max(0,-(impression(a,ruler)?.trust||0))*.65+(line66(a).rivals[ruler.line66]?20:0);
+  if(target)options.fight=12+drive*50-care*30-(impression(a,target)?.trust||0)*.55
+ }
+ if(Object.keys(options).length===1)return;
+ const action=localChoice61(a,'political intrigue',options,{steward:ruler.id,ally:b?.id,standing:line66(a).standing,target:target?.id});
+ if(action==='extort')blackmail67(a);
+ if(action==='partner'){
+  const candidates=s.folk.filter(f=>grown61(f)&&f!==a&&f!==ruler&&f.line66!==a.line66&&!pact67(f));
+  const score=f=>(impression(a,f)?.trust||0)+traits(f)[2]*22+line66(f).standing*.25;
+  const ally=candidates.sort((x,y)=>score(y)-score(x))[0];
+  if(ally)sign67(a,ally)
+ }
+ if(action==='rebel')conspire67(a,b,ruler,'Coup');
+ if(action==='fight')conspire67(a,b,target,'Assassination')
+}
+function courtSheet67(d){
+ const partner=pact67(d),e=d.court67;
+ if(!partner&&(!e||day()-e.day>5))return '';
+ return '<details id="court67"><summary>♟ Court intrigue</summary>'+
+  (partner?'<p>Secret ally · '+sheetText(partner.name)+' · '+Math.ceil((d.pact67.until-s.t)/120)+' days left</p>':'')+
+  (e?'<p>'+sheetText(e.text)+'</p>':'')+'</details>'
 }
 
 </script><script>
@@ -14211,6 +14412,7 @@ function custodyTick(d){
 }
 function consumeRation(k){change(k,-1);return true}
 function hasEvidence(c){
+ if(c.plot67)return !!(c.plot67.guard||c.plot67.confession&&resident(c.witness));
  const v=c.exhibit;
  return !!v&&v.id===c.proof&&v.site===s.slot&&v.to==='citizen-'+c.defendant&&v.from==='citizen-'+c.victim&&v.n===c.amount&&
   v.reason===({Theft:'Stolen marks',Smuggling:'Illicit sale',Extortion:'Protection payment',Bribery:'Bribe'})[c.kind]
@@ -14622,7 +14824,7 @@ function courtDay(){
   if(!choice)continue;
   c.judge=judge.id;c.history.push({day:day(),action:choice,judge:judge.id,evidence,receipt:judge.publicChoice.receipt});
   if(choice==='investigate'){c.status='Awaiting trial';continue}
-  c.reason=proof?'Transfer confirmed by ledger entry #'+c.proof:'No matching transfer in the record';
+  c.reason=c.plot67?(proof?'Corroborated plot testimony':'Insufficient testimony'):proof?'Transfer confirmed by ledger entry #'+c.proof:'No matching transfer in the record';
   if(choice==='convict'&&evidence>=2){
    if(plea==='leniency'&&session&&c.jail>0){
     const mercy=civicChoice(judge,'judgment',{commute:50+traits(judge)[1]*22,affirm:53},{days:c.jail,evidence},k=>k+' at sentencing');
@@ -17270,7 +17472,7 @@ function institutionPage(tab,e,person,table){
  '<p>'+c.events.length+' events · '+c.spent+' marks spent · Endorsed by '+(c.support.map(person).join(', ')||'no one yet')+'</p>'+
  (c.bill?'Bill #'+c.bill+' · '+e.bills[c.bill-1].status:'')+'</section>').join('')||'<p>No campaigns yet. Next election due on day '+(s.civic.until||'—')+'.</p>');
  return '<p>Theft fine '+r.theftFine+' marks · Smuggling fine '+r.smugglingFine+' · Probation '+r.probation+' days. During probation, residents cannot start firms or campaign. A separate civil docket appears under Contracts.</p>'+
- (e.cases.slice().reverse().map(c=>'<section class="bluecard"><small>Day '+c.day+' · Case #'+c.id+' · '+c.status+'</small><h3>'+c.kind+' · '+person(c.defendant)+'</h3><p>'+c.amount+' marks · Counterparty '+person(c.victim)+' · Ledger entry #'+c.proof+(c.witness!=null?' · Witness '+person(c.witness):'')+'</p>'+
+ (e.cases.slice().reverse().map(c=>'<section class="bluecard"><small>Day '+c.day+' · Case #'+c.id+' · '+c.status+'</small><h3>'+c.kind+' · '+person(c.defendant)+'</h3><p>'+(c.plot67?'Target · '+person(c.victim)+(hasEvidence(c)?' · Corroborated':' · Unconfirmed'):c.amount+' marks · Counterparty '+person(c.victim)+' · Ledger entry #'+c.proof)+(c.witness!=null?' · Witness '+person(c.witness):'')+'</p>'+
  c.history.map(h=>'<p>Day '+h.day+' · '+person(h.judge)+' · '+h.action+' · Evidence '+h.evidence+'/3</p>').join('')+
  (c.verdict?'<p>Custody · '+(c.jail||0)+' days · Appeal by day '+c.deadline+'</p>':'')+(c.reason?'<p>'+c.reason+'</p>':'')+(c.penalty!=null?'<p>Fine '+c.fine+' · Probation '+c.term+' days · Unpaid fine '+c.penalty+' · Restitution owed '+c.restitution+'</p>':'')+'</section>').join('')||'<p>No criminal reports yet.</p>')
 }
@@ -17721,7 +17923,7 @@ function citizen(d,tab='Overview'){
  ${fold('Knowledge & Learning','Heritage & languages','<p>'+sheetText(peopleOf(d)?.name)+' · '+sheetText(peopleOf(d)?.origin)+' · '+sheetText(peopleOf(d)?.custom)+'</p><p>'+sheetText(d.faith)+' · Devotion '+d.devotion+'</p><p>'+Object.entries(d.languages).map(([k,n])=>sheetText(k)+' '+n+'%').join(' · ')+'</p>')}
 </div><div data-pane="Mind">${sheetMind(d,m)}${politicalMind44(d)}</div>
 <div data-pane="Memories">${standing50(d)}${resident49(d)}${heroPanel47(d)}${talesKnown46(d)}${sheetJournal(d,m)}</div>
-<div data-pane="Relationships">${personalSheet61(d)}${dynastySheet66(d)}${houseSheet65(d)}${heartSheet64(d)}${whispersSheet63(d)}<button onclick="communityPanel('Families')">Families</button> <button onclick="socialPanel(${d.id})">Social life &amp; memories</button>${sheetNetwork(d)}</div>
+<div data-pane="Relationships">${personalSheet61(d)}${dynastySheet66(d)}${courtSheet67(d)}${houseSheet65(d)}${heartSheet64(d)}${whispersSheet63(d)}<button onclick="communityPanel('Families')">Families</button> <button onclick="socialPanel(${d.id})">Social life &amp; memories</button>${sheetNetwork(d)}</div>
 <div data-pane="Ambitions">${personalSheet61(d)}${sheetAmbitions(d,m)}</div>
 <div data-pane="Possessions"> <p>${balance(account(d))} marks · ${guildFor(d)?.name||'Independent'} · ${d.property.length} private items <button id="wallet38" onclick="personalLedger(${d.id})">Finances</button> <button onclick="economicPanel('Property')">Property</button></p>
 <p>${d.property.map(o=>sheetText(o.k)+(o.lien?" (pledged)":"")).join(" · ")||"No private goods yet."}</p><p>${s.economy.parcels.filter(p=>p.owner===d.id).length} plots · ${balance(savingsKey(d.id))} marks saved</p>
@@ -18132,7 +18334,7 @@ function worldOpening(w=expeditionWorld(),location,heritage=-1,league=false,plan
  const panel=$('panel'),saved=s&&capital&&!saveBlocked;
  let selected=location==null?w.sites[0]:scoutSite(w,location)||w.sites[0];
  panel.innerHTML=`<div id="expedition">
- <header class="voyageHead"><button id="surveyMenu" onclick="mainMenu()">← Main menu</button><div class="voyageBrand"><span id="sealArt"></span><div><strong>Degen Dungeon</strong><small>Heir Apparent</small></div></div>
+ <header class="voyageHead"><button id="surveyMenu" onclick="mainMenu()">← Main menu</button><div class="voyageBrand"><span id="sealArt"></span><div><strong>Degen Dungeon</strong><small>A Stab at Politics</small></div></div>
  ${saved?'<button id="resumeRealm">Continue '+s.title+' &nbsp; · &nbsp; Day '+day()+' →</button>':''}</header>
  <div class="voyageBody">
  <div class="voyageHeading"><div><small>New expedition &nbsp; / &nbsp; World map</small><h1>${w.name}</h1></div>
@@ -18688,7 +18890,7 @@ function mainMenu(page='home'){
  panel.innerHTML=`<div id="expedition"><div id="court">
  <canvas id="dusk" width="640" height="360" aria-hidden="true"></canvas>
  <div id="courtLayout"><div id="courtNav">
- <small>6.6 &nbsp; ◆ &nbsp; Heir Apparent</small>
+ <small>6.7 &nbsp; ◆ &nbsp; A Stab at Politics</small>
  <h1>Degen<br>Dungeon</h1>
  <nav>${running?'<button id="livingWorld" onclick="livingPanel()">Living world</button><button id="continueGame">'+(s.over?'Inspect ruins · ':'Continue · ')+escapeTitle(s.title)+'</button>':''}
  <button id="beginDungeon">New Dungeon</button>
@@ -21345,6 +21547,7 @@ function* tickLocal59(){
   }
  }
  {yield null;(yield* casualties59());}
+ if(s.civic?.plot67||s.t%120===38){yield null;intrigue67();}
  if(!s.over&&s.t%120==0){yield null;(yield* dawn59());}else if(!s.over&&s.t%40===0){yield null;(yield* clearMarket59())}
 }
 function* needs59(d){
@@ -22671,7 +22874,7 @@ function* courtDay59(){
   if(!choice)continue;
   c.judge=judge.id;c.history.push({day:day(),action:choice,judge:judge.id,evidence,receipt:judge.publicChoice.receipt});
   if(choice==='investigate'){c.status='Awaiting trial';continue}
-  c.reason=proof?'Transfer confirmed by ledger entry #'+c.proof:'No matching transfer in the record';
+  c.reason=c.plot67?(proof?'Corroborated plot testimony':'Insufficient testimony'):proof?'Transfer confirmed by ledger entry #'+c.proof:'No matching transfer in the record';
   if(choice==='convict'&&evidence>=2){
    if(plea==='leniency'&&session&&c.jail>0){
     const mercy=(yield* civicChoice59(judge,'judgment',{commute:50+traits(judge)[1]*22,affirm:53},{days:c.jail,evidence},k=>k+' at sentencing'));
@@ -25271,7 +25474,7 @@ window.hud56=(()=>{
   const b=s.stories60,q=b?.pending,a=b?.active;
   desk.hidden=!!s.over;
   crown.lastChild.textContent=s.office62?.points??30;
-  const issue=!!(s.bench48?.pending||s.assembly50?.active||s.circle61?.case&&!s.circle61.case.response);
+  const issue=!!(warning67()||s.bench48?.pending||s.assembly50?.active||s.circle61?.case&&!s.circle61.case.response);
   crown.classList.toggle('waiting62',issue);
   crown.title='Overseer · '+crown.lastChild.textContent+' influence'+(issue?' · Decisions waiting':'');
   crown.setAttribute('aria-label',crown.title);
