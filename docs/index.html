@@ -15049,7 +15049,7 @@ function faceLead88(eye){
  const q=s.trails88?.sites[s.trails88.tracked];
  if(!q||q.result||Z(lead88(q))!==eye.level)return;
  const i=lead88(q),dx=X(i)+.5-eye.x,dy=Y(i)+.5-eye.y;
- if(Math.hypot(dx,dy)>.4){eye.yaw=Math.atan2(dx,-dy);eye.pitch=-.18}
+ if(Math.hypot(dx,dy)>.4){eye.yaw=Math.atan2(dx,-dy);eye.pitch=avatarPitch}
 }
 function compass88(i){
  const q=s.trails88?.sites[s.trails88.tracked];
@@ -27834,7 +27834,9 @@ const Fantasy83=(()=>{
   const data=new Float32Array(count*10),morph=set?new Float32Array(count*7):null
   const idx=new Uint32Array(parts.reduce((s,[,i])=>s+i.length/2,tool?tool.indices.length:0))
   let base=0,t=0
-  for(const [v,indices] of parts){
+  for(const [part,[v,indices]] of parts.entries()){
+   // Reserve the two rest-space eye masks for painted irises on the animated heads.
+   const eye=set&&set[part].includes('_Eye')?(female?6:5):0
    const a=new DataView(v.buffer)
    for(let i=0;i<indices.length;i+=2)idx[t++]=base+indices[i]+256*indices[i+1]
    for(let i=0;i<v.length;i+=16,base++){
@@ -27845,7 +27847,7 @@ const Fantasy83=(()=>{
      data[p+6+j]=v[i+9+j]/255
     }
     data[p+9]=v[i+12]+32*v[i+14]+.5*(1-v[i+13]/255)
-    if(morph)morph[base*7+6]=v[i+15]
+    if(morph)morph[base*7+6]=eye||v[i+15]
    }
   }
   if(tool){
@@ -28178,6 +28180,8 @@ const Wildlands87=(()=>{
 </script><script>
 // Orthographic shear keeps the ground grid identical to the strategy map.
 const ClayRender=(()=>{
+// Keep portraits at their original framing. Map overlays share the change in projected height.
+const defaultRise=.86,mapRise=.98
 let library
 function models(){
  if(!library){
@@ -28206,6 +28210,7 @@ uniform highp sampler2D rigTexture;
 uniform vec3 rigScale;
 uniform vec2 idleLoop;
 uniform vec4 screen;
+uniform float rise;
 uniform vec4 cam;
 uniform vec4 eyeView;
 uniform vec4 joint;
@@ -28425,6 +28430,14 @@ void main(){
   v.xz=rot(-side*anim.x*1.49)*(v.xz-hinge)+hinge;n.xz=rot(-side*anim.x*1.49)*n.xz;
  }
  uv=pos.xz;alpha=style==3?1.:anim.w;
+ if(style==3){
+  uv=vec2(3.);
+  if(rigScale.z<0.&&(layer==5.||layer==6.)){
+   // Rest-space center and radius from the two Fantasy eye meshes.
+   vec3 lens=layer==5.?vec3(.0731,1.0574,.0614):vec3(.0822,.9959,.0635);
+   uv=(pos.xy-vec2(sign(pos.x)*lens.x,lens.y))/lens.z;
+  }
+ }
  if(style==6||style==7){
   vec3 h=relief57(pos.xz);
   v.y=h.z;uv=h.xy;
@@ -28465,8 +28478,8 @@ void main(){
   return;
  }
  vec2 ground=rot(cam.z)*origin;
- vec2 pix=vec2(ground.x,ground.y*screen.w-p.y*.86)*screen.z;
- gl_Position=vec4(pix*vec2(2.,-2.)/screen.xy,-(p.y+ground.y*.86)/192.,1.);
+ vec2 pix=vec2(ground.x,ground.y*screen.w-p.y*rise)*screen.z;
+ gl_Position=vec4(pix*vec2(2.,-2.)/screen.xy,-(p.y+ground.y*rise)/192.,1.);
 }`
 const fragment=`#version 300 es
 precision highp float;
@@ -28520,12 +28533,21 @@ void main(){
  }
  if(alpha<.999&&hash(gl_FragCoord.xy)>alpha)discard;
  vec2 coord=p.xz+vec2(.47,.69)*p.y;
- float grit=hash(floor(coord*125.))-.5;
- float grain=noise(coord*12.)-.5;
- if(style==0&&col.r>col.g*1.31&&col.g>col.b*1.2){
-  grain+=.37*sin(140.*(p.z+p.y)+6.*noise(coord*5.));
+ float grit=0.,grain=0.;
+ vec3 n;
+ if(style==3){
+  // Derive the visible plane after skinning, including both sides of thin costume pieces.
+  vec3 face=cross(dFdx(p),dFdy(p));
+  float area2=dot(face,face);
+  n=area2>1.e-18?face*inversesqrt(area2):normalize(normal);
+ }else{
+  grit=hash(floor(coord*125.))-.5;
+  grain=noise(coord*12.)-.5;
+  if(style==0&&col.r>col.g*1.31&&col.g>col.b*1.2){
+   grain+=.37*sin(140.*(p.z+p.y)+6.*noise(coord*5.));
+  }
+  n=normalize(normal+vec3(.046*grain,.032*grit,-.069*grain));
  }
- vec3 n=normalize(normal+vec3(.046*grain,.032*grit,-.069*grain));
 
  float sun=max(0.,dot(n,vec3(-.48,.798,.36)));
  float edge=pow(1.-abs(dot(n,normalize(vec3(0.,1.,.71)))),3.);
@@ -28540,6 +28562,20 @@ void main(){
   shadow=.56+.055*occ;
  }
  vec3 paint=col*(vec3(.49,.46,.49)+vec3(.69,.64,.57)*sun+.068*n.y+grit*.052+grain*.065)+vec3(.121,.094,.086)*edge;
+ if(style==3){
+  // Warm key and soft sky fill keep shadowed faces readable without a glossy rim.
+  float fill=max(0.,dot(n,vec3(.72,.32,.61)));
+  paint=col*(vec3(.54,.51,.53)+vec3(.68,.63,.56)*sun+vec3(.13,.16,.2)*fill+.07*n.y);
+  // Tiny painted catchlights travel with the eyes and fade out at strategy zoom.
+  float aa=max(.025,.5*length(fwidth(uv)));
+  if(uv.x<2.){
+   float r=length(uv);
+   float iris=smoothstep(.43-aa,.43+aa,r)*(1.-smoothstep(.77-aa,.77+aa,r));
+   paint=vec3(.116,.082,.113)+vec3(.46,.243,.082)*iris*clamp(.48-uv.y,0.,1.);
+   float glint=1.-smoothstep(.17-aa,.17+aa,length(uv-vec2(-.235,.245)));
+   paint=mix(paint,vec3(1.,.948,.82),glint*(1.-smoothstep(.18,.53,aa)));
+  }
+ }
  paint*=mix(vec3(.84,.86,.99),vec3(1.),shadow)*shadow;
  if(style==6||style==7){
   vec2 land=p.xz;
@@ -28608,7 +28644,7 @@ class Stage{
   g.linkProgram(program)
   if(!g.getProgramParameter(program,g.LINK_STATUS))throw Error(g.getProgramInfoLog(program))
   g.useProgram(program)
-  for(let name of ['eyeView','cam','screen','joint','style','depthOnly','extent','softness','rigScale','idleLoop'])this[name]=g.getUniformLocation(program,name)
+  for(let name of ['eyeView','cam','screen','rise','joint','style','depthOnly','extent','softness','rigScale','idleLoop'])this[name]=g.getUniformLocation(program,name)
   g.enable(g.DEPTH_TEST);g.depthFunc(g.LEQUAL);g.blendFunc(g.SRC_ALPHA,g.ONE_MINUS_SRC_ALPHA)
   this.sun=g.createTexture();g.bindTexture(g.TEXTURE_2D,this.sun)
   this.res=matchMedia('(pointer: coarse)').matches?768:1536
@@ -28672,6 +28708,7 @@ class Stage{
   const l=eye?.light??0
   g.uniform4f(this.eyeView,eye?.height??0,eye?.pitch??0,l,eye?.sun??0)
   g.viewport(0,0,width,height);if(eye)g.clearColor(.075+.535*l,.085+.685*l,.13+.73*l,1);else g.clearColor(.103,.137,.16,1);g.clear(g.COLOR_BUFFER_BIT|g.DEPTH_BUFFER_BIT)
+  g.uniform1f(this.rise,this.cacheScenery?mapRise:defaultRise)
   g.uniform4f(this.screen,width,height,px,aspect);g.uniform4f(this.cam,cx,cy,yaw,time)
   this.cameraKey=[width,height,px,cx,cy,yaw,aspect,eye?.height,eye?.pitch,eye?.light,eye?.sun].join();this.px=px;this.time=time;this.batches=[];this.triangles=0
  }
@@ -28775,7 +28812,7 @@ class Stage{
   g.disable(g.BLEND);g.depthMask(true);g.bindVertexArray(null)
  }
 }
-return {Stage,models}
+return {Stage,models,mapHeightScale:mapRise/defaultRise}
 })()
 
 
@@ -28784,7 +28821,7 @@ return {Stage,models}
 window.ClayGame=(()=>{
  const surface=document.createElement('canvas')
  surface.setAttribute('aria-hidden','true')
- surface.style.cssText='position:absolute;inset:0;width:100%;height:100%;pointer-events:none;display:none'
+ surface.style.cssText='position:absolute;inset:0;width:100%;height:100%;pointer-events:none;image-rendering:auto;display:none'
  map.before(surface);map.style.position='relative'
  let enabled=false,active=false,stage,roof='Cut',lastWorld,lookup,chunks=new Map(),lastRooms
  try{enabled=localStorage.getItem('dd.clay.view')==='3d'}catch{}
@@ -28894,7 +28931,7 @@ window.ClayGame=(()=>{
    (state===2&&currentLine(d)?.speaking===false?128:0)|(Math.round(walk.progress*31)<<8)|((32+Math.round(glance/.021))<<13)
   const fantasy=colors[5]?.startsWith('dd-')
   const head=fantasy?.904:stage.models.entries[id]?.joints.head[1]||1
-  const height=state===10?.81:(fantasy?1.43:1.22*head)*scale+.08-(seat?.31:0)
+  const height=(state===10?.81:(fantasy?1.43:1.22*head)*scale+.08-(seat?.31:0))*ClayRender.mapHeightScale
   actorHeights.set(d,height)
   hits.push({x,y:y-height*.49,i:d.i,scale,height})
   const base=floor58(x,y),bed=state===10&&(s.map[d.i]==='B'||seatFixture(d.i)==='bed')
@@ -28963,7 +29000,7 @@ window.ClayGame=(()=>{
   }
   try{
    if(!stage||stage.lost)stage=new ClayRender.Stage(surface,true)
-   const factor=Math.min(1,Math.sqrt(2050000/(w*h)))
+   const factor=Math.min(eye?1.25:1,Math.sqrt(2050000/(w*h)))
    if(eye)stage.begin(Math.round(w*factor),Math.round(h*factor),65,eye.x,eye.y,motionTime*.001,eye.yaw,1,eye)
    else stage.begin(Math.round(w*factor),Math.round(h*factor),size*factor,(w/2-ox)/size,(h/2-oy)/size,motionTime*.001)
    refreshRooms()
@@ -29115,7 +29152,7 @@ window.ClayGame=(()=>{
    if(eye){active=true;return true}
    ctx.save()
    for(let [x,y,piece] of glows){
-    const fire=piece==='forge',u=ox+x*size,v=oy+(y+(fire?.139:-.46))*size
+    const fire=piece==='forge',u=ox+x*size,v=oy+(y+(fire?.139:-.46*ClayRender.mapHeightScale))*size
     let a=size*(fire?.79:.53)*(1+.051*Math.sin(motionTime*.007+x))
     let light=ctx.createRadialGradient(u,v,0,u,v,a)
     light.addColorStop(0,'#fff7a0e0');light.addColorStop(.21,'#ffa41f85');light.addColorStop(.54,'#ff742522');light.addColorStop(1,'#ff730000')
@@ -29998,6 +30035,7 @@ window.hud56=(()=>{
 
 </script><script>
 // The Avatar is a session-only viewpoint. Explicit trail actions update the settlement.
+const avatarPitch=-.24
 window.avatar56=(()=>{
  const field=$('field'),keys=new Set(),directions=['N','NE','E','SE','S','SW','W','NW'];
  field.insertAdjacentHTML('beforeend',`
@@ -30109,7 +30147,7 @@ window.avatar56=(()=>{
   const pos=spawn(cx,cy,true)||spawn(cx,cy);
   if(!pos){tell('No walkable ground here. Choose another level.');return}
   commandHUD.detach();commandHUD.dismiss();commandHUD.toggle(false);select(0);hover=-1;reset();
-  eye={...pos,world:s,level:z,yaw:0,pitch:-.15,height:1.23,light:z===1?0:1,sun:0};
+  eye={...pos,world:s,level:z,yaw:0,pitch:avatarPitch,height:1.23,light:z===1?0:1,sun:0};
   // Face nearby activity when entering a settlement.
   const people=s.folk.filter(d=>Z(d.i)===z).map(d=>({x:X(d.i)+.5-pos.x,y:Y(d.i)+.5-pos.y})).filter(v=>Math.hypot(v.x,v.y)>1.4&&Math.hypot(v.x,v.y)<10);
   if(people.length)eye.yaw=Math.atan2(people[0].x,-people[0].y);
