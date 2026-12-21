@@ -15049,7 +15049,7 @@ function faceLead88(eye){
  const q=s.trails88?.sites[s.trails88.tracked];
  if(!q||q.result||Z(lead88(q))!==eye.level)return;
  const i=lead88(q),dx=X(i)+.5-eye.x,dy=Y(i)+.5-eye.y;
- if(Math.hypot(dx,dy)>.4){eye.yaw=Math.atan2(dx,-dy);eye.pitch=avatarPitch}
+ if(Math.hypot(dx,dy)>.4){eye.yaw=Math.atan2(dx,-dy);eye.pitch=-.18}
 }
 function compass88(i){
  const q=s.trails88?.sites[s.trails88.tracked];
@@ -28180,8 +28180,6 @@ const Wildlands87=(()=>{
 </script><script>
 // Orthographic shear keeps the ground grid identical to the strategy map.
 const ClayRender=(()=>{
-// Keep portraits at their original framing. Map overlays share the change in projected height.
-const defaultRise=.86,mapRise=.98
 let library
 function models(){
  if(!library){
@@ -28210,7 +28208,7 @@ uniform highp sampler2D rigTexture;
 uniform vec3 rigScale;
 uniform vec2 idleLoop;
 uniform vec4 screen;
-uniform float rise;
+const float rise=.86;
 uniform vec4 cam;
 uniform vec4 eyeView;
 uniform vec4 joint;
@@ -28500,30 +28498,86 @@ float noise(vec2 v){
  return mix(mix(hash(i),hash(i+vec2(1,0)),f.x),mix(hash(i+vec2(0,1)),hash(i+1.),f.x),f.y);
 }
 uniform vec4 screen;
+// A printed sky with a warm horizon. Zero light means underground.
 vec3 horizon(){
- float l=eyeView.z;
- float dawn=max(0.,1.-abs(l-.52)*2.1);
- return mix(mix(vec3(.065,.08,.13),vec3(.72,.84,.91),l),vec3(.98,.72,.54),dawn*.78);
+ if(eyeView.z==0.)return vec3(.079,.065,.14);
+ return mix(vec3(.185,.151,.316),vec3(.995,.633,.411),smoothstep(.13,.86,eyeView.z));
+}
+vec3 film(vec3 rgb){
+ // Fixed screen-space grain, independent of frame rate and paused simulation time.
+ vec2 xy=2.*gl_FragCoord.xy/screen.xy-1.;
+ float edge=smoothstep(.49,1.95,dot(xy,xy));
+ float grain=fract(52.982*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))))-.5;
+ return mix(rgb,vec3(.096,.039,.149),edge*.28)+grain*.066;
+}
+float ridgeLine(float angle,float cells,float seed){
+ float u=cells*angle;
+ float a=hash(vec2(mod(floor(u),cells),seed)),b=hash(vec2(mod(floor(u)+1.,cells),seed));
+ return mix(a,b,fract(u));
+}
+vec3 skyline(vec3 ray){
+ float light=eyeView.z;
+ if(light==0.)return horizon();
+ float day=smoothstep(.13,.86,light),height=ray.y;
+ float noon=smoothstep(.38,.98,sin(eyeView.w));
+ vec3 base=horizon();
+ vec3 middle=mix(vec3(.24,.18,.395),mix(vec3(.876,.29,.327),vec3(.786,.383,.411),noon),day);
+ vec3 top=mix(vec3(.044,.055,.163),mix(vec3(.272,.119,.316),vec3(.136,.239,.405),noon),day);
+ vec3 sky=mix(base,middle,smoothstep(.035,.324,height));
+ sky=mix(sky,top,smoothstep(.22,.54,height));
+ // Celestial bodies and ridges are direction-locked, so turning doesn't drag the sun.
+ float orbit=eyeView.w;
+ bool moon=sin(orbit)<-.12;
+ vec3 dir=normalize(vec3(cos(orbit),.34*sin(orbit),-.94));
+ if(moon)dir=-dir;
+ // Project the center separately so the printed disc stays round near screen edges.
+ vec2 forward=vec2(sin(cam.z),-cos(cam.z));
+ float front=dot(dir.xz,forward);
+ float depth=front*cos(eyeView.y)+dir.y*sin(eyeView.y);
+ float radius=moon?.068:.129,d=2.,h=0.;
+ if(depth>.29){
+  float focal=1.28*max(1.,screen.x/screen.y*.63);
+  vec2 local=vec2(dot(dir.xz,vec2(-forward.y,forward.x)),dir.y*cos(eyeView.y)-front*sin(eyeView.y));
+  vec2 delta=(2.*gl_FragCoord.xy-screen.xy)/screen.y*depth/focal-local;
+  d=length(delta);
+  h=delta.y/radius;
+ }
+ vec3 glow=moon?vec3(.38,.7,1.):vec3(1.,.72,.21);
+ sky+=glow*(moon?.235:.39)*exp(-d*d*16.);
+ if(d<radius+.005){
+  float cut=moon||h>0.?1.:1.-smoothstep(.917+h*.5,.99+h*.5,fract(-h*7.));
+  vec3 disc=moon?vec3(.75,.928,1.):mix(vec3(1.,.699,.247),vec3(1.,1.,.772),h*.5+.5);
+  sky=mix(sky,disc,cut*(1.-smoothstep(radius-.002,radius+.002,d)));
+ }
+ float heading=atan(ray.x,-ray.z)*.15915494+.5;
+ vec2 point=vec2(heading*660.,height*128.);
+ float stars=smoothstep(.992,1.,hash(floor(point)))*(1.-smoothstep(.09,.25,length(fract(point)-.5)));
+ sky+=stars*smoothstep(.18,.48,height)*(.7-.5*day);
+ // Long, straight-edged cloud ribbons at staggered elevations.
+ vec2 grid=vec2(heading*18.+floor(height*12.)*.51,height*12.);
+ vec2 f=fract(grid);
+ float roll=hash(vec2(mod(floor(grid.x),18.),floor(grid.y)));
+ float profile=min(.27,min(f.x,.85-f.x)*.94);
+ if(height>.085&&height<.59&&roll>.4&&f.y>.32&&f.y<.32+profile*roll)
+  sky=mix(sky,vec3(1.,.746,.503),.06+.24*day);
+ if(height<.24){
+  float ridge=.06+.157*ridgeLine(heading,37.,17.)+.026*ridgeLine(heading,98.,9.);
+  float near=.016+.116*ridgeLine(heading,49.,21.);
+  vec3 plum=mix(vec3(.104,.091,.206),vec3(.536,.246,.316),day);
+  sky=mix(sky,mix(base,plum,.39),1.-smoothstep(ridge-.002,ridge+.002,height));
+  sky=mix(sky,mix(base,plum,.65),1.-smoothstep(near-.002,near+.002,height));
+  sky=mix(base,sky,smoothstep(.0,.096,height));
+ }
+ return sky;
 }
 void main(){
  if(style==-1){
-  if(eyeView.z==0.){color=vec4(horizon(),1.);return;}
   float aspect=screen.x/screen.y;
   vec3 ray=normalize(vec3(uv.x*aspect,uv.y,1.28*max(1.,aspect*.63)));
   float s=sin(eyeView.y),c=cos(eyeView.y);
   ray.yz=vec2(c*ray.y+s*ray.z,c*ray.z-s*ray.y);
-  float altitude=clamp(ray.y,0.,1.);
   ray.xz=vec2(cos(cam.z)*ray.x+sin(cam.z)*ray.z,sin(cam.z)*ray.x-cos(cam.z)*ray.z);
-  float l=eyeView.z;
-  vec3 sky=mix(horizon(),mix(vec3(.012,.024,.08),vec3(.16,.48,.78),l),smoothstep(0.,.76,altitude));
-  vec2 q=ray.xz/(altitude+.09)*3.+vec2(cam.w*.014,0.);
-  float mist=noise(q)+noise(q*2.4)*.46+noise(q*6.)*.19;
-  sky=mix(sky,vec3(1.,.96,.9),l*.49*smoothstep(.9,1.38,mist)*smoothstep(.035,.26,altitude));
-  float angle=eyeView.w;
-  float sun=max(dot(ray,normalize(vec3(cos(angle),sin(angle),.18))),0.);
-  sky+=vec3(1.,.8,.42)*(smoothstep(.999,.9993,sun)+.36*pow(sun,38.))*smoothstep(-.1,.02,ray.y);
-  if(l>0.&&l<.33)sky+=smoothstep(.996,1.,hash(floor(ray.xz*220.)))*smoothstep(.18,.64,altitude);
-  color=vec4(sky,1.);return;
+  color=vec4(film(skyline(ray)),1.);return;
  }
  if(depthOnly){if(alpha<.6)discard;return;}
  if(style==4){color=vec4(.105,.057,.078,.43*pow(max(0.,1.-dot(uv,uv)*4.),1.8));return;}
@@ -28531,41 +28585,30 @@ void main(){
   vec2 a=abs(fract(p.xz+.5)-.5);
   color=vec4(mix(vec3(.17,.20,.21),vec3(.38,.39,.36),smoothstep(.488,.5,max(a.x,a.y))),1.);return;
  }
+ // The same amber key and plum bounce illuminate buildings, costumes and trees.
+ // Use the posed triangles on models and keep the continuous terrain normals.
+ vec3 face=cross(dFdx(p),dFdy(p));
+ float area2=dot(face,face);
+ vec3 n=style<4&&area2>1.e-18?face*inversesqrt(area2):normalize(normal);
  if(alpha<.999&&hash(gl_FragCoord.xy)>alpha)discard;
  vec2 coord=p.xz+vec2(.47,.69)*p.y;
- float grit=0.,grain=0.;
- vec3 n;
- if(style==3){
-  // Derive the visible plane after skinning, including both sides of thin costume pieces.
-  vec3 face=cross(dFdx(p),dFdy(p));
-  float area2=dot(face,face);
-  n=area2>1.e-18?face*inversesqrt(area2):normalize(normal);
- }else{
-  grit=hash(floor(coord*125.))-.5;
-  grain=noise(coord*12.)-.5;
-  if(style==0&&col.r>col.g*1.31&&col.g>col.b*1.2){
-   grain+=.37*sin(140.*(p.z+p.y)+6.*noise(coord*5.));
-  }
-  n=normalize(normal+vec3(.046*grain,.032*grit,-.069*grain));
- }
-
+ float grain=noise(coord*9.)-.5;
  float sun=max(0.,dot(n,vec3(-.48,.798,.36)));
- float edge=pow(1.-abs(dot(n,normalize(vec3(0.,1.,.71)))),3.);
  float shadow=1.;
  if(softness>0.&&min(sunUV.x,sunUV.y)>.005&&max(sunUV.x,sunUV.y)<.995){
-  vec3 uvz=sunUV-vec3(0.,0.,.00155);
+  vec3 uvz=sunUV-vec3(0.,0.,.00155+.0031*(1.-sun));
   float occ=texture(depthMap,uvz);
   for(int k=0;k<7;k++){
    float a=float(k)*2.4;
    occ+=texture(depthMap,uvz+vec3(vec2(cos(a),sin(a))*(.48+float(k)*.15)*softness,0.));
   }
-  shadow=.56+.055*occ;
+  shadow=.57+.43*smoothstep(1.,7.,occ);
  }
- vec3 paint=col*(vec3(.49,.46,.49)+vec3(.69,.64,.57)*sun+.068*n.y+grit*.052+grain*.065)+vec3(.121,.094,.086)*edge;
+ vec3 fill=mix(vec3(.473,.32,.486),vec3(.795,.657,.696),n.y*.5+.5);
+ vec3 paint=col*(fill+vec3(.539,.444,.266)*sun);
  if(style==3){
-  // Warm key and soft sky fill keep shadowed faces readable without a glossy rim.
-  float fill=max(0.,dot(n,vec3(.72,.32,.61)));
-  paint=col*(vec3(.54,.51,.53)+vec3(.68,.63,.56)*sun+vec3(.13,.16,.2)*fill+.07*n.y);
+  // Keep the unlit side of a face distinct from its hair and costume.
+  paint+=col*vec3(.043,.065,.098)*max(0.,dot(n,vec3(.72,.32,.61)));
   // Tiny painted catchlights travel with the eyes and fade out at strategy zoom.
   float aa=max(.025,.5*length(fwidth(uv)));
   if(uv.x<2.){
@@ -28576,14 +28619,23 @@ void main(){
    paint=mix(paint,vec3(1.,.948,.82),glint*(1.-smoothstep(.18,.53,aa)));
   }
  }
- paint*=mix(vec3(.84,.86,.99),vec3(1.),shadow)*shadow;
+ vec3 shade=mix(vec3(.933,.743,1.184),vec3(1.),shadow)*shadow;
+ paint*=shade;
  if(style==6||style==7){
   vec2 land=p.xz;
   float rock=uv.x,wet=uv.y;
   float patches=noise(land*.97)*.64+noise(land*2.63)*.26+noise(land*8.)*.1;
-  vec3 soil=col*(.84+.27*patches+.08*grain);
+  // Broad washes of colour with angular chips of sunlit grass and stone.
+  float green=smoothstep(.03,.22,col.g-col.r);
+  vec3 soil=mix(col,vec3(col.g*.955,col.g*.889,col.b*.96),green*.39);
+  soil*=.879+.10*smoothstep(.385,.415,patches)+.061*smoothstep(.621,.654,patches);
+  vec2 shard=land*vec2(3.73,4.52);
+  shard.x+=shard.y*.47;
+  float flake=hash(floor(shard));
+  vec2 local=abs(fract(shard)-.5);
+  if(flake>.75&&local.x+2.3*local.y<.19)soil*=flake>.854?1.19:.82;
   float fleck=noise(land*.54+vec2(1.65,3.71));
-  soil*=.86+.22*fleck+.12*smoothstep(.42,.77,patches);
+  soil*=.893+.154*fleck;
   soil=mix(soil,soil*vec3(1.13,.93,.77),smoothstep(.65,.83,patches)*.7);
   float chips=noise(land*4.3+p.y*1.4);
   float stone=smoothstep(.30,.62,rock+.23*(chips-.5));
@@ -28603,14 +28655,14 @@ void main(){
    vec3 water=mix(mix(vec3(.19,.675,.625),vec3(.13,.62,.43),smoothstep(.12,.30,col.g-col.r)),vec3(.066,.29,.49),smoothstep(.46,.97,bank));
    water=mix(water,vec3(.41,.79,.91),frost*.51);
    float wave=noise(vec2(land.x*2.4,land.y*11.-cam.w*1.42)+vec2(.29*sin(land.y*5.+cam.w),0.));
-   water+=vec3(.12,.19,.21)*(wave-.39)+vec3(.44,.50,.48)*smoothstep(.8,.94,wave);
+   water+=vec3(.076,.131,.14)*(wave-.39)+vec3(.46,.49,.44)*smoothstep(.827,.883,wave);
    water+=vec3(.18,.21,.18)*(1.-smoothstep(.0,.062,abs(bank-.48)))*(.45+wave);
    soil=mix(soil,water,smoothstep(.445,.48,bank));
   }
-  paint=soil*(.59+.55*sun+.058*n.y+grit*.07)*mix(vec3(.84,.86,.99),vec3(1.),shadow)*shadow;
+  paint=soil*(vec3(.66,.53,.63)+vec3(.562,.498,.354)*sun+.047*n.y)*shade;
  }else if(style==2){
   float broad=noise(p.xz*.77)-.5;
-  paint*=.943+.112*broad+.082*grain;
+  paint*=.962+.074*broad+.042*grain;
   // Natural terrain uses continuous world-space grain across tile boundaries.
  }else if(style==1&&col.b>col.r*1.18){
   vec2 q=p.xz*vec2(3.,16.)-vec2(0.,cam.w*1.75);
@@ -28621,11 +28673,23 @@ void main(){
  }else if(style!=3&&col.r>.87&&col.g>.285&&col.b<.49){
   paint+=vec3(.302,.152,.038)*(.76+.15*sin(cam.w*7.+p.x*6.));
  }
+ // Preserve teal and gold accents while pushing darks towards the same ink hue.
+ float lum=dot(paint,vec3(.27,.6,.13));
+ paint=mix(vec3(lum),paint,1.095);
+ paint=paint*vec3(.962,.92,.91)+vec3(.055,.024,.079)*(1.-lum);
  if(eyeView.x>0.){
   vec3 haze=horizon();
-  paint=mix(paint*(.69+.31*eyeView.z),haze,smoothstep(6.,16.,length(p.xz-cam.xy)));
+  float dist=length(p.xz-cam.xy);
+  float fog=smoothstep(2.5,16.,dist);
+  paint*=mix(vec3(.52,.57,.81),vec3(1.),eyeView.z);
+  // Fade tall distant silhouettes into the same ridges as the sky behind them.
+  if(dist>11.&&p.y>eyeView.x&&eyeView.z>0.){
+   vec3 ray=normalize(p-vec3(cam.x,eyeView.x,cam.y));
+   haze=mix(haze,skyline(ray),smoothstep(11.,15.8,dist));
+  }
+  paint=mix(paint,haze,fog);
  }
- color=vec4(paint,1.);
+ color=vec4(film(paint),1.);
 }`
 // Square-edged ground meets its neighbors exactly, even at eye level.
 const seamlessGround=new Set(['grass','snow','sand','stone','dirt','mud','moss','forest'])
@@ -28644,7 +28708,7 @@ class Stage{
   g.linkProgram(program)
   if(!g.getProgramParameter(program,g.LINK_STATUS))throw Error(g.getProgramInfoLog(program))
   g.useProgram(program)
-  for(let name of ['eyeView','cam','screen','rise','joint','style','depthOnly','extent','softness','rigScale','idleLoop'])this[name]=g.getUniformLocation(program,name)
+  for(let name of ['eyeView','cam','screen','joint','style','depthOnly','extent','softness','rigScale','idleLoop'])this[name]=g.getUniformLocation(program,name)
   g.enable(g.DEPTH_TEST);g.depthFunc(g.LEQUAL);g.blendFunc(g.SRC_ALPHA,g.ONE_MINUS_SRC_ALPHA)
   this.sun=g.createTexture();g.bindTexture(g.TEXTURE_2D,this.sun)
   this.res=matchMedia('(pointer: coarse)').matches?768:1536
@@ -28708,7 +28772,6 @@ class Stage{
   const l=eye?.light??0
   g.uniform4f(this.eyeView,eye?.height??0,eye?.pitch??0,l,eye?.sun??0)
   g.viewport(0,0,width,height);if(eye)g.clearColor(.075+.535*l,.085+.685*l,.13+.73*l,1);else g.clearColor(.103,.137,.16,1);g.clear(g.COLOR_BUFFER_BIT|g.DEPTH_BUFFER_BIT)
-  g.uniform1f(this.rise,this.cacheScenery?mapRise:defaultRise)
   g.uniform4f(this.screen,width,height,px,aspect);g.uniform4f(this.cam,cx,cy,yaw,time)
   this.cameraKey=[width,height,px,cx,cy,yaw,aspect,eye?.height,eye?.pitch,eye?.light,eye?.sun].join();this.px=px;this.time=time;this.batches=[];this.triangles=0
  }
@@ -28812,7 +28875,7 @@ class Stage{
   g.disable(g.BLEND);g.depthMask(true);g.bindVertexArray(null)
  }
 }
-return {Stage,models,mapHeightScale:mapRise/defaultRise}
+return {Stage,models}
 })()
 
 
@@ -28876,7 +28939,7 @@ window.ClayGame=(()=>{
    else p.begin(208,240,140,0,-1.08,0,.20,.61)
    p.put(id,0,0,0,0,1,1,0,0,0,kit,colors);p.finish()
    const canvas=document.createElement('canvas')
-   canvas.width=208;canvas.height=240;canvas.style.cssText='width:94px;height:108px;border-radius:8px'
+   canvas.width=208;canvas.height=240;canvas.style.cssText='width:94px;height:108px;border-radius:8px;image-rendering:auto'
    canvas.setAttribute('aria-label',p.models.entries[id].body+' 3D body preview')
    canvas.getContext('2d').drawImage(p.canvas,0,0)
    host.replaceChildren(canvas)
@@ -28931,7 +28994,7 @@ window.ClayGame=(()=>{
    (state===2&&currentLine(d)?.speaking===false?128:0)|(Math.round(walk.progress*31)<<8)|((32+Math.round(glance/.021))<<13)
   const fantasy=colors[5]?.startsWith('dd-')
   const head=fantasy?.904:stage.models.entries[id]?.joints.head[1]||1
-  const height=(state===10?.81:(fantasy?1.43:1.22*head)*scale+.08-(seat?.31:0))*ClayRender.mapHeightScale
+  const height=state===10?.81:(fantasy?1.43:1.22*head)*scale+.08-(seat?.31:0)
   actorHeights.set(d,height)
   hits.push({x,y:y-height*.49,i:d.i,scale,height})
   const base=floor58(x,y),bed=state===10&&(s.map[d.i]==='B'||seatFixture(d.i)==='bed')
@@ -29152,7 +29215,7 @@ window.ClayGame=(()=>{
    if(eye){active=true;return true}
    ctx.save()
    for(let [x,y,piece] of glows){
-    const fire=piece==='forge',u=ox+x*size,v=oy+(y+(fire?.139:-.46*ClayRender.mapHeightScale))*size
+    const fire=piece==='forge',u=ox+x*size,v=oy+(y+(fire?.139:-.46))*size
     let a=size*(fire?.79:.53)*(1+.051*Math.sin(motionTime*.007+x))
     let light=ctx.createRadialGradient(u,v,0,u,v,a)
     light.addColorStop(0,'#fff7a0e0');light.addColorStop(.21,'#ffa41f85');light.addColorStop(.54,'#ff742522');light.addColorStop(1,'#ff730000')
@@ -30035,7 +30098,7 @@ window.hud56=(()=>{
 
 </script><script>
 // The Avatar is a session-only viewpoint. Explicit trail actions update the settlement.
-const avatarPitch=-.24
+const avatarPitch=-.15
 window.avatar56=(()=>{
  const field=$('field'),keys=new Set(),directions=['N','NE','E','SE','S','SW','W','NW'];
  field.insertAdjacentHTML('beforeend',`
