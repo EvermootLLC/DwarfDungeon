@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Degen Dungeon 6.7 — A Stab at Politics</title>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Degen Dungeon 6.8 — Long Live Whoever</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#101519;color:#eee2c4;font:14px "Segoe UI",sans-serif;overflow:hidden;--gold:#f5bf65;--line:#384044;--dark:#141b1f}button,select{font:inherit;color:inherit;background:#222b30;border:1px solid #424b4c;border-radius:5px;padding:7px 11px;cursor:pointer}button:hover,button.active{background:#443827;border-color:#db9d4c;color:#ffcf78}button:disabled{opacity:.45;cursor:default}header,footer,.row,#stocks,.group{display:flex;align-items:center;gap:8px}header,footer{height:72px;padding:0 20px;background:#151b1e;border-bottom:1px solid #554630;justify-content:space-between}h1,h2,h3,p{margin:0}h1,h2{font: bold 24px Georgia;color:#ffcf7c}h1{font-size:21px;letter-spacing:1px}small,h3{display:block;font:bold 10px "Segoe UI";letter-spacing:1.5px;text-transform:uppercase;color:#a9ada6}h3{color:#d8b477;font-size:11px;margin-bottom:12px}#stocks{gap:clamp(8px,2vw,38px)}#stocks b{font: bold 17px Georgia}canvas{image-rendering:pixelated}main{display:grid;grid-template-columns:1fr 302px;height:calc(100vh - 158px)}#field{position:relative;overflow:hidden}#map{display:block;width:100%;height:100%;cursor:crosshair;touch-action:none}aside{background:#161d21;overflow:auto;border-left:1px solid #554630;scrollbar-width:thin;scrollbar-color:#504a3f transparent}section{padding:17px 18px;border-bottom:1px solid var(--line)}p{line-height:1.5;color:#c1c7c3;margin-top:6px}.split{justify-content:space-between}.person{display:flex;width:100%;align-items:center;text-align:left;padding:4px;background:none;border:1px solid transparent;gap:9px}.person span{flex:1}.person em{font:12px "Segoe UI";color:#acbdbd}.meter{height:5px;background:#343c40;margin:10px 0 0}.meter div{background:#88b586;height:100%}.person i{width:7px;height:7px;background:#9ac581;border-radius:50%}#history p{font-size:13px}#history b{color:#cea66c;margin-right:7px}.float{position:absolute;background:#10171bee;padding:8px;box-shadow:0 4px 14px #0006;border:1px solid #635439;border-radius:6px}#depth{top:16px;left:16px}#where{bottom:12px;left:16px;color:#e2d7ba;pointer-events:none}#zoom{right:16px;top:16px}footer{height:86px;border-top:1px solid #554630;padding:0 16px}#bar{display:flex;gap:6px;flex:1}#bar button{position:relative;width:90px;padding:4px;font-size:12px}#bar canvas{display:block;margin:auto}kbd{position:absolute;top:4px;left:6px;color:#aaa;font-size:10px}#tip{width:24%;font-size:13px;color:#bfcbc7}dialog{color:inherit;background:#182025;border:1px solid #ba9054;border-radius:8px;width:min(500px,95vw);padding:24px}dialog::backdrop{background:#060a10aa}dialog button{margin-top:12px}dialog h3{margin-top:20px}#notice{position:absolute;bottom:52px;left:50%;transform:translateX(-50%);background:#101519ee;color:#ffd593;padding:9px;pointer-events:none}#notice:empty{display:none}strong{color:var(--gold)}@media(max-width:1150px){#tip,#brand small,#stocks small{display:none}main{grid-template-columns:1fr 250px}#bar button{flex:1}header{padding:0 8px}#stocks{gap:7px}h1{font-size:16px}}@media(max-width:800px){aside,#brand,#stocks canvas{display:none}main{grid-template-columns:1fr}button{padding:5px}footer{overflow:auto}#bar button{min-width:60px}#stocks small{display:block;font-size:8px}}
 dialog:has(#atlas){width:min(700px,96vw)}#atlas{display:block;width:100%;margin-top:14px;background:#102331}input{background:#0d151a;color:#ffcf7c;padding:9px;width:130px;border:1px solid #635439}.scroll{max-height:220px;overflow:auto}.warn{color:#ff9579}#raid{top:70px;left:16px;color:#ffba92}#raid[hidden]{display:none}@media(max-width:800px){aside{display:block;position:absolute;right:0;top:128px;max-height:42vh;width:210px}}#bar{min-width:0}#bar button{flex:1;max-width:90px}#bar{overflow-x:auto}#bar button{min-width:60px}#tip{padding-left:8px}@media(max-width:1080px){aside section button{padding:6px}} dialog:has(#blueprints){width:min(670px,96vw)}.bluecard{border-top:1px solid var(--line);margin:14px 0;padding:0 0 10px}.blueprint{display:grid;gap:2px;line-height:21px;font-family:monospace;text-align:center}.planbody{display:flex;gap:20px;flex-wrap:wrap;align-items:center;margin:15px 0}
@@ -3500,6 +3500,7 @@ function tickLocal(){
   }
  }
  casualties();
+ if(!s.over&&movement68())tick68();
  if(s.civic?.plot67||s.t%120===38)intrigue67();
  if(!s.over&&s.t%120==0)dawn();else if(!s.over&&s.t%40===0)clearMarket()
 }
@@ -5815,7 +5816,7 @@ function factionWeight44(d,j){
  return [[0,1],[3],[2,4]][j].includes(d.politics44.ideal)?12:0
 }
 function blocked44(){
- return !!(s.over||s.occupation||s.front||s.enemies.length||s.recall||!s.civic.enabled||!s.autonomy)
+ return !!(movement68()||s.over||s.occupation||s.front||s.enemies.length||s.recall||!s.civic.enabled||!s.autonomy)
 }
 function propose44(form,publicCall=false){
  const p=state44(),target=charters44[form];
@@ -5953,7 +5954,7 @@ function constitutionView44(){
   return '<details><summary>Day '+v.day+' · '+v.stage+' · '+charters44[v.form].name+'</summary><p>'+Object.entries(tally).map(([a,b])=>a+' '+b).join(' · ')+'</p>'+
     v.rows.map(r=>'<p>'+sheetText(r.name)+' · <b>'+r.action+'</b></p>').join('')+'</details>'
  }).join('');
- return '<section id="constitution44"><div class="seal44"><small>'+sheetText(s.title)+' · Day '+day()+'</small><h2>'+k.name+'</h2><p>'+sheetText(steward()?.name||'Vacant')+' · '+k.term+' day term'+(steward()?' · Election due day '+s.civic.until:'')+'</p><p>'+k.rule+'</p>'+
+ return '<section id="constitution44"><div class="seal44"><small>'+sheetText(s.title)+' · Day '+day()+'</small><h2>'+k.name+'</h2><p>'+sheetText(steward()?.name||'Vacant')+(royal68()?' · Monarch for life</p><p>The charter governs laws. A successful reform restores elections.':' · '+k.term+' day term'+(steward()?' · Election due day '+s.civic.until:'')+'</p><p>'+k.rule)+'</p>'+
  '<div class="grid44">'+meter('Approval',p.trust,'#73d5a8')+meter('Unrest',p.unrest,'#f89579')+'</div>'+
  '<p>'+(p.causes?.join(' · ')||(p.day?'No major grievances':'First survey at dawn'))+'</p></div>'+
  '<p><button data-econ="Politics">Parties & laws</button> <button data-econ="Campaigns">Campaigns</button></p>'+
@@ -7584,6 +7585,14 @@ function dayWar51(a){
  if(!rebels.length)return endWar51(a,'The breakaway faction disbanded.',0);
  if(!loyal.length){assembly50().autonomy=day()+5;return endWar51(a,'The council yielded five days of self-rule.',3)}
  const lead=delegate51(rebels,a.group),marshal=delegate51(loyal);
+ round51(a,rebels,loyal,lead,marshal);
+ if(day()<a.due)return;
+ if(war.balance>=0&&secede51(a,rebels))return;
+ if(war.balance>=0)assembly50().autonomy=day()+5;
+ endWar51(a,war.balance>=0?'The rebels secured five days of self-rule.':'The loyalists held the fortress. The opposition laid down arms.',-4)
+}
+function round51(a,rebels,loyal,lead,marshal){
+ const war=a.war;
  function force(list,chief){
   const [duty,care,drive,fear]=traits(chief);
   const tactic=mandate51(chief,{fortify:Math.round(38+fear*34+duty*12),assault:Math.round(34+drive*41)},{war:a.id,round:war.round});
@@ -7602,11 +7611,7 @@ function dayWar51(a){
  const swing=(x.power-y.power)*3+Number(x.tactic==='assault')-Number(y.tactic==='assault');
  war.balance=bound(war.balance+Math.round(swing),-30,30);
  const text=lead.name+' chose '+x.tactic+' against '+marshal.name+' ('+y.tactic+'). '+cost+' food lost.';
- war.turns.unshift(text);log50('Battle',text,[lead,marshal],a);
- if(day()<a.due)return;
- if(war.balance>=0&&secede51(a,rebels))return;
- if(war.balance>=0)assembly50().autonomy=day()+5;
- endWar51(a,war.balance>=0?'The rebels secured five days of self-rule.':'The loyalists held the fortress. The opposition laid down arms.',-4)
+ war.turns.unshift(text);log50('Battle',text,[lead,marshal],a)
 }
 function exitSite51(rebels){
  if(s.sealed||s.occupation||s.front||s.over||forts().length>=16)return null;
@@ -7823,6 +7828,7 @@ function caucus50(){
  leaders51()
 }
 function movementDay50(){
+ if(movement68())return;
  if(s.over||!s.civic?.enabled||!s.bench48?.round&&!s.free51)return;
  const g=assembly50();
  if(g.day===day())return;
@@ -7878,6 +7884,7 @@ function selfRule50(){return !!(s.free51||s.assembly50?.active?.war||s.assembly5
 function dissent50(d){
  const g=s.assembly50,a=g?.active;
  if(!g||s.recall||s.enemies.length||d.hunger>95||d.thirst>95||d.fatigue>105)return false;
+ if(movement68()?.war&&movement68().votes[d.id]===true&&s.t%120<30){d.action='Holding rebel lines';return true}
  if(g.holiday===day()&&s.t%120<30){d.action='Negotiated rest';return true}
  if(!a||a.stage==='Petition'||!a.ids.includes(d.id)||d.stance50?.site!==s.slot||d.stance50.action==='support')return false;
  if(a.war){d.action='Holding rebel lines';return true}
@@ -8924,6 +8931,8 @@ function status61(d){
  if(d.fatigue>90)return ['☾','Exhausted','warn'];
  if(d.heartache64>=day())return ['♡','Heartbroken','warn'];
  if(d.mood<30)return ['☹','Distressed','danger'];
+ if(royal68()?.id===d.id)return ['♛','Monarch','good'];
+ if(movement68()?.rival===d.id)return ['⚑',movement68().kind,'warn'];
  if(d.proud61>s.t)return ['◆','Achieved ambition','good'];
  if(e?.site===s.slot&&e.until>s.t)return ['✦',e.kind,'warn'];
  if(d.lonely>85)return ['♡','Lonely','warn'];
@@ -9151,7 +9160,7 @@ function officePanel62(){
   '<details><summary>How influence works</summary><p>Each dawn brings 1–5 influence from public trust. Keep a promise for +4, miss it for −3, or mediate a truce for +3. Popular decrees that change behavior earn 4. Widespread defiance costs 5.</p>'+
   '<p>Open a portrait to offer food or time off. Residents can refuse. The paperwork is binding only on you.</p>'+
   o.ledger.slice(0,6).map(e=>'<small>Day '+e.day+' · '+esc(e.reason)+' '+(e.n>0?'+':'')+e.n+'</small>').join('')+'</details>'+
-  warningCard67()+
+  warningCard67()+court68()+
   (requests.length?'<h3>On your desk</h3>'+requests.join(''):'');
  if(!allowed)body+='<p>The settlement is governing itself. Your services have been politely dispensed with.</p>';
  else if(law){
@@ -9953,6 +9962,7 @@ function resolve67(p){
   if(turn){bond61(a,b,-24,text);feudStart63(a,b,text)}
   if(guard)influence62(3,'Plot foiled')
  }else if(coup){
+  if(royal68())dissolve68('The palace coup ended the reign.',false);
   c.leader=a.id;c.term++;c.platform=mandate(a);c.until=day()+charter44().term;c.ballots=[];delete c.poll59;
   term('steward',s.slot,a.id,true);
   text=a.name+' ousted '+target.name+' as steward. The votes were unanimous among those invited.';
@@ -9980,7 +9990,7 @@ function intrigue67(){
   if(p.due<=s.t)resolve67(p);
   return
  }
- if(s.t%120!==38||s.enemies.length||s.occupation||s.recall||s.assembly50?.active)return;
+ if(movement68()||s.t%120!==38||s.enemies.length||s.occupation||s.recall||s.assembly50?.active)return;
  peerage67();
  const ruler=steward();
  if(!grown61(ruler))return;
@@ -10014,6 +10024,204 @@ function courtSheet67(d){
  return '<details id="court67"><summary>♟ Court intrigue</summary>'+
   (partner?'<p>Secret ally · '+sheetText(partner.name)+' · '+Math.ceil((d.pact67.until-s.t)/120)+' days left</p>':'')+
   (e?'<p>'+sheetText(e.text)+'</p>':'')+'</details>'
+}
+
+</script><script>
+"use strict";
+// The crown changes who holds executive office. The charter still governs laws.
+// Ballots are local to a settlement and spread across ticks, including old saves.
+function royal68(){return s?.civic?.crown68}
+function movement68(){return s?.civic?.movement68}
+function royalReady68(){
+ return !s.over&&s.civic?.enabled&&s.autonomy&&!s.occupation&&!s.front&&!s.recall&&!s.enemies.length&&!s.assembly50?.active&&!selfRule50()&&!s.politics44?.motion&&!s.civic.plot67
+}
+function eligible68(){
+ const d=steward();
+ return !royal68()&&!movement68()&&grown61(d)&&line66(d)?.noble&&day()>=(s.civic.next68||0)&&royalReady68()&&citizens44().filter(grown61).length>=4
+}
+function ministers68(r,king){
+ const pool=citizens44().filter(d=>d!==king&&grown61(d));
+ for(const office of ['Chancellor','Marshal']){
+  const other=office==='Marshal'?'Chancellor':'Marshal';
+  if(grown61(resident(r[office]))&&r[office]!==king.id)continue;
+  delete r[office];
+  const score=d=>(impression(king,d)?.trust||0)*.45+line66(d).standing*.25+(pact67(king)===d?20:0)+
+   (office==='Marshal'?traits(d)[0]*26+(d.role==='Warden'?24:0):traits(d)[1]*26+trust49(d)*.16);
+  const shortlist=pool.filter(d=>d.id!==r[other]).sort((a,b)=>score(b)-score(a)).slice(0,3);
+  for(const d of shortlist){
+   if(localChoice61(d,'court appointment',{accept:27+traits(d)[2]*31+(impression(d,king)?.trust||0)*.4,decline:19+traits(d)[3]*16+(feud63(d,king)?45:0)},
+    {office,monarch:king.id,legitimacy:r.legitimacy})!=='accept')continue;
+   r[office]=d.id;
+   courtNote67(d,king,office,'Appointed '+office+' to '+king.name+'. The chair is unpaid. The enemies are complimentary.');
+   break
+  }
+ }
+}
+function seat68(d,why,cause){
+ const c=s.civic;
+ delete c.movement68;delete c.poll59;
+ c.leader=d.id;c.term++;c.platform=mandate(d);c.until=null;c.ballots=[];
+ const r=c.crown68={id:d.id,line:d.line66,since:day(),legitimacy:bound(Math.round((line66(d).standing+state44().trust)/2),25,85),review:day()+4};
+ term('steward',s.slot,d.id,true);term('monarch',s.slot,d.id,true);
+ standing66(line66(d),6,'Coronation');
+ ministers68(r,d);
+ r.record=entry60(book60(),why+' '+d.name+' took the crown. It fits better than the budget.',[d],'Coronation',cause);
+ familyNote65(d,'Monarch','Crowned on day '+day()+'.')
+}
+function dissolve68(reason,vacant=true){
+ const c=s.civic;
+ if(!c.crown68&&!c.movement68)return;
+ delete c.crown68;delete c.movement68;delete c.poll59;
+ c.next68=day()+12;
+ term('monarch',s.slot,null);
+ if(vacant){term('steward',s.slot,null);c.leader=null;c.until=day()}
+ entry60(book60(),reason,[],'Interregnum')
+}
+function rise68(kind,rival){
+ const c=s.civic,head=steward();
+ if(!['Coronation','Rebellion','Rival claim'].includes(kind)||!royalReady68()||movement68()||!grown61(head)||!grown61(rival)||kind==='Coronation'&&!eligible68()||
+    kind!=='Coronation'&&(!royal68()||rival===head))return false;
+ const people=citizens44().filter(grown61);if(people.length<4)return false;
+ const p=c.movement68={kind,head:head.id,rival:rival.id,ids:people.map(d=>d.id),votes:{},index:0,start:s.t,due:s.t+120};
+ const msg=kind==='Coronation'?head.name+' seeks a lifetime appointment. The term limit is biological.':
+  kind==='Rebellion'?rival.name+' demands elections. The crown has been invited to stand down, preferably before supper.':
+  rival.name+' claims '+head.name+'’s throne. The throne has requested a second opinion.';
+ p.id=entry60(book60(),msg,kind==='Coronation'?[head]:[head,rival],kind==='Coronation'?'Crown petition':kind);
+ p.last=p.id;return true
+}
+function petition68(){
+ if(!eligible68())return false;
+ const d=steward();
+ const choice=localChoice61(d,'royal ambition',{accept:15+traits(d)[2]*35+line66(d).standing*.35,decline:23+traits(d)[1]*26+(state44().form===1?14:0)},
+  {standing:line66(d).standing,unrest:state44().unrest});
+ if(choice==='accept')return rise68('Coronation',d);
+ s.civic.next68=day()+6;
+ entry60(book60(),d.name+' declined the crown. The last owner died in it.',[d],'Refusal');return false
+}
+function royalSupport68(p,d,head,rival){
+ if(d===rival)return true;
+ if(d===head)return false;
+ const [duty,care,drive,fear]=traits(d),r=royal68(),unrest=state44().unrest;
+ const loyalty=f=>(impression(d,f)?.trust||0)*.45+houseVote66(f,d)+(d.line66===f.line66?18:0)+(f.id===d.partner?20:0);
+ const invest=p.kind==='Coronation',republic=p.kind==='Rebellion';
+ const approve=invest?line66(head).standing*.57+duty*25+loyalty(head)+drive*8+Math.min(0,impression(d,head)?.trust||0)*.35:
+  16+unrest*.42+drive*20+loyalty(rival)+(republic&&d.politics44?.ideal===1?25:0)+(100-r.legitimacy)*.29;
+ const oppose=invest?22+care*20+unrest*.35+(d.politics44?.ideal===1?22:0):
+  12+r.legitimacy*.52+duty*22+fear*9+loyalty(head)+([r.Chancellor,r.Marshal].includes(d.id)?15:0);
+ return localChoice61(d,'royal allegiance',{accept:approve,decline:oppose},
+  {cause:p.kind,monarch:head.id,claimant:rival.id,unrest,legitimacy:r?.legitimacy??0})==='accept'
+}
+function finish68(p,win,reason){
+ const c=s.civic,head=resident(p.head),rival=resident(p.rival);
+ delete c.movement68;
+ if(p.kind==='Coronation'){
+  if(win)seat68(head,reason,p.last);
+  else {c.next68=day()+10;entry60(book60(),reason+' The crown goes back in the cupboard.',[head],'Vote',p.last)}
+  return
+ }
+ state44().unrest=bound(state44().unrest-(p.war?16:9));
+ if(win){
+  if(p.kind==='Rebellion')dissolve68(reason+' The people restored elections. The bunting is reversible.');
+  else seat68(rival,reason,p.last)
+ }else{
+  const r=royal68();r.review=day()+6;r.legitimacy=bound(r.legitimacy+(p.war?-6:5));
+  entry60(book60(),reason+' '+head.name+' keeps the crown.',[head],'Royal court',p.last)
+ }
+ if(head&&rival){
+  if(p.war){bond61(head,rival,-15,reason);quarrel66(head,rival,reason)}
+  else if(p.peace){truce63(head,rival);bond61(head,rival,6,reason);bond61(rival,head,6,reason)}
+ }
+}
+function tick68(){
+ const p=movement68();if(!p||s.over)return;
+ const c=s.civic,head=resident(p.head),rival=resident(p.rival);
+ if(!grown61(head)||!grown61(rival)||steward()!==head||s.occupation||!c.enabled){
+  delete c.movement68;entry60(book60(),'The claim lapsed. A vacancy is a formidable procedural objection.',[],'Court',p.last);return
+ }
+ if(s.enemies.length||s.front||s.recall){p.due++;return}
+ if(p.index<p.ids.length){
+  const end=Math.min(p.ids.length,p.index+Math.ceil(p.ids.length/48));
+  for(;p.index<end;p.index++){
+   const d=resident(p.ids[p.index]);if(grown61(d))p.votes[d.id]=royalSupport68(p,d,head,rival)
+  }
+ }
+ if(s.t<p.due||p.index<p.ids.length)return;
+ const rebels=[],loyal=[];
+ for(const id of p.ids){
+  const d=resident(id);if(grown61(d)&&id in p.votes)(p.votes[id]?rebels:loyal).push(d)
+ }
+ const x=rebels.length,y=loyal.length;
+ if(p.kind==='Coronation')return finish68(p,x>=2&&x*5>=(x+y)*3,x+' of '+(x+y)+' supported the crown.');
+ if(x<2||y<2)return finish68(p,x>y,x>y?'The guard stood aside.':'The revolt lost its following.');
+ if(!p.war){
+  const r=royal68(),advisor=resident(r.Chancellor);
+  const persuade=advisor&&p.votes[advisor.id]===false?traits(advisor)[1]*20:0;
+  const concede=x>y?head:rival;
+  const calm=localChoice61(concede,'royal compromise',{reconcile:12+traits(concede)[1]*30+persuade+Math.abs(x-y)*5+(p.peace?38:0),rebel:32+traits(concede)[2]*33+state44().unrest*.2},
+   {rebels:x,loyal:y,mediation:!!p.peace,claim:p.kind});
+  if(calm==='reconcile')return finish68(p,x>y,'The court accepted the count, '+x+' to '+y+'.');
+  p.war={start:day(),balance:0,loss:0,round:0,turns:[]};p.due=s.t+120;
+  p.last=entry60(book60(),rival.name+' and '+head.name+' went to war. The first casualty was lunch.',[head,rival],'Civil war',p.id);
+  return
+ }
+ const marshal=resident(royal68().Marshal);
+ const lead=rebels.includes(marshal)?marshal:rival,chief=loyal.includes(marshal)?marshal:head;
+ round51(p,rebels,loyal,lead,chief);
+ p.due=s.t+120;
+ if(p.war.round>=4||Math.abs(p.war.balance)>=24)finish68(p,p.war.balance>0,'The civil war cost '+p.war.loss+' food over '+p.war.round+' rounds.')
+}
+function parley68(id){
+ const p=movement68();
+ if(!p||p.id!==id||p.kind==='Coronation'||p.peace||s.stock.Food<2||!authority62())return false;
+ p.peace=true;change('Food',-2);
+ if(p.war){
+  const leader=resident(p.war.balance>0?p.head:p.rival);
+  if(grown61(leader)&&localChoice61(leader,'royal armistice',{reconcile:38+traits(leader)[1]*36+p.war.round*10,rebel:28+traits(leader)[2]*38},{loss:p.war.loss})==='reconcile')
+   finish68(p,p.war.balance>0,'Both sides accepted a truce over supper.');
+  else p.last=entry60(book60(),'The delegation accepted the meal and declined the peace.',[],'Parley',p.last)
+ }
+ return true
+}
+function royalDay68(){
+ const c=s.civic,r=royal68(),head=steward();
+ if(s.occupation||s.over||!c.enabled)return;
+ if(!r){
+  if(eligible68()&&day()>=6)petition68();
+  return
+ }
+ if(!grown61(head)||head.id!==r.id){
+  const heirs=citizens44().filter(d=>grown61(d)&&(d.parents?.includes(r.id)||d.line66===r.line)&&d.id!==r.id);
+  const rank=d=>Number(d.parents?.includes(r.id))*100+Number(line66(d).head===d.id)*20+traits(d)[0]*15+Math.min(15,d.xp||0);
+  const heir=heirs.sort((a,b)=>rank(b)-rank(a))[0];
+  if(!heir){dissolve68('No eligible adult heir. Elections return at dawn.');return}
+  seat68(heir,'The royal line survived.',r.record);
+  if(heirs[1])rise68('Rival claim',heirs[1]);
+  return
+ }
+ ministers68(r,head);
+ const p=state44(),hungry=s.stock.Food<s.folk.length;
+ r.legitimacy=bound(r.legitimacy+Math.round((p.trust-50)/10)-Math.floor(p.unrest/14)-(hungry?6:0)+Number(r.Chancellor!=null));
+ if(!royalReady68()||movement68()||day()<r.review)return;
+ r.review=day()+4;
+ const rebel=r.legitimacy<38||p.unrest>=55;
+ const contenders=citizens44().filter(d=>grown61(d)&&d!==head&&(rebel||line66(d).noble&&line66(d).head===d.id));
+ const ambition=d=>traits(d)[2]*30+line66(d).standing*.45-(impression(d,head)?.trust||0)*.45+(feud63(d,head)?25:0);
+ const rival=contenders.sort((a,b)=>ambition(b)-ambition(a))[0];
+ if(rival&&localChoice61(rival,'royal challenge',{rebel:ambition(rival)+p.unrest*.45,wait:25+r.legitimacy*.55+traits(rival)[3]*15},
+  {monarch:head.id,legitimacy:r.legitimacy,unrest:p.unrest})==='rebel')rise68(rebel?'Rebellion':'Rival claim',rival)
+}
+function court68(){
+ const r=royal68(),p=movement68(),esc=sheetText;
+ if(p){
+  const n=Object.values(p.votes),x=n.filter(Boolean).length,w=p.war;
+  return '<h3>♛ '+(w?'Civil war · ':'')+p.kind+'</h3><p>'+esc(memberName(p.rival))+(p.kind==='Coronation'?'':' vs '+esc(memberName(p.head)))+' · '+x+' backing · '+(n.length-x)+' opposed · '+Math.ceil(Math.max(0,p.due-s.t)/5)+'h to review</p>'+
+   (w?'<p>Round '+w.round+'/4 · '+w.loss+' food lost · '+(w.balance===0?'Even':w.balance>0?'Rebels ahead':'Royalists ahead')+'</p>':'')+
+   (p.kind==='Coronation'?'<small>Three in five must agree to lifetime rule.</small>':p.peace?'<small>Peace delegation sent</small>':'<button data-peace68 onclick="parley68('+p.id+');update();officePanel62()" '+(s.stock.Food<2?'disabled':'')+'>Host peace talks · 2 food</button>')
+ }
+ if(r&&!resident(r.id))return '<h3>♛ Vacant throne</h3><small>The succession will be heard at dawn.</small>';
+ if(r)return '<h3>♛ '+esc(memberName(r.id))+' · '+r.legitimacy+' legitimacy</h3><small>Chancellor · '+esc(resident(r.Chancellor)?.name||'Vacant')+'<br>Marshal · '+esc(resident(r.Marshal)?.name||'Vacant')+'</small>';
+ if(eligible68())return '<button data-crown68 onclick="petition68();update();officePanel62()">Propose coronation · '+esc(steward().name)+'</button><small>Requires the steward’s consent and 60% of eligible adults.</small>';
+ return '<details><summary>♛ Royal court</summary><small>'+(s.civic.next68>day()?'The next proposal can be heard on day '+s.civic.next68+'.':'Four eligible adults, including a noble steward, can consider a crown once the settlement is at peace.')+'</small></details>'
 }
 
 </script><script>
@@ -14044,6 +14252,7 @@ function validSlate59(p){
  return p?.slate?.length&&p.slate.every(row=>{const d=resident(row.id);return d&&!confined(d)})
 }
 function pollTick(){
+ if(royal68()||movement68())return;
  const c=s.civic,phase=s.t%120;
  if(!phase||!c?.enabled||!s.economy)return;
  const closes=day()+1,due=!steward()||closes>=c.until;
@@ -14090,6 +14299,7 @@ function pollTick(){
 // moves or changes membership. Never retain this index across ticks.
 const voteRounds59=new WeakMap();
 function election(deposed=null,scheduled=false){
+ if(royal68()||movement68())dissolve68('The charter reopened elections.',false);
  const c=s.civic,folk=voters44();
  const eligible=citizens44().filter(d=>d.id!==deposed);
  const p=c.poll59;delete c.poll59;
@@ -14303,7 +14513,10 @@ function civicDay(){
  const c=s.civic;
  if(!c.enabled||!s.folk.length)return;
  for(const d of s.folk)adult(d);
- if(!steward()||day()>=c.until)election(null,true);else {delete c.poll59;campaignDay()}
+ royalDay68();
+ if(!royal68()&&!movement68()){
+  if(!steward()||day()>=c.until)election(null,true);else {delete c.poll59;campaignDay()}
+ }
  dynastyDay66();households();cultureDay();
  for(const d of s.folk){
   if(!d.roleLocked&&day()%4===d.id%4){
@@ -16327,7 +16540,11 @@ function realmOntology(snapshot,headers,id){
    node(key,'cavern',f.title+' · '+cave.name,{spring:cave.spring});
    edge(key,'located_on',floor(f.slot,1))
   }
-  node(office,'government',f.title+' stewardship',{term:f.civic.term,platform:f.civic.platform,until:f.civic.until});
+  const royal=f.civic.crown68;
+  node(office,'government',f.title+(royal?' monarchy':' stewardship'),{term:f.civic.term,platform:f.civic.platform,until:f.civic.until,legitimacy:royal?.legitimacy,challenge:f.civic.movement68?.kind});
+  if(royal)for(const role of ['Chancellor','Marshal']){
+   const holder=resident(royal[role]);if(holder)edge(AMPBridge.actor(holder),'serves_as_'+role.toLowerCase(),office)
+  }
   edge(office,'administers',home);
   if(steward())edge(AMPBridge.actor(steward()),'holds_office',office);
   const town=provinces().find(t=>t.slot===f.slot);
@@ -17176,7 +17393,7 @@ function realmPanel(tab='Council'){
  else if(tab==='Forum')body=forumPanel();
  else if(tab==='Council'){
   body='<button onclick="economicPanel(\'Constitution\')">Constitution · '+charter44().name+'</button><h3>'+(head?head.name+' · '+c.platform:'Election at the next dawn')+'</h3>'+
-   (head?'<p>Term '+c.term+' ends on day '+c.until+'. '+charter44().rule+' Nomination order breaks ties using merit, then seniority. A vacancy triggers a new vote at dawn.</p>':'')+
+   (royal68()?'<p>Monarchy · '+royal68().legitimacy+' legitimacy · Court details in the crown panel</p>':head?'<p>Term '+c.term+' ends on day '+c.until+'. '+charter44().rule+' Nomination order breaks ties using merit, then seniority. A vacancy triggers a new vote at dawn.</p>':'')+
    c.ballots.map(b=>row(b.name+' · '+b.platform+bar(b.votes,c.ballots.reduce((n,r)=>n+r.votes,0)),b.votes+' votes')).join('')+
    '<button onclick="chronicles46()">Chronicles &amp; legends</button><h3>Realm chronicle</h3><div class="scroll">'+c.events.map(e=>row(e.text,'Day '+e.day)).join('')+'</div>'
  }else if(tab==='Households'){
@@ -17470,7 +17687,7 @@ function institutionPage(tab,e,person,table){
  if(tab==='Campaigns')return '<p>Campaigning begins three days before each scheduled election. A rally costs one mark. Canvassing is free. Each candidate can spend '+r.spending+' marks this term.</p>'+
  (e.campaigns.slice().reverse().map(c=>'<section class="bluecard"><small>Term '+c.term+' · '+c.faction+' · '+(c.won==null?'Campaigning':c.won?'Elected':'Defeated')+'</small><h3>'+person(c.id)+'</h3>'+c.promise+
  '<p>'+c.events.length+' events · '+c.spent+' marks spent · Endorsed by '+(c.support.map(person).join(', ')||'no one yet')+'</p>'+
- (c.bill?'Bill #'+c.bill+' · '+e.bills[c.bill-1].status:'')+'</section>').join('')||'<p>No campaigns yet. Next election due on day '+(s.civic.until||'—')+'.</p>');
+ (c.bill?'Bill #'+c.bill+' · '+e.bills[c.bill-1].status:'')+'</section>').join('')||(royal68()?'<p>Elections suspended during the reign.</p>':'<p>No campaigns yet. Next election due on day '+(s.civic.until||'—')+'.</p>'));
  return '<p>Theft fine '+r.theftFine+' marks · Smuggling fine '+r.smugglingFine+' · Probation '+r.probation+' days. During probation, residents cannot start firms or campaign. A separate civil docket appears under Contracts.</p>'+
  (e.cases.slice().reverse().map(c=>'<section class="bluecard"><small>Day '+c.day+' · Case #'+c.id+' · '+c.status+'</small><h3>'+c.kind+' · '+person(c.defendant)+'</h3><p>'+(c.plot67?'Target · '+person(c.victim)+(hasEvidence(c)?' · Corroborated':' · Unconfirmed'):c.amount+' marks · Counterparty '+person(c.victim)+' · Ledger entry #'+c.proof)+(c.witness!=null?' · Witness '+person(c.witness):'')+'</p>'+
  c.history.map(h=>'<p>Day '+h.day+' · '+person(h.judge)+' · '+h.action+' · Evidence '+h.evidence+'/3</p>').join('')+
@@ -18334,7 +18551,7 @@ function worldOpening(w=expeditionWorld(),location,heritage=-1,league=false,plan
  const panel=$('panel'),saved=s&&capital&&!saveBlocked;
  let selected=location==null?w.sites[0]:scoutSite(w,location)||w.sites[0];
  panel.innerHTML=`<div id="expedition">
- <header class="voyageHead"><button id="surveyMenu" onclick="mainMenu()">← Main menu</button><div class="voyageBrand"><span id="sealArt"></span><div><strong>Degen Dungeon</strong><small>A Stab at Politics</small></div></div>
+ <header class="voyageHead"><button id="surveyMenu" onclick="mainMenu()">← Main menu</button><div class="voyageBrand"><span id="sealArt"></span><div><strong>Degen Dungeon</strong><small>Long Live Whoever</small></div></div>
  ${saved?'<button id="resumeRealm">Continue '+s.title+' &nbsp; · &nbsp; Day '+day()+' →</button>':''}</header>
  <div class="voyageBody">
  <div class="voyageHeading"><div><small>New expedition &nbsp; / &nbsp; World map</small><h1>${w.name}</h1></div>
@@ -18444,6 +18661,7 @@ function endRuin(f){
   worldEntry('Settlers returned to '+f.ruin.name+' after '+(day()-f.ruin.fell)+' days.');
   delete f.ruin
  }
+ delete f.civic.crown68;delete f.civic.movement68;
  f.civic.until=0;f.civic.nextCharter=day()+5;f.muster=false
 }
 function livingDawn(){
@@ -18890,7 +19108,7 @@ function mainMenu(page='home'){
  panel.innerHTML=`<div id="expedition"><div id="court">
  <canvas id="dusk" width="640" height="360" aria-hidden="true"></canvas>
  <div id="courtLayout"><div id="courtNav">
- <small>6.7 &nbsp; ◆ &nbsp; A Stab at Politics</small>
+ <small>6.8 &nbsp; ◆ &nbsp; Long Live Whoever</small>
  <h1>Degen<br>Dungeon</h1>
  <nav>${running?'<button id="livingWorld" onclick="livingPanel()">Living world</button><button id="continueGame">'+(s.over?'Inspect ruins · ':'Continue · ')+escapeTitle(s.title)+'</button>':''}
  <button id="beginDungeon">New Dungeon</button>
@@ -21547,6 +21765,7 @@ function* tickLocal59(){
   }
  }
  {yield null;(yield* casualties59());}
+ if(!s.over&&movement68()){yield null;tick68();}
  if(s.civic?.plot67||s.t%120===38){yield null;intrigue67();}
  if(!s.over&&s.t%120==0){yield null;(yield* dawn59());}else if(!s.over&&s.t%40===0){yield null;(yield* clearMarket59())}
 }
@@ -22352,7 +22571,10 @@ function* civicDay59(){
  const c=s.civic;
  if(!c.enabled||!s.folk.length)return;
  for(const d of s.folk)adult(d);
- if(!steward()||day()>=c.until)(yield* election59(null,true));else {delete c.poll59;(yield* campaignDay59())}
+ royalDay68();
+ if(!royal68()&&!movement68()){
+  if(!steward()||day()>=c.until)(yield* election59(null,true));else {delete c.poll59;(yield* campaignDay59())}
+ }
  dynastyDay66();(yield* households59());cultureDay();
  for(const d of s.folk){yield null;
   if(!d.roleLocked&&day()%4===d.id%4){
@@ -22365,6 +22587,7 @@ function* civicDay59(){
  if(outsideOpen()&&!s.enemies.length)(yield* charter59())
 }
 function* pollTick59(){
+ if(royal68()||movement68())return;
  const c=s.civic,phase=s.t%120;
  if(!phase||!c?.enabled||!s.economy)return;
  const closes=day()+1,due=!steward()||closes>=c.until;
@@ -22413,6 +22636,7 @@ function* castBallot59(voter,tally,weights){
  return choice?tally[keys.indexOf(choice)].id:null
 }
 function* election59(deposed=null,scheduled=false){
+ if(royal68()||movement68())dissolve68('The charter reopened elections.',false);
  const c=s.civic,folk=voters44();
  const eligible=citizens44().filter(d=>d.id!==deposed);
  const p=c.poll59;delete c.poll59;
@@ -25474,7 +25698,7 @@ window.hud56=(()=>{
   const b=s.stories60,q=b?.pending,a=b?.active;
   desk.hidden=!!s.over;
   crown.lastChild.textContent=s.office62?.points??30;
-  const issue=!!(warning67()||s.bench48?.pending||s.assembly50?.active||s.circle61?.case&&!s.circle61.case.response);
+  const issue=!!(movement68()&&!movement68().peace||warning67()||s.bench48?.pending||s.assembly50?.active||s.circle61?.case&&!s.circle61.case.response);
   crown.classList.toggle('waiting62',issue);
   crown.title='Overseer · '+crown.lastChild.textContent+' influence'+(issue?' · Decisions waiting':'');
   crown.setAttribute('aria-label',crown.title);
