@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Degen Dungeon 7.0 — Living Architecture</title>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Degen Dungeon 7.1 — Living Architecture</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#101519;color:#eee2c4;font:14px "Segoe UI",sans-serif;overflow:hidden;--gold:#f5bf65;--line:#384044;--dark:#141b1f}button,select{font:inherit;color:inherit;background:#222b30;border:1px solid #424b4c;border-radius:5px;padding:7px 11px;cursor:pointer}button:hover,button.active{background:#443827;border-color:#db9d4c;color:#ffcf78}button:disabled{opacity:.45;cursor:default}header,footer,.row,#stocks,.group{display:flex;align-items:center;gap:8px}header,footer{height:72px;padding:0 20px;background:#151b1e;border-bottom:1px solid #554630;justify-content:space-between}h1,h2,h3,p{margin:0}h1,h2{font: bold 24px Georgia;color:#ffcf7c}h1{font-size:21px;letter-spacing:1px}small,h3{display:block;font:bold 10px "Segoe UI";letter-spacing:1.5px;text-transform:uppercase;color:#a9ada6}h3{color:#d8b477;font-size:11px;margin-bottom:12px}#stocks{gap:clamp(8px,2vw,38px)}#stocks b{font: bold 17px Georgia}canvas{image-rendering:pixelated}main{display:grid;grid-template-columns:1fr 302px;height:calc(100vh - 158px)}#field{position:relative;overflow:hidden}#map{display:block;width:100%;height:100%;cursor:crosshair;touch-action:none}aside{background:#161d21;overflow:auto;border-left:1px solid #554630;scrollbar-width:thin;scrollbar-color:#504a3f transparent}section{padding:17px 18px;border-bottom:1px solid var(--line)}p{line-height:1.5;color:#c1c7c3;margin-top:6px}.split{justify-content:space-between}.person{display:flex;width:100%;align-items:center;text-align:left;padding:4px;background:none;border:1px solid transparent;gap:9px}.person span{flex:1}.person em{font:12px "Segoe UI";color:#acbdbd}.meter{height:5px;background:#343c40;margin:10px 0 0}.meter div{background:#88b586;height:100%}.person i{width:7px;height:7px;background:#9ac581;border-radius:50%}#history p{font-size:13px}#history b{color:#cea66c;margin-right:7px}.float{position:absolute;background:#10171bee;padding:8px;box-shadow:0 4px 14px #0006;border:1px solid #635439;border-radius:6px}#depth{top:16px;left:16px}#where{bottom:12px;left:16px;color:#e2d7ba;pointer-events:none}#zoom{right:16px;top:16px}footer{height:86px;border-top:1px solid #554630;padding:0 16px}#bar{display:flex;gap:6px;flex:1}#bar button{position:relative;width:90px;padding:4px;font-size:12px}#bar canvas{display:block;margin:auto}kbd{position:absolute;top:4px;left:6px;color:#aaa;font-size:10px}#tip{width:24%;font-size:13px;color:#bfcbc7}dialog{color:inherit;background:#182025;border:1px solid #ba9054;border-radius:8px;width:min(500px,95vw);padding:24px}dialog::backdrop{background:#060a10aa}dialog button{margin-top:12px}dialog h3{margin-top:20px}#notice{position:absolute;bottom:52px;left:50%;transform:translateX(-50%);background:#101519ee;color:#ffd593;padding:9px;pointer-events:none}#notice:empty{display:none}strong{color:var(--gold)}@media(max-width:1150px){#tip,#brand small,#stocks small{display:none}main{grid-template-columns:1fr 250px}#bar button{flex:1}header{padding:0 8px}#stocks{gap:7px}h1{font-size:16px}}@media(max-width:800px){aside,#brand,#stocks canvas{display:none}main{grid-template-columns:1fr}button{padding:5px}footer{overflow:auto}#bar button{min-width:60px}#stocks small{display:block;font-size:8px}}
 dialog:has(#atlas){width:min(700px,96vw)}#atlas{display:block;width:100%;margin-top:14px;background:#102331}input{background:#0d151a;color:#ffcf7c;padding:9px;width:130px;border:1px solid #635439}.scroll{max-height:220px;overflow:auto}.warn{color:#ff9579}#raid{top:70px;left:16px;color:#ffba92}#raid[hidden]{display:none}@media(max-width:800px){aside{display:block;position:absolute;right:0;top:128px;max-height:42vh;width:210px}}#bar{min-width:0}#bar button{flex:1;max-width:90px}#bar{overflow-x:auto}#bar button{min-width:60px}#tip{padding-left:8px}@media(max-width:1080px){aside section button{padding:6px}} dialog:has(#blueprints){width:min(670px,96vw)}.bluecard{border-top:1px solid var(--line);margin:14px 0;padding:0 0 10px}.blueprint{display:grid;gap:2px;line-height:21px;font-family:monospace;text-align:center}.planbody{display:flex;gap:20px;flex-wrap:wrap;align-items:center;margin:15px 0}
@@ -5046,7 +5046,7 @@ function homeBed(d){
  const home=homeFor(d);
  if(!home)return null;
  const bedroom=bedroom53(d,home);
- const beds=roomTiles(bedroom).filter(i=>s.map[i]==='B');
+ const beds=(home.levels71?buildingParts(home).sort((a,b)=>Number(Z(b.i)===2)-Number(Z(a.i)===2)).flatMap(roomTiles):roomTiles(bedroom)).filter(i=>s.map[i]==='B');
  const children=childrenOf().filter(c=>homeFor(c)===home);
  const slot=bedroom!==home?children.indexOf(d)%2:d.minor?1+Number(resident(home.host)?.partner!=null)+children.indexOf(d):Number(d.id!==home.host);
  return beds[slot]??null
@@ -5342,6 +5342,7 @@ function furnitureAt(r,i){
  return furnishing(r,i)
 }
 function structuralTile(r,i){
+ if(r.ever70&&r.stairs[i])return r.stairs[i];
  if(r.ever70&&r.furniture[i]==='bed')return 'B';
  if(r.ever70)return ({'#':'W','+':'H','*':'q'})[r.mask70[i]]||'u';
  if(r.deck55?.includes(i))return 'u';
@@ -5352,7 +5353,7 @@ function structuralTile(r,i){
 function buildingParts(r){return r.anchor==null?[r]:s.rooms.filter(v=>v.anchor===r.anchor)}
 function defaultPlan(){return {widths:W>60?[7,7]:[5,5],height:W>60?7:5,levels:2,types:[[0,1,4],[0,3,0],[2,4,0]],bare:false}}
 function draftCost(p){
- if(p.ever70)return cost70(catalog70[p.ever70]);
+ if(p.ever70)return cost71(catalog70[p.ever70],p.levels);
  const perimeter=p.widths.reduce((a,w)=>a+2*(w+p.height)-4,0);
  const floors=p.widths.reduce((a,w)=>a+w*p.height,0);
  return {Stone:(perimeter-1)*p.levels+3*(p.levels-1)+(p.court55?2*p.height+4:0),Wood:(p.court55?(p.bare?2:6):0)+(p.balcony55&&p.levels>1?2*p.widths.length:0)+p.levels*(p.widths.length*(p.bare?1:6)+Math.ceil(floors/25))}
@@ -5360,7 +5361,7 @@ function draftCost(p){
 function makeBuilding(i,p,illustration=false){
  if(p.court55&&Z(i)!==0)return;
  if(i<0||i>=3*N||p.levels>1&&Z(i)!==0||!illustration&&s.sealed&&Z(i)!==1)return;
- if(p.ever70)return project70(i,p);
+ if(p.ever70)return stack71(i,p);
  if(p.turn){
   const turned=rotatedRooms(i,p,illustration);
   if(turned&&(s.world.mapWidth||p.place54))for(const room of turned)if(!p.bare&&!room.court55){delete room.furniture;room.bare=false;arrange52(room)}
@@ -5400,10 +5401,11 @@ function pendingWalls(except){
 }
 function buildingSite(rooms){
  if(!rooms)return 'Outside the map or wrong level';
- if(rooms[0].ever70&&rooms[0].cells70.some(j=>s.finishes?.[j]||s.city?.roads[j]||s.city?.plans.some(p=>p.i!==rooms[0].i&&p.cells.includes(j))))return "Keep roads and reserved plots clear";
+ if(rooms[0].ever70&&rooms.flatMap(roomTiles).some(j=>s.finishes?.[j]||s.city?.roads[j]||s.city?.plans.some(p=>p.i!==rooms[0].i&&p.cells.includes(j))))return "Keep roads and reserved plots clear";
  if(rooms.some(r=>r.court55&&roomTiles(r).some(j=>roomAt(j+2*N)||s.map[j+2*N]!==' ')))return 'A courtyard needs open sky';
  const tiles=new Set(rooms.flatMap(roomTiles));
  for(const i of tiles){
+  if(rooms[0].levels71&&Z(i)===2&&s.map[i]!==' ')return "Upper floor requires open sky";
   if(Z(i)===2&&roomAt(i-2*N)?.court55)return 'Keep the courtyard open to the sky';
   if(fieldAt(i)||s.drive?.parts[i]||s.hydro?.plants[i]||i===hub||roomAt(i)||s.orders[i]||s.piles[i]||parcelAt(i)||prisonAt(i)||s.orders[i-N]?.k===8||s.orders[i-2*N]?.k===13)return 'Site already in use';
   if(rooms[0].terrace===1&&roomEdge(rooms[0],i)&&!rooms[0].doors.includes(i)&&'#og'.includes(s.map[i]))continue;
@@ -5445,7 +5447,7 @@ function finishBuilding(i){
   r.built=day();r.crew=s.orders[i]?.crew
  }
  if(parts[0].link53)connect53(parts[0]);
- if(parts[0].ever70){open70(parts[0]);return true}
+ if(parts[0].ever70){for(const part of parts)open70(part);return true}
  start54(parts[0]);assignHomes();household53(parts[0]);settleHome(parts[0]);log('Completed a building with '+parts.length+' rooms.');return true
 }
 function dismantleBuilding(r){
@@ -5475,7 +5477,7 @@ function dismantleBuilding(r){
   }
   for(const v of parts)roomTiles(v).forEach((j,n)=>s.map[j]=v.ground[n])
  }
- if(r.ever70)close70(r);
+ if(r.ever70){for(const part of parts)close70(part);s.living70=s.rooms.some(v=>v.built&&v.ever70&&v.anchor!==i)}
  releaseCityJobs(parts);s.rooms=s.rooms.filter(v=>v.anchor!==i);return true
 }
 function editFurniture(i,key,from=null){
@@ -10243,9 +10245,9 @@ const catalog70={"School/village/0/":{"w":13,"h":9,"g":"     ########     #BBBBB
 "use strict";
 // Each site owns a mask, station reservations and local inventory. Geometry is shared by both views.
 const designs70=Object.keys(catalog70);
-function draft70(id){
+function draft70(id,levels=1){
  const p=catalog70[id];
- return {ever70:id,name70:p.name,widths:[p.w],height:p.h,levels:1,bare:true}
+ return {ever70:id,name70:p.name,widths:[p.w],height:p.h,levels,bare:true}
 }
 function cost70(p){
  return {Stone:Math.ceil(p.g.split('#').length/5),Wood:Math.ceil(p.places.length*.7+p.g.split('+').length/2)}
@@ -10254,12 +10256,12 @@ function furnishing70(k){
  for(const [key,re] of Object.entries({bed:/^(bed|cot)$/,barrel:/barrel|keg|vat|tank|well|basin|tub|pool|bin|mortar|kettle/,shelf:/rack|shelf|case|wardrobe|lockers|stand/,lamp:/lantern|lamp|hearth|oven|forge|kiln|furnace|beacon/,candle:/candle/,board:/board|sign|screen|target|mark/,banner:/banner|standard|ribbon/,altar:/altar|font|statue|shrine|plinth/,throne:/throne/,pew:/pew/,bench:/^bench$|couch/,counter:/counter|bar$|stall|hatch/,desk:/desk|lectern|pulpit|podium/,lute:/harp|drum|music/,flower:/flower|plot|grass|pine/,table:/table|bench|press|anvil|saw|loom|wheel|repair|prep|stage|range|block|mill|scale|frame/,book:/ledger|book/,feast:/platter|cake|produce/,mug:/pitcher|cup/}))if(re.test(k))return key;
  return 'chest'
 }
-function project70(i,b){
- const p=catalog70[b.ever70];if(!p||Z(i)===2)return;
+function project70(i,b,floor=0){
+ const p=floor71(b.ever70,floor);if(!p||Z(i)===2&&!floor)return;
  const x=X(i)-p.entry%p.w,y=Y(i)-Math.floor(p.entry/p.w);
  if(x<1||y<1||x+p.w>=W||y+p.h>=H)return;
  const tile=n=>at(x+n%p.w,y+Math.floor(n/p.w),Z(i));
- const r={i,anchor:i,ever70:b.ever70,width:p.w,height:p.h,mask70:{},cells70:[],yaw70:{},doors:[],stairs:{},bare:true,furniture:{},expand53:false,decorate52:false,culture:b.culture??s.polity.people,type:p.family==='House'?0:4};
+ const r={i,floor71:floor,anchor:i,ever70:b.ever70,width:p.w,height:p.h,mask70:{},cells70:[],yaw70:{},doors:[],stairs:{},bare:true,furniture:{},expand53:false,decorate52:false,culture:b.culture??s.polity.people,type:p.family==='House'?0:4};
  for(let n=0;n<p.g.length;n++){
   const c=p.g[n];if(c===' ')continue;
   const j=tile(n);r.cells70.push(j);r.mask70[j]=c;if(c==='+')r.doors.push(j)
@@ -10272,12 +10274,12 @@ function project70(i,b){
  return [r]
 }
 function label70(r,i){
- const p=catalog70[r.ever70],o=r.stations70.find(v=>v.tile===i),room=p.rooms[o?.room??(r.mask70[i]?.charCodeAt(0)-65)];
- return [p.name,room?.replace(/-\d+$/,''),o?.action].filter(Boolean).join(' · ')
+ const p=planFor71(r),o=r.stations70.find(v=>v.tile===i),room=p.rooms[o?.room??(r.mask70[i]?.charCodeAt(0)-65)];
+ return [p.name,tier71(r),r.stairs[i]?(Z(i)?'Stairs to Main':r.stairs[i]==='S'?'Stairs down':'Stairs up'):null,room?.replace(/-\d+$/,''),o?.action].filter(Boolean).join(' · ')
 }
 function open70(r){
- const p=catalog70[r.ever70];s.living70=true;
- if(!r.type){assignHomes();settleHome(r)}
+ const p=planFor71(r);s.living70=true;
+ if(!r.type&&!r.floor71){assignHomes();settleHome(r)}
  if(p.family==='Stockpile'){
   r.piles70=[];r.capacity70={};
   for(const o of r.stations70)if(o.accepts){
@@ -10287,7 +10289,7 @@ function open70(r){
    r.capacity70[o.at]=(r.capacity70[o.at]||0)+(o.capacity||120)
   }
  }
- log(p.name+' opens · '+p.rooms.length+' rooms and '+p.places.length+' stations.')
+ if(!r.floor71)log(p.name+' opens · '+p.rooms.length*(r.levels71||1)+' rooms on '+(r.levels71||1)+' floor(s).')
 }
 function close70(r){
  for(const i of r.piles70||[]){
@@ -10299,8 +10301,8 @@ function close70(r){
  s.living70=s.rooms.some(v=>v!==r&&v.built&&v.ever70)
 }
 // Commission a real city job. Prefer nearby, lightly wooded plots and leave a perimeter.
-function site70(id){
- const p=catalog70[id],b=draft70(id),reserved=new Set([...s.items.map(o=>o.i),...activePlans().flatMap(footprint),...cityState().plans.flatMap(v=>v.cells),...(s.rooms||[]).flatMap(roomTiles),hub]);
+function site70(id,levels=1){
+ const p=catalog70[id],b=draft70(id,levels),reserved=new Set([...s.items.map(o=>o.i),...activePlans().flatMap(footprint),...cityState().plans.flatMap(v=>v.cells),...(s.rooms||[]).flatMap(roomTiles),hub]);
  const stride=W+1,ban=new Int32Array(stride*(H+1)),trees=new Int32Array(ban.length);
  for(let y=0;y<H;y++)for(let x=0;x<W;x++){
   const j=at(x,y,0),u=(y+1)*stride+x+1;
@@ -10316,7 +10318,9 @@ function site70(id){
  }
  const reachable=flood(new Set());
  for(const [i] of opts.sort((a,b)=>a[1]-b[1]).filter(([j])=>reachable.has(j)).slice(0,18)){
-  const [r]=project70(i,b);
+  const parts=stack71(i,b);if(!parts)continue;
+  const [r]=parts;
+  if(parts.slice(1).some(v=>v.cells70.some(j=>s.map[j]!==' '||reserved.has(j)||s.orders[j]||s.piles[j]||s.finishes?.[j]||s.drive?.parts[j]||s.hydro?.plants[j])))continue;
   // Evaluate the future walkable floor, then restore the untouched terrain.
   const before=s.map;
   try{
@@ -10333,10 +10337,11 @@ function reserve70(p){
   if(n){reserveSiteGoods(p,k,n);p.paid[k]+=n}
  }
 }
-function commission70(id,d,reason){
- const p=catalog70[id],c=cityState(),r=site70(id);if(!r)return;
- const kind=p.production?'Works':p.family==='House'?'Hearths':'Commons',ward=wardFor(r.i,kind,d).id,plan={...draft70(id),culture:d.people??s.polity.people};
- const job={id:++c.serial,plan,i:r.i,cells:r.cells70,owner:d.id,name:d.name,type:r.type,kind,origin70:at(X(r.i)-p.entry%p.w,Y(r.i)-Math.floor(p.entry/p.w)),stage:'Surveyed',day:day(),ward,cost:cost70(p),reason,receipt:d.publicChoice?.receipt};
+function commission70(id,d,reason,levels=1){
+ if(levels>2)return;
+ const p=catalog70[id],c=cityState(),r=site70(id,levels);if(!r)return;
+ const kind=p.production?'Works':p.family==='House'?'Hearths':'Commons',ward=wardFor(r.i,kind,d).id,plan={...draft70(id,levels),culture:d.people??s.polity.people};
+ const job={id:++c.serial,plan,i:r.i,cells:stack71(r.i,plan).flatMap(roomTiles),owner:d.id,name:d.name,type:r.type,kind,origin70:at(X(r.i)-p.entry%p.w,Y(r.i)-Math.floor(p.entry/p.w)),stage:'Surveyed',day:day(),ward,cost:cost71(p,levels),reason,receipt:d.publicChoice?.receipt};
  reserve70(job);s.hasPlans70=true;c.plans.push(job);cityRecord(d,'Designed '+p.name+' · '+reason,r.i,ward,job.receipt);return job
 }
 function auto70(c,free){
@@ -10344,7 +10349,7 @@ function auto70(c,free){
  c.review70=day()+5;
  const pressure=pressure54(),sites=(s.rooms||[]).filter(r=>r.ever70);
  const needs={House:pressure.Inn,Workshop:pressure.Workshop,Tavern:pressure.Tavern,School:pressure.School,Church:pressure.Temple,Market:pressure.Shop,Stockpile:loose().length*3};
- for(const r of sites)delete needs[catalog70[r.ever70].family];
+ for(const r of sites)delete needs[planFor71(r).family];
  if(!Object.keys(needs).length)return false;
  const d=free.find(d=>d.role==='Builder')||free[0];
  const kind=civicChoice(d,'urban',{...needs,wait:24},{residents:s.folk.length,materials:s.stock.Wood,value:leadingValue(d),trade:d.role},k=>k+' · Evermoot');
@@ -10354,23 +10359,26 @@ function auto70(c,free){
  const score=k=>{const p=catalog70[k];return p.w*p.h-(p.key==='carpenter'&&s.stock.Wood>5?300:0)};
  const key=ids.sort((a,b)=>score(a)-score(b))[0];if(!key)return false;
  const alt=key.replace('/0/','/1/');
- return !!commission70(catalog70[alt]&&owner.id%2?alt:key,owner,kind+' demand '+needs[kind]+' · '+leadingValue(d))
+ const id=catalog70[alt]&&owner.id%2?alt:key,height=chooseHeight71(d,id,needs[kind]),reason=kind+' demand '+needs[kind]+' · '+leadingValue(d);
+ return !!(commission70(id,owner,reason,height)||height>1&&commission70(id,owner,reason))
 }
 
 // A visit locks both sides of a service point until both residents arrive or either withdraws.
-function cancel70(d){
+function cancel70(d,success=false){
  const v=d.visit70;if(!v)return;
+ if(v.study71!=null)endExperience(d,v.study71,Number(success),success?'Activity completed':'Visit interrupted');
  delete d.visit70;if(!d.plan&&!dutyActive(d))d.path=[];d.next70=s.t+22;
  const peer=v.peer!=null&&s.folk.find(a=>a.id===v.peer);
- if(peer?.visit70?.peer===d.id)cancel70(peer)
+ if(peer?.visit70?.peer===d.id)cancel70(peer,success)
 }
 function available70(d){
  return d.hp>0&&!d.visit70&&!d.path.length&&!d.plan&&!d.chatPause&&!dutyActive(d)&&!confined(d)&&!d.minor&&!s.recall&&!s.enemies.length&&activityAt(d)!=='Sleep'
 }
 const workbench70={blacksmith:'anvil',weaponsmith:'anvil',armorsmith:'rivet bench',toolsmith:'precision bench',carpenter:'saw',tailor:'press',tannery:'vat',bowyer:'bow bench',fletcher:'fletching bench',cooper:'barrel bench',wheelwright:'wheel stand',cabinetmaker:'finishing bench',leatherworker:'cutting table',saddler:'saddle stand',cobbler:'last',weaver:'loom',dyer:'dye vat',embroiderer:'frame',clothier:'form',sawmill:'saw',stoneworks:'bench',smelter:'furnace',charcoalKiln:'kiln',jeweler:'bench',potter:'wheel',glassblower:'furnace',sculptor:'plinth',stonemason:'dressing bench',stonecutter:'stone saw',engraver:'engraving table'};
 function effect70(r,o){
- const p=catalog70[r.ever70];
+ const p=planFor71(r);
  if(p.production&&o===(r.stations70.find(a=>a.k===workbench70[p.key])||r.stations70.find(a=>!a.service)))return 'Make';
+ const custom=special71(p,o);if(custom)return custom;
  if(/^(eat|dine|order food|taste|have a meal)/i.test(o.action))return 'Eat';
  if(/^(drink|order drinks|draw ale|order ale)/i.test(o.action))return 'Drink';
  if(/sleep|rest$|sit$|warm up|relax|bathe|wash/i.test(o.action))return 'Rest';
@@ -10387,36 +10395,39 @@ function recipe70(p){
  return due
 }
 function ready70(p,e){
+ if(tasks71[e]?.[0]&&!s.stock[tasks71[e][0]])return false;
  if(e==='Make')return Object.entries(recipe70(p)).every(([k,n])=>(s.stock[k]??s.crafts70?.[k]??0)>=n);
  if(e==='Eat')return s.stock.Food||s.stock.Meal;
  if(e==='Cook')return s.stock.Food>1&&s.stock.Meal!=null;
  return e!=='Drink'||s.stock.Ale>0
 }
 function book70(r,n,who){
- const o=r.stations70[n],p=catalog70[r.ever70],effect=effect70(r,o);
+ const o=r.stations70[n],p=planFor71(r),effect=effect70(r,o);
  if(!r.built||!s.rooms.includes(r)||!ready70(p,effect))return 'Missing supplies';
  if(r.piles70?.includes(o.at)&&o.accepts)return 'Haulers use this stockpile automatically · '+s.piles[o.at]+' · '+room(o.at)+' free';
  const points=[o.at,o.staff].filter(j=>j!=null);
+ for(const d of s.folk)if(d.visit70&&(d.hp<=0||confined(d)||d.visit70.expires<s.t))cancel70(d);
  if(s.folk.some(d=>d.visit70&&(points.includes(d.visit70.goal)||d.visit70.site===r.i&&d.visit70.n===n)))return 'In use';
- const free=s.folk.filter(available70),candidates=who?[who]:free.filter(a=>r.type||homeFor(a)===r).sort((a,b)=>distance(a.i,o.at)-distance(b.i,o.at));
+ const free=s.folk.filter(available70),candidates=who?[who]:free.filter(a=>r.type||homeFor(a)?.i===r.anchor).sort((a,b)=>distance(a.i,o.at)-distance(b.i,o.at));
  const pick=(list,j,role)=>{for(const a of list.slice(0,6)){
   const path=route(a.i,j);if(!path||path.some(q=>waterDepth(q)>=40))continue;
   const appetite=effect==='Eat'?a.hunger:effect==='Drink'?a.thirst:effect==='Rest'?a.fatigue:a.lonely;
-  if(localChoice61(a,'construction',{operate:62+Math.min(28,(appetite||0)/3)+(a.id===r.designer?12:0),wait:22+Math.min(50,path.length)},{venue:p.family,station:o.k,action:role,trade:a.role,value:leadingValue(a),distance:path.length})==='operate')return {a,path}
+  if(localChoice61(a,'construction',{operate:55+learnedBias(a,'Venue',p.key+'/'+effect,20)+((tasks71[effect]?.[2]||profiles71[p.family][4])===a.role?20:0)+Math.min(28,(appetite||0)/3)+(a.id===r.designer?12:0),wait:22+Math.min(50,path.length)},{venue:p.family,building:p.key,floor:floorTitles[Z(r.i)],activity:effect,station:o.k,action:role,trade:a.role,value:leadingValue(a),distance:path.length})==='operate')return {a,path}
  }};
- const guest=pick(candidates,o.at,o.action);if(!guest)return 'No available resident accepted';
- const worker=o.staff!=null&&pick(free.filter(a=>a!==guest.a).sort((a,b)=>Number(b.id===r.designer)-Number(a.id===r.designer)||distance(a.i,o.staff)-distance(b.i,o.staff)),o.staff,o.service);
+ const guest=pick(['Trade','Games'].includes(effect)?candidates.filter(d=>balance(account(d))>0):candidates,o.at,o.action);if(!guest)return 'No available resident accepted';
+ const worker=o.staff==null?null:pick(free.filter(a=>a!==guest.a).sort((a,b)=>Number(b.id===r.designer)-Number(a.id===r.designer)||distance(a.i,o.staff)-distance(b.i,o.staff)),o.staff,o.service);
  if(o.staff!=null&&!worker)return 'No staff available';
  const expires=s.t+25+5*Math.max(guest.path.length,worker?.path.length||0);
  function send(v,peer,goal,staff){
-  v.a.visit70={site:r.i,n,goal,peer:peer?.a.id,staff,expires};v.a.path=v.path
+  const study71=beginExperience(v.a,'Venue',p.key+'/'+effect,staff?o.service:o.action,'chance',.75,null,p.name);
+  v.a.visit70={study71,site:r.i,n,goal,peer:peer?.a.id,staff,expires};v.a.path=v.path
  }
  send(guest,worker,o.at,false);if(worker)send(worker,guest,o.staff,true);
  return ''
 }
 function complete70(r,o,d,peer){
- const p=catalog70[r.ever70],e=effect70(r,o);
- if(!ready70(p,e))return;
+ const p=planFor71(r),e=effect70(r,o);
+ if(!ready70(p,e)||!finish71(r,o,d,peer,e)){r.last70=o.action+' · missing supplies, target or payment';return false}
  if(e==='Make'){
   const goods=s.crafts70??={};
   for(const [k,n] of Object.entries(recipe70(p)))if(k in s.stock)change(k,-n);else goods[k]-=n;
@@ -10436,20 +10447,20 @@ function complete70(r,o,d,peer){
   for(const f of [d,peer])f.lonely=Math.max(0,(f.lonely||0)-18)
  }
  remember(d,o.action+' · '+p.name,e==='Pray'?5:2);
- o.visits=(o.visits||0)+1;r.last70=d.name+' · '+o.action+' · day '+day()
+ if(!o.visits)episode(d,'Venue',o.action+' at '+p.name,'Joy',7,peer||undefined,p.name);
+ o.visits=(o.visits||0)+1;r.last70=d.name+' · '+o.action+' · day '+day();return true
 }
 function step70(d){
  if(!d.visit70){
   if(!s.autonomy ||s.t%16!==d.id%16||s.t<(d.next70||0)||!available70(d))return false;
   const block=activityAt(d),opts=[];
   if(block==='Work'&&d.resumeJob!=null&&s.orders[d.resumeJob])return false;
-  for(const r of s.rooms||[])if(r.ever70&&r.built&&(r.type||homeFor(d)===r)&&distance(d.i,r.i)<65){
-   const p=catalog70[r.ever70];
+  for(const r of s.rooms||[])if(r.ever70&&r.built&&(r.type||homeFor(d)?.i===r.anchor)&&range71(d.i,r.i)<65){
+   const p=planFor71(r);
    r.stations70.forEach((o,n)=>{
     const e=effect70(r,o);if(!ready70(p,e))return;
-    const score=({Eat:d.hunger,Drink:d.thirst,Rest:d.fatigue,Pray:d.devotion,Care:100-d.hp,Learn:30,Service:d.lonely,Visit:20,Make:65,Cook:s.stock.Meal<s.folk.length?58:0})[e]||0;
-    if(block==='Work'?!['Make','Cook','Learn'].includes(e):['Make','Cook'].includes(e))return;
-    if(score>15)opts.push({r,n,score:score-distance(d.i,o.at)*.7-(o.visits||0)%5})
+    const score=activityScore71(d,r,o,e,block);
+    if(score>15)opts.push({r,n,score:score-range71(d.i,o.at)*.7-(o.visits||0)%5})
    })
   }
   for(const a of opts.sort((a,b)=>b.score-a.score).slice(0,2))if(!book70(a.r,a.n,d))break;
@@ -10463,12 +10474,13 @@ function step70(d){
   move(d);return true
  }
  if(v.staff||peer&&peer.i!==o.staff)return true;
- v.until??=s.t+4;
- if(s.t>=v.until){complete70(r,o,d,peer);cancel70(d)}
+ if(peer&&peer.visit70.expires<s.t){cancel70(d);return false}
+ v.until??=s.t+(work71.has(effect70(r,o))?6:4);
+ if(s.t>=v.until)cancel70(d,complete70(r,o,d,peer))
  return true
 }
 
-function drawing70(p,sel){
+function drawing70(p,sel,levels=1,floor=0){
  const g=$('map70').getContext('2d'),w=g.canvas.width,h=g.canvas.height,u=Math.min((w-26)/p.w,(h-26)/p.h);
  g.fillStyle='#101f29';g.fillRect(0,0,w,h);
  g.translate((w-u*p.w)/2,(h-u*p.h)/2);
@@ -10480,40 +10492,49 @@ function drawing70(p,sel){
   box(i,({'#':'#b8c4bc','+':'#efb762','*':'#825037'})[c]||['#254458','#345664','#344c55'][c.charCodeAt(0)%3],.024)
  }
  p.places.forEach(([j,,,,a,,t],n)=>{box(j,n===sel?'#fff':'#d99362',.14);box(a,'#7ae6ce',.32);if(t!=null)box(t,'#c7a1ff',.29)});
- if(sel>=0){
-  const dest=p.places[sel][4],prev=new Map([[p.entry,null]]);
+ if(Number.isInteger(sel)&&sel>=0){
+  const dest=p.places[sel][4],prev=new Map([[floor?landings71(p)[floor===2?0:1]:p.entry,null]]);
   for(const [i] of prev){
    if(i===dest)break;
    for(const j of [i-1,i+1,i-p.w,i+p.w])if(p.g[j]&&!' *#'.includes(p.g[j])&&Math.abs(j%p.w-i%p.w)<=1&&!prev.has(j))prev.set(j,i)
   }
   if(prev.has(dest))for(let j=dest;j!=null;j=prev.get(j))box(j,'#93ffe2',.37)
  }
- box(p.entry,'#fff',.3)
+ if(!floor)box(p.entry,'#fff',.3);
+ if(levels>1)landings71(p).slice(0,levels-1).forEach((i,n)=>{
+  if(floor&&floor!==(n?1:2))return;
+  box(i,'#71d7ff');g.fillStyle='#122336';g.textAlign='center';g.font='bold '+Math.round(u*.88)+'px sans-serif';
+  g.fillText(floor?(n?'↑':'↓'):(n?'↓':'↑'),(i%p.w+.5)*u,(Math.floor(i/p.w)+.82)*u)
+ })
 }
-function library70(id='Tavern/hart/0/',msg=''){
- const p=catalog70[id],cost=cost70(p),plans=Object.values(catalog70),siblings=plans.filter(a=>a.family===p.family&&a.key===p.key);
+function library70(id='Tavern/hart/0/',msg='',levels=1,floor=0){
+ const basePlan=catalog70[id],p=floor71(id,floor),cost=cost71(basePlan,levels),plans=Object.values(catalog70),siblings=plans.filter(a=>a.family===p.family&&a.key===p.key);
  const choice=(key,list,v)=>'<select style="max-width:100%" aria-label="'+key+'" id="'+key+'70">'+list.map(([k,l])=>'<option '+(k===v?'selected ':'')+'value="'+sheetText(String(k))+'">'+sheetText(l)+'</option>').join('')+'</select>';
  const base=plans.filter(a=>!a.event&&!a.seq);
  modal('Evermoot Blueprints','<div style="display:grid;gap:9px;min-width:0"><div>'+
  choice('Family',[...new Set(base.map(a=>a.family))].map(f=>[f,f]),p.family)+' '+choice('Plan',base.filter(a=>a.family===p.family).map(a=>[a.key,a.name]),p.key)+'</div><div>'+
  choice('Layout',siblings.filter(a=>!a.event).map(a=>[a.seq,(a.seq>=4?'Classic · ':'')+['Original','Mirrored','Wide','Wide mirror'][a.seq%4]]),p.seq)+' '+
- choice('Event',siblings.filter(a=>a.seq===p.seq).map(a=>[a.event,a.event||'Everyday']),p.event)+'</div><b>'+p.w+' × '+p.h+' · '+p.rooms.length+' rooms · '+p.places.length+' stations</b>'+
- '<canvas id="map70" width="640" height="344" style="width:100%;max-height:32vh;object-fit:contain"></canvas><small style="color:#9fe4d5">● Visitor　<span style="color:#c7a1ff">● Staff</span>　<span style="color:#efb762">■ Door</span>　<span style="color:white">■ Entry</span></small>'+
+ choice('Event',siblings.filter(a=>a.seq===p.seq).map(a=>[a.event,a.event||'Everyday']),p.event)+'</div><div>'+choice('Stories',[[1,'One floor'],[2,'Main + Above'],[3,'Main + Above + Cellar']],levels)+' '+(levels>1?choice('Preview',[[0,'Main'],[2,profiles71[p.family][0]],[1,'Cellar']].slice(0,levels),floor):'')+'</div><b>'+p.w+' × '+p.h+' · '+p.rooms.length+' rooms · '+p.places.length+' stations</b>'+
+ '<canvas id="map70" width="640" height="344" style="width:100%;max-height:32vh;object-fit:contain"></canvas><small style="color:#9fe4d5">● Visitor　<span style="color:#c7a1ff">● Staff</span>　<span style="color:#efb762">■ Door</span>　<span style="color:white">■ Entry</span>　<span style="color:#71d7ff">↕ Stairs</span></small>'+
  '<div>◆ '+cost.Stone+' stone · '+cost.Wood+' wood　'+(p.production?sheetText(p.production.inputs.join(' + ')+' → '+p.production.output):'')+'</div>'+
- '<div><button id="place70">✥ Place on map</button> <button id="order70">⚒ Commission</button></div><small>Place the white entry marker on clear ground on Main or Underground. Commission lets the city find a site on Main and gather supplies from day 3.</small>'+
+ '<div><button id="place70">✥ Place on map</button> '+(levels<3?'<button id="order70">⚒ Commission</button>':'')+'</div><small>'+(levels===3?'Place on Main over a cleared underground site. Leave the sky open.':levels===2?'Place on Main under open sky or commission a city crew.':'Place on Main or Underground. City crews start from day 3.')+'</small>'+
  '<b style="color:#ffce89">'+sheetText(msg)+'</b><details><summary>Rooms & activities</summary>'+p.rooms.map((q,j)=>'<p>'+sheetText(q+' · '+p.places.filter(o=>o[8]===j).map(o=>o[5]).join(', '))+'</p>').join('')+'</details></div>');
- drawing70(p);
+ drawing70(p,null,levels,floor);
+ $('Stories70').onchange=()=>library70(id,'',+$('Stories70').value);
+ if($('Preview70'))$('Preview70').onchange=()=>library70(id,'',levels,+$('Preview70').value);
  for(const k of ['Family','Plan','Layout','Event'])$(k+'70').onchange=()=>{
   const f=$('Family70').value,a=k==='Family'?base.find(v=>v.family===f).key:$('Plan70').value,n=['Family','Plan'].includes(k)?0:+$('Layout70').value;
-  const key=[f,a,n,''].join('/');library70(k==='Event'?key+$('Event70').value:key)
+  const key=[f,a,n,''].join('/');library70(k==='Event'?key+$('Event70').value:key,'',levels,floor)
  };
- $('place70').onclick=()=>{blueprint=draft70(id);if(z===2)z=0;selectBuilding(false);tell('Place '+p.name+' by its entrance · green means ready')};
+ $('place70').onclick=()=>{blueprint=draft70(id,levels);if(levels>1||z===2)z=0;selectBuilding(false);tell('Place '+p.name+' by its entrance · green means ready')};
+ if(levels===3)return;
+ const message=text=>library70(id,text,levels,floor);
  $('order70').onclick=()=>{
-  if(!cityRunning()||!s.civic.enabled||community().manualVenues||s.sealed)return library70(id,'Enable city autonomy and civic planning on a peaceful Main level.');
+  if(!cityRunning()||!s.civic.enabled||community().manualVenues||s.sealed)return message('Enable city autonomy and civic planning on a peaceful Main level.');
   const d=s.folk.filter(a=>a.hp>0&&!confined(a)&&(p.family!=='House'||!homeFor(a))).sort((a,b)=>Number(b.role==='Builder')-Number(a.role==='Builder')).find(a=>civicChoice(a,'construction',{operate:88,wait:20},{venue:p.name,trade:a.role,value:leadingValue(a)},k=>k+' · '+p.name)==='operate');
-  if(!d)return library70(id,'No eligible resident accepted this project.');
-  const job=commission70(id,d,'Overseer commission');
-  if(!job)return library70(id,'No safe site found. Try a smaller plan or clear more ground.');
+  if(!d)return message('No eligible resident accepted this project.');
+  const job=commission70(id,d,'Overseer commission',levels);
+  if(!job)return message('No safe site found. Try a smaller plan or clear more ground.');
   locate70(job.i);tell(d.name+' surveyed '+p.name+' · City projects')
  }
 }
@@ -10521,19 +10542,24 @@ function locate70(i){
  $('panel').close();commandHUD.detach();select(0);z=Z(i);cx=X(i)+.5;cy=Y(i)+.5;hover=i;clamp();draw()
 }
 function inspect70(r,i,msg=''){
- const p=catalog70[r.ever70],n=r.stations70.findIndex(o=>o.tile===i),order=constructionOrder(r);
+ const p=planFor71(r),n=r.stations70.findIndex(o=>o.tile===i),order=constructionOrder(r);
  const selected=n>=0?r.stations70[n].room:r.mask70[i]?.charCodeAt(0)-65;
- modal(sheetText(p.name),'<p>'+sheetText([p.family,p.event,r.built?'Open · '+p.rooms.length+' rooms':'Building '+Math.round(100*jobProgress(order))+'%',talker(r.designer)?.name,r.reason].filter(Boolean).join(' · '))+'</p>'+
+ const parts=buildingParts(r);
+ modal(sheetText([p.name,tier71(r)].filter(Boolean).join(' · ')),(r.levels71?'<div>'+parts.map((v,j)=>'<button data-floor71="'+j+'" '+(r===v?'disabled':'')+'>'+floorTitles[Z(v.i)]+'</button>').join(' ')+'</div>':'')+'<p>'+sheetText([p.family,p.event,r.built?'Open · '+p.rooms.length+' rooms':'Building '+Math.round(100*jobProgress(order))+'%',talker(r.designer)?.name,r.reason].filter(Boolean).join(' · '))+'</p>'+
  '<canvas id="map70" width="640" height="344" style="width:100%;max-height:26vh;object-fit:contain"></canvas><div><button id="visitHouse">Locate</button> <button id="copy70">Blueprint</button></div>'+
  '<p>'+sheetText(msg||r.last70||'Select an activity to invite an available resident.')+'</p>'+
  (p.production?'<p>'+sheetText(p.production.inputs.join(' + ')+' → '+p.production.output+' · '+(s.stock[({tools:'Tools',...materials70})[p.production.output]]??s.crafts70?.[p.production.output]??0)+' in craft stores')+'</p>':'')+
  p.rooms.map((room,j)=>'<details '+(selected===j?'open':'')+'><summary>'+sheetText(room.replace(/-(\d+)$/,(_,k)=>+k?' '+(+k+1):''))+'</summary>'+r.stations70.map((o,k)=>{
   if(o.room!==j)return '';
+  const effect=effect70(r,o),hint=o.note71||tasks71[effect]?.[4];
   const actors=s.folk.filter(a=>a.visit70?.site===r.i&&a.visit70.n===k);
-  return '<div class="row split"><span>'+sheetText(o.k+' · '+(o.accepts&&r.capacity70?.[o.at]?room(o.at)+' / '+r.capacity70[o.at]+' free':(o.visits||0)+' uses')+(o.service?' · '+o.service:'')+(actors.length?' · '+actors.map(a=>a.name).join(' & '):''))+'</span><button data-use70="'+k+'" '+(!r.built||actors.length?'disabled':'')+'>'+sheetText(effect70(r,o)==='Make'?'Make '+p.production.output:o.action)+'</button></div>'
+  return '<div class="row split"><span>'+sheetText(o.k+(hint?' · '+hint:'')+' · '+(o.accepts&&r.capacity70?.[o.at]?room(o.at)+' / '+r.capacity70[o.at]+' free':(o.visits||0)+' uses')+(o.service?' · '+o.service:'')+(actors.length?' · '+actors.map(a=>a.name).join(' & '):''))+'</span><button data-use70="'+k+'" '+(!r.built||actors.length?'disabled':'')+'>'+sheetText(effect70(r,o)==='Make'?'Make '+p.production.output:o.action)+'</button></div>'
  }).join('')+'</details>').join(''));
- drawing70(p,n);
- $('visitHouse').onclick=()=>locate70(r.i);$('copy70').onclick=()=>library70(r.ever70);
+ drawing70(p,n,r.levels71,r.floor71);
+ for(const b of $('panel').querySelectorAll('[data-floor71]'))b.onclick=()=>{
+  const v=parts[+b.dataset.floor71];inspect70(v,v.i);$('panel').scrollTop=0
+ };
+ $('visitHouse').onclick=()=>locate70(r.i);$('copy70').onclick=()=>library70(r.ever70,'',r.levels71,r.floor71);
  for(const b of $('panel').querySelectorAll('[data-use70]'))b.onclick=()=>{
   const k=+b.dataset.use70;inspect70(r,r.stations70[k].tile,book70(r,k)||'On the way · '+r.stations70[k].action)
  }
@@ -10560,6 +10586,228 @@ function duty70(d){
  }
  return false
 }
+
+</script><script>
+"use strict";
+// Generated floors keep the source footprint and partitions. Only Main has street entrances.
+const profiles71={
+ School:['Study hall','Attend tutorial','desk','Lesson','Builder'],
+ House:['Family loft','Share family stories','bench','Kin','Builder'],
+ Office:['Archive','Reconcile accounts','desk','Records','Hauler'],
+ Church:['Sanctuary','Hold vigil','altar','Pray','Healer'],
+ Castle:['Watch gallery','Survey the approaches','banner','Watch','Warden'],
+ Tavern:['Guest loft','Rest overnight','bed','Lodging','Brewer'],
+ Stockpile:['Dispatch room','Audit deliveries','desk','Dispatch','Hauler'],
+ Workshop:['Design studio','Draft a pattern','desk','Design','Smith'],
+ Farm:['Seed loft','Sort seed grain','barrel','Seed','Farmer'],
+ Market:['Exchange','Negotiate a sale','counter','Trade','Hauler'],
+ Military:['Drill hall','Practice formation','rack','Drill','Warden'],
+ Civic:['Council chamber','Mediate a dispute','table','Council','Warden'],
+ Medical:['Recovery ward','Receive treatment','cot','Care','Healer'],
+ Entertainment:['Rehearsal room','Rehearse a performance','harp','Music','Brewer'],
+ Infrastructure:['Maintenance loft','Plan road repairs','desk','Repair','Builder'],
+ 'Resource Gathering':['Survey office','Study field maps','desk','Survey','Miner'],
+ 'Food Production':['Test kitchen','Test a recipe','range','Cook','Brewer'],
+ 'Resource Processing':['Assay room','Inspect materials','bench','Assay','Smith'],
+ Artisan:['Atelier','Refine a technique','bench','Design','Smith']
+};
+const floors71=new Map();
+function floor71(id,level=0){
+ const p=catalog70[id];if(!level)return p;
+ const key=id+':'+level;if(floors71.has(key))return floors71.get(key);
+ const sub=level===1,[name,act,kind]=sub?['Cellar','Check provisions','barrel']:profiles71[p.family];
+ // Keep the front room as the defining activity, then vary supporting spaces.
+ const support={
+  House:['Nursery','Share family stories','bench'],Tavern:['Breakfast room','Eat','table'],School:['Library','Study notes','shelf'],
+  Medical:['Dispensary','Prepare remedies','desk'],Military:['Watch post','Stand watch','banner'],Castle:['Drill room','Practice strikes','rack'],
+  Church:['Choir','Play music','harp'],Market:['Accounts','Keep records','desk'],Farm:['Mill room','Grind grain','millstone'],
+  Workshop:['Stores','Check delivery','crate'],Civic:['Registry','File records','desk'],Office:['Conference room','Discuss','table'],
+  Entertainment:['Box office','Keep records','desk'],Infrastructure:['Lookout','Stand watch','banner'],
+  'Resource Gathering':['Dispatch','Load cart','cart'],'Resource Processing':['Records','Keep records','desk'],
+  'Food Production':['Dining room','Eat','table'],Artisan:['Showroom','Trade','counter']
+ }[p.family];
+ const themes=p.rooms.map((_,j)=>!sub&&support&&j%3===1?support:[name,act,kind]);
+ const grid=[...p.g],seen=new Set();
+ for(let n=0;n<grid.length;n++)if(grid[n]==='+'&&
+  (! (n%p.w)||n%p.w===p.w-1||[n-1,n+1,n-p.w,n+p.w].some(j=>!grid[j]||grid[j]===' ')))grid[n]='#';
+ const places=p.places.map(([j,k,t,f,a,action,b,staff,room,accepts,cap])=>{
+  const first=!seen.has(room);seen.add(room);
+  if(!sub&&p.family==='Stockpile'&&accepts)return [j,k,t,f,a,action,b,staff,room,accepts,cap];
+  const [,purpose,fixture]=themes[room];
+  const prop=first?fixture:sub?'crate':fixture==='bed'||p.family==='House'?'bed':p.family==='Medical'?'cot':room%2?'shelf':'bench';
+  const use=first?purpose:sub?'Rotate supplies':prop==='bed'?'Sleep':prop==='cot'?'Recover':prop==='shelf'?'Study notes':'Rest';
+  const attendant=first&&b!=null&&!sub&&purpose===act&&({Lesson:'Tutor',Care:'Tend patient',Trade:'Serve buyer',Council:'Hear petition',Music:'Accompany performer'})[profiles71[p.family][3]];
+  return [j,k,prop,f,a,use,attendant?b:null,attendant||null,room]
+ });
+ const q={...p,g:grid.join(''),places,production:null,rooms:themes.map(([title],n)=>title+' '+(n+1)),suite71:name};
+ floors71.set(key,q);return q
+}
+function planFor71(r){return floor71(r.ever70,r.floor71)}
+function landings71(p){
+ const busy=new Set([p.entry,...p.places.flatMap(o=>[o[4],o[6]])]),near=i=>[i-1,i+1,i-p.w,i+p.w];
+ const score=i=>Math.abs(i%p.w-p.entry%p.w)+Math.abs(Math.floor(i/p.w)-Math.floor(p.entry/p.w))+near(i).filter(j=>p.g[j]==='+').length*10;
+ return Array.from(p.g,(_,i)=>i).filter(i=>p.g[i]>='A'&&!busy.has(i)).sort((a,b)=>score(a)-score(b)).slice(0,2)
+}
+function stack71(i,b){
+ if(b.levels===1||!b.levels)return project70(i,b);
+ if(Z(i)!==0||![2,3].includes(b.levels))return;
+ const p=catalog70[b.ever70],stairs=landings71(p);
+ if(stairs.length<b.levels-1)return;
+ const base=project70(i,b)?.[0];if(!base)return;
+ const parts=[base];base.levels71=b.levels;
+ for(const level of [2,1].slice(0,b.levels-1)){
+  const j=stairs[parts.length-1],link=i+j%p.w-p.entry%p.w+W*(Math.floor(j/p.w)-Math.floor(p.entry/p.w)),code=level===2?'U':'S';
+  const r=project70(i+N*level,b,level)[0];
+  r.anchor=i;r.levels71=b.levels;r.annex=planFor71(r).suite71;
+  base.stairs[link]=code;r.stairs[link+level*N]=code;
+  parts.push(r)
+ }
+ return parts
+}
+function cost71(p,levels){
+ const c=cost70(p),extra=(levels||1)-1;
+ return {Stone:c.Stone+(c.Stone+3)*extra,Wood:c.Wood+(c.Wood+2)*extra}
+}
+function range71(i,j){return Math.abs(X(i)-X(j))+Math.abs(Y(i)-Y(j))+(Z(i)===Z(j)?0:8)}
+function tier71(r){return r.levels71>1?floorTitles[Z(r.i)]:''}
+function chooseHeight71(d,id,need){
+ const p=catalog70[id],cost=cost71(p,2);
+ if(!afford(cost)||s.folk.length<6)return 1;
+ const action=civicChoice(d,'construction',{expand:Math.min(95,Math.round(need/2)+s.folk.length*3),wait:46},{venue:p.family,rooms:p.rooms.length,residents:s.folk.length,value:leadingValue(d),wood:s.stock.Wood,stone:s.stock.Stone},k=>k+' · '+p.name);
+ return action==='expand'?2:1
+}
+
+
+// Activity, cost, physical output, preferred trade, gesture and inspection text.
+const tasks71={
+ Bake:['Flour','Meal','Brewer','Build','Flour → 2 meals'],
+ Brew:['Grain','Ale','Brewer','Build','Grain → 2 ale'],
+ Mill:['Grain','Flour','Farmer','Harvest','Grain → flour'],
+ Butcher:['Food','Meal','Brewer','Build','Food → 2 meals'],
+ Dairy:['Food','Meal','Farmer','Harvest','Food → 2 meals'],
+ Water:[null,'Water','Hauler','Haul','Draw water'],
+ Seed:[null,'Grain','Farmer','Farm','Prepare grain'],
+ Animal:[null,null,'Farmer','Farm','Animal husbandry'],
+ Lesson:[null,null,null,'Talk','Study a trade'],
+ Records:[null,null,'Hauler','Sit','Audit stock levels'],
+ Kin:[null,null,null,'Talk','Household bonds'],
+ Dispatch:[null,null,'Hauler','Haul','Organize hauling'],
+ Design:[null,null,'Smith','Sit','Improve craftsmanship'],
+ Watch:[null,null,'Warden','Vigil','Report local threats'],
+ Drill:[null,null,'Warden','Vigil','Train and build guard skill'],
+ Trade:[null,null,'Hauler','Talk','1 mark to vendor or city'],
+ Council:[null,null,'Warden','Talk','Resolve grievances'],
+ Music:[null,null,null,'Celebrate','Lift nearby spirits'],
+ Games:[null,null,null,'Celebrate','Play for one mark'],
+ Repair:[null,null,'Builder','Build','Repair a worn road with stone'],
+ Survey:[null,null,'Miner','Sit','Locate nearby deposits'],
+ Assay:[null,null,'Smith','Sit','Evaluate ore stocks'],
+ Lodging:[null,null,null,'Sleep','Recover fatigue'],
+ Hunt:[null,null,'Miner','Mine','Designate nearby ore or stone'],
+ Timber:[null,null,'Forester','Chop','Designate a nearby tree'],
+ Catch:[null,'Food','Farmer','Fish','Catch fish near water'],
+ Pantry:[null,null,'Hauler','Haul','Check food reserves']
+};
+function special71(p,o){
+ const a=o.action;
+ if(p.suite71){
+  if(a==='Check provisions'||a==='Rotate supplies')return 'Pantry';
+  if(a==='Prepare remedies')return 'Care';
+  if(a===profiles71[p.family][1])return profiles71[p.family][3]
+ }
+ if(/give sermon|offer prayer|facing altar/i.test(a))return 'Pray';
+ if(/check in|rest overnight/i.test(a))return 'Lodging';
+ if(/see healer|treat|prepare remedies|rest in .*bed/i.test(a)&&p.family==='Medical')return 'Care';
+ if(/draw water/i.test(a))return 'Water';
+ if(/grind grain|sift flour|feed mill/i.test(a))return 'Mill';
+ if(/thresh grain/i.test(a))return 'Seed';
+ if(/horse|fodder/i.test(a))return 'Animal';
+ if(/bake loaves/i.test(a))return 'Bake';
+ if(/brew ale/i.test(a))return 'Brew';
+ if(/portion meat/i.test(a))return 'Butcher';
+ if(/churn butter|press cheese/i.test(a))return 'Dairy';
+ if(/extract stone|mine ore/i.test(a))return 'Hunt';
+ if(/fell timber|gather timber/i.test(a))return 'Timber';
+ if(/land catch/i.test(a))return 'Catch';
+ if(/play music|watch performance|toast|cheer|watch match|gather at banner|announce contest/i.test(a))return 'Music';
+ if(/dice game|card game|choose a number/i.test(a))return 'Games';
+ if(/teach|lesson|shelve books/i.test(a))return 'Lesson';
+ if(/stand watch|signal patrol|beacon|survey horizon|watch bell|portcullis/i.test(a))return 'Watch';
+ if(/practice |formation|issue arms/i.test(a))return 'Drill';
+ if(/buy |^trade$|issue shipment/i.test(a))return 'Trade';
+ if(/assembly|hear case|attend visit|proclamation|discuss/i.test(a))return 'Council';
+ if(/records|draft letters|read prices/i.test(a))return 'Records';
+ if(/load cart|transfer cargo|check delivery|weigh delivery/i.test(a))return 'Dispatch';
+ if(p.family==='House'&&a==='Sit')return 'Kin';
+ if(p.family==='Infrastructure'&&/crossing|passage/i.test(a))return 'Repair';
+ if(p.family==='Medical'&&/appointment|register/.test(a.toLowerCase()))return 'Care'
+}
+const work71=new Set(['Make','Cook','Learn','Bake','Brew','Mill','Butcher','Dairy','Water','Seed','Animal','Records','Dispatch','Design','Watch','Drill','Repair','Survey','Assay','Hunt','Timber','Catch','Pantry']);
+function activityScore71(d,r,o,e,block){
+ const p=planFor71(r),role=tasks71[e]?.[2]||profiles71[p.family][4];
+ if(r.piles70?.includes(o.at)&&o.accepts)return 0;
+ if(block==='Sleep'||(block==='Work'?!work71.has(e)&&!['Lesson','Council','Trade','Care'].includes(e):work71.has(e)))return 0;
+ if(['Trade','Games'].includes(e)&&balance(account(d))<1)return 0;
+ if(e==='Care'&&d.hp>=100)return 0;
+ const urge=({Eat:d.hunger,Drink:d.thirst,Rest:d.fatigue,Lodging:d.fatigue,Pray:d.devotion,Care:(100-d.hp)*3,Learn:32,Service:d.lonely,Visit:18,Make:57,Cook:s.stock.Meal<s.folk.length?58:0,Kin:d.lonely+12,Music:d.lonely+15,Games:80-d.mood,Lesson:46,Trade:30,Watch:s.front?95:34,Water:s.stock.Water<s.folk.length?60:12,Seed:s.stock.Grain<10?62:18})[e]??37;
+ return urge+(role===d.role||role===d.specialty?22:0)+(r.designer===d.id?9:0)+learnedBias(d,'Venue',p.key+'/'+e,16)
+}
+function nearby71(j,chars){
+ for(let n=1;n<=14;n++)for(let a=-n;a<=n;a++)for(const b of [n-Math.abs(a),Math.abs(a)-n]){
+  const x=X(j)+a,y=Y(j)+b;if(x<0||x>=W||y<0||y>=H)continue;
+  const q=at(x,y,Z(j));
+  if(chars.includes(s.map[q])&&!s.orders[q]&&!roomAt(q)&&around(q).some(t=>open(t)&&route(j,t)))return q
+ }
+}
+function finish71(r,o,d,peer,e){
+ const task=tasks71[e];if(!task) return true;
+ const p=planFor71(r),[input,output,role]=task;
+ if(e==='Hunt'||e==='Timber'||e==='Catch'){
+  const j=nearby71(o.at,e==='Hunt'?p.key==='mine'?'o':'#':e==='Timber'?'T':'~');
+  if(j==null||e!=='Catch'&&!order(j,e==='Hunt'?1:2))return false
+ }
+ if(e==='Repair'){
+  const road=Object.entries(s.city?.roads||{}).filter(([i,v])=>v.condition<95&&route(o.at,+i)).sort((a,b)=>a[1].condition-b[1].condition)[0];
+  if(!road||!s.stock.Stone)return false;
+  change('Stone',-1);road[1].condition=Math.min(100,road[1].condition+25)
+ }
+ if(e==='Games'||e==='Trade'){
+  const target=peer?account(peer):treasury(),win=e==='Games'&&balance(target)>0&&(s.t+d.id+(o.visits||0))%2===0;
+  if(!transfer(win?target:account(d),win?account(d):target,1,p.name+' · '+o.action))return false;
+  if(e==='Games')remember(d,win?'I beat the house.':'The house remains solvent.',win?4:-2)
+ }
+ if(input)change(input,-1);
+ if(output)produce(output,['Meal','Ale'].includes(output)?2:1,o.at);
+ if(e==='Lesson')practice(d,peer?.role||d.role,3);
+ if(e==='Lodging')d.fatigue=Math.max(0,d.fatigue-42);
+ if(e==='Drill')d.fatigue+=4;
+ if(e==='Watch'){belief(d,'Threats',s.enemies.length,p.name,1);o.note71='Last watch · '+s.enemies.length+' threats'}
+ if(e==='Dispatch'&&!d.load)takeLoad(d);
+ if(e==='Records'||e==='Assay'||e==='Pantry'||e==='Survey'){
+  const k=e==='Assay'?'Ore':e==='Survey'?'Stone':e==='Pantry'?'Food':'Wood';
+  const amount=e==='Survey'?nearby71(o.at,'og#')??-1:s.stock[k];
+  belief(d,e==='Survey'?'Deposit':k,amount,p.name,1);
+  o.note71=e==='Survey'?amount<0?'No exposed deposits':'Deposit at '+X(amount)+', '+Y(amount):k+' · '+amount
+ }
+ if(e==='Music'||e==='Council'||e==='Kin'){
+  const nearby=s.folk.filter(f=>f!==d&&(e==='Kin'?homeFor(f)?.i===r.anchor:roomAt(f.i)===r)&&range71(d.i,f.i)<10);
+  for(const f of [d,...nearby.slice(0,6)]){
+   f.lonely=Math.max(0,(f.lonely||0)-12);f.mood=Math.min(100,f.mood+3);
+   if(e==='Council')f.grief=Math.max(0,(f.grief||0)-2)
+  }
+  if(nearby.length&&e!=='Music')bond61(d,nearby[0],2,o.action+' · '+p.name)
+ }
+ if(role)practice(d,role,2);
+ if(output)o.note71=task[4]+' · day '+day();
+ return true
+}
+function pose71(d){
+ const v=d.visit70;if(!v||v.goal!==d.i)return;
+ const r=roomAt(v.site),o=r?.stations70?.[v.n];if(!o)return;
+ const e=effect70(r,o),kind=v.staff?'Talk':tasks71[e]?.[3]||({Eat:'Eat',Drink:'Drink',Pray:'Vigil',Rest:'Sit',Service:'Talk',Care:'Sit',Learn:'Sit',Make:'Build',Cook:'Build'})[e]||'Talk';
+ return {kind,partner:v.peer!=null?resident(v.peer):undefined,target:o.tile}
+}
+
 
 </script><script>
 "use strict";
@@ -12453,7 +12701,7 @@ function advancePlan(p){
  if(s.world.mapWidth&&!p.place54&&[1,2,3].includes(r.type))setRoom54(r,suites[r.type].name,0);
  if(p.plan.link53)r.annex=p.plan.link53.use;
  r.designReceipt=p.designReceipt||p.receipt;
- for(const part of buildingParts(r).slice(1))Object.assign(part,{annex:part.annex||part.space54||(!part.type&&Z(part.i)===2?(X(part.i)===X(r.i)?'Bedroom':'Storage'):p.annex),use53:!part.type&&Z(part.i)===2?(X(part.i)===X(r.i)?'Bedroom':'Storage'):undefined,host:p.place54||part.court55?undefined:d.id,designer:d.id,ward:p.ward,cityManaged:true,reason:p.reason,trade:d.role});
+ for(const part of buildingParts(r).slice(1))if(part.ever70)Object.assign(part,{designer:d.id,reason:p.reason,ward:p.ward});else Object.assign(part,{annex:part.annex||part.space54||(!part.type&&Z(part.i)===2?(X(part.i)===X(r.i)?'Bedroom':'Storage'):p.annex),use53:!part.type&&Z(part.i)===2?(X(part.i)===X(r.i)?'Bedroom':'Storage'):undefined,host:p.place54||part.court55?undefined:d.id,designer:d.id,ward:p.ward,cityManaged:true,reason:p.reason,trade:d.role});
  cityRecord(d,'Broke ground · '+(p.plan?.name70||p.plan?.link53?.use||p.place54||suites[p.type].name),p.i,p.ward,p.receipt);drop()
 }
 function basics52(r,d){
@@ -19453,7 +19701,7 @@ function mainMenu(page='home'){
  panel.innerHTML=`<div id="expedition"><div id="court">
  <canvas id="dusk" width="640" height="360" aria-hidden="true"></canvas>
  <div id="courtLayout"><div id="courtNav">
- <small>7.0 &nbsp; ◆ &nbsp; Living Architecture</small>
+ <small>7.1 &nbsp; ◆ &nbsp; Living Architecture</small>
  <h1>Degen<br>Dungeon</h1>
  <nav>${running?'<button id="livingWorld" onclick="livingPanel()">Living world</button><button id="continueGame">'+(s.over?'Inspect ruins · ':'Continue · ')+escapeTitle(s.title)+'</button>':''}
  <button id="beginDungeon">New Dungeon</button>
@@ -19590,6 +19838,7 @@ function markWork(d,kind,i){
  workerMotion.set(d,{kind,target,tick:s.t,since:keep?old.since:s.t})
 }
 function visibleTask(d){
+ if(d.visit70){const a=pose71(d);if(a&&Object.hasOwn(verbFor,a.kind))return a}
  if(s.orders[d.job]?.crates?.some(v=>v.carrier===d.id))return {kind:'Haul',target:d.job};
  if(d.carrying&&d.load)return {kind:'Haul',target:d.load.to};
  const work=workerMotion.get(d);
@@ -19597,6 +19846,7 @@ function visibleTask(d){
 }
 const verbFor={Mine:'Mining',Chop:'Chopping',Farm:'Farming',Harvest:'Harvesting',Fish:'Fishing',Build:'Building',Haul:'Hauling'};
 function taskLabel(d){
+ if(d.visit70&&d.action)return d.action;
  const interaction=socialPose(d);
  if(interaction)return ({Eat:'Eating',Drink:'Drinking',Sleep:'Sleeping',Sit:'Seated',Talk:'Socializing',Celebrate:'Celebrating',Vigil:'Remembering',Combat:'Fighting'})[interaction.kind];
  const pose=visibleTask(d);
@@ -19978,6 +20228,7 @@ function socialPose(d){
  if(d.enemy||s.enemies.length)return null;
  if(d.plan==='Resting'&&d.until&&d.i===(d.destination??d.i)||d.minor&&d.action==='Sleeping'&&d.i===d.sleepAt)return {kind:'Sleep'};
  if(visibleTask(d))return null;
+ if(d.visit70){const pose=pose71(d);if(pose)return pose}
  const scene=scenes.get(d);
  if(scene&&s.t<scene.end&&d.i===scene.place&&scene.kind!=='Talk')return scene;
  const e=s.community?.active;
