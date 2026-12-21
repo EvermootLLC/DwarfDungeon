@@ -1216,7 +1216,7 @@ body>footer{background:#101b22;border-top:1px solid #465963}
 #studio85 :disabled{opacity:.66;cursor:default}
 #studio85 :is(.top85,.bottom85,.title85,#detail85){display:flex;align-items:center;gap:8px}
 #studio85 .top85{margin:10px 0 14px;padding-top:10px;border-top:1px solid var(--line)}
-#studio85 #load85{margin-left:auto;width:238px}
+#studio85 #load85{margin-left:auto;width:238px;white-space:nowrap;text-overflow:ellipsis}
 #studio85 #save85{color:#ffda94}
 #studio85 .body85{display:grid;grid-template-columns:218px minmax(0,1fr) 195px;gap:16px}
 #studio85 h3{font:700 14px Georgia;color:#f1d6a1;letter-spacing:.025em;margin:0 0 3px}
@@ -1292,6 +1292,12 @@ body>footer{background:#101b22;border-top:1px solid #465963}
  #studio85 #cost85{font-size:12px}
  #studio85 #note85{font-size:11px}
  #studio85 #place85{padding:5px 8px;font-size:13px}
+}
+@media(max-width:360px){
+ #studio85 .top85 :is(button,select){font-size:11px}
+ #panel:has(#studio85)>.row.split:first-child h2{font-size:14px}
+ #studio85 #plan85{height:clamp(190px,29dvh,260px)}
+ #studio85 .bottom85 #cost85{display:block;font-size:11px}
 }
 </style></head><body>
 <header><div class="row" id="brand"><span id="logo"></span><div><h1>DEGEN DUNGEON</h1><small>Fortress chronicles</small></div></div><div id="stocks"></div><div class="group" id="speed"></div><div id="hudActions"><button id="sideToggle" aria-controls="fortPanel">Fortress</button><button id="more" aria-controls="extras">More</button><div id="extras"><button id="mainMenu" onclick="visitMenu()">Menu</button> <button id="newDungeon" onclick="save();worldOpening()">New Dungeon</button> <button onclick="save(true)">Save</button> <button onclick="guide()">Guide</button></div></div></header>
@@ -10594,7 +10600,7 @@ function generatorPanel85(id='Workshop/blacksmith/0/',levels=1,floor=0){
  }
  function favorites(){
   const records=saved();
-  opt($('load85'),[['','Saved designs ('+records.length+')'],...records.map(({id,levels},i)=>{
+  opt($('load85'),[['','Saved ('+records.length+')'],...records.map(({id,levels},i)=>{
    const p=catalog70[id];return [i,p.name+' · '+p.w+'×'+p.h+' · '+levels+'F']
   })]);
   $('load85').disabled=!records.length;
