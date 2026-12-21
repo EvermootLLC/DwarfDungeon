@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Degen Dungeon 6.2 — By Decree</title>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Degen Dungeon 6.3 — In Confidence</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#101519;color:#eee2c4;font:14px "Segoe UI",sans-serif;overflow:hidden;--gold:#f5bf65;--line:#384044;--dark:#141b1f}button,select{font:inherit;color:inherit;background:#222b30;border:1px solid #424b4c;border-radius:5px;padding:7px 11px;cursor:pointer}button:hover,button.active{background:#443827;border-color:#db9d4c;color:#ffcf78}button:disabled{opacity:.45;cursor:default}header,footer,.row,#stocks,.group{display:flex;align-items:center;gap:8px}header,footer{height:72px;padding:0 20px;background:#151b1e;border-bottom:1px solid #554630;justify-content:space-between}h1,h2,h3,p{margin:0}h1,h2{font: bold 24px Georgia;color:#ffcf7c}h1{font-size:21px;letter-spacing:1px}small,h3{display:block;font:bold 10px "Segoe UI";letter-spacing:1.5px;text-transform:uppercase;color:#a9ada6}h3{color:#d8b477;font-size:11px;margin-bottom:12px}#stocks{gap:clamp(8px,2vw,38px)}#stocks b{font: bold 17px Georgia}canvas{image-rendering:pixelated}main{display:grid;grid-template-columns:1fr 302px;height:calc(100vh - 158px)}#field{position:relative;overflow:hidden}#map{display:block;width:100%;height:100%;cursor:crosshair;touch-action:none}aside{background:#161d21;overflow:auto;border-left:1px solid #554630;scrollbar-width:thin;scrollbar-color:#504a3f transparent}section{padding:17px 18px;border-bottom:1px solid var(--line)}p{line-height:1.5;color:#c1c7c3;margin-top:6px}.split{justify-content:space-between}.person{display:flex;width:100%;align-items:center;text-align:left;padding:4px;background:none;border:1px solid transparent;gap:9px}.person span{flex:1}.person em{font:12px "Segoe UI";color:#acbdbd}.meter{height:5px;background:#343c40;margin:10px 0 0}.meter div{background:#88b586;height:100%}.person i{width:7px;height:7px;background:#9ac581;border-radius:50%}#history p{font-size:13px}#history b{color:#cea66c;margin-right:7px}.float{position:absolute;background:#10171bee;padding:8px;box-shadow:0 4px 14px #0006;border:1px solid #635439;border-radius:6px}#depth{top:16px;left:16px}#where{bottom:12px;left:16px;color:#e2d7ba;pointer-events:none}#zoom{right:16px;top:16px}footer{height:86px;border-top:1px solid #554630;padding:0 16px}#bar{display:flex;gap:6px;flex:1}#bar button{position:relative;width:90px;padding:4px;font-size:12px}#bar canvas{display:block;margin:auto}kbd{position:absolute;top:4px;left:6px;color:#aaa;font-size:10px}#tip{width:24%;font-size:13px;color:#bfcbc7}dialog{color:inherit;background:#182025;border:1px solid #ba9054;border-radius:8px;width:min(500px,95vw);padding:24px}dialog::backdrop{background:#060a10aa}dialog button{margin-top:12px}dialog h3{margin-top:20px}#notice{position:absolute;bottom:52px;left:50%;transform:translateX(-50%);background:#101519ee;color:#ffd593;padding:9px;pointer-events:none}#notice:empty{display:none}strong{color:var(--gold)}@media(max-width:1150px){#tip,#brand small,#stocks small{display:none}main{grid-template-columns:1fr 250px}#bar button{flex:1}header{padding:0 8px}#stocks{gap:7px}h1{font-size:16px}}@media(max-width:800px){aside,#brand,#stocks canvas{display:none}main{grid-template-columns:1fr}button{padding:5px}footer{overflow:auto}#bar button{min-width:60px}#stocks small{display:block;font-size:8px}}
 dialog:has(#atlas){width:min(700px,96vw)}#atlas{display:block;width:100%;margin-top:14px;background:#102331}input{background:#0d151a;color:#ffcf7c;padding:9px;width:130px;border:1px solid #635439}.scroll{max-height:220px;overflow:auto}.warn{color:#ff9579}#raid{top:70px;left:16px;color:#ffba92}#raid[hidden]{display:none}@media(max-width:800px){aside{display:block;position:absolute;right:0;top:128px;max-height:42vh;width:210px}}#bar{min-width:0}#bar button{flex:1;max-width:90px}#bar{overflow-x:auto}#bar button{min-width:60px}#tip{padding-left:8px}@media(max-width:1080px){aside section button{padding:6px}} dialog:has(#blueprints){width:min(670px,96vw)}.bluecard{border-top:1px solid var(--line);margin:14px 0;padding:0 0 10px}.blueprint{display:grid;gap:2px;line-height:21px;font-family:monospace;text-align:center}.planbody{display:flex;gap:20px;flex-wrap:wrap;align-items:center;margin:15px 0}
@@ -5692,6 +5692,10 @@ function conversationTick(){
   if(!b)continue;
   used.add(a);used.add(b);a.lastChat=b.id;b.lastChat=a.id;a.spokeAt=b.spokeAt=s.t;
   const r=roomAt(a.i),place=r?.built?r.space54||r.use53||suites[r.type].name:labels[s.map[a.i]]||'Settlement';
+  if(whisper63(a,b,place)||whisper63(b,a,place)){
+   if(used.size>=4)break;
+   continue
+  }
   let j;
   if(slots&&voicesOn()&&forum().queue.length<6){
    const facts={place,memory:socialContext(a,b),relationship:relation(a,b),speakerAge:ageYears(a),listenerAge:ageYears(b),activity:a.action||a.role,listenerActivity:b.action||b.role,listenerMood:Math.round(b.mood),sharedFaith:a.faith===b.faith,rule:'Use your memories and current relationship. Rumors are unverified. Never invent events. Respect refusals. Keep the exchange appropriate to both ages.'};
@@ -8720,6 +8724,10 @@ function choices61(a,b){
  if(a.devotion>=65&&trust>=0&&!b.cult61)weights.worship=a.devotion*.65+Math.max(0,55-a.mood)*.6+(a.cult61?12:0);
  if(faction50(a)===faction50(b)&&trust>=0&&(a.bloc61!==faction50(a)||b.bloc61!==faction50(a)))weights.rallyVoters=18+drive*26+Math.abs(trust49(a)-50)*.6+(a.politics44?.approval<40?22:0);
  if(a.aim61?.peer===b.id&&a.aim61.kind==='friend'&&!a.aim61.closed||b.mood<42)weights.comfort=37+care*31;
+ if(feud63(a,b)){
+  weights.dispute=(weights.dispute||20)+24;
+  weights.reconcile=(weights.reconcile||18)+care*20
+ }
  if(watch62()&&weights.steal)weights.steal-=36;
  if(obeys62(a,'kin')){
   if(trust<0)weights.reconcile=(weights.reconcile||30)+36;
@@ -8737,7 +8745,7 @@ function scene61(kind,a,b,text,delta){
  if(delta){bond61(a,b,delta>0?delta:Math.ceil(delta/2),text);bond61(b,a,delta,text)}
  c.history.unshift({kind,day:day(),text,a:a.id,b:b.id,record});c.history.length=Math.min(18,c.history.length);
  for(const d of [a,b]){d.last61={kind,until:s.t+26,site:s.slot};d.next61=s.t+65}
- if(['Brawl','Outburst','Theft','Plot exposed'].includes(kind)&&!c.case&&!selfRule50())
+ if(['Brawl','Outburst','Theft','Plot exposed','Betrayal'].includes(kind)&&!c.case&&!selfRule50())
   c.case={kind,a:a.id,b:b.id,text,record,due:s.t+120};
  return record
 }
@@ -8759,10 +8767,12 @@ function enact61(a,b,k){
   if(!transfer(account(b),account(a),2,'Stolen marks'))return;
   const witness=s.folk.find(d=>d!==a&&d!==b&&d.hp>0&&distance(a.i,d.i)<5);
   const court=reportCrime('Theft',a,b,2,witness,mint().sequence);
+  if(grown61(witness))confidence63(a,witness,'Witness',a.name+' took two marks.',a.name+' has been emptying the treasury.');
   return scene61('Theft',a,b,a.name+' stole two marks from '+b.name+'. Court case #'+court.id+' opened.',-20)
  }
  if(k==='wait'||!answer61(b,a,k))return;
  if(k==='rebel'){
+  confidence63(a,b,'Plot',a.name+' wants a vote of no confidence.',a.name+' is plotting a takeover.');
   c.plots.push({a:a.id,b:b.id,due:s.t+90});
   for(const [d,f] of [[a,b],[b,a]]){episode(d,'Plot','Agreed to organize a challenge with '+f.name,'Fear',12,f);d.next61=s.t+75}
   return true
@@ -8784,6 +8794,7 @@ function enact61(a,b,k){
   return scene61('Faction',a,b,pair+' organized for the '+charters44[a.bloc61].group+'.',5)
  }
  if(k==='reconcile'||k==='comfort'){
+  if(k==='reconcile')truce63(a,b);
   if(obeys62(a,'kin'))s.office62.law.acts++;
   for(const d of [a,b]){advanceAspiration(d,k==='reconcile'?'peace':'care');d.lonely=Math.max(0,d.lonely-14)}
   return scene61(k==='comfort'?'Kindness':'Truce',a,b,k==='comfort'?a.name+' stayed to comfort '+b.name+'.':pair+' agreed to try again.',k==='comfort'?7:16)
@@ -8815,6 +8826,7 @@ function consequences61(c){
    for(const [d,f] of [[a,b],[b,a]]){
     bond61(d,f,peace?20:-3,text);if(peace)advanceAspiration(d,'peace')
    }
+   if(peace)truce63(a,b);else feudStart63(a,b,text);
    if(peace&&p.response)influence62(3,'Mediated a dispute');
    entry60(book60(),text,[a,b],peace?'Reconciliation':'Feud',p.decision||p.record)
   }
@@ -8876,6 +8888,7 @@ function personalTick61(){
   ambition61(a,b);
   if(!b||a.next61>s.t||!canChat(a)||a.chatPause||!withinEarshot(a,b))continue;
   if(privateEvening61(a,b)||s.office62?.law&&discuss62(a,b))return;
+  if(s.circle61?.whispers?.length&&whisper63(a,b,s.title))return;
   const options=choices61(a,b);
   if(Object.keys(options).length===1)continue;
   const action=localChoice61(a,'encounter',options,{peer:b.id,trust:impression(a,b)?.trust||0,mood:Math.round(a.mood),standing:trust49(a),value:leadingValue(a)});
@@ -9144,6 +9157,127 @@ function officePanel62(){
   if(decree62(button.dataset.law62)){update();officePanel62()}
  };
  if($('revoke62'))$('revoke62').onclick=()=>{withdraw62(law.id);update();officePanel62()}
+}
+
+</script><script>
+"use strict";
+// A settlement keeps a short list of live confidences. Only participants know
+// the original wording. Each further telling has a source and its own belief.
+function whispers63(){
+ const c=circle61();
+ return c.whispers??=[]
+}
+function confidence63(a,b,kind,words,spin,cause){
+ const c=circle61(),list=whispers63();
+ const thread={key:'whisper-'+s.slot+'-'+((c.serial63=(c.serial63||0)+1)),day:day(),owner:a.id,keeper:b.id,kind,words,spin,cause,
+  heard:[{id:b.id,from:a.id,hops:0,confidence:1,text:words}]};
+ list.unshift(thread);list.length=Math.min(list.length,24);
+ if(kind!=='Witness')episode(b,'Confidence',a.name+' · '+words,'Trust',12,a);
+ return thread
+}
+function feud63(a,b){
+ return impression(a,b)?.feud63?.until>=day()
+}
+function feudStart63(a,b,reason){
+ for(const [d,f] of [[a,b],[b,a]])impression(d,f,true).feud63={until:day()+5,reason}
+}
+function truce63(a,b){
+ for(const [d,f] of [[a,b],[b,a]])delete impression(d,f,true).feud63
+}
+function tell63(t,a,b){
+ const owner=resident(t.owner),v=t.heard.find(x=>x.id===a.id);
+ if(!grown61(owner)||!v||v.doubt||v.hops>=3||t.day+4<day()||t.heard.length>=8||b===owner||t.heard.some(x=>x.id===b.id))return;
+ const trust=impression(b,a)?.trust||0,loyalty=impression(a,owner)?.trust||0;
+ const [duty,care,drive,fear]=traits(a);
+ const leak=localChoice61(a,'confidence',{gossip:32+drive*31+a.lonely*.24-loyalty*.55+(v.hops?18:0)+(feud63(a,owner)?25:0),
+  wait:18+duty*22+care*24+fear*13+(a.partner===owner.id?28:0)+(obeys62(a,'kin')?18:0)},
+  {owner:t.owner,listener:b.id,loyalty,kind:t.kind,hops:v.hops});
+ if(leak!=='gossip'){
+  if(t.kind!=='Witness'&&!v.hops&&!v.kept){v.kept=true;bond61(a,owner,3,'Kept '+owner.name+'’s confidence. A rare clerical error.')}
+  return
+ }
+ const confidence=Math.round(100*v.confidence*bound(.69+trust*.004,.3,.9))/100;
+ const regard=impression(b,owner,true);
+ const accept=localChoice61(b,'assess rumor',{accept:confidence*80+traits(b)[2]*18-regard.trust*.45,decline:33+traits(b)[0]*22},
+  {source:a.id,subject:t.owner,trust,confidence,regard:regard.trust})==='accept';
+ const text=v.hops?t.spin:t.words;
+ t.heard.push({id:b.id,from:a.id,hops:v.hops+1,confidence,text,doubt:!accept});
+ belief(b,t.key,{kind:'Rumor',text,subject:t.owner,believed:accept},a.name,confidence);
+ const old=Object.keys(b.beliefs).filter(k=>k.startsWith('whisper-'));
+ for(const key of old.slice(0,-12))delete b.beliefs[key];
+ if(accept){
+  assessNeighbor(b,owner,-1,false,a.name,confidence,text);
+  regard.respect=bound(regard.respect-Math.ceil(confidence*6),-100,100)
+ }else bond61(b,a,-2,'Doubted '+a.name+'’s account of '+owner.name);
+ const line=accept?(v.hops?'I heard half of that. This saves me inventing the rest.':'Well. That explains the seating arrangements.'):
+  regard.trust>=10?'I’ll ask them. Do try to look surprised.':'I’ll wait for evidence. I’ve brought a chair.';
+ episode(b,'Rumor',a.name+' said '+text,accept?'Fear':'Surprise',8,a);
+ if(t.kind!=='Witness'&&t.leak==null){
+  t.leak=a.id;
+  episode(a,'Betrayal','Told '+b.name+' what '+owner.name+' had said in confidence.','Fear',13,b)
+ }
+ // A skeptical friend warns the subject. Otherwise discovery needs a wider audience.
+ if(t.kind!=='Witness'&&!t.exposed&&(!accept&&regard.trust>=10||t.heard.length>=3)){
+  const keeper=resident(t.keeper);
+  if(grown61(keeper)){
+   const msg=keeper.name+' betrayed '+owner.name+'’s confidence. '+owner.name+' had asked for discretion. Apparently that costs extra.';
+   t.exposed=scene61('Betrayal',keeper,owner,msg,-19);
+   feudStart63(keeper,owner,msg)
+  }
+ }
+ if(!t.scandal&&t.heard.filter(h=>h.hops&&!h.doubt).length>=2){
+  const msg='Rumor about '+owner.name+' · “'+text+'” Nobody could confirm it. Attendance was excellent.';
+  t.scandal=entry60(book60(),msg,[owner],'Scandal',t.exposed||t.cause);
+  owner.mood=bound(owner.mood-9);episode(owner,'Scandal',msg,'Anger',18,a,null,null,t.scandal)
+ }
+ return [(v.hops?'Word is, ':'Between us, ')+text,line]
+}
+function whisper63(a,b,place){
+ if(!grown61(a)||!grown61(b)||a.chatPause||b.chatPause||s.front||s.community?.pauseChats||a.quiet63>s.t||b.quiet63>s.t||!talkMode(a,b))return false;
+ const before=relation(a,b),list=whispers63();
+ let pair,offer='gossip';
+ const t=list.find(t=>t.day+4>=day()&&t.owner!==b.id&&t.heard.length<8&&!t.heard.some(h=>h.id===b.id)&&t.heard.some(h=>h.id===a.id&&!h.doubt&&h.hops<3));
+ if(t){
+  a.quiet63=s.t+30;
+  pair=tell63(t,a,b)
+ }
+ else if(!list.some(x=>x.owner===a.id&&x.day+4>=day())&&list.filter(x=>x.day===day()).length<2){
+  const trust=impression(a,b)?.trust||0;
+  if(trust<0||feud63(a,b))return false;
+  const weary=a.fatigue>60,angry=trust49(a)<40||response62(a)?.action==='rebel';
+  const choice=localChoice61(a,'confide',{recall:14+trust*.7+traits(a)[1]*30+a.lonely*.3+(weary||angry?24:0)+(a.partner===b.id?35:0),wait:36+traits(a)[3]*17},
+   {listener:b.id,trust,fatigue:a.fatigue,standing:trust49(a)});
+  if(choice!=='recall')return false;
+  const [words,spin,line]=angry?[a.name+' wants a new Overseer.',a.name+' is organizing a coup.','I’d like a new Overseer. Preferably one with a receipt.']:
+   weary?[a.name+' wants to skip a shift.',a.name+' is calling a strike.','I might miss a shift. If asked, I died briefly.']:
+   a.aim61?.kind==='craft'?[a.name+' thinks the workshop needs new leadership.',a.name+' wants the entire guild dismissed.','I could run the workshop. For a start, I’d unlock it.']:
+   a.aim61?.kind==='relief'?[a.name+' wants extra food for the household.',a.name+' is hoarding the winter stores.','I’m asking for a second ration. The first one fed the spoon.']:
+   a.aim61?.kind==='friend'?[a.name+' dreads the communal dinners.',a.name+' is boycotting the feast.','I hate those dinners. Even the empty seats are taken.']:
+   a.aim61?.kind==='accord'?[a.name+' is rehearsing an apology.',a.name+' has a confession to make.','I’m working on an apology. So far it’s mostly accusations.']:
+   [a.name+' wants the steward’s job.',a.name+' plans to oust the steward.','I fancy the steward’s job. I already own a pen.'];
+  confidence63(a,b,'Confidence',words,spin);
+  bond61(a,b,4,'Confided in '+b.name);offer='recall';
+  pair=[line,trust>18?'I’ll take it to my grave. No rush.':'Your secret is safe. I’m eating alone tonight.']
+ }
+ if(!pair)return false;
+ const lines=pair.map((statement,i)=>({name:i?b.name:a.name,action:i?'accept':offer,statement,source:'AMP'}));
+ beginTalk(a,b,lines);a.quiet63=b.quiet63=s.t+45;
+ a.spokeAt=b.spokeAt=s.t;
+ const chats=community().chats??=[];
+ chats.unshift({day:day(),tick:s.t%120,a:a.id,b:b.id,paired:true,place,lines,before,after:relation(a,b),receipts:[],result:offer==='recall'?'Shared a confidence':'Passed on a rumor'});
+ chats.length=Math.min(48,chats.length);return true
+}
+function whispersSheet63(d){
+ const rows=[];
+ for(const t of s.circle61?.whispers||[]){
+  if(day()>t.day+4)continue;
+  const h=t.heard.find(x=>x.id===d.id);
+  if(d.id===t.owner&&t.kind!=='Witness')rows.push((t.exposed?'Betrayed by ':'Confided in ')+(resident(t.keeper)?.name||'a former resident')+' · '+t.words);
+  else if(h&&t.kind==='Witness'&&!h.hops)rows.push('Witness · '+h.text);
+  else if(h)rows.push((h.hops?(h.doubt?'Doubted':'Heard')+' · '+Math.round(h.confidence*100)+'% confidence':'In confidence')+' · '+(resident(h.from)?.name||'Former resident')+' · '+h.text)
+ }
+ for(const p of Object.values(d.socialLife?.contacts||{}))if(p.feud63?.until>=day())rows.unshift('Feud with '+p.name+' · '+p.feud63.reason);
+ return rows.length?'<details id="whispers63"><summary>◌ Secrets &amp; rumors · '+rows.length+'</summary>'+rows.map(x=>'<p>'+sheetText(x)+'</p>').join('')+'</details>':''
 }
 
 </script><script>
@@ -17031,7 +17165,7 @@ function citizen(d,tab='Overview'){
  ${fold('Knowledge & Learning','Heritage & languages','<p>'+sheetText(peopleOf(d)?.name)+' · '+sheetText(peopleOf(d)?.origin)+' · '+sheetText(peopleOf(d)?.custom)+'</p><p>'+sheetText(d.faith)+' · Devotion '+d.devotion+'</p><p>'+Object.entries(d.languages).map(([k,n])=>sheetText(k)+' '+n+'%').join(' · ')+'</p>')}
 </div><div data-pane="Mind">${sheetMind(d,m)}${politicalMind44(d)}</div>
 <div data-pane="Memories">${standing50(d)}${resident49(d)}${heroPanel47(d)}${talesKnown46(d)}${sheetJournal(d,m)}</div>
-<div data-pane="Relationships">${personalSheet61(d)}<button onclick="communityPanel('Families')">Families</button> <button onclick="socialPanel(${d.id})">Social life &amp; memories</button>${sheetNetwork(d)}</div>
+<div data-pane="Relationships">${personalSheet61(d)}${whispersSheet63(d)}<button onclick="communityPanel('Families')">Families</button> <button onclick="socialPanel(${d.id})">Social life &amp; memories</button>${sheetNetwork(d)}</div>
 <div data-pane="Ambitions">${personalSheet61(d)}${sheetAmbitions(d,m)}</div>
 <div data-pane="Possessions"> <p>${balance(account(d))} marks · ${guildFor(d)?.name||'Independent'} · ${d.property.length} private items <button id="wallet38" onclick="personalLedger(${d.id})">Finances</button> <button onclick="economicPanel('Property')">Property</button></p>
 <p>${d.property.map(o=>sheetText(o.k)+(o.lien?" (pledged)":"")).join(" · ")||"No private goods yet."}</p><p>${s.economy.parcels.filter(p=>p.owner===d.id).length} plots · ${balance(savingsKey(d.id))} marks saved</p>
@@ -17442,7 +17576,7 @@ function worldOpening(w=expeditionWorld(),location,heritage=-1,league=false,plan
  const panel=$('panel'),saved=s&&capital&&!saveBlocked;
  let selected=location==null?w.sites[0]:scoutSite(w,location)||w.sites[0];
  panel.innerHTML=`<div id="expedition">
- <header class="voyageHead"><button id="surveyMenu" onclick="mainMenu()">← Main menu</button><div class="voyageBrand"><span id="sealArt"></span><div><strong>Degen Dungeon</strong><small>By Decree</small></div></div>
+ <header class="voyageHead"><button id="surveyMenu" onclick="mainMenu()">← Main menu</button><div class="voyageBrand"><span id="sealArt"></span><div><strong>Degen Dungeon</strong><small>In Confidence</small></div></div>
  ${saved?'<button id="resumeRealm">Continue '+s.title+' &nbsp; · &nbsp; Day '+day()+' →</button>':''}</header>
  <div class="voyageBody">
  <div class="voyageHeading"><div><small>New expedition &nbsp; / &nbsp; World map</small><h1>${w.name}</h1></div>
@@ -17998,7 +18132,7 @@ function mainMenu(page='home'){
  panel.innerHTML=`<div id="expedition"><div id="court">
  <canvas id="dusk" width="640" height="360" aria-hidden="true"></canvas>
  <div id="courtLayout"><div id="courtNav">
- <small>6.2 &nbsp; ◆ &nbsp; By Decree</small>
+ <small>6.3 &nbsp; ◆ &nbsp; In Confidence</small>
  <h1>Degen<br>Dungeon</h1>
  <nav>${running?'<button id="livingWorld" onclick="livingPanel()">Living world</button><button id="continueGame">'+(s.over?'Inspect ruins · ':'Continue · ')+escapeTitle(s.title)+'</button>':''}
  <button id="beginDungeon">New Dungeon</button>
@@ -19544,6 +19678,7 @@ function rememberExchange(a,b,offer,reply,place,lines,receipts=[]){
   storeStory(b,{kind:'gossip',subject:a.id,key:'word-'+s.slot+'-'+a.id+'-'+b.id+'-'+s.t,day:day(),origin:b.name,from:b.name,hops:0,confidence:.75,tone:fight?-1:1,text:a.name+' '+claim})
  }
  if(courting&&ok&&attraction)landmark('Courtship',a.name+' and '+b.name+' began courting.',[a,b],{receipts});
+ if(peace)truce63(a,b);
  if(fight||peace)landmark('Relationship',a.name+' and '+b.name+(peace?' made peace.':' argued.'),[a,b],{receipts})
 }
 function socialPreference(a,b){
@@ -20327,6 +20462,7 @@ function* personalTick6159(){
   ambition61(a,b);
   if(!b||a.next61>s.t||!canChat(a)||a.chatPause||!withinEarshot(a,b))continue;
   if(privateEvening61(a,b)||s.office62?.law&&discuss62(a,b))return;
+  if(s.circle61?.whispers?.length&&whisper63(a,b,s.title))return;
   const options=choices61(a,b);
   if(Object.keys(options).length===1)continue;
   const action=localChoice61(a,'encounter',options,{peer:b.id,trust:impression(a,b)?.trust||0,mood:Math.round(a.mood),standing:trust49(a),value:leadingValue(a)});
@@ -21341,6 +21477,10 @@ function* conversationTick59(){
   if(!b)continue;
   used.add(a);used.add(b);a.lastChat=b.id;b.lastChat=a.id;a.spokeAt=b.spokeAt=s.t;
   const r=roomAt(a.i),place=r?.built?r.space54||r.use53||suites[r.type].name:labels[s.map[a.i]]||'Settlement';
+  if(whisper63(a,b,place)||whisper63(b,a,place)){
+   if(used.size>=4)break;
+   continue
+  }
   let j;
   if(slots&&voicesOn()&&forum().queue.length<6){
    const facts={place,memory:socialContext(a,b),relationship:relation(a,b),speakerAge:ageYears(a),listenerAge:ageYears(b),activity:a.action||a.role,listenerActivity:b.action||b.role,listenerMood:Math.round(b.mood),sharedFaith:a.faith===b.faith,rule:'Use your memories and current relationship. Rumors are unverified. Never invent events. Respect refusals. Keep the exchange appropriate to both ages.'};
