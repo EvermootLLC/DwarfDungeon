@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Degen Dungeon 6.1 — Ties That Bind</title>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Degen Dungeon 6.2 — By Decree</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#101519;color:#eee2c4;font:14px "Segoe UI",sans-serif;overflow:hidden;--gold:#f5bf65;--line:#384044;--dark:#141b1f}button,select{font:inherit;color:inherit;background:#222b30;border:1px solid #424b4c;border-radius:5px;padding:7px 11px;cursor:pointer}button:hover,button.active{background:#443827;border-color:#db9d4c;color:#ffcf78}button:disabled{opacity:.45;cursor:default}header,footer,.row,#stocks,.group{display:flex;align-items:center;gap:8px}header,footer{height:72px;padding:0 20px;background:#151b1e;border-bottom:1px solid #554630;justify-content:space-between}h1,h2,h3,p{margin:0}h1,h2{font: bold 24px Georgia;color:#ffcf7c}h1{font-size:21px;letter-spacing:1px}small,h3{display:block;font:bold 10px "Segoe UI";letter-spacing:1.5px;text-transform:uppercase;color:#a9ada6}h3{color:#d8b477;font-size:11px;margin-bottom:12px}#stocks{gap:clamp(8px,2vw,38px)}#stocks b{font: bold 17px Georgia}canvas{image-rendering:pixelated}main{display:grid;grid-template-columns:1fr 302px;height:calc(100vh - 158px)}#field{position:relative;overflow:hidden}#map{display:block;width:100%;height:100%;cursor:crosshair;touch-action:none}aside{background:#161d21;overflow:auto;border-left:1px solid #554630;scrollbar-width:thin;scrollbar-color:#504a3f transparent}section{padding:17px 18px;border-bottom:1px solid var(--line)}p{line-height:1.5;color:#c1c7c3;margin-top:6px}.split{justify-content:space-between}.person{display:flex;width:100%;align-items:center;text-align:left;padding:4px;background:none;border:1px solid transparent;gap:9px}.person span{flex:1}.person em{font:12px "Segoe UI";color:#acbdbd}.meter{height:5px;background:#343c40;margin:10px 0 0}.meter div{background:#88b586;height:100%}.person i{width:7px;height:7px;background:#9ac581;border-radius:50%}#history p{font-size:13px}#history b{color:#cea66c;margin-right:7px}.float{position:absolute;background:#10171bee;padding:8px;box-shadow:0 4px 14px #0006;border:1px solid #635439;border-radius:6px}#depth{top:16px;left:16px}#where{bottom:12px;left:16px;color:#e2d7ba;pointer-events:none}#zoom{right:16px;top:16px}footer{height:86px;border-top:1px solid #554630;padding:0 16px}#bar{display:flex;gap:6px;flex:1}#bar button{position:relative;width:90px;padding:4px;font-size:12px}#bar canvas{display:block;margin:auto}kbd{position:absolute;top:4px;left:6px;color:#aaa;font-size:10px}#tip{width:24%;font-size:13px;color:#bfcbc7}dialog{color:inherit;background:#182025;border:1px solid #ba9054;border-radius:8px;width:min(500px,95vw);padding:24px}dialog::backdrop{background:#060a10aa}dialog button{margin-top:12px}dialog h3{margin-top:20px}#notice{position:absolute;bottom:52px;left:50%;transform:translateX(-50%);background:#101519ee;color:#ffd593;padding:9px;pointer-events:none}#notice:empty{display:none}strong{color:var(--gold)}@media(max-width:1150px){#tip,#brand small,#stocks small{display:none}main{grid-template-columns:1fr 250px}#bar button{flex:1}header{padding:0 8px}#stocks{gap:7px}h1{font-size:16px}}@media(max-width:800px){aside,#brand,#stocks canvas{display:none}main{grid-template-columns:1fr}button{padding:5px}footer{overflow:auto}#bar button{min-width:60px}#stocks small{display:block;font-size:8px}}
 dialog:has(#atlas){width:min(700px,96vw)}#atlas{display:block;width:100%;margin-top:14px;background:#102331}input{background:#0d151a;color:#ffcf7c;padding:9px;width:130px;border:1px solid #635439}.scroll{max-height:220px;overflow:auto}.warn{color:#ff9579}#raid{top:70px;left:16px;color:#ffba92}#raid[hidden]{display:none}@media(max-width:800px){aside{display:block;position:absolute;right:0;top:128px;max-height:42vh;width:210px}}#bar{min-width:0}#bar button{flex:1;max-width:90px}#bar{overflow-x:auto}#bar button{min-width:60px}#tip{padding-left:8px}@media(max-width:1080px){aside section button{padding:6px}} dialog:has(#blueprints){width:min(670px,96vw)}.bluecard{border-top:1px solid var(--line);margin:14px 0;padding:0 0 10px}.blueprint{display:grid;gap:2px;line-height:21px;font-family:monospace;text-align:center}.planbody{display:flex;gap:20px;flex-wrap:wrap;align-items:center;margin:15px 0}
@@ -994,13 +994,29 @@ body.quiet58 :is(#quiet58,#exitAvatar,#stick56):hover{opacity:1}
 .life61 b,.life61 small,.life61 span{display:block;margin:3px 0 7px}
 .life61 b{color:#ffda96}.life61 span{color:#badbea}
 #sheet36 .life61 button,#sheet36 .now61 button{min-height:44px;white-space:normal}
+#desk62{position:absolute;bottom:12px;left:10px;display:flex;gap:5px;z-index:3;max-width:calc(100% - 20px)}
+#desk62 #journal60{position:static;min-width:0;max-width:345px}
+#crown62{display:flex;align-items:center;justify-content:center;gap:6px;min-height:44px;margin:0;position:relative;font:700 15px system-ui;color:#ffda90;border:1px solid #967447;border-radius:9px;background:#241e18f5;box-shadow:0 4px 12px #0005}
+#crown62.waiting62:after{content:'';position:absolute;right:0;top:0;background:#ffac59;width:9px;height:9px;border-radius:50%;box-shadow:0 0 6px #ffac59}
+#desk62[hidden],.walking56 #desk62,#field:has(#miniBox:not([hidden]),#tileCard:not([hidden])) #desk62{display:none}
+#field:has(#tracking:not([hidden])) #desk62{max-width:calc(100% - 192px)}
+#living60.office62 h3{text-transform:none;font:600 18px Georgia,serif;margin:15px 0 6px}
+.tally62,.counts62,#living60 .link62{display:flex;align-items:center;justify-content:space-between;gap:5px;flex-wrap:wrap}
+.tally62{color:#ffda90;font-size:16px;margin-bottom:8px}
+.tally62 span,.counts62{color:#a9dccc;font-size:14px}
+#living60 .link62{text-align:left;background:#14242e;color:#d4edfa;border:1px solid #375563;width:100%;border-radius:7px;white-space:normal}
+#living60 .voice62{padding:10px;background:#172732;border-left:2px solid #cea165;font-size:15px;border-radius:4px}
+.voice62 b{display:block;color:#ffda90;font-size:13px}
+#sheet36 .offer62 summary{cursor:pointer;color:#ffda90;padding:10px 0}
+#sheet36 .offer62 button{min-height:44px;white-space:normal}
+@media(max-width:600px){#field:has(#tracking:not([hidden])) #desk62{bottom:62px;max-width:calc(100% - 20px)}#desk62{bottom:8px}}
 </style></head><body>
 <header><div class="row" id="brand"><span id="logo"></span><div><h1>DEGEN DUNGEON</h1><small>Fortress chronicles</small></div></div><div id="stocks"></div><div class="group" id="speed"></div><div id="hudActions"><button id="sideToggle" aria-controls="fortPanel">Fortress</button><button id="more" aria-controls="extras">More</button><div id="extras"><button id="mainMenu" onclick="visitMenu()">Menu</button> <button id="newDungeon" onclick="save();worldOpening()">New Dungeon</button> <button onclick="save(true)">Save</button> <button onclick="guide()">Guide</button></div></div></header>
 <main><div id="field"><canvas id="map"></canvas><canvas id="actors" aria-hidden="true" style="position:absolute;inset:0;width:100%;height:100%;pointer-events:none"></canvas>
 <div class="float row" id="depth"><button aria-label="Level up" onclick="level(-1)">▲</button><b id="floor"></b><button aria-label="Level down" onclick="level(1)">▼</button><button id="upper" onclick="upperPanel()">Upper story</button><button id="summit" onclick="summitPanel()">Summit</button></div>
 <div class="float row" id="zoom"><button id="bubbleToggle" title="Toggle spoken dialogue" onclick="cycleBubbles()">Speech</button><button onclick="zoom(-1)">−</button><button onclick="home()">Center</button><button onclick="zoom(1)">+</button></div>
 <button id="raid" hidden class="float" onclick="forces()"></button><div class="float" id="where"></div><div id="notice" role="status"></div></div>
-<aside id="fortPanel"><section><small id="date"></small><button id="overseer48" onclick="counsel48()">Overseer</button><button id="climate39" onclick="naturePanel()">Seasons</button><button id="schedule" onclick="showSchedule()" style="display:block;margin:6px 0;width:100%;font-variant-numeric:tabular-nums" title="View the 24-hour schedule">Schedule</button><div class="row split" style="margin:7px 0"><button id="name" onclick="fortressPanel()" aria-label="Switch fortress"><span id="fortMark"></span><span id="fortTitle"></span></button><button id="economy" onclick="economicPanel()">Economy</button><button onclick="trade()">Trade</button></div><div id="goal"></div><div class="row" style="margin-top:10px"><button onclick="atlas()">World</button><button id="forces" onclick="forces()">Militia</button><button onclick="intelligence()">AMP</button></div><details><summary>Management &amp; reports</summary><div class="row" style="margin-top:6px"><button onclick="stores()">Stockpiles</button><button id="hold" onclick="holdPanel()">Hold</button></div><div class="row" style="margin-top:6px"><button id="council" onclick="council()">Projects</button><button onclick="receipts()">Gateway</button><button id="realm" onclick="realmPanel()">Realm</button></div></details><button id="community" onclick="communityPanel()" style="width:100%;margin-top:7px;color:#ffcf83">Community</button></section>
+<aside id="fortPanel"><section><small id="date"></small><button id="overseer48" onclick="officePanel62()">Overseer</button><button id="climate39" onclick="naturePanel()">Seasons</button><button id="schedule" onclick="showSchedule()" style="display:block;margin:6px 0;width:100%;font-variant-numeric:tabular-nums" title="View the 24-hour schedule">Schedule</button><div class="row split" style="margin:7px 0"><button id="name" onclick="fortressPanel()" aria-label="Switch fortress"><span id="fortMark"></span><span id="fortTitle"></span></button><button id="economy" onclick="economicPanel()">Economy</button><button onclick="trade()">Trade</button></div><div id="goal"></div><div class="row" style="margin-top:10px"><button onclick="atlas()">World</button><button id="forces" onclick="forces()">Militia</button><button onclick="intelligence()">AMP</button></div><details><summary>Management &amp; reports</summary><div class="row" style="margin-top:6px"><button onclick="stores()">Stockpiles</button><button id="hold" onclick="holdPanel()">Hold</button></div><div class="row" style="margin-top:6px"><button id="council" onclick="council()">Projects</button><button onclick="receipts()">Gateway</button><button id="realm" onclick="realmPanel()">Realm</button></div></details><button id="community" onclick="communityPanel()" style="width:100%;margin-top:7px;color:#ffcf83">Community</button></section>
 <section><div class="row split"><h3 id="pop"></h3><h3 id="jobs"></h3></div><div id="people"></div></section>
 <section><h3>Fortress journal</h3><div id="history"></div></section></aside></main>
 <footer><div id="commands" hidden></div><div id="bar"></div><strong id="commandName"></strong><div id="tip"></div></footer>
@@ -3447,12 +3463,12 @@ function casualties(){
 }
 function tickLocal(){
  if(s.over)return;
- s.t++;waterTick();natureTick();pollTick();
+ s.t++;officeTick62();waterTick();natureTick();pollTick();
  if(s.t%120===54&&s.economy?.firms.some(f=>!f.closed&&f.inventory.length))retailMorning(true);
  if(!s.mountain&&!s.sealed&&s.t%120===0)formMountain();
  if(s.mountain?.climber!=null&&(s.recall||s.enemies.length||!resident(s.mountain.climber)||confined(resident(s.mountain.climber))))delete s.mountain.climber;
  if(s.autoClose&&s.t%12===0)provisionHold();
- for(let d of s.folk){lifeMind(d);vitals(d);needs(d)}
+ for(let d of s.folk){lifeMind(d);vitals(d);if(s.office62?.law)personalOrder62(d);needs(d)}
  gatheringTick();prepareTalks();childhoodTick();routineTick();conversationTick();
  if(s.recall&&!s.enemies.length){recallCrew();casualties();if(s.t%120===0)dawn();return}
  pioneerTurn();cityTick();initiative();
@@ -5603,7 +5619,12 @@ function smallTalkOptions(a,b){
  if(!a.minor)options.mentor=40+(b.minor?18:0)+(a.rank||0)*3;
  if(a.faith===b.faith)options.prayTogether=(roomAt(a.i)?.type===2?75:37)+(a.order42&&a.order42===b.order42?22:0);
  if(a.minor||b.minor)options.play=55;
- return {...options,...socialTopics(a,b)}
+ const choices={...options,...socialTopics(a,b)};
+ if(obeys62(a,'kin')){
+  if(choices.reconcile)choices.reconcile+=36;
+  if(b.lonely>=40||b.mood<60)choices.comfort+=30
+ }
+ return choices
 }
 const chatVerbs={legacy:'told a family story',aspire:'asked for support',news:'shared news',gossip:'passed on a rumor',recall:'recalled a conversation',dispute:'raised a disagreement',reconcile:'offered peace',court:'asked to court',date:'suggested a date',comfort:'offered comfort',mentor:'shared a craft',teachWords:'taught a greeting',prayTogether:'invited a prayer',play:'suggested a game'};
 function exchangeWords(a,b,j,place){
@@ -5620,6 +5641,7 @@ function exchangeWords(a,b,j,place){
  beginTalk(a,b,lines);
  rememberExchange(a,b,offer,reply,place,lines,receipts);
  if(reply==='accept'){
+  if(obeys62(a,'kin')&&(offer==='comfort'||offer==='reconcile'))s.office62.law.acts++;
   for(const [d,f] of [[a,b],[b,a]]){
    d.lonely=bound(d.lonely-12,0,130);
    d.bonds[f.id]=Math.min(100,(d.bonds[f.id]||0)+1);
@@ -8265,8 +8287,8 @@ function petitionsTick48(){
 
 
 function prompt48(){
- if(!s||s.over||$('panel').open||politicsAlert50()||s.t<(s.stories60?.quietUntil||0)||s.t<(s.bench48?.next??55)||s.bench48?.pending)return;
- if(petition48())counsel48()
+ if(!s||s.over||$('panel').open||selfRule50()||s.t<(s.stories60?.quietUntil||0)||s.t<(s.bench48?.next??55)||s.bench48?.pending)return;
+ if(petition48())update()
 }
 function counsel48(){
  const b=bench48(),c=charter48(),esc=sheetText;
@@ -8279,7 +8301,7 @@ function counsel48(){
   c.history.map(r=>'<div class="source46"><small>'+esc(r.place)+' · Day '+r.day+' · '+principles48[r.principle][0]+'</small><p>'+esc(r.title)+' · '+esc(r.choice)+'</p>'+esc(r.note)+(r.approval!=null?'<p>Trust after ruling · '+r.approval+'/100</p>':'')+'<p>'+(r.negotiation?'Peace proposal':r.support+' supported · '+r.dissent+' disagreed')+(r.arrival?' · Delivered day '+r.arrival:r.due?' · Due day '+r.due:'')+'</p></div>').join('')+'</details>';
  const mast=(title,body)=>'<div class="mast46"><small>'+esc(s.title)+' · Day '+day()+' · Time paused</small><h2>'+esc(title)+'</h2><p>'+esc(body)+'</p></div>';
  function show(html){
-  modal('Overseer','<section id="sagas46" class="ruling48 council56">'+(s.stories60?.pending?'<button onclick="stories60()">✉ '+esc(s.stories60.pending.name)+' · '+esc(s.stories60.pending.title)+'</button>':'')+html+summary49()+ledger()+'</section>');
+  modal('Overseer','<section id="sagas46" class="ruling48 council56"><button onclick="officePanel62()">← Overseer</button>'+(s.stories60?.pending?'<button onclick="stories60()">✉ '+esc(s.stories60.pending.name)+' · '+esc(s.stories60.pending.title)+'</button>':'')+html+summary49()+ledger()+'</section>');
   $('panel').scrollTop=0;update()
  }
  if(s.free51||s.assembly50?.active?.war)return factions50();
@@ -8303,9 +8325,9 @@ function counsel48(){
  const reasons=['Keep promises','Help those in need','Take initiative','Prevent loss'];
  show('<div class="question56"><small>'+esc(s.title)+' · Day '+day()+' · Paused</small><h2>'+esc(p.title)+'</h2><p>'+esc(p.body)+'</p></div>'+
   '<div class="facts48">Food '+s.stock.Food+' · Gold '+s.stock.Gold+' · Wood '+s.stock.Wood+' · Residents '+s.folk.length+'</div>'+
-  '<div role="group" aria-labelledby="ruling56"><h3 id="ruling56">1. Choose a ruling</h3>'+options+'</div>'+
-  '<h3 id="reason56">2. Choose your reason</h3><div class="why48" role="group" aria-labelledby="reason56">'+
-  principles48.map(([name,label],i)=>'<button data-why48="'+i+'" title="'+name+' · '+label+'" aria-pressed="false">'+reasons[i]+'</button>').join('')+'</div>'+
+  '<div role="group" aria-labelledby="ruling56"><h3 id="ruling56">Choose a ruling</h3>'+options+'</div>'+
+  '<details><summary id="reason56">Change your reason</summary><div class="why48" role="group" aria-labelledby="reason56">'+
+  principles48.map(([name,label],i)=>'<button data-why48="'+i+'" title="'+name+' · '+label+'" aria-pressed="false">'+reasons[i]+'</button>').join('')+'</div></details>'+ 
   '<div class="seal56"><span id="summary48" role="status"></span><button id="later48">Decide later</button><button id="seal48" disabled>Seal ruling</button></div>'+advice);
  let choice,why;
  const box=$('sagas46');
@@ -8319,7 +8341,7 @@ function counsel48(){
    '<button id="resume48" onclick="document.getElementById(\'panel\').close()">Return to fortress</button> <button onclick="chronicles46()">Chronicles</button>');
    return
   }
-  if(btn.dataset.choice48!=null)choice=+btn.dataset.choice48;
+  if(btn.dataset.choice48!=null){choice=+btn.dataset.choice48;const weights=p.options[choice].appeal;why=weights.indexOf(Math.max(...weights))}
   if(btn.dataset.why48!=null)why=+btn.dataset.why48;
   for(const a of box.querySelectorAll('[data-choice48],[data-why48]'))a.setAttribute('aria-pressed',String(a.dataset.choice48!=null?+a.dataset.choice48===choice:+a.dataset.why48===why));
   if(choice==null||why==null)$('summary48').textContent='';
@@ -8406,7 +8428,7 @@ function cast60(b){
  }
  b.lastKind=kind;
  const line={
-  camp:'The packs are still on the ground. What should we finish before our first night?',
+  camp:'The packs make poor pillows. The rocks have declined to comment. What shall we finish before nightfall?',
   stores:'We have '+s.stock.Food+' food for '+n+' people. Can we set something aside before the next meal?',
   watch:'There is trouble beyond the gate. Will you back a new guard post?',
   rest:'I am running on fumes. Can I take a break before I make a costly mistake?',
@@ -8433,16 +8455,17 @@ function followup60(b,d,a){
  const now=measure60(a.k,d);
  const met=a.k==='rest'?now<40:a.k==='friend'?now<45:a.k==='stores'?now>=s.folk.length:now>a.base;
  const endings={
-  bed:['The first good sleep','There’s a bed where we used to drop our packs.','Another night on the ground','We’re still sleeping on our packs.'],
+  bed:['The first good sleep','There’s a bed where we used to drop our packs.','Another night on the ground','We’re still sleeping on our packs. One of them has developed a spine. I miss mine.'],
   food:['Green shoots','There’s a new field to tend.','An empty plot','We never got that field planted.'],
   craft:['Something to show for it','I finished a job. I want the others to see what I can do.','Waiting for a chance','I never finished the work I wanted to show you.'],
   rest:['A steady hand','I can get through a shift again.','Too tired to work','I’m still exhausted.'],
   friend:['A seat at the table','I feel like I belong here again.','A quiet table','I still feel alone here.'],
-  stores:['Enough to go around','I counted a ration for everyone.','Short on rations','There isn’t enough food to give everyone a share.'],
+  stores:['Enough to go around','I counted a ration for everyone. Twice, once I’d included the cook.','Short on rations','The pantry echoes. On the bright side, it sounds enormous.'],
   watch:['A light on the wall','The new guard post is ready.','An unguarded road','We’re still waiting on that guard post.']
  };
  const [title,result]=endings[a.k].slice(met?0:2);
  const report=a.k==='stores'?now+' food for '+s.folk.length+' residents':a.k==='rest'||a.k==='friend'?Math.round(now)+' '+(a.k==='rest'?'fatigue':'loneliness'):a.base+' → '+now;
+ influence62(met?4:-3,met?'Promise kept':'Promise missed');
  const reason=a.choice+' · '+report+'. '+result;
  const cause=entry60(b,d.name+' · '+reason,[d],'Outcome',a.record);
  react49(d,met?4:-3,reason,cause);episode(d,'Promise',reason,met?'Hope':'Fear',9);
@@ -8489,7 +8512,7 @@ function storyTick60(){
   if(s.t<b.active.due||selfRule50())return;
   followup60(b,d,b.active);return
  }
- if(selfRule50()||s.enemies.length||s.hydro?.alert||s.bench48?.pending||s.assembly50?.active||s.events.slice(0,3).filter(e=>e[0]===day()&&/died|killed|collapsed/i.test(e[1])).length>=2){b.next=s.t+20;return}
+ if(selfRule50()||s.enemies.length||s.hydro?.alert||s.assembly50?.active||s.events.slice(0,3).filter(e=>e[0]===day()&&/died|killed|collapsed/i.test(e[1])).length>=2){b.next=s.t+20;return}
  cast60(b);if(!b.pending)b.next=s.t+30
 }
 function decide60(id,i){
@@ -8525,7 +8548,7 @@ function decide60(id,i){
     entry60(b,'A weekly tradition begins · '+b.feast.name,[d],'Tradition',record)
    }
   }
-  if(met&&i===1)remember(d,'Recognized by the Overseer',8);
+  if(met&&i===1)remember(d,'Recognized by the Overseer',8); 
   if(!met&&i===0){
    if(!prior.extended)b.active={...prior,extended:true,due:s.t+120,record};
    else{d.fatigue=Math.max(0,d.fatigue-20);remember(d,'Our plans fell behind',-2)}
@@ -8697,6 +8720,11 @@ function choices61(a,b){
  if(a.devotion>=65&&trust>=0&&!b.cult61)weights.worship=a.devotion*.65+Math.max(0,55-a.mood)*.6+(a.cult61?12:0);
  if(faction50(a)===faction50(b)&&trust>=0&&(a.bloc61!==faction50(a)||b.bloc61!==faction50(a)))weights.rallyVoters=18+drive*26+Math.abs(trust49(a)-50)*.6+(a.politics44?.approval<40?22:0);
  if(a.aim61?.peer===b.id&&a.aim61.kind==='friend'&&!a.aim61.closed||b.mood<42)weights.comfort=37+care*31;
+ if(watch62()&&weights.steal)weights.steal-=36;
+ if(obeys62(a,'kin')){
+  if(trust<0)weights.reconcile=(weights.reconcile||30)+36;
+  else if(b.lonely>=40||b.mood<60)weights.comfort=(weights.comfort||30)+35
+ }else if(response62(a)?.action==='rebel'&&weights.dispute)weights.dispute+=14;
  return weights
 }
 function answer61(d,f,k){
@@ -8719,10 +8747,10 @@ function enact61(a,b,k){
  if(k==='fight'){
   const hit=bound(4+Math.floor(traits(a)[2]*7),4,10);
   b.hp=Math.max(1,b.hp-hit);a.hp=Math.max(1,a.hp-3);a.flash=b.flash=s.t+3;
-  return scene61('Brawl',a,b,a.name+' struck '+b.name+' in a brawl. Both were hurt.',-18)
+  return scene61('Brawl',a,b,a.name+' struck '+b.name+' in a brawl. The floor won.',-18)
  }
  if(k==='dispute'){
-  const line=a.mood<25?'Shut the hell up! I’ve had enough.':'Damn it, '+b.name+'! You never listen.';
+  const line=a.mood<25?'Shut the hell up! I’ve had enough.':(a.id+day())%2?'Damn it, '+b.name+'! You never listen.':'I’d agree with you, but then we’d both be wrong.';
   const lines=[{name:a.name,action:'dispute',source:'AMP',statement:line},{name:b.name,action:'decline',source:'AMP',statement:'Back off. We’re done here.'}];
   const chat=community();chat.chats??=[];chat.chats.unshift({day:day(),tick:s.t%120,a:a.id,b:b.id,place:s.title,lines,before:relation(a,b),after:relation(a,b),receipts:[],result:pair+' argued'});chat.chats.length=Math.min(48,chat.chats.length);
   return scene61('Outburst',a,b,a.name+' snapped at '+b.name+' · “'+line+'”',-8)
@@ -8756,6 +8784,7 @@ function enact61(a,b,k){
   return scene61('Faction',a,b,pair+' organized for the '+charters44[a.bloc61].group+'.',5)
  }
  if(k==='reconcile'||k==='comfort'){
+  if(obeys62(a,'kin'))s.office62.law.acts++;
   for(const d of [a,b]){advanceAspiration(d,k==='reconcile'?'peace':'care');d.lonely=Math.max(0,d.lonely-14)}
   return scene61(k==='comfort'?'Kindness':'Truce',a,b,k==='comfort'?a.name+' stayed to comfort '+b.name+'.':pair+' agreed to try again.',k==='comfort'?7:16)
  }
@@ -8786,6 +8815,7 @@ function consequences61(c){
    for(const [d,f] of [[a,b],[b,a]]){
     bond61(d,f,peace?20:-3,text);if(peace)advanceAspiration(d,'peace')
    }
+   if(peace&&p.response)influence62(3,'Mediated a dispute');
    entry60(book60(),text,[a,b],peace?'Reconciliation':'Feud',p.decision||p.record)
   }
  }
@@ -8794,7 +8824,7 @@ function consequences61(c){
   c.plots.splice(c.plots.indexOf(plot),1);
   const a=resident(plot.a),b=resident(plot.b);
   if(!grown61(a)||!grown61(b))continue;
-  const exposed=localChoice61(b,'conspiracy',{rebel:84-trust49(b)+traits(b)[2]*25,reportBribe:trust49(b)+traits(b)[0]*28},{organizer:a.id,trust:trust49(b)})==='reportBribe';
+  const exposed=localChoice61(b,'conspiracy',{rebel:84-trust49(b)+traits(b)[2]*25,reportBribe:trust49(b)+traits(b)[0]*28+(watch62()?40:0)},{organizer:a.id,trust:trust49(b)})==='reportBribe';
   if(exposed)scene61('Plot exposed',a,b,b.name+' exposed '+a.name+'’s plan to oust the Overseer.',-16);
   else{
    const record=scene61('Petition',a,b,a.name+' and '+b.name+' began organizing a vote of no confidence.',4);
@@ -8845,7 +8875,7 @@ function personalTick61(){
   }
   ambition61(a,b);
   if(!b||a.next61>s.t||!canChat(a)||a.chatPause||!withinEarshot(a,b))continue;
-  if(privateEvening61(a,b))return;
+  if(privateEvening61(a,b)||s.office62?.law&&discuss62(a,b))return;
   const options=choices61(a,b);
   if(Object.keys(options).length===1)continue;
   const action=localChoice61(a,'encounter',options,{peer:b.id,trust:impression(a,b)?.trust||0,mood:Math.round(a.mood),standing:trust49(a),value:leadingValue(a)});
@@ -8892,6 +8922,228 @@ function circlesPanel61(){
   '<h3>Cults &amp; factions</h3>'+(groups.map(([name,members])=>'<details><summary>'+esc(name)+' · '+members.length+'</summary>'+members.map(d=>'<button onclick="citizenById('+d.id+')">'+esc(d.name)+'</button>').join('')+'</details>').join('')||'<p>No circles formed yet.</p>')+
   '<h3>Recent encounters</h3>'+c.history.map(e=>'<p><small>Day '+e.day+' · '+esc(e.kind)+'</small>'+esc(e.text)+'</p>').join('')+'</section>');
  for(const el of $('living60').querySelectorAll('[data-act61]'))el.onclick=()=>{if(decide61(p.record,+el.dataset.act61)){update();circlesPanel61()}}
+}
+
+</script><script>
+"use strict";
+// Authority belongs to the settlement. Resident responses belong to the person.
+const edicts62={
+ leave:{name:'Tools down',symbol:'☾',cost:12,why:1,detail:'Supporters trade work for leisure from 15:00 to 17:00. Less gets built. People recover.',line:'The dead have excellent attendance. Let’s stop competing.'},
+ kin:{name:'Good neighbors',symbol:'♡',cost:10,why:0,detail:'Supporters seek out lonely neighbors and try to mend feuds. Dissenters may stir up arguments.',line:'Reconciliation is cheaper than replacing the furniture.'},
+ watch:{name:'Night watch',symbol:'⚑',cost:14,why:3,detail:'Volunteers deter theft and expose plots. Taking a watch costs rest. Defiance can strengthen opposition.',line:'The last watch reported nothing missing, including the report.'}
+};
+function office62(){
+ return s.office62??={points:30,serial:0,day:day(),ledger:[],dispatches:[]}
+}
+function authority62(){return !s.over&&!selfRule50()&&s.folk.some(d=>d.hp>0&&!confined(d))}
+function influence62(n,reason){
+ const o=office62(),old=o.points;
+ o.points=bound(old+n,0,100);
+ if(o.points===old)return;
+ o.ledger.unshift({day:day(),reason,n:o.points-old});o.ledger.length=Math.min(12,o.ledger.length)
+}
+function dispatch62(text,actors,kind='Overseer',cause){
+ const o=office62(),record=entry60(book60(),text,actors,kind,cause);
+ o.dispatches.unshift({day:day(),text,record});o.dispatches.length=Math.min(o.dispatches.length,8);
+ return record
+}
+function response62(d){
+ const law=s.office62?.law,r=d?.response62;
+ return law&&r&&r.site===s.slot&&r.id===law.id&&s.t<law.until&&!selfRule50()?r:null
+}
+function obeys62(d,key){
+ if(s.office62?.law?.key!==key)return false;
+ return response62(d)?.action==='comply'
+}
+function lines62(d,key,action){
+ const tired=d.fatigue>65,job=d.role.toLowerCase();
+ const lines={
+  leave:{
+   comply:tired?'Splendid. I can finally finish that nap I started standing up.':'Two hours off. I’ll tell the children what I look like.',
+   protest:'The roof can wait. The rain has made no such undertaking.',
+   rebel:'I’m still on shift. Have the Overseer come down and stop me.'},
+  kin:{
+   comply:'I’ll take the first bowl over. I’d like the bowl back.',
+   protest:'I’ve met the neighbors. That was the problem.',
+   rebel:'If I wanted company I’d have joined the plague cart.'},
+  watch:{
+   comply:'I’ll take the watch. If anything moves I’ll ask it to sign in.',
+   protest:tired?'At this point I’m more of a landmark than a lookout.':'They needed a watchman. Naturally they asked a '+job+'.',
+   rebel:'They can watch me go home.'}
+ };
+ return lines[key][action]
+}
+function hear62(law,d){
+ if(!d||d.minor||d.hp<=0||confined(d)||response62(d))return;
+ const [duty,care,drive,fear]=traits(d),trust=trust49(d),value=leadingValue(d);
+ const need=law.key==='leave'?d.fatigue*.34+(d.mood<45?12:0)-(s.stock.Food<s.folk.length?18:0):
+  law.key==='kin'?care*24+d.lonely*.15+(value==='Fellowship'?12:0):
+  fear*18+(d.role==='Warden'?22:0)+(s.enemies.length?20:0)-d.fatigue*.28;
+ const past=precedent49(d,edicts62[law.key].why);
+ const weights={comply:trust*.75+duty*23+need+past,protest:37+drive*25+Math.max(0,-need)-past,
+  rebel:58+drive*34-trust*.82-duty*14+(d.agitation61>=day()?18:0)};
+ const action=localChoice61(d,'decree',weights,{decree:law.key,trust,value,fatigue:Math.round(d.fatigue),need:Math.round(need),precedent:Math.round(past)});
+ const quote=lines62(d,law.key,action),yes=action==='comply',defied=action==='rebel';
+ d.response62={site:s.slot,id:law.id,action,quote};law[action]++;
+ const text=edicts62[law.key].name+' · '+quote;
+ react49(d,yes?2:defied?-5:-2,text,law.record);
+ episode(d,'Decree',text,yes?'Hope':'Anger',yes?6:10,null,null,law.record);
+ learnOutlook(d,principles48[edicts62[law.key].why][2],yes?1:-1,text);
+ if(defied)d.agitation61=Math.max(day()+2,d.agitation61||0);
+ if(!law.voices[action]||d.favorite60&&!law.voices[action].favorite)
+  law.voices[action]={id:d.id,name:d.name,quote,favorite:!!d.favorite60}
+}
+function decree62(key){
+ const o=office62(),e=Object.hasOwn(edicts62,key)&&edicts62[key];
+ if(!e||!authority62()||o.law||o.points<e.cost)return false;
+ const ids=s.folk.filter(d=>d.hp>0&&!d.minor&&!confined(d)).map(d=>d.id);
+ if(!ids.length)return false;
+ influence62(-e.cost,e.name);
+ const record=dispatch62(e.name+' · '+e.line,[],'Decree');
+ const law=o.law={id:++o.serial,key,record,until:s.t+120,ids,index:0,comply:0,protest:0,rebel:0,voices:{},acts:0};
+ hear62(law,resident(ids[law.index++]));
+ return true
+}
+function finish62(o,law,revoked){
+ const name=edicts62[law.key].name,total=law.comply+law.protest+law.rebel;
+ const delta=revoked?-2:!total?0:law.rebel*3>=total?-5:law.comply*2>total&&law.acts?4:0;
+ const verdict=revoked?'Revoked. The ink took longer to dry.':delta<0?'The opposition would like to thank you for the recruits.':
+  law.acts?law.acts+' '+({leave:'residents took time off',kin:'neighbors helped',watch:'watches kept'})[law.key]+'.':'Filed under good intentions.';
+ const text=name+' · '+law.comply+' complied, '+law.protest+' objected, '+law.rebel+' defied. '+verdict;
+ dispatch62(text,[],'Aftermath',law.record);
+ influence62(delta,name+' ended');delete o.law
+}
+function withdraw62(id){
+ const o=office62();if(!o.law||o.law.id!==id||!authority62())return;
+ finish62(o,o.law,true)
+}
+function officeTick62(){
+ if(s.over)return;
+ const o=office62();
+ if(o.day!==day()){
+  o.day=day();
+  if(!selfRule50())influence62(approval49()>=60?5:approval49()>=40?3:1,'Daily trust')
+ }
+ const law=o.law;if(!law)return;
+ if(selfRule50()||s.t>=law.until){finish62(o,law,selfRule50());return}
+ // Spread large hearings across the morning. No vote sampling.
+ const end=Math.min(law.ids.length,law.index+Math.ceil(law.ids.length/20));
+ for(;law.index<end;law.index++){
+  const d=resident(law.ids[law.index]);if(d)hear62(law,d)
+ }
+}
+function offDuty62(d,t){
+ return t>=s.t&&t<s.office62?.law?.until&&hourOf(t)>=15&&hourOf(t)<17&&obeys62(d,'leave')
+}
+function personalOrder62(d){
+ const law=s.office62?.law;if(!law||!d.response62||d.response62.served||confined(d)||d.hp<=0)return;
+ if(law.key==='leave'&&offDuty62(d,s.t)&&!d.load&&!s.enemies.length){
+  d.fatigue=Math.max(0,d.fatigue-18);remember(d,'Went home early under Tools down',3)
+ }else if(law.key==='watch'&&hourOf(s.t)>=18&&hourOf(s.t)<22&&obeys62(d,'watch')){
+  d.fatigue=bound(d.fatigue+9,0,130);remember(d,'Kept watch. The darkness remains at large.',-1)
+ }else return;
+ d.response62.served=true;law.acts++
+}
+function watch62(){
+ return s.office62?.law?.key==='watch'&&s.office62.law.acts>0&&s.t<s.office62.law.until&&!selfRule50()
+}
+function appealTo62(id,key){
+ const d=resident(id),aid=key==='aid',cost=aid?5:8,o=office62();
+ if(!d||!authority62()||confined(d)||d.minor||d.visit62===day()||!['aid','leave'].includes(key)||o.points<cost||aid&&s.stock.Food<1)return false;
+ const trust=trust49(d),need=aid?d.hunger:d.fatigue;
+ const agree=localChoice61(d,'personal offer',{accept:trust*.8+need*.55+traits(d)[1]*17,decline:28+traits(d)[2]*26},{offer:key,trust,need:Math.round(need)})==='accept';
+ d.visit62=day();
+ influence62(-cost,'Offer to '+d.name);
+ if(agree){
+  if(aid){change('Food',-1);d.hunger=Math.max(0,d.hunger-40)}
+  else{d.fatigue=Math.max(0,d.fatigue-32);d.leave62=s.t+15}
+ }
+ const quote=agree?aid?'Food. I was beginning to think it was a metaphor.':'I shall be unavailable for three glorious hours.':
+  aid?'Give it to someone hungrier. There’s usually a queue.':'I’d rather finish what I started.';
+ const text=d.name+(agree?' accepted ':' declined ')+(aid?'a ration':'a break')+' · “'+quote+'”';
+ const id62=dispatch62(text,[d],'Intervention');
+ react49(d,agree?5:1,text,id62);episode(d,'Overseer',text,'Trust',9,null,null,id62);
+ d.offer62=text;return true
+}
+
+function discuss62(a,b){
+ const r=response62(a),q=response62(b);
+ if(!r||!q||r.spoke||q.spoke||s.front||s.community?.pauseChats||!talkMode(a,b))return false;
+ const law=s.office62.law,before=relation(a,b),trust=impression(b,a)?.trust||0;
+ const split=(r.action==='comply')!==(q.action==='comply');
+ const reply=localChoice61(b,'decree discussion',{
+  accept:(split?15:76)+traits(b)[1]*32+trust*.45,
+  decline:20+(split?30:0)+(q.action==='rebel'?10:0)
+ },{decree:law.key,from:a.id,opinion:r.action,stance:q.action,trust});
+ const warm=reply==='accept';
+ const answer=warm?(split?'I disagree. I’d still save you a seat.':q.action==='comply'?'That makes two of us. Practically a mandate.':'Good. I was afraid I’d have to mutiny alone.'):
+  split?'I’ll put your name down for the consequences.':'Even when you agree with me, you make it difficult.';
+ const lines=[{name:a.name,action:'recall',statement:r.quote,source:'AMP'},{name:b.name,action:reply,statement:answer,source:'AMP'}];
+ beginTalk(a,b,lines);
+ r.spoke=q.spoke=true;law.talks=(law.talks||0)+1;
+ const result=a.name+' and '+b.name+(warm?(split?' made peace over ':' found common ground over '):' fell out over ')+edicts62[law.key].name+'.';
+ if(!warm)scene61('Outburst',a,b,result,-6);
+ else {bond61(a,b,3,result);bond61(b,a,4,result)}
+ const chats=community().chats??=[];
+ chats.unshift({day:day(),tick:s.t%120,a:a.id,b:b.id,paired:true,place:s.title,lines,before,after:relation(a,b),receipts:[],result});
+ chats.length=Math.min(48,chats.length);
+ return true
+}
+function decreeTalk62(a,b,offer){
+ const r=response62(a),other=response62(b);
+ if(!r||r.spoke||a.minor||b.minor||b.grief>0||!['comfort','dispute','reconcile','recall'].includes(offer)||impression(a,b)?.history[0]?.said===r.quote)return;
+ if(offer==='reconcile')return ['Can we bury the hatchet? Somewhere neither of us can find it.','Deep enough this time.','I’d prefer to keep the hatchet.'];
+ if(offer==='comfort'&&obeys62(a,'kin'))return ['I brought you some company. Sorry it’s me.','Stay. I’ve had worse.','I’m enjoying the silence while it lasts.'];
+ if(offer==='recall')return [r.quote,other&&other.action!==r.action?'I remember it rather differently.':'A day for the history books. In very small print.','Let’s forget the whole business.'];
+}
+function offerPanel62(d){
+ const r=response62(d),o=s.office62;
+ const voice=r?'<p>“'+sheetText(r.quote)+'”</p>':'';
+ if(s.over||selfRule50()||confined(d)||d.minor)return voice;
+ if(d.visit62===day())return voice+'<p>'+sheetText(d.offer62)+'</p>';
+ return voice+'<details class="offer62"><summary>♛ Offer help · '+(o?.points??30)+' influence</summary>'+
+  '<small>Once a day per resident. Influence is spent even if they decline.</small>'+
+  '<button data-help62="aid" onclick="give62('+d.id+',this)" '+((o?.points??30)<5||s.stock.Food<1?'disabled':'')+'>Ration · 5 influence + 1 food</button>'+
+  '<button data-help62="leave" onclick="give62('+d.id+',this)" '+((o?.points??30)<8?'disabled':'')+'>3 hours off · 8 influence</button></details>'
+}
+function give62(id,el){
+ if(appealTo62(id,el.dataset.help62)){update();citizenById(id)}
+}
+function officePanel62(){
+ const o=office62(),law=o.law,b=s.stories60,p=s.bench48?.pending,c=s.circle61?.case,esc=sheetText,allowed=authority62();
+ const requests=[];
+ const row=(name,fn)=>'<button class="link62" onclick="'+fn+'()">'+esc(name)+' <span>›</span></button>';
+ if(s.assembly50?.active||selfRule50())requests.push(row(s.assembly50?.active?.stage||'Local self-rule','factions50'));
+ if(c&&!c.response)requests.push(row('Mediate · '+c.kind,'circlesPanel61'));
+ if(b?.pending)requests.push(row(b.pending.name+' · '+b.pending.title,'stories60'));
+ if(p&&!selfRule50())requests.push(row('Council · '+p.title,'counsel48'));
+ let body='<div class="tally62"><strong>♛ '+o.points+' influence</strong><span>'+approval49()+'% trust</span></div>'+
+  '<details><summary>How influence works</summary><p>Each dawn brings 1–5 influence from public trust. Keep a promise for +4, miss it for −3, or mediate a truce for +3. Popular decrees that change behavior earn 4. Widespread defiance costs 5.</p>'+
+  '<p>Open a portrait to offer food or time off. Residents can refuse. The paperwork is binding only on you.</p>'+
+  o.ledger.slice(0,6).map(e=>'<small>Day '+e.day+' · '+esc(e.reason)+' '+(e.n>0?'+':'')+e.n+'</small>').join('')+'</details>'+
+  (requests.length?'<h3>On your desk</h3>'+requests.join(''):'');
+ if(!allowed)body+='<p>The settlement is governing itself. Your services have been politely dispensed with.</p>';
+ else if(law){
+  const e=edicts62[law.key];
+  body+='<h3>'+e.symbol+' '+e.name+' · '+Math.ceil((law.until-s.t)/5)+'h left</h3><p>'+e.detail+'</p>'+
+   '<div class="counts62"><span>'+law.comply+' support</span><span>'+law.protest+' object</span><span>'+law.rebel+' defy</span></div>'+
+   (law.index<law.ids.length?'<small>Word is spreading · '+law.index+' of '+law.ids.length+'</small>':'')+
+   (law.talks?'<small>Conversations · '+law.talks+'</small>':'')+
+   Object.entries(law.voices).map(([k,v])=>'<p class="voice62"><b>'+esc(v.name)+' · '+({comply:'supports',protest:'objects',rebel:'defies'})[k]+'</b> “'+esc(v.quote)+'”</p>').join('')+
+   '<button id="revoke62">Revoke · −2 influence</button>'
+ }else{
+  body+='<h3>One decree · 24 hours</h3>'+Object.entries(edicts62).map(([key,e])=>
+   '<button class="choice60" data-law62="'+key+'" '+(o.points<e.cost?'disabled':'')+'><b>'+e.symbol+' '+e.name+' <em>♛ '+e.cost+'</em></b><small>'+e.detail+'</small></button>').join('')
+ }
+ if(o.dispatches.length)body+='<h3>Word around town</h3><p>'+esc(o.dispatches[0].text)+'</p>';
+ body+='<details><summary>Records &amp; council</summary>'+row('Living Stories','stories60')+row('Disputes & factions','circlesPanel61')+row('Council rulings','counsel48')+row('Your reputation','dashboard49')+
+  o.dispatches.slice(1).map(e=>'<p>Day '+e.day+' · '+esc(e.text)+'</p>').join('')+'</details>';
+ modal('Overseer','<section id="living60" class="office62">'+body+'</section>');
+ $('panel').scrollTop=0;
+ for(const button of $('living60').querySelectorAll('[data-law62]'))button.onclick=()=>{
+  if(decree62(button.dataset.law62)){update();officePanel62()}
+ };
+ if($('revoke62'))$('revoke62').onclick=()=>{withdraw62(law.id);update();officePanel62()}
 }
 
 </script><script>
@@ -13634,7 +13886,7 @@ function incident(){
  if(!value||balance(account(rich))<value)return;
  const pressure=Math.max(0,14-balance(account(poor)))*3+e.shortages*7+Math.floor(poor.hunger/8);
  const action=forbidden?'smuggle':'steal';
- const vote=civicChoice(poor,'crime',{[action]:16+pressure+traits(poor)[2]*18+(forbidden?25:0),wait:55+traits(poor)[1]*18+e.rules.probation},
+ const vote=civicChoice(poor,'crime',{[action]:16+pressure+traits(poor)[2]*18+(forbidden?25:0),wait:55+traits(poor)[1]*18+e.rules.probation+(watch62()?36:0)},
   {amount:value,pressure,risk:e.rules[forbidden?'smugglingFine':'theftFine']},k=>k+' · '+value);
  if(vote!==action)return;
  if(forbidden&&civicChoice(rich,'crime',{smuggle:68,wait:46},{amount:value,good:forbidden.k},k=>k+' · '+forbidden.k)!=='smuggle')return;
@@ -16762,6 +17014,7 @@ function citizen(d,tab='Overview'){
  </div>
  <nav aria-label="Character details">${tabs.map((k,i)=>'<button data-sheet="'+k+'" aria-label="'+k+'" title="'+k+'">'+residentIcon(k)+short[i]+(k==='Ambitions'&&m.request?' ◆':'')+'</button>').join('')}</nav>
  <div data-pane="Overview">
+ ${offerPanel62(d)}
  <div class="now61"><button onclick="citizen(resident(${d.id}),'Ambitions')">${sheetText(status61(d)[1])} · ${sheetText(d.aim61&&!d.aim61.closed?aims61[d.aim61.kind][0]:m.goal.title)} →</button></div>
  <button class="star60" aria-pressed="${!!d.favorite60}" onclick="toggleStar60(${d.id},true)">${d.favorite60?"★ Favorited":"☆ Favorite resident"}</button>
  ${m.request?'<button id="request56" class="request36">'+residentIcon('Ambitions')+'Review request · '+sheetText(m.request.trade)+' →</button>':''}
@@ -17189,7 +17442,7 @@ function worldOpening(w=expeditionWorld(),location,heritage=-1,league=false,plan
  const panel=$('panel'),saved=s&&capital&&!saveBlocked;
  let selected=location==null?w.sites[0]:scoutSite(w,location)||w.sites[0];
  panel.innerHTML=`<div id="expedition">
- <header class="voyageHead"><button id="surveyMenu" onclick="mainMenu()">← Main menu</button><div class="voyageBrand"><span id="sealArt"></span><div><strong>Degen Dungeon</strong><small>Ties That Bind</small></div></div>
+ <header class="voyageHead"><button id="surveyMenu" onclick="mainMenu()">← Main menu</button><div class="voyageBrand"><span id="sealArt"></span><div><strong>Degen Dungeon</strong><small>By Decree</small></div></div>
  ${saved?'<button id="resumeRealm">Continue '+s.title+' &nbsp; · &nbsp; Day '+day()+' →</button>':''}</header>
  <div class="voyageBody">
  <div class="voyageHeading"><div><small>New expedition &nbsp; / &nbsp; World map</small><h1>${w.name}</h1></div>
@@ -17745,7 +17998,7 @@ function mainMenu(page='home'){
  panel.innerHTML=`<div id="expedition"><div id="court">
  <canvas id="dusk" width="640" height="360" aria-hidden="true"></canvas>
  <div id="courtLayout"><div id="courtNav">
- <small>6.1 &nbsp; ◆ &nbsp; Ties That Bind</small>
+ <small>6.2 &nbsp; ◆ &nbsp; By Decree</small>
  <h1>Degen<br>Dungeon</h1>
  <nav>${running?'<button id="livingWorld" onclick="livingPanel()">Living world</button><button id="continueGame">'+(s.over?'Inspect ruins · ':'Continue · ')+escapeTitle(s.title)+'</button>':''}
  <button id="beginDungeon">New Dungeon</button>
@@ -18923,7 +19176,12 @@ function pauseForTalk(d){
 </script><script>
 "use strict";
 function hourOf(t){return Math.floor((6+t/5)%24)}
-function activityAt(d,t=s.t){return d.hours?.[hourOf(t)]||dayBlock(t)[2]}
+function scheduled62(d,t){return d.hours?.[hourOf(t)]||dayBlock(t)[2]}
+function activityAt(d,t=s.t){
+ const block=scheduled62(d,t);
+ if(block==='Work'&&(d.leave62>t||s.office62?.law?.key==='leave'&&offDuty62(d,t)))return 'Leisure';
+ return block
+}
 function blockLeft(d){
  const block=activityAt(d);
  for(let n=1;n<120;n++)if(activityAt(d,s.t+n)!==block)return n;
@@ -18938,7 +19196,7 @@ function editHours(id,reset=false){
  const colors={Sleep:'#37385a',Breakfast:'#634832',Work:'#245451',Lunch:'#634832',Supper:'#634832',Leisure:'#334958',Temple:'#574562'};
  if(!d.minor)colors.Tavern='#664038';
  const grid=Array.from({length:24},(_,h)=>{
-  const t=((h+18)%24)*5,value=reset?dayBlock(t)[2]:activityAt(d,t);
+  const t=((h+18)%24)*5,value=reset?dayBlock(t)[2]:scheduled62(d,t);
   const choices=Object.keys(colors).map(k=>'<option style="background:'+colors[k]+'" '+(value===k?'selected':'')+' value="'+k+'">'+(d.minor&&k==='Work'?'Learning':k)+'</option>').join('');
   return '<label style="display:flex;align-items:center;gap:5px">'+clockText(t)+'<select style="flex:1;min-width:0;color:white;padding:6px 2px;background:'+colors[value]+'" onchange="this.style.background=this.selectedOptions[0].style.background">'+choices+'</select></label>'
  }).join('');
@@ -19657,6 +19915,8 @@ function inheritedLesson(a,b,t){
 }
 function personalLines(a,b,offer){
  const p=impression(a,b),name=b.name.split(' ')[0],v=leadingValue(a),g=lifeMind(a).goal;
+ const decree=decreeTalk62(a,b,offer);
+ if(decree)return decree;
  if(offer==='recall'){
   const e=sharedMemory(a,b);
   if(e){
@@ -20029,6 +20289,21 @@ function* visitFort59(f,run){
  const prior=s
  try{focusFort(f);yield null;return yield* run()}finally{focusFort(prior)}
 }
+function* officeTick6259(){
+ if(s.over)return;
+ const o=office62();
+ if(o.day!==day()){
+  o.day=day();
+  if(!selfRule50())influence62(approval49()>=60?5:approval49()>=40?3:1,'Daily trust')
+ }
+ const law=o.law;if(!law)return;
+ if(selfRule50()||s.t>=law.until){finish62(o,law,selfRule50());return}
+ // Spread large hearings across the morning. No vote sampling.
+ const end=Math.min(law.ids.length,law.index+Math.ceil(law.ids.length/20));
+ for(;law.index<end;law.index++){yield null;
+  const d=resident(law.ids[law.index]);if(d)hear62(law,d)
+ }
+}
 function* personalTick6159(){
  if(s.over||!s.economy||!s.folk.length)return;
  const c=circle61();
@@ -20051,7 +20326,7 @@ function* personalTick6159(){
   }
   ambition61(a,b);
   if(!b||a.next61>s.t||!canChat(a)||a.chatPause||!withinEarshot(a,b))continue;
-  if(privateEvening61(a,b))return;
+  if(privateEvening61(a,b)||s.office62?.law&&discuss62(a,b))return;
   const options=choices61(a,b);
   if(Object.keys(options).length===1)continue;
   const action=localChoice61(a,'encounter',options,{peer:b.id,trust:impression(a,b)?.trust||0,mood:Math.round(a.mood),standing:trust49(a),value:leadingValue(a)});
@@ -20330,12 +20605,12 @@ function* resolveCampaign59(lost,gold){
 }
 function* tickLocal59(){
  if(s.over)return;
- s.t++;{yield null;waterTick();}{yield null;(yield* natureTick59());}{yield null;(yield* pollTick59());}
+ s.t++;{yield null;(yield* officeTick6259());}{yield null;waterTick();}{yield null;(yield* natureTick59());}{yield null;(yield* pollTick59());}
  if(s.t%120===54&&s.economy?.firms.some(f=>!f.closed&&f.inventory.length)){yield null;retailMorning(true);}
  if(!s.mountain&&!s.sealed&&s.t%120===0){yield null;formMountain();}
  if(s.mountain?.climber!=null&&(s.recall||s.enemies.length||!resident(s.mountain.climber)||confined(resident(s.mountain.climber))))delete s.mountain.climber;
  if(s.autoClose&&s.t%12===0){yield null;provisionHold();}
- for(let d of s.folk){{yield null;yield null;lifeMind(d);}{yield null;vitals(d);}{yield null;(yield* needs59(d))}}
+ for(let d of s.folk){{yield null;yield null;lifeMind(d);}{yield null;vitals(d);}if(s.office62?.law){yield null;personalOrder62(d);}{yield null;(yield* needs59(d))}}
  {yield null;gatheringTick();}{yield null;prepareTalks();}{yield null;childhoodTick();}{yield null;routineTick();}{yield null;(yield* conversationTick59());}
  if(s.recall&&!s.enemies.length){{yield null;recallCrew();}{yield null;(yield* casualties59());}if(s.t%120===0){yield null;(yield* dawn59());}return}
  {yield null;pioneerTurn();}{yield null;cityTick();}{yield null;(yield* initiative59());}
@@ -21090,6 +21365,7 @@ function* exchangeWords59(a,b,j,place){
  beginTalk(a,b,lines);
  rememberExchange(a,b,offer,reply,place,lines,receipts);
  if(reply==='accept'){
+  if(obeys62(a,'kin')&&(offer==='comfort'||offer==='reconcile'))s.office62.law.acts++;
   for(const [d,f] of [[a,b],[b,a]]){yield null;
    d.lonely=bound(d.lonely-12,0,130);
    d.bonds[f.id]=Math.min(100,(d.bonds[f.id]||0)+1);
@@ -21818,7 +22094,7 @@ function* incident59(){
  if(!value||balance(account(rich))<value)return;
  const pressure=Math.max(0,14-balance(account(poor)))*3+e.shortages*7+Math.floor(poor.hunger/8);
  const action=forbidden?'smuggle':'steal';
- const vote=(yield* civicChoice59(poor,'crime',{[action]:16+pressure+traits(poor)[2]*18+(forbidden?25:0),wait:55+traits(poor)[1]*18+e.rules.probation},
+ const vote=(yield* civicChoice59(poor,'crime',{[action]:16+pressure+traits(poor)[2]*18+(forbidden?25:0),wait:55+traits(poor)[1]*18+e.rules.probation+(watch62()?36:0)},
   {amount:value,pressure,risk:e.rules[forbidden?'smugglingFine':'theftFine']},k=>k+' · '+value));
  if(vote!==action)return;
  if(forbidden&&(yield* civicChoice59(rich,'crime',{smuggle:68,wait:46},{amount:value,good:forbidden.k},k=>k+' · '+forbidden.k))!=='smuggle')return;
@@ -24123,7 +24399,7 @@ window.hud56=(()=>{
   People:{'Living Stories':()=>stories60(),'Resident stories':()=>circlesPanel61(),Residents:null,Schedule:()=>showSchedule(),Community:()=>communityPanel(),life:'Jobs|Families|Tree|Lineages|Education|Routines|Conversations|Activities|Estates|Memorials'},
   Settlement:{Stockpiles:()=>stores(),Hold:()=>holdPanel(),Projects:()=>council(),life:'City|Rooms|Design|Furniture|Venues|Water|Power|Industry|Resources|Library|Culture & Knowledge'},
   Economy:{Trade:()=>trade(),econ:'Dashboard|Market|Bank|Loans|Property|Land|Businesses|Contracts|Guilds|Ledger'},
-  Council:{Overseer:()=>counsel48(),Militia:()=>forces(),econ:'Government|Constitution|Campaigns|Politics|Draft|Court|Prison|Appeals|Crime'},
+  Council:{Overseer:()=>officePanel62(),Militia:()=>forces(),econ:'Government|Constitution|Campaigns|Politics|Draft|Court|Prison|Appeals|Crime'},
   World:{Atlas:()=>atlas(),Realm:()=>realmPanel(),'Switch fortress':()=>fortressPanel(),Seasons:()=>naturePanel(),AMP:()=>intelligence(),Gateway:()=>receipts(),life:'Calendar|Quests|Chronicles'}
  };
  fort.innerHTML='<input type="search" placeholder="Find a report…" aria-label="Find a report"><div id="links56"></div>';
@@ -24154,14 +24430,14 @@ window.hud56=(()=>{
   function issue(kind,text,id,fn){rows.push({kind,text,ids:[id],fn})}
   if(s.enemies.length)issue('Critical','Raid · '+s.enemies.length+' enemies','raid',()=>forces());
   if(s.hydro?.alert)issue('Critical','Flood warning','water',()=>communityPanel('Water'));
-  if(s.assembly50?.active?.war)issue('Critical','Civil war','war',()=>counsel48());
+  if(s.assembly50?.active?.war)issue('Critical','Civil war','war',()=>factions50());
   if(s.front||s.occupation)issue('Critical','Campaign in progress','front',()=>realmPanel());
   const incident=s.circle61?.case;
   if(incident&&!incident.response)issue('Decisions',incident.kind+' · Mediate','mediation-'+incident.record,circlesPanel61);
   const request=s.stories60?.pending;
   if(request)issue('Decisions',request.name+' · '+request.title,'story60-'+request.id,stories60);
   if(s.bench48?.pending)issue('Decisions','Overseer ruling due','ruling',()=>counsel48());
-  if(s.assembly50?.active&&!s.assembly50.active.war)issue('Decisions',$('overseer48').textContent,'assembly',()=>counsel48());
+  if(s.assembly50?.active&&!s.assembly50.active.war)issue('Decisions',$('overseer48').textContent,'assembly',()=>factions50());
   for(const k of ['Food','Ale'])if(s.stock[k]<s.folk.length)issue('Warnings',k+' low · '+s.stock[k]+' left',k,()=>economicPanel('Market'));
   const live=rows.length,stories=new Map();
   for(const [day,msg,id] of s.events){
@@ -24276,10 +24552,18 @@ window.hud56=(()=>{
  new ResizeObserver(()=>{if(s)portraits()}).observe(field);
  const story=document.createElement('button');
  story.id='journal60';story.innerHTML=svg('Stories')+'<span></span>';
- story.onclick=()=>{hide();stories60()};field.append(story);
+ const desk=document.createElement('div'),crown=document.createElement('button');
+ desk.id='desk62';crown.id='crown62';crown.innerHTML='<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M3 6l5 5 4-8 4 8 5-5-2 11H5Z M6 21h12"/></svg><span></span>';
+ crown.onclick=()=>{hide();officePanel62()};
+ story.onclick=()=>{hide();stories60()};desk.append(crown,story);field.append(desk);
  function update(){
   const b=s.stories60,q=b?.pending,a=b?.active;
-  story.hidden=!!s.over;
+  desk.hidden=!!s.over;
+  crown.lastChild.textContent=s.office62?.points??30;
+  const issue=!!(s.bench48?.pending||s.assembly50?.active||s.circle61?.case&&!s.circle61.case.response);
+  crown.classList.toggle('waiting62',issue);
+  crown.title='Overseer · '+crown.lastChild.textContent+' influence'+(issue?' · Decisions waiting':'');
+  crown.setAttribute('aria-label',crown.title);
   story.classList.toggle('due60',!!q);
   story.lastChild.textContent=q?q.name+' · '+q.title:b?.flash>s.t?'◆ '+b.marks.at(-1).name:a?goals60[a.k][1]:'Living Stories';
   story.title='Living Stories · '+story.lastChild.textContent;
