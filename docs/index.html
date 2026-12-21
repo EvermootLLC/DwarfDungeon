@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Degen Dungeon 8.2 — Open as You Build</title>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Degen Dungeon 8.3 — Fantasy Wardrobe</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#101519;color:#eee2c4;font:14px "Segoe UI",sans-serif;overflow:hidden;--gold:#f5bf65;--line:#384044;--dark:#141b1f}button,select{font:inherit;color:inherit;background:#222b30;border:1px solid #424b4c;border-radius:5px;padding:7px 11px;cursor:pointer}button:hover,button.active{background:#443827;border-color:#db9d4c;color:#ffcf78}button:disabled{opacity:.45;cursor:default}header,footer,.row,#stocks,.group{display:flex;align-items:center;gap:8px}header,footer{height:72px;padding:0 20px;background:#151b1e;border-bottom:1px solid #554630;justify-content:space-between}h1,h2,h3,p{margin:0}h1,h2{font: bold 24px Georgia;color:#ffcf7c}h1{font-size:21px;letter-spacing:1px}small,h3{display:block;font:bold 10px "Segoe UI";letter-spacing:1.5px;text-transform:uppercase;color:#a9ada6}h3{color:#d8b477;font-size:11px;margin-bottom:12px}#stocks{gap:clamp(8px,2vw,38px)}#stocks b{font: bold 17px Georgia}canvas{image-rendering:pixelated}main{display:grid;grid-template-columns:1fr 302px;height:calc(100vh - 158px)}#field{position:relative;overflow:hidden}#map{display:block;width:100%;height:100%;cursor:crosshair;touch-action:none}aside{background:#161d21;overflow:auto;border-left:1px solid #554630;scrollbar-width:thin;scrollbar-color:#504a3f transparent}section{padding:17px 18px;border-bottom:1px solid var(--line)}p{line-height:1.5;color:#c1c7c3;margin-top:6px}.split{justify-content:space-between}.person{display:flex;width:100%;align-items:center;text-align:left;padding:4px;background:none;border:1px solid transparent;gap:9px}.person span{flex:1}.person em{font:12px "Segoe UI";color:#acbdbd}.meter{height:5px;background:#343c40;margin:10px 0 0}.meter div{background:#88b586;height:100%}.person i{width:7px;height:7px;background:#9ac581;border-radius:50%}#history p{font-size:13px}#history b{color:#cea66c;margin-right:7px}.float{position:absolute;background:#10171bee;padding:8px;box-shadow:0 4px 14px #0006;border:1px solid #635439;border-radius:6px}#depth{top:16px;left:16px}#where{bottom:12px;left:16px;color:#e2d7ba;pointer-events:none}#zoom{right:16px;top:16px}footer{height:86px;border-top:1px solid #554630;padding:0 16px}#bar{display:flex;gap:6px;flex:1}#bar button{position:relative;width:90px;padding:4px;font-size:12px}#bar canvas{display:block;margin:auto}kbd{position:absolute;top:4px;left:6px;color:#aaa;font-size:10px}#tip{width:24%;font-size:13px;color:#bfcbc7}dialog{color:inherit;background:#182025;border:1px solid #ba9054;border-radius:8px;width:min(500px,95vw);padding:24px}dialog::backdrop{background:#060a10aa}dialog button{margin-top:12px}dialog h3{margin-top:20px}#notice{position:absolute;bottom:52px;left:50%;transform:translateX(-50%);background:#101519ee;color:#ffd593;padding:9px;pointer-events:none}#notice:empty{display:none}strong{color:var(--gold)}@media(max-width:1150px){#tip,#brand small,#stocks small{display:none}main{grid-template-columns:1fr 250px}#bar button{flex:1}header{padding:0 8px}#stocks{gap:7px}h1{font-size:16px}}@media(max-width:800px){aside,#brand,#stocks canvas{display:none}main{grid-template-columns:1fr}button{padding:5px}footer{overflow:auto}#bar button{min-width:60px}#stocks small{display:block;font-size:8px}}
 dialog:has(#atlas){width:min(700px,96vw)}#atlas{display:block;width:100%;margin-top:14px;background:#102331}input{background:#0d151a;color:#ffcf7c;padding:9px;width:130px;border:1px solid #635439}.scroll{max-height:220px;overflow:auto}.warn{color:#ff9579}#raid{top:70px;left:16px;color:#ffba92}#raid[hidden]{display:none}@media(max-width:800px){aside{display:block;position:absolute;right:0;top:128px;max-height:42vh;width:210px}}#bar{min-width:0}#bar button{flex:1;max-width:90px}#bar{overflow-x:auto}#bar button{min-width:60px}#tip{padding-left:8px}@media(max-width:1080px){aside section button{padding:6px}} dialog:has(#blueprints){width:min(670px,96vw)}.bluecard{border-top:1px solid var(--line);margin:14px 0;padding:0 0 10px}.blueprint{display:grid;gap:2px;line-height:21px;font-family:monospace;text-align:center}.planbody{display:flex;gap:20px;flex-wrap:wrap;align-items:center;margin:15px 0}
@@ -2470,7 +2470,8 @@ function wardrobeControls(host,group,d,refresh,founding){
  build.append(slider,value)
  const kit=document.createElement('label'),wear=document.createElement('select')
  kit.textContent='3D outfit';wear.id='wear-kindred'
- wear.add(new Option('Match kindred', ''))
+ wear.add(new Option('Automatic · role & kindred', ''))
+ if(typeof Fantasy83!=='undefined')Fantasy83.options(wear)
  kinForms.forEach((k,i)=>wear.add(new Option(kindredKits[i],k)))
  wear.value=d.attire?.kit3D||''
  wear.onchange=()=>{(d.attire??={}).kit3D=wear.value;refresh();previewBody()}
@@ -2540,7 +2541,7 @@ function citizenWardrobe(d){
   }
  };
  const refresh=()=>{
-  for(const key of ['body','cut','skin','hair','beard','dye','outfit'])if(draft.attire[key]!=null)(d.attire??={})[key]=draft.attire[key];
+  for(const key of ['body','cut','skin','hair','beard','dye','outfit','kit3D','figureM','figureF','pack3D','hair3D','extras3D'])if(draft.attire[key]!=null)(d.attire??={})[key]=draft.attire[key];
   const preview={...draft,armor:true,warAxe:true,gear:null};
   $('dressPreview').replaceChildren(kinIcon(group,preview,104));
   $('citizenPortrait').innerHTML=expressiveBadge(group,d,96);
@@ -20900,7 +20901,7 @@ function mainMenu(page='home'){
  panel.innerHTML=`<div id="expedition"><div id="court">
  <canvas id="dusk" width="640" height="360" aria-hidden="true"></canvas>
  <div id="courtLayout"><div id="courtNav">
- <small>8.2 &nbsp; ◆ &nbsp; Open as You Build</small>
+ <small>8.3 &nbsp; ◆ &nbsp; Fantasy Wardrobe</small>
  <h1>Degen<br>Dungeon</h1>
  <nav>${running?'<button id="livingWorld" onclick="livingPanel()">Living world</button><button id="continueGame">'+(s.over?'Inspect ruins · ':'Continue · ')+escapeTitle(s.title)+'</button>':''}
  <button id="beginDungeon">New Dungeon</button>
@@ -25887,7 +25888,114 @@ window.commandHUD=(()=>{
 })();
 
 </script><!--clay:start--><script>
-window.kitSource59="clay59.js?v=727a0e1ba330";
+window.kitSource59="clay59.js?v=03cca2bfe827";
+</script><script>
+
+</script><script>
+// Build the authored wardrobe only once per visible look. All dyes and poses are instanced.
+const Fantasy83=(()=>{
+ const clothes=['Ironhold','Briar scout','Smith','High court','River trader','Sky guard','Moss courier','Tide scholar','Marigold','Night hunter','Frost pilgrim','Dune weaver','Sun regent','Pit guard','Storm knight','Moon sentinel','Ash raider','Drake warden']
+ const monsters=['Scrap goblin','Iron orc','Cinder imp','Reef lurker','Moon bat','Fen troll','Frost wight','Briar faun','Night jackal','Basalt giant','Gorgon','Silk moth']
+ const uniforms={Miner:1,Forester:2,Builder:3,Farmer:9,Smith:3,Brewer:5,Warden:15,Healer:8,Hauler:7}
+ const families={goblin:19,orc:20,ember:21,reed:22,wing:25,horn:26}
+ function options(wear){
+  for(const [label,names,start] of [['Fantasy outfits',clothes,1],['Monster looks',monsters,19]]){
+   const section=document.createElement('optgroup')
+   section.label=label
+   names.forEach((name,i)=>section.append(new Option(name,'dd-'+(start+i))))
+   wear.append(section)
+  }
+ }
+ function dress(d,form,female,suit,colors){
+  const selected=Number(suit.kit3D?.replace?.(/^dd-/,''))
+  const n=Number.isInteger(selected)&&selected>=1&&selected<=30?selected:
+   d.enemy?[19,20,21,23,24,27,28,29,30][kinLook(d)%9]:
+   families[form]||(d.minor?7:d.armor?15:uniforms[d.role]||(form==='elf'?2:form==='human'?5:1))
+  colors[5]='dd-'+(female?'F':'M')+n
+  if(n>18)colors[0]=parseInt(FANTASY_DATA.skin[n-19],16)
+  return n>18
+ }
+ const fixtures={
+  cot:'bed',bar:'counter',keg:'barrel',vat:'barrel',tank:'barrel',boiler:'brew',kettle:'cook',
+  oven:'hearth',kiln:'forge',furnace:'forge',range:'cook',sacks:'sack',cart:'minecart',
+  'weapon rack':'armory','armor stand':'armory','tool display':'rack','slab rack':'rocks',
+  'pallet':'logs','millstone':'grindstone',dummy:'target',wardrobe:'cabinet',lockers:'cabinet',
+  'case':'potions','display case':'potions',platter:'food',font:'shrine',standard:'banner',
+  lamp:'lantern',lectern:'desk',pulpit:'desk',board:'bookshelf',pitcher:'mug',plot:'wheat',
+  flowers:'planter',stack:'books','tasting table':'round','game board':'round',box:'crate',
+  'repair bench':'craft',prep:'craft',saw:'craft',manger:'trough',basin:'trough'
+ }
+ function station(k){
+  return FANTASY_DATA.props[k]?k:fixtures[k]||(/ bench$| table$/.test(k)?'craft':null)
+ }
+ function install(models){
+  for(const [id,{dimensions,triangles}] of Object.entries(FANTASY_DATA.props)){
+   const category=models.entries[id]?.category||'Props'
+   models.entries[id]={id,category,states:['Still'],footprint:[1,1],dimensions,triangles,farTriangles:triangles,materials:[]}
+  }
+ }
+ // Retain the action-specific hand tools, re-anchored at the new rig's grip.
+ let tools
+ function handTools(models){
+  if(tools)return tools
+  const {data,idx}=models.bake('folk-stone')
+  const vertices=[],indices=[],map=new Map()
+  for(const i of idx){
+   const k=i*10,j=(data[k+9]|0)%32
+   if(j<7||j>11)continue
+   if(!map.has(i)){map.set(i,vertices.length/10);vertices.push(...data.subarray(k,k+10))}
+   indices.push(map.get(i))
+  }
+  return tools={vertices,indices}
+ }
+ function bytes(s){
+  if(Uint8Array.fromBase64)return Uint8Array.fromBase64(s)
+  const b=atob(s),a=new Uint8Array(b.length)
+  for(let i=0;i<b.length;i++)a[i]=b.charCodeAt(i)
+  return a
+ }
+ function mesh(id,wardrobe,models){
+  const key=wardrobe?.startsWith('dd-')&&wardrobe.slice(3)
+  const set=FANTASY_DATA.sets[key],prop=FANTASY_DATA.props[id]
+  if(!set&&!prop)return
+  const tool=set&&handTools(models),female=key&&key[0]==='F'
+  const parts=(set||[prop.part]).map(k=>FANTASY_DATA.parts[k].map(bytes))
+  const count=parts.reduce((s,[v])=>s+v.length/16,tool?tool.vertices.length/10:0)
+  const data=new Float32Array(count*10),morph=set?new Float32Array(count*7):null
+  const idx=new Uint32Array(parts.reduce((s,[,i])=>s+i.length/2,tool?tool.indices.length:0))
+  let base=0,t=0
+  for(const [v,indices] of parts){
+   const a=new DataView(v.buffer)
+   for(let i=0;i<indices.length;i+=2)idx[t++]=base+indices[i]+256*indices[i+1]
+   for(let i=0;i<v.length;i+=16,base++){
+    const p=base*10
+    for(let j=0;j<3;j++){
+     data[p+j]=a.getInt16(i+2*j,true)*.0001
+     data[p+3+j]=a.getInt8(i+6+j)/127
+     data[p+6+j]=v[i+9+j]/255
+    }
+    data[p+9]=v[i+12]+32*v[i+14]+.5*(1-v[i+13]/255)
+    if(morph)morph[base*7+6]=v[i+15]
+   }
+  }
+  if(tool){
+   for(const i of tool.indices)idx[t++]=base+i
+   const v=tool.vertices
+   for(let i=0;i<v.length;i+=10,base++){
+    const p=base*10
+    data[p]=v[i]-.363+(female?.21:.27)
+    // The handle points out of the palm so the head travels ahead of the wrist.
+    data[p+1]=.157-v[i+2]+(female?.47:.50)
+    data[p+2]=v[i+1]-.493+(female?.048:0)
+    data[p+3]=v[i+3];data[p+4]=-v[i+5];data[p+5]=v[i+4]
+    for(let k=6;k<10;k++)data[p+k]=v[i+k]
+   }
+  }
+  return {data,idx,morph,character:!!set,female}
+ }
+ return {install,options,dress,mesh,station}
+})()
+
 </script><script>
 // Read the indexed, shared-mesh GLB authored by sculpt.cjs. Root transforms belong to the contact sheet.
 const ClayRegistry=(()=>{
@@ -26060,6 +26168,7 @@ function models(){
   const bytes=atob(CLAY_DATA),array=new Uint8Array(bytes.length)
   for(let i=0;i<array.length;i++)array[i]=bytes.charCodeAt(i)
   library=ClayRegistry.load(array.buffer)
+  if(typeof Fantasy83!=='undefined'&&typeof FANTASY_DATA!=='undefined')Fantasy83.install(library)
  }
  return library
 }
@@ -26159,7 +26268,41 @@ void main(){
   if((i==16&&(kit&4)==0)||(i==17&&(kit&8)==0)||(i==18&&(kit&16)==0)||(i==19&&(kit&32)==0)){gl_Position=vec4(2.,2.,2.,1.);return;}
   if((i>=7&&i<=11&&i!=int(anim.z))||(i==12&&!carry)||(i==15&&(kit&1)==0)||(i==2&&(kit&2)!=0)){gl_Position=vec4(2.,2.,2.,1.);return;}
   bool animated=state==0||walk||state==15||state==16||state==17||carry;
-  if(animated){
+  if(rigScale.z<0.){
+   // The Blender characters stand with arms down. Rotate around their own rest joints.
+   bool moving=walk||state==15||state==17||(carry&&outfit.w>=1.);
+   float stride=moving?sin((outfit.w>=1.?outfit.w-1.:t*1.35)*6.283185)*(1.+min(anim.z,0.)):0.;
+   float pace=state==15?.74:state==17?.32:.48;
+   if(i==5||i==6){
+    float stepPhase=(i==5?1.:-1.)*stride;
+    a=stepPhase*pace;
+    vec2 hip=vec2(joint.z,0.);
+    v.yz=hip+rot(a)*(v.yz-hip);n.yz=rot(a)*n.yz;
+    v.y+=.045*max(0.,stepPhase)*(1.-smoothstep(.12,.38,rest.y));
+   }else if(i==3||i==4||(i>=7&&i<=11)){
+    bool right=i!=4;
+    a=(right?-1.:1.)*stride*pace*.82+.045*b;
+    if(carry)a=-1.34;
+    else if(state==11)a=-1.68+.23*b;
+    else if(work&&right)a=-1.13+.88*sin(t*(state==8?3.55:6.));
+    else if(state==3)a=-2.41+.23*b;
+    else if(state==12&&right)a=-.71+.15*b;
+    else if(state==2&&right&&(accent&32)==0)a=(accent&64)!=0?-2.33+.21*b:(accent&128)!=0?-.17:-.86+.32*b;
+    vec2 pivot=vec2(joint.y,0.);
+    v.yz=pivot+rot(a)*(v.yz-pivot);n.yz=rot(a)*n.yz;
+    if(carry||state==11)v.x*=state==11?.56:.87;
+   }else if(i==1||i==2){
+    a=(eyeView.x>0.?0.:-.32)+(state==4?.26:0.)+(state==2?.13:.035)*b;
+    vec2 neck=vec2(joint.x,0.);
+    v.yz=neck+rot(a)*(v.yz-neck);n.yz=rot(a)*n.yz;
+    if(state==16){v.xz=rot(.4*sin(t*2.))*v.xz;n.xz=rot(.4*sin(t*2.))*n.xz;}
+   }
+   v=mix(rest,v,influence);n=normalize(mix(norm,n,influence));
+   v.xz*=1.+figure*.19;
+   v.y+=state==3?.15*abs(b):.009-.023*stride*stride;
+   if(state==17)v.y-=.11*smoothstep(.05,.5,rest.y);
+   if(state==10){v.yz=rot(1.5708)*(v.yz-vec2(.65,0.));v.z*=.7;n.yz=rot(1.5708)*n.yz;}
+  }else if(animated){
    vec3 scale=vec3(rigScale.xy,1.);
    // The held crate stays in front of the chest while the legs follow the walking clip.
    mat3x4 skin=skinAt(outfit.w);
@@ -26454,12 +26597,15 @@ class Stage{
   canvas.addEventListener('webglcontextrestored',()=>{this.lost=true})
  }
  create(id,far,wardrobe,dynamic=false){
-  let key=(dynamic?'@':'')+id+(far?'!':'')+(wardrobe||''),batch=this.cache.get(key)
+  const fantasy=typeof Fantasy83!=='undefined'&&typeof FANTASY_DATA!=='undefined'
+  if(fantasy&&(wardrobe?.startsWith('dd-')||FANTASY_DATA.props[id]))far=false
+  let key=wardrobe?.startsWith('dd-')?wardrobe:(dynamic?'@':'')+id+(far?'!':'')+(wardrobe||''),batch=this.cache.get(key)
   if(batch)return batch
   const g=this.g,entry=this.models.entries[id],plane=id==='shadow'||id==='grid'
   const custom=typeof Terrain57!=='undefined'&&Object.hasOwn(Terrain57.materials,id)
   if(!custom&&!entry&&!plane)throw Error('Unknown model '+id)
-  const {data,idx,morph,skin}=custom?Terrain57.mesh(id):plane?{data:new Float32Array([[-.5,-.5],[-.5,.5],[.5,.5],[.5,-.5]].flatMap(([x,y])=>[x,0,y,0,1,0,1,1,1,0])),idx:new Uint32Array([0,1,2,0,2,3])}:this.models.bake(id,far,wardrobe)
+  const asset=fantasy&&Fantasy83.mesh(id,wardrobe,this.models)
+  const {data,idx,morph,skin}=asset||(custom?Terrain57.mesh(id):plane?{data:new Float32Array([[-.5,-.5],[-.5,.5],[.5,.5],[.5,-.5]].flatMap(([x,y])=>[x,0,y,0,1,0,1,1,1,0])),idx:new Uint32Array([0,1,2,0,2,3])}:this.models.bake(id,far,wardrobe))
   let vao=g.createVertexArray();g.bindVertexArray(vao)
   const bind=(target,values)=>{
    let buf=g.createBuffer();g.bindBuffer(target,buf);if(values)g.bufferData(target,values,g.STATIC_DRAW);return buf
@@ -26478,6 +26624,10 @@ class Stage{
   const style=custom?Terrain57.materials[id]:id==='grid'?5:id==='shadow'?4:entry.category==='Characters'?3:entry.states.includes('flow')?1:entry.category==='Terrain'?2:0
   batch={dynamic,vao,buffer,n:idx.length,style,instances:new Float32Array(16*8),count:0,anchors:[j?.head?.[1]||0,j?.armL?.[1]||0,j?.legR?.[1]||0,j?.hinge?.[2]||0]}
   if(skin)batch.rigScale=[j.armR[0]/.18,j.armR[1]/1.065,entry.body==='Female'?this.models.motion.width/2:0]
+  if(asset?.character){
+   batch.rigScale=[1,.76,-1]
+   batch.anchors=asset.female?[.905,.816,.46,0]:[.903,.807,.47,0]
+  }
   this.cache.set(key,batch);return batch
  }
  begin(width,height,px,cx,cy,time,yaw=0,aspect=1,eye=null){
@@ -26504,7 +26654,9 @@ class Stage{
   else{v[i+4]=scale[0];v[i+5]=scale[1];v[i+6]=scale[2]}
   v[i+7]=tone;v[i+8]=action+32*(outfit?.[7]||0);v[i+9]=phase;v[i+10]=tool;v[i+11]=b.style===3?opacity+1024*(100+(outfit?.[4]??this.models.entries[id].figure??0)):opacity
   v[i+12]=outfit?.[0]||0;v[i+13]=outfit?.[1]||0;v[i+14]=outfit?.[2]||0;v[i+15]=outfit?.[3]||0
-  if(b.rigScale){
+  if(b.rigScale?.[2]<0){
+   if(action===1||action===15||action===17)v[i+10]=-(outfit?.[6]||0)
+  }else if(b.rigScale){
    const {idle,walk,run,look,crouch}=this.models.motion.clips
    const clip=action===0||action===9&&outfit?.[3]<0?idle:action===1||action===9?walk:action===15?run:action===16?look:action===17?crouch:null
    if(clip){
@@ -26603,7 +26755,7 @@ window.ClayGame=(()=>{
  let enabled=false,active=false,stage,roof='Cut',lastWorld,lookup,chunks=new Map(),lastRooms
  try{enabled=localStorage.getItem('dd.clay.view')==='3d'}catch{}
  const angle=Math.PI/2,hits=[],actorHeights=new WeakMap()
- const decor={lamp:'lantern',mug:'mug',flower:'flowers',altar:'altar',star:'rug',throne:'chair',feast:'table',pew:'bench',board:'bookshelf',banner:'banner',book:'bookshelf',lute:'stool'}
+ const decor={lamp:'lantern',mug:'mug',flower:'flowers',altar:'altar',star:'rug',throne:'throne',feast:'table',pew:'pew',board:'bookshelf',banner:'banner',book:'books',lute:'stool'}
  const actions={Mine:5,Chop:6,Build:7,Farm:8,Harvest:8,Haul:9,Sleep:10,Eat:11,Drink:11,Fish:12,Combat:13,Talk:2,Celebrate:3,Vigil:4,Sit:14}
  const toolsFor={5:7,6:9,7:8,8:10,12:11,13:9}
  let portraitStage
@@ -26613,9 +26765,13 @@ window.ClayGame=(()=>{
   const suit=costume(d,form),armor=d.enemy||d.armor,beard=d.minor||!suit.beard||(female&&d.attire?.beard==null)
   const choices=wardrobeChoices(group,d),colors=['skin','hair','dye'].map(key=>parseInt(choices[key][1][suit[key]]?.slice(1)||'0',16))
   if(!d.enemy&&(d.initialAge!=null||d.minor?kinAge(d)>=4:d.age>=60))colors[1]=0xddd0b8
-  const kit=Number(!!armor)+(beard?2:0)+(form==='stone'&&(state===5||suit.cut===0)?4:0)+(suit.cut===3?8:suit.cut===2?16:0)+(suit.outfit===2?32:0)+(suit.beard===1?64:0)
+  let kit=Number(!!armor)+(beard?2:0)+(form==='stone'&&(state===5||suit.cut===0)?4:0)+(suit.cut===3?8:suit.cut===2?16:0)+(suit.outfit===2?32:0)+(suit.beard===1?64:0)
   colors[4]=figure3D(d)
-  if(kinForms.includes(suit.kit3D)&&form!==suit.kit3D)colors[5]='folk-'+suit.kit3D+(female?'-female':'')
+  if(kinForms.includes(suit.kit3D)){
+   if(form!==suit.kit3D)colors[5]='folk-'+suit.kit3D+(female?'-female':'')
+  }else if(typeof FANTASY_DATA!=='undefined'&&Fantasy83.dress(d,form,female,suit,colors)){
+   if(!d.minor&&d.attire?.beard==null)kit&=~66
+  }
   if(!suit.dye)colors[2]=0
   return {id,colors,kit:kit|(suit.pack3D===false?128:0)|(suit.hair3D===false?256:0)|(suit.extras3D===false?512:0)}
  }
@@ -26645,7 +26801,8 @@ window.ClayGame=(()=>{
   try{
    if(!portraitStage||portraitStage.lost)portraitStage=new ClayRender.Stage(document.createElement('canvas'))
    const p=portraitStage,{id,kit,colors}=appearance(group,d)
-   p.begin(208,240,140,0,-1.08,0,.20,.61)
+   if(colors[5]?.startsWith('dd-'))p.begin(208,240,139,0,-2.04,0,.18,.34)
+   else p.begin(208,240,140,0,-1.08,0,.20,.61)
    p.put(id,0,0,0,0,1,1,0,0,0,kit,colors);p.finish()
    const canvas=document.createElement('canvas')
    canvas.width=208;canvas.height=240;canvas.style.cssText='width:94px;height:108px;border-radius:8px'
@@ -26701,8 +26858,9 @@ window.ClayGame=(()=>{
   }
   colors[7]=mood|(seat?8:0)|(d.wounds?.leg||d.hp<36?16:0)|(hug>.4?32:0)|(watching?64:0)|
    (state===2&&currentLine(d)?.speaking===false?128:0)|(Math.round(walk.progress*31)<<8)|((32+Math.round(glance/.021))<<13)
-  const head=stage.models.entries[id]?.joints.head[1]||1
-  const height=state===10?.81:1.22*head*scale+.08-(seat?.31:0)
+  const fantasy=colors[5]?.startsWith('dd-')
+  const head=fantasy?.904:stage.models.entries[id]?.joints.head[1]||1
+  const height=state===10?.81:(fantasy?1.43:1.22*head)*scale+.08-(seat?.31:0)
   actorHeights.set(d,height)
   hits.push({x,y:y-height*.49,i:d.i,scale,height})
   const base=floor58(x,y),bed=state===10&&(s.map[d.i]==='B'||seatFixture(d.i)==='bed')
@@ -26716,8 +26874,8 @@ window.ClayGame=(()=>{
   if(state===11||state===9&&d.load?.k){
    const meal=state===11,drink=pose?.kind==='Drink'
    const item=meal?(drink?'mug':'food-pile-1'):({Wood:'wood',Stone:'stone',Steel:'steel',Ore:'iron',Gold:'gold',Food:'food',Ale:'ale',Fiber:'crops'})[d.load.k]+'-pile-1'
-   const lift=meal?.81*head-.073*Math.sin((motionTime*.001+d.id*.863)*4):.91*head
-   const reach=(meal?.39:.43)*scale
+   const lift=meal?.81*head-.073*Math.sin((motionTime*.001+d.id*.863)*4):fantasy?.64:.91*head
+   const reach=(fantasy?.315:meal?.39:.43)*scale
    if(stage.models.entries[item])stage.put(item,x+Math.sin(yaw)*reach,y+Math.cos(yaw)*reach,base+lift*scale*tall-(seat?.34:0),yaw,(drink?.58:.37)*scale,1,0,0,0,1,{held:true})
   }
  }
@@ -26884,7 +27042,7 @@ window.ClayGame=(()=>{
      if(r?.place54==='Workshop'&&furniture==='counter')piece='craft'
      if(r?.ever70&&furniture){
       const kind=r.stations70.find(v=>v.tile===i)?.k
-      piece=({forge:'forge',anvil:'forge',oven:'cook',range:'cook',keg:'barrel',furnace:'forge',crate:'crate',plot:'wheat'})[kind]||piece
+      piece=Fantasy83.station(kind)||piece
      }
      if(!piece&&furniture)piece=decor[furniture]||furniture
      if(field||c==='F'){
@@ -26895,9 +27053,9 @@ window.ClayGame=(()=>{
      if(r?.deck55?.includes(i))piece='fence'
      if(piece){
       if(!stage.models.entries[piece])piece='crate'
-      if(['forge','torch','lantern','candle'].includes(piece)&&(roof==='Cut'||!r||r===cut))glows.push([x,y,piece])
+      if(['forge','hearth','torch','lantern','candle','candles'].includes(piece)&&(roof==='Cut'||!r||r===cut))glows.push([x,y,piece])
       if(!field&&c!=='F')stage.shadow(x,y,.96)
-      put(piece,r?.yaw70?.[i]??seatYaw.get(i)??0,occupied.has(i)&&!['bed','stairs','rug','chair','bench','stool'].includes(piece)?.68:occupied.has(i-W)&&piece==='forge'?[1,.48,1]:1,.041)
+      put(piece,piece==='bed'?0:r?.yaw70?.[i]??seatYaw.get(i)??0,occupied.has(i)&&!['bed','stairs','rug','chair','bench','stool','pew','throne'].includes(piece)?.68:occupied.has(i-W)&&piece==='forge'?[1,.48,1]:1,.041)
      }else if(c==='.'&&!r&&!f&&!s.piles[i]&&floor==='grass'&&!rock&&!stream&&(eye||size>21)){
       const sprig=n%37===0?'flowers':n%12===1?'tuft':n%67===3?'bush':n%57===4?'twig57':n%79===7?'mushrooms':n%71===2?'scree57':null
       if(sprig)stage.put(sprig,x+((n>>>8)%19-9)*.023,y+((n>>>16)%19-9)*.023,.006,n%12*.52,.61+(n>>>5)%17*.023)
@@ -26912,7 +27070,9 @@ window.ClayGame=(()=>{
    }
    for(let [i,v] of stacks){
     let k=({Wood:'wood',Stone:'stone',Steel:'steel',Ore:'iron',Gold:'gold',Food:'food',Ale:'ale',Fiber:'crops'})[v.k]||'stockpile'
-    stage.put(k+'-pile-'+Math.min(3,Math.ceil(v.n/2)),X(i)+.5,Y(i)+.5,.064,0,.85)
+    const pile=({wood:'logs',stone:'rocks',ale:'barrel',food:'sack',stockpile:'crate'})[k]
+    const count=Math.min(3,Math.ceil(v.n/2))
+    stage.put(pile||k+'-pile-'+count,X(i)+.5,Y(i)+.5,.064,0,pile?.42+.14*count:.85)
    }
    for(let a of s.ecology?.animals||[]){
     if(!visible(a.i)||concealed(a.i))continue
