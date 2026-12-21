@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Degen Dungeon 8.8 — Lost Places</title>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Degen Dungeon 8.9 — The Undercrypts</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#101519;color:#eee2c4;font:14px "Segoe UI",sans-serif;overflow:hidden;--gold:#f5bf65;--line:#384044;--dark:#141b1f}button,select{font:inherit;color:inherit;background:#222b30;border:1px solid #424b4c;border-radius:5px;padding:7px 11px;cursor:pointer}button:hover,button.active{background:#443827;border-color:#db9d4c;color:#ffcf78}button:disabled{opacity:.45;cursor:default}header,footer,.row,#stocks,.group{display:flex;align-items:center;gap:8px}header,footer{height:72px;padding:0 20px;background:#151b1e;border-bottom:1px solid #554630;justify-content:space-between}h1,h2,h3,p{margin:0}h1,h2{font: bold 24px Georgia;color:#ffcf7c}h1{font-size:21px;letter-spacing:1px}small,h3{display:block;font:bold 10px "Segoe UI";letter-spacing:1.5px;text-transform:uppercase;color:#a9ada6}h3{color:#d8b477;font-size:11px;margin-bottom:12px}#stocks{gap:clamp(8px,2vw,38px)}#stocks b{font: bold 17px Georgia}canvas{image-rendering:pixelated}main{display:grid;grid-template-columns:1fr 302px;height:calc(100vh - 158px)}#field{position:relative;overflow:hidden}#map{display:block;width:100%;height:100%;cursor:crosshair;touch-action:none}aside{background:#161d21;overflow:auto;border-left:1px solid #554630;scrollbar-width:thin;scrollbar-color:#504a3f transparent}section{padding:17px 18px;border-bottom:1px solid var(--line)}p{line-height:1.5;color:#c1c7c3;margin-top:6px}.split{justify-content:space-between}.person{display:flex;width:100%;align-items:center;text-align:left;padding:4px;background:none;border:1px solid transparent;gap:9px}.person span{flex:1}.person em{font:12px "Segoe UI";color:#acbdbd}.meter{height:5px;background:#343c40;margin:10px 0 0}.meter div{background:#88b586;height:100%}.person i{width:7px;height:7px;background:#9ac581;border-radius:50%}#history p{font-size:13px}#history b{color:#cea66c;margin-right:7px}.float{position:absolute;background:#10171bee;padding:8px;box-shadow:0 4px 14px #0006;border:1px solid #635439;border-radius:6px}#depth{top:16px;left:16px}#where{bottom:12px;left:16px;color:#e2d7ba;pointer-events:none}#zoom{right:16px;top:16px}footer{height:86px;border-top:1px solid #554630;padding:0 16px}#bar{display:flex;gap:6px;flex:1}#bar button{position:relative;width:90px;padding:4px;font-size:12px}#bar canvas{display:block;margin:auto}kbd{position:absolute;top:4px;left:6px;color:#aaa;font-size:10px}#tip{width:24%;font-size:13px;color:#bfcbc7}dialog{color:inherit;background:#182025;border:1px solid #ba9054;border-radius:8px;width:min(500px,95vw);padding:24px}dialog::backdrop{background:#060a10aa}dialog button{margin-top:12px}dialog h3{margin-top:20px}#notice{position:absolute;bottom:52px;left:50%;transform:translateX(-50%);background:#101519ee;color:#ffd593;padding:9px;pointer-events:none}#notice:empty{display:none}strong{color:var(--gold)}@media(max-width:1150px){#tip,#brand small,#stocks small{display:none}main{grid-template-columns:1fr 250px}#bar button{flex:1}header{padding:0 8px}#stocks{gap:7px}h1{font-size:16px}}@media(max-width:800px){aside,#brand,#stocks canvas{display:none}main{grid-template-columns:1fr}button{padding:5px}footer{overflow:auto}#bar button{min-width:60px}#stocks small{display:block;font-size:8px}}
 dialog:has(#atlas){width:min(700px,96vw)}#atlas{display:block;width:100%;margin-top:14px;background:#102331}input{background:#0d151a;color:#ffcf7c;padding:9px;width:130px;border:1px solid #635439}.scroll{max-height:220px;overflow:auto}.warn{color:#ff9579}#raid{top:70px;left:16px;color:#ffba92}#raid[hidden]{display:none}@media(max-width:800px){aside{display:block;position:absolute;right:0;top:128px;max-height:42vh;width:210px}}#bar{min-width:0}#bar button{flex:1;max-width:90px}#bar{overflow-x:auto}#bar button{min-width:60px}#tip{padding-left:8px}@media(max-width:1080px){aside section button{padding:6px}} dialog:has(#blueprints){width:min(670px,96vw)}.bluecard{border-top:1px solid var(--line);margin:14px 0;padding:0 0 10px}.blueprint{display:grid;gap:2px;line-height:21px;font-family:monospace;text-align:center}.planbody{display:flex;gap:20px;flex-wrap:wrap;align-items:center;margin:15px 0}
@@ -1222,6 +1222,21 @@ body.walking56:has(#panel[open]) #walk56 button{visibility:hidden}
 .trails88 .buttons88,.trails88 .lead88{margin:14px 0 6px}
 .trails88 .buttons88 button{margin:0;min-height:44px;white-space:normal;flex:1 0 auto;max-width:100%}
 .trails88 .buttons88 .primary88{background:#67471e;border-color:#ffcb74;color:#ffedc0}
+
+/* Undercrypt expedition journal */
+.vault89 #pick89{box-sizing:border-box;width:100%;max-width:100%;min-height:44px;color:var(--gem89);background:#17232b;border:1px solid #546065;padding:7px 10px;font:700 17px Georgia;border-radius:6px}
+.vault89 .trailTop88{margin-top:9px}
+.vault89 .path89,.vault89 .modes89,.vault89 .members89{display:flex;align-items:center;gap:6px;margin:14px 0 7px}
+.vault89 .path89{background:linear-gradient(#71634d,#71634d) left center/100% 2px no-repeat;justify-content:space-between}
+.vault89 .path89 span{display:grid;place-items:center;width:34px;height:34px;border-radius:6px;background:#18232d;border:1px solid #4c5053;color:#9ba5a9;font:bold 18px Georgia}
+.vault89 .path89 .cleared{background:#27453f;color:#a7edd1;border-color:#50937b}
+.vault89 .path89 .current{border-color:var(--gem89);color:var(--gem89);box-shadow:0 0 7px #ffda7444}
+#panel .vault89 :is(.members89,.modes89) button{flex:1;min-width:0;white-space:normal;padding:6px 3px;min-height:44px;font-size:13px;margin:0}
+.vault89 .members89 progress{width:80%;height:7px;accent-color:#9de5bc}
+#panel .vault89 .modes89 button[aria-pressed="true"]{background:#57432c;border-color:#dbad65;color:#ffe6a6}
+.vault89 .log89{font:14px/1.45 "Segoe UI",sans-serif;border-top:1px solid #465456;margin-top:8px}
+.vault89 .log89 div{padding:7px 2px;border-bottom:1px solid #39454b}
+.vault89 .log89 time{color:#88cbd4;display:inline-block;min-width:104px;font-size:12px}
 </style><style>/* Evermoot drafting table */
 #panel:has(#studio85){width:min(1140px,96vw);max-height:94dvh;padding:14px 18px;box-sizing:border-box;background:#15252e}
 #panel:has(#studio85)>.row:first-child h2{margin:0;color:#ffe1ac;font:700 clamp(17px,2.2vw,25px) Georgia}
@@ -3690,7 +3705,7 @@ function upgrade(){
  initHold();
  if(!s.world){s.world=generate(731);s.legacy=true;log('The expedition mapped the surrounding realm.')}
  s.enemies??=[];s.report??=[];s.muster??=false;s.battles??=0;
- populatePeoples(s.world);initPolity(s);s.folk.forEach(ancestry);s.folk.forEach(initCitizenCulture);s.folk.forEach(initPerson);initStores();formMountain();initAMP();initAgents();initSociety();s.folk.forEach(anatomy);s.folk.forEach(restoreGear);seedTrails88();if(!s.slot)restoreFortresses()
+ populatePeoples(s.world);initPolity(s);s.folk.forEach(ancestry);s.folk.forEach(initCitizenCulture);s.folk.forEach(initPerson);initStores();formMountain();initAMP();initAgents();initSociety();s.folk.forEach(anatomy);s.folk.forEach(restoreGear);seedTrails88();seedVaults89();if(!s.slot)restoreFortresses()
 }
 function remember(d,text,delta){
  if(Math.abs(delta)>=5&&!text.startsWith('Slept')&&!text.startsWith('Lost '))episode(d,'Experience',text,delta<0?'Fear':'Joy',Math.min(32,Math.abs(delta)*2));
@@ -3840,12 +3855,14 @@ function attack(a,b){
  const part=pick(['arm','leg','torso','torso','head']);
  let hit=Math.round((a.enemy?11:veteran?16:9)+Math.random()*6+trained+(offense?.power||0)-(a.wounds.arm?4:0));
  if(part=='head')hit+=4;
+ if(legendary89(a)==='Flame')hit+=5;
+ if(legendary89(b)==='Ward')hit=Math.max(1,hit-4);
  const blocked=defense?Math.min(hit-1,Math.max(0,defense.power-(offense?.pierce||0))):0;
  markStrike(a,b,weapon,blocked?'Block':'Hit');hit-=blocked;wearGear(a,weapon);wearGear(b,protection,offense?.pierce>=3?1:0);
  if(!a.enemy)practice(a,'Warden');b.hp-=hit;b.flash=s.t+2;a.skill++;
  const struck=hit>=10?injure(b,part,hit):part;
  report(a.name+' hit '+b.name+' in the '+struck+' for '+hit+(offense?' with '+offense.name:'')+(defense?' · '+defense.name+' blocked '+blocked+'.':'.'));
- if(b.hp<=0){report(b.name+' fell.');if(!a.enemy){a.kills++;remember(a,'Defended the hold',6)}}
+ if(b.hp<=0){report(b.name+' fell.');if(!a.enemy){a.kills++;remember(a,b.guardian89?'Defeated the '+b.name:'Defended the hold',6)}}
 }
 function engage(a,targets){
  const b=targets.filter(t=>t.hp>0).sort((x,y)=>distance(a.i,x.i)-distance(a.i,y.i))[0];
@@ -3916,12 +3933,13 @@ function tickLocal(){
  if(s.autoClose&&s.t%12===0)provisionHold();
  for(let d of s.folk){lifeMind(d);vitals(d);if(s.office62?.law)personalOrder62(d);needs(d)}
  gatheringTick();prepareTalks();childhoodTick();routineTick();conversationTick();
- if(s.recall&&!s.enemies.length){recallCrew();casualties();if(s.t%120===0)dawn();return}
- pioneerTurn();cityTick();initiative();survey88();
+ if(s.recall&&!s.enemies.length){if(s.depths89?.run)delve89();recallCrew();casualties();if(s.t%120===0)dawn();return}
+ pioneerTurn();cityTick();initiative();delve89();survey88();
  if(s.enemies.length)battle();
  else for(let d of s.folk){
   if(d.hp<=0||confined(d))continue;
   d.action='';
+  if(inParty89(d)){d.action=s.depths89.run.stage+' · '+s.depths89.list[s.depths89.run.site].name;continue}
   if(escapeFlood(d))continue;
   if(climb(d))continue;
   if(s.trails88?.scout===d.id&&explore88(d))continue;
@@ -4410,7 +4428,7 @@ function personalChoice(d){
  const meal=['Breakfast','Lunch'].includes(activityAt(d));
  if((!mealAtHome(d)||d.hunger>=108)&&d.hunger>=(meal?60:102)&&(s.stock.Food||s.stock.Meal||personalItem(d,"Food")||personalItem(d,"Meal"))){weights.eat=d.hunger+fear*12;delta.eat=8}
  if(d.thirst>=(meal?60:102)&&(s.stock.Ale||personalItem(d,"Ale"))){weights.drink=d.thirst+drive*10;delta.drink=8}
- const idle=!d.chatPause&&!d.plan&&d.tending==null&&!d.load&&d.job==null&&!s.enemies.length;
+ const idle=!inParty89(d)&&!d.chatPause&&!d.plan&&d.tending==null&&!d.load&&d.job==null&&!s.enemies.length;
  if(idle&&(d.fatigue>=115||d.hp<45&&d.fatigue>45)){weights.sleep=d.fatigue+fear*18+(100-d.hp);delta.sleep=7}
  if(idle&&!mealAtHome(d)&&activityAt(d)==='Leisure'&&!s.community?.active&&!s.community?.routines?.some(p=>!p.done&&p.seats&&(p.a===d.id||p.b===d.id))&&(d.lonely>=78||d.mood<28&&d.lonely>40)){weights.socialize=d.lonely+care*24+(d.trait=='Sociable'?15:0);delta.socialize=6}
  if(!Object.keys(weights).length)return;
@@ -5986,7 +6004,7 @@ function placePiece(i){
 // Pair the least recently heard residents first. Dialogue is local to a fortress.
 function talker(id){return resident(id)||childrenOf().find(c=>c.id===id&&c.hp>0)}
 function canChat(d){
- return d&&d.hp>0&&!confined(d)&&d.action!=='Sleeping'&&d.plan!=='Resting'&&d.hunger<110&&d.thirst<110
+ return d&&d.hp>0&&!inParty89(d)&&!confined(d)&&d.action!=='Sleeping'&&d.plan!=='Resting'&&d.hunger<110&&d.thirst<110
 }
 function withinEarshot(a,b){
  if(distance(a.i,b.i)>5)return false;
@@ -12651,7 +12669,7 @@ function title47(h){return h.wins>=5?'Living legend':h.wins>=3?'Champion':'Hero'
 function heroPanel47(d){
  const hero=capital.realm?.deeds47?.heroes[d.id],r=relic47(d),q=s.hall47?.active;
  if(!hero&&!r&&q?.hero!==d.id)return '';
- return '<h3>Deeds &amp; heirlooms</h3>'+(hero?title47(hero)+' · '+hero.wins+' victories':'')+(r?'<p>Bearer of '+sheetText(r.name)+'</p>':'')+(q?.hero===d.id?'<p>'+sheetText(q.title)+'</p>':'')+'<button onclick="quests47()">Quest hall</button>'
+ return '<h3>Deeds &amp; heirlooms</h3>'+(hero?title47(hero)+' · '+hero.wins+' victories':'')+(r?'<p>Bearer of '+sheetText(r.name)+(r.effect89?' · '+sheetText(r.effect89):'')+'</p>':'')+(q?.hero===d.id?'<p>'+sheetText(q.title)+'</p>':'')+'<button onclick="quests47()">Quest hall</button>'
 }
 function quests47(tab='Quests'){
  const h=hall47(),ledger=deeds47(),esc=sheetText;
@@ -12679,7 +12697,7 @@ function quests47(tab='Quests'){
   if(tab==='Heroes')html='<p>One victory earns the title of Hero, three earn Champion and five earn Living legend.</p>'+Object.values(ledger.heroes).sort((a,b)=>b.wins-a.wins).map(a=>card(title47(a)+' · '+a.wins+' victories',a.name,source(a.first)+(a.last!==a.first?source(a.last):''))).join('');
   if(tab==='Artifacts')html='<p>First victories and every third victory uncover a relic. Bearers tire more slowly at work and gain an extra point per investigation step.</p>'+ledger.relics.slice().reverse().map(r=>{
    const old=s.folk.find(d=>d.id===r.bearer),local=old||r.bearer==null&&r.site===s.slot;
-   return card('Found by '+ledger.heroes[r.finder].name+' · Day '+r.found,r.name,'<p>'+esc(r.bearer==null?'Vault · '+forts()[r.site]?.title:'Bearer · '+(old?.name||forts().flatMap(f=>f.folk).find(a=>a.id===r.bearer)?.name||'Away'))+'</p>'+source(r.source)+(local?pick(available().filter(d=>!d.relic47),'heir47-'+r.id)+' <button data-give47="'+r.id+'">Entrust</button> '+(old?'<button data-store47="'+r.id+'">Store</button>':''):''))
+   return card('Found by '+ledger.heroes[r.finder].name+' · Day '+r.found,r.name,(r.effect89?'<p>Legendary · '+esc(r.effect89)+'</p>':'')+'<p>'+esc(r.bearer==null?'Vault · '+forts()[r.site]?.title:'Bearer · '+(old?.name||forts().flatMap(f=>f.folk).find(a=>a.id===r.bearer)?.name||'Away'))+'</p>'+source(r.source)+(local?pick(available().filter(d=>!d.relic47),'heir47-'+r.id)+' <button data-give47="'+r.id+'">Entrust</button> '+(old?'<button data-store47="'+r.id+'">Store</button>':''):''))
   }).join('');
   if(tab==='World events')html=(realmState().pulses47||[]).map(id=>source46(record46(id))).join('')+forts().map(f=>{const a=f.hall47?.active;return card(f.over?'Ruins':a?'Until day '+a.due:'On watch',f.title,(a?source46(record46(a.id)):'')+(f.hall47?.past||[]).map(q=>source46(record46(q.result))).join(''))}).join('');
   $('cards47').innerHTML=html
@@ -14487,10 +14505,10 @@ function advance88(q,step,d,archive){
  log(text);return text
 }
 function available88(d){
- return available70(d)&&['Work','Leisure'].includes(activityAt(d))&&d.hp>=60&&d.hunger<96&&d.thirst<96&&d.fatigue<102&&!d.nextPlan&&d.resumeJob==null&&d.requestedJob==null&&s.hall47?.active?.hero!==d.id&&s.mountain?.climber!==d.id
+ return !inParty89(d)&&available70(d)&&['Work','Leisure'].includes(activityAt(d))&&d.hp>=60&&d.hunger<96&&d.thirst<96&&d.fatigue<102&&!d.nextPlan&&d.resumeJob==null&&d.requestedJob==null&&s.hall47?.active?.hero!==d.id&&s.mountain?.climber!==d.id
 }
 function survey88(){
- if(!s.trails88&&!s.sealed&&s.t%120===11)seedTrails88();
+ if(!s.trails88&&!s.sealed&&s.t%120===11){seedTrails88();seedVaults89()}
  const book=s.trails88;if(!book)return;
  const current=book.sites.find(q=>q.trip);
  if(current){
@@ -14498,7 +14516,7 @@ function survey88(){
   if(!d||d.hp<=0||confined(d)||s.recall||s.sealed||s.t-t.last>155||(!s.autonomy&&!current.request))stopTrip88(current,'Expedition interrupted');
   return
  }
- if(s.t<book.next||s.enemies.length||s.recall||s.sealed)return;
+ if(s.depths89?.run||s.t<book.next||s.enemies.length||s.recall||s.sealed)return;
  const requested=book.sites.some(q=>q.request&&!blocked88(q));
  if(!requested&&(!s.autonomy||day()<2||![11,36,56].includes(s.t%120)))return;
  // Protect staffed projects, especially player-designated zones, until a crew can spare someone.
@@ -14575,6 +14593,452 @@ function explore88(d){
 
 </script><script>
 "use strict";
+// Hidden chambers are plans until the company reaches them. No ore, construction,
+// earlier cave leads or resident property may be replaced by a reveal.
+const vaultThemes89=[
+ ['Cinder','Foundry','Cinder imp',21,'Basalt giant',28,'Ember','Bellows burst','Sunhammer','Flame','+5 damage on a successful hit'],
+ ['Rime','Sepulchre','Frost wight',25,'Iron orc',20,'Winter','Falling blades','Wintermantle','Ward','Blocks 4 damage per hit'],
+ ['Briar','Sanctum','Briar faun',26,'Gorgon',29,'Thorn','Poison needles','Foxglove Key','Key','+25 points to trap disarming'],
+ ['Flood','Reliquary','Reef lurker',22,'Fen troll',24,'Tide','Crushing slab','Tideglass','Tide','Restores 6 health to each companion after each chamber']
+];
+const legendary89=d=>relic47(d)?.power89;
+function members89(){return (s.depths89?.run?.ids||[]).map(resident).filter(Boolean)}
+function inParty89(d){return !!s.depths89?.run?.ids.includes(d.id)}
+function bare89(i){
+ return s.map[i]==='#'&&!s.orders[i]&&!roomAt(i)&&!s.piles?.[i]&&!s.finishes?.[i]&&!s.drive?.parts[i]&&!s.hydro?.plants[i]&&!s.city?.plans?.some(p=>p.cells.includes(i))
+}
+function vaultPlan89(start,rng,occupied,count){
+ const rooms=[],used=new Set(),ground=new Map();
+ function rock(i){
+  if(!ground.has(i))ground.set(i,Z(i)===1&&X(i)>0&&Y(i)>0&&X(i)<W-1&&Y(i)<H-1&&!occupied.has(i)&&bare89(i));
+  return ground.get(i)
+ }
+ function chamber(i,link){
+  if(!rock(i)||used.has(i)||rooms.some(r=>Math.max(Math.abs(X(i)-X(r.i)),Math.abs(Y(i)-Y(r.i)))<5))return;
+  const floor=new Set([i]),w=rng()<.4?2:1,h=rng()<.32?2:1;
+  for(const k of floor)for(const j of around(k)){
+   if(Math.abs(X(i)-X(j))<=w&&Math.abs(Y(i)-Y(j))<=h&&rock(j)&&!used.has(j))floor.add(j)
+  }
+  const posts=around(i).filter(k=>floor.has(k));
+  if(floor.size<7||posts.length<3)return;
+  const cells=[...new Set([...link,...floor])].filter(k=>!used.has(k));
+  rooms.push({i,posts,cells,floor:[...floor]});for(const k of cells)used.add(k);
+  return true
+ }
+ if(!chamber(start,[]))return;
+ while(rooms.length<count){
+  const last=rooms.at(-1),paths=new Map([[last.i,[]]]),options=[];
+  for(const [i,path] of paths){
+   if(path.length>=5&&distance(i,last.i)>=5)options.push([i,path,distance(i,last.i)+rng()*6]);
+   if(path.length>=8)continue;
+   for(const j of around(i))if(!paths.has(j)&&rock(j)&&(!used.has(j)||last.floor.includes(j))){
+    paths.set(j,path.concat(j))
+   }
+  }
+  if(!options.sort((a,b)=>a[2]-b[2]).some(([i,path])=>chamber(i,path)))break
+ }
+ if(rooms.length>=4)return rooms
+}
+function seedVaults89(){
+ if(s.depths89||!s.trails88||s.sealed)return;
+ const rng=randomStream(seed87(s.world,siteInfo())^0x7d3894c5),taken=new Set(),gates=[],list=[];
+ for(const q of s.trails88.sites){
+  for(const j of [...q.stops,...q.pocket||[],...q.stones||[],...q.pillars||[]])taken.add(j)
+ }
+ const near=new Map([[hub,0]]);
+ for(const [i,n] of near){
+  if(n<Math.min(W*.6,46))for(const j of around(i))if(open(j)&&!near.has(j))near.set(j,n+1);
+  if(n>=8&&!taken.has(i)&&s.map[i]==='.'&&s.map[i+N]==='#')gates.push([i,n+rng()*15])
+ }
+ const themes=[0,1,2,3],prefix=['Seven','Shattered','Silent','Hollow','Veiled','Iron','Forgotten','Weeping'];
+ let tries=0;
+ for(const [gate] of gates.sort((a,b)=>a[1]-b[1])){
+  if(list.length>=(W>=90?2:1)||tries>64)break;
+  if(!wildTile88(gate)||list.some(v=>distance(v.gate,gate)<16))continue;
+  tries++;
+  const rooms=vaultPlan89(gate+N,rng,taken,4+Math.floor(rng()*3));
+  if(!rooms)continue;
+  const preferred=({1:0,2:2,3:0,4:1,5:3,6:2})[localBiome74(gate)];
+  const theme=themes.splice(themes.includes(preferred)&&rng()<.55?themes.indexOf(preferred):Math.floor(rng()*themes.length),1)[0];
+  const a=vaultThemes89[theme],id=list.length;
+  const name=prefix.splice(Math.floor(rng()*prefix.length),1)[0]+' '+a[0]+' '+a[1];
+  const v={id,name,theme,gate,rooms,depth:0,log:[],mode:'Balanced',attempts:0};
+  const middle=['trap','guard'];if(rooms.length>=5)middle.push('spring');if(rooms.length>=6)middle.push(rng()<.5?'trap':'guard');
+  for(const [k,r] of rooms.entries()){
+   for(const j of r.cells)taken.add(j);
+   r.kind=k===0?'gate':k===rooms.length-1?'boss':middle.splice(Math.floor(rng()*middle.length),1)[0];
+   const boss=r.kind==='boss';
+   r.name=({gate:'The landing',trap:a[7],guard:a[6]+' gallery',spring:'Pilgrim spring',boss:'The inner vault'})[r.kind];
+   if(boss||r.kind==='guard'){
+    const hp=(boss?78:35)+Math.floor(rng()*13);
+    r.foe={guardian89:true,enemy:true,name:a[boss?4:2],hp,max89:hp,i:r.i,id:800000+s.slot*100+id*10+k,skill:boss?7:1,wounds:{},cool:0,path:[],role:'Guardian',attire:{kit3D:'dd-'+a[boss?5:3],body:0}}
+   }
+   if(r.kind==='trap'){r.roll=Math.floor(rng()*100);r.harm=12+Math.floor(rng()*10)}
+  }
+  list.push(v)
+ }
+ s.depths89={list,next:0}
+}
+function readyVault89(v){
+ if(s.sealed)return 'Main sealed';
+ if(v.done)return 'Cleared';
+ if(!v.rooms[0].open&&(!wildTile88(v.gate)||waterDepth(v.gate)>=40))return 'Entrance obstructed';
+ if(v.rooms[0].open&&(s.map[v.gate]!=='S'||s.map[v.gate+N]!=='S'))return 'Stairs blocked';
+ if(v.rooms.some(r=>!r.open&&r.cells.some(i=>!bare89(i))))return 'Dig site disturbed';
+ return ''
+}
+function entry89(v){return v.rooms[v.depth]?.open?v.rooms[v.depth].i:v.gate}
+function partyNote89(v,msg){
+ v.log.unshift({day:day(),tick:s.t,msg});v.log.length=Math.min(v.log.length,18)
+}
+function reveal89(v,r,d){
+ if(r.open)return true;
+ if(readyVault89(v))return false;
+ for(const j of r.cells)s.map[j]=',';
+ if(v.depth===0)s.map[v.gate]=s.map[v.gate+N]='S';
+ r.open=day();discover(d);partyNote89(v,'Entered '+r.name+'.');
+ return true
+}
+function vaultRequest89(v){
+ const b=s.depths89;
+ if(!b?.list.includes(v)||v.done)return;
+ if(b.run?.site===v.id){b.run.retreat=true;return}
+ if(v.request){delete v.request;v.rest=true;v.note='Request withdrawn';return}
+ if(readyVault89(v))return;
+ for(const other of b.list)delete other.request;
+ v.request=true;v.rest=false;v.note='Waiting for volunteers';b.next=0
+}
+function admit89(d){
+ return grown61(d)&&available88(d)&&!inParty89(d)&&s.trails88?.scout!==d.id&&!(d.leave62>s.t)&&d.hp>=72&&d.fatigue<87
+}
+function choice89(d,v,domain,weights,why){
+ const t=choose(d,domain,weights,{margin:d.hp-25,place:v.name,health:d.hp,reason:why});
+ const k=t.proposal,msg=d.name+' · '+k+' · '+v.name;
+ if(!dispatchAction(d,t,k,()=>msg))return null;
+ conclude(d,t,msg,k==='withdraw'?0:2);return {k,receipt:t.gateway.id}
+}
+function muster89(){
+ const b=s.depths89;
+ if(b.run||b.next>s.t||s.sealed||s.recall||s.enemies.length||s.trails88?.scout!=null)return;
+ let v=b.list.find(q=>q.request);
+ if(!v){
+  if(!s.autonomy||day()<4||s.t%120!==10||s.stock.Food<8||s.stock.Ale<5||s.trails88?.sites.some(q=>q.request))return;
+  // Small founding crews secure their first shelter before splitting up.
+  if(s.folk.length<10&&!s.city?.paused&&!s.rooms?.some(r=>r.built&&!r.type))return;
+  if(s.city&&(s.city.plans.length||s.city.sites80?.length)&&workload80(s.city).workers.length<9)return;
+  v=b.list.find(q=>!q.done&&!q.rest&&!readyVault89(q))
+ }
+ if(!v)return;
+ b.next=s.t+8;
+ const problem=readyVault89(v);
+ if(problem){v.note=problem;return}
+ const candidates=s.folk.filter(admit89);
+ if(candidates.length<2){v.note='Waiting for two rested, off-task adults';return}
+ const rank=d=>livedValue(d,'Discovery')*.58+d.hp*.23-d.fatigue*.3+Math.min(d.skill,16)+Number(!!activeGear(d,'arm'))*8+(d.role==='Warden'?24:0);
+ const pool=candidates.map(d=>({d,score:rank(d)})).sort((a,b)=>b.score-a.score).slice(0,10);
+ const team=[],receipts=[],paths={};
+ for(let n=0;n<6&&pool.length&&team.length<3;n++){
+  const friendship=d=>team.reduce((a,p)=>a+bound(d.bonds[p.id]||0,-12,12),0);
+  const priority=a=>a.score+friendship(a.d)*2+(team.some(p=>p.role===a.d.role)?0:18)+(team.length&&['Healer','Miner','Smith'].includes(a.d.role)?17:0);
+  if(team.length)pool.sort((a,b)=>priority(b)-priority(a));
+  const {d,score}=pool.shift(),path=route(d.i,v.gate);
+  if(!path)continue;
+  const bias=learnedBias(d,'Delving',v.theme,25);
+  const willing=score+friendship(d)+bias+(v.request?36:10)+(d.character?.risk||0)*.12;
+  const decision=choice89(d,v,'expedition',{join:willing,stay:livedValue(d,'Security')*.55+d.fatigue*.32+path.length*.3},'Party of '+(team.length+1)+' · bond '+friendship(d)+' · '+path.length+' steps');
+  if(decision?.k!=='join')continue;
+  receipts.push(decision.receipt);paths[d.id]=path;team.push(d)
+ }
+ if(team.length<2){v.note='No willing pair yet';b.next=s.t+20;return}
+ const ids=team.map(d=>d.id),studies=team.map((d,i)=>beginExperience(d,'Delving',v.theme,'Return from '+v.name,'chance',.65,receipts[i],v.name));
+ b.run={site:v.id,ids,studies,paths,stage:'Rally',started:s.t,last:s.t};
+ v.attempts++;v.note='';delete v.request;
+ const msg=team.map(d=>d.name).join(', ')+' set out for '+v.name+'.';
+ partyNote89(v,msg);log(msg)
+}
+function return89(v,why){
+ const run=s.depths89.run;
+ run.stage='Returning';run.paths={};run.last=s.t;run.why=why;partyNote89(v,why)
+}
+function award89(v,team){
+ if(v.done||!team.length)return;
+ const theme=vaultThemes89[v.theme],d=team.find(d=>!d.relic47)||team[0],book=deeds47();
+ const name=theme[8]+' of '+v.name,coins=6+v.rooms.length;
+ const text=d.name+' brought home '+name+'. The vault yielded '+coins+' gold and no receipts.';
+ const record=landmark('Heroism',text,team).id,id=book.relics.length+1;
+ const item={id,name,site:s.slot,source:record,finder:d.id,found:day(),bearer:null,power89:theme[9],effect89:theme[10]};
+ book.relics.push(item);
+ if(!d.relic47){d.relic47=id;item.bearer=d.id}
+ for(const a of team){
+  const h=book.heroes[a.id]??={id:a.id,name:a.name,wins:0,first:record};
+  h.wins++;h.last=record;a.xp+=4;
+  for(const f of team)if(a!==f)bond61(a,f,5,'Returned together from '+v.name)
+ }
+ v.done={day:day(),relic:id,coins};change('Gold',coins);partyNote89(v,text);log(text)
+}
+function dismiss89(v,reason){
+ const b=s.depths89,run=b.run,team=members89();
+ if(!run)return;
+ if(run.treasure&&!reason&&team.length&&team.every(d=>d.i===hub))award89(v,team);
+ const text=reason||run.why||'Returned to camp';
+ for(const d of team){
+  endExperience(d,run.studies[run.ids.indexOf(d.id)],v.done?1:0,text);
+  const memory=v.name+' · '+(v.done?'We recovered '+vaultThemes89[v.theme][8]:text);
+  remember(d,memory,v.done?13:-5);ARK.record(d,memory);
+  delete d.action
+ }
+ if(!v.done){v.note=text;v.rest=!!run.retreat;partyNote89(v,text);log(v.name+' · '+text)}
+ delete b.run;b.next=s.t+120
+}
+// Paths are stored in reverse order, as in normal resident movement. Revalidate
+// each step against new walls, floods and stairs, including after a save reload.
+function march89(run,team,targets){
+ let arrived=true;
+ for(const [n,d] of team.entries()){
+  const i=targets[n];
+  if(d.i===i)continue;
+  let path=run.paths[d.id];
+  if(!path?.length||path[0]!==i||!edges(d.i).includes(path.at(-1)))path=run.paths[d.id]=route(d.i,i);
+  if(!path?.length||waterDepth(path.at(-1))>=40)return -1;
+  if(s.t%walkInterval(d)===0){d.i=path.pop();run.last=s.t}
+  if(d.i!==i)arrived=false
+ }
+ return Number(arrived)
+}
+function stage89(run,name){run.stage=name;run.paths={};run.last=s.t;run.work=0}
+function trap89(v,r,team){
+ const skill=d=>(['Miner','Smith','Builder'].includes(d.role)?24:0)+livedValue(d,'Mastery')*.42+(legendary89(d)==='Key'?25:0)+Math.min(12,d.xp);
+ const expert=team.slice().sort((a,b)=>skill(b)-skill(a))[0],tools=s.stock.Tools>0;
+ const t=choice89(expert,v,'trap',{disarm:skill(expert)+livedValue(expert,'Security')*.6+(tools?20:0)+(v.mode==='Cautious'?35:0),rush:33+(expert.character?.risk||0)*.2+(v.mode==='Bold'?32:0)},r.name+' · '+(tools?'tools available':'no tools'));
+ if(!t)return false;
+ const slow=t.k==='disarm';
+ if(slow&&tools)change('Tools',-1);
+ const safe=r.roll<Math.min(98,skill(expert)+(slow?30:0)+(slow&&tools?15:0));
+ r.trap=safe?'Disarmed':'Sprung';
+ if(!safe){
+  const hit=Math.max(3,r.harm-(legendary89(expert)==='Ward'?4:0));
+  expert.hp-=hit;injure(expert,v.theme===2?'arm':'leg',hit);expert.flash=s.t+3
+ }
+ const text=expert.name+(safe?' disarmed ':' triggered ')+r.name+'.';
+ partyNote89(v,text);remember(expert,text,safe?6:-8);ARK.record(expert,text);log(text);
+ return true
+}
+function delve89(){
+ const b=s.depths89;if(!b)return;
+ if(!b.run){muster89();return}
+ const run=b.run,v=b.list[run.site],team=members89(),leader=team[0];
+ if(!leader||s.sealed||s.enemies.length||s.recall||team.some(d=>confined(d)||dutyActive(d)||d.plan||d.visit70)){
+  dismiss89(v,'Company stood down');return
+ }
+ if(s.t-run.last>65||s.t-run.started>490){dismiss89(v,'Route lost');return}
+ if(run.stage!=='Returning'&&(run.retreat||team.length<2||team.some(d=>d.hp<28||d.hunger>=116||d.thirst>=116))){
+  return89(v,run.retreat?'Recalled by the Overseer':'Retreated for safety')
+ }
+ if(run.stage==='Returning'){
+  const moved=march89(run,team,team.map(()=>hub));
+  if(moved===1)dismiss89(v);else if(moved<0)dismiss89(v,'Return route blocked');
+  return
+ }
+ if(run.stage==='Rally'){
+  const moved=march89(run,team,team.map(()=>v.gate));
+  if(moved<0){dismiss89(v,'Entrance unreachable');return}
+  if(!moved)return;
+  stage89(run,'Descending')
+ }
+ const r=v.rooms[v.depth];
+ if(!r){
+  const moved=march89(run,team,team.map(()=>v.rooms.at(-1).i));
+  if(moved<0)return89(v,'Vault blocked');
+  if(moved===1){run.treasure=true;return89(v,'Carrying the relic')}
+  return
+ }
+ if(!r.open&&!reveal89(v,r,leader)){return89(v,'Chamber obstructed');return}
+ const foe=r.foe,alive=foe?.hp>0;
+ if(run.stage==='Descending'){
+  const goals=team.map((d,n)=>alive?r.posts[n]:n===0?r.i:r.posts[n-1]);
+  const moved=march89(run,team,goals);
+  if(moved<0){return89(v,'Passage blocked');return}
+  if(!moved)return;
+  stage89(run,alive?'Fighting':r.kind==='trap'&&!r.trap?'Checking traps':'Searching')
+ }
+ if(run.stage==='Fighting'){
+  if(alive){
+   if(team.some(d=>distance(d.i,foe.i)!==1)){stage89(run,'Descending');return}
+   if(!r.special&&r.kind==='boss'&&foe.hp<=foe.max89*.65){
+    r.special=true;
+    const power=['Scalding ash','A freezing roar','A petrifying gaze','A crushing wave'][v.theme];
+    partyNote89(v,power+' swept through the party.');
+    for(const d of team){
+     if(v.theme===0)d.hp-=legendary89(d)==='Ward'?2:6;
+     if(v.theme===1)d.fatigue=Math.min(130,d.fatigue+14);
+     if(v.theme===2)d.cool=Math.max(d.cool,s.t+4);
+     if(v.theme===3)wearGear(d,activeGear(d,'mail'),2)
+    }
+   }
+   for(const d of team)if(d.hp>0&&foe.hp>0&&s.t>=d.cool)attack(d,foe);
+   if(foe.hp>0&&s.t>=foe.cool){
+    const target=team[(foe.skill+v.depth)%team.length];attack(foe,target)
+   }
+   if(foe.hp>0)return
+  }
+  const msg=team.map(d=>d.name).join(', ')+' defeated the '+foe.name+'.';
+  partyNote89(v,msg);log(msg);stage89(run,'Searching')
+ }
+ if(run.stage==='Checking traps'){
+  if(++run.work<4)return;
+  if(!trap89(v,r,team))return;
+  stage89(run,'Searching')
+ }
+ if(run.stage==='Searching'){
+  if(++run.work<3)return;
+  if(r.kind==='spring'||team.some(d=>legendary89(d)==='Tide')){
+   for(const d of team)d.hp=Math.min(100,d.hp+(r.kind==='spring'?15:6))
+  }
+  r.clear=day();v.depth++;run.last=s.t;
+  if(v.depth===v.rooms.length){run.treasure=true;return89(v,'Carrying the relic');return}
+  const weakest=Math.min(...team.map(d=>d.hp)),tired=Math.max(...team.map(d=>d.fatigue));
+  const morale=team.reduce((n,d)=>n+(d.bonds[leader.id]||0),0);
+  const choice=choice89(leader,v,'dungeon',{advance:weakest*.68+morale*.6+livedValue(leader,'Discovery')*.45+(v.mode==='Bold'?24:0),camp:tired*.92+(v.mode==='Cautious'?17:0),withdraw:Math.max(1,78-weakest*.82+(v.mode==='Cautious'?12:0))},r.name+' · weakest health '+weakest+' · fatigue '+Math.ceil(tired));
+  if(choice?.k==='withdraw'){return89(v,'Leader ordered a retreat');return}
+  if(choice?.k==='camp'||tired>106){
+   stage89(run,'Camping');partyNote89(v,'Made camp in '+r.name+'.');return
+  }
+  stage89(run,'Descending')
+ }else if(run.stage==='Camping'){
+  for(const d of team)d.fatigue=Math.max(0,d.fatigue-5);
+  if(++run.work>=12)stage89(run,'Descending')
+ }
+}
+function guardians89(){
+ return (s.depths89?.list||[]).flatMap(v=>v.rooms.filter(r=>r.open&&r.foe?.hp>0).map(r=>r.foe))
+}
+
+
+</script><script>
+"use strict";
+const hues89=['#ff9c60','#9ad6fa','#c6de86','#6ce6cc'];
+function vaultAt89(i){
+ return s.depths89?.list.find(v=>v.gate===i||v.rooms.some(r=>r.open&&r.cells.includes(i)))
+}
+function nearbyVault89(i){
+ return vaultAt89(i)||s.depths89?.list.find(v=>distance(i,v.gate)===1)
+}
+function vaultPanel89(id){
+ const book=s.depths89;
+ if(!book?.list.length){modal('Dungeons','<p>No intact vault found within reach of this settlement.</p>');return}
+ const v=book.list[id??book.run?.site??0],run=book.run?.site===v.id?book.run:null;
+ if(!v)return;
+ const party=run?members89():[],theme=vaultThemes89[v.theme],r=v.rooms[v.depth],esc=sheetText;
+ const status=v.done?'Recovered · Day '+v.done.day:run?(run.retreat?'Recalling party':run.stage):readyVault89(v)||v.note||(v.depth?'Partly explored':'Sealed');
+ const room=v.rooms.filter(x=>x.open).at(-1),item=v.done&&deeds47().relics[v.done.relic-1];
+ const options=book.list.map(a=>'<option value="'+a.id+'" '+(a===v?'selected':'')+'>'+a.name+'</option>').join('');
+ const rooms=v.rooms.map((a,n)=>'<span class="'+(a.clear?'cleared':a.open?'current':'')+'">'+(a.clear?'✓':a.open?(a.foe?'⚔':a.kind==='trap'?'!':'◆'):'?')+'</span>').join('');
+ const threats=room?.foe?.hp>0?room.foe.name+' · '+room.foe.hp+'/'+room.foe.max89+' HP':room?.trap||'';
+ const detail=room?room.name+(threats?' · '+threats:''):'Gather at the gate to reveal the first chamber.';
+ const mapButton=!window.avatar56?.eye;
+ const buttons=(mapButton?(party.length?'<button id="follow89">Follow party</button>':'')+'<button id="gate89">⌖ Entrance</button>'+(room?'<button id="room89">View chamber</button>':''):'')+
+  (v.done?'<button id="artifacts89">Artifacts</button>':'<button id="dispatch89" class="primary88" '+(run?.retreat||(!v.request&&!run&&readyVault89(v))?'disabled':'')+'>'+(run?'Recall party':v.request?'Cancel request':book.run?'Queue party':'Request party')+'</button>');
+ const records=v.log.map(o=>'<div><time>Day '+o.day+' · '+clockText(o.tick)+'</time> '+esc(o.msg)+'</div>').join('');
+ const members=party.map(d=>'<button data-party89="'+d.id+'"><b>'+esc(d.name)+'</b><small>'+esc(d.role)+' · '+d.hp+' HP</small><progress value="'+d.hp+'" max="100"></progress></button>').join('');
+ const modes=['Cautious','Balanced','Bold'].map(m=>'<button data-mode89="'+m+'" aria-pressed="'+(v.mode===m)+'">'+m+'</button>').join('');
+ const tip={Cautious:'Favor disarming traps, resting and retreating early.',Balanced:'Leave decisions to the party’s judgment.',Bold:'Favor pressing on and taking risks at traps.'}[v.mode];
+ modal('Dungeons','<section class="trails88 vault89" style="--gem89:'+hues89[v.theme]+'">'+
+  '<select id="pick89" aria-label="Choose dungeon">'+options+'</select><div class="trailTop88"><b>'+esc(status)+'</b><span>'+v.depth+' / '+v.rooms.length+' cleared</span></div>'+
+  '<div class="path89">'+rooms+'</div><small>'+esc(detail)+'</small>'+
+  (item?'<div class="prize88"><small>Legendary · +'+v.done.coins+' gold</small><b>'+esc(item.name)+'</b><p>'+esc(item.effect89)+'</p><small>'+esc(item.bearer==null?'In the vault':'Carried by '+(forts().flatMap(f=>f.folk).find(a=>a.id===item.bearer)?.name||'a traveler'))+'</small></div>':
+  (members?'<div class="members89">'+members+'</div><small>Choose a party member to inspect.</small>':'<p>Two or three adult volunteers must reach the gate together. They can be wounded. The relic must make it back to camp.</p>')+
+  '<div class="modes89" role="group" aria-label="Party strategy">'+modes+'</div><small>'+tip+'</small>')+
+  '<div class="buttons88">'+buttons+'</div>'+
+  (records?'<div class="log89">'+records+'</div>':'<small>From day four, residents can volunteer when supplies and staffing allow. Small settlements finish a home first. Only one party travels at a time.</small>')+
+  '<div class="buttons88"><button id="back89">Lost Places</button></div></section>');
+ $('pick89').onchange=e=>vaultPanel89(+e.target.value);
+ $('back89').onclick=()=>trailsPanel88();
+ if($('follow89'))$('follow89').onclick=()=>{const leader=members89()[0];if(leader)commandHUD.follow(leader.id);else vaultPanel89(v.id)};
+ if($('gate89'))$('gate89').onclick=()=>{commandHUD.detach();select(0);locate(v.gate)};
+ if($('room89'))$('room89').onclick=()=>{commandHUD.detach();select(0);locate(room.i)};
+ if($('artifacts89'))$('artifacts89').onclick=()=>quests47('Artifacts');
+ if($('dispatch89'))$('dispatch89').onclick=()=>{vaultRequest89(v);draw();vaultPanel89(v.id)};
+ for(const b of $('panel').querySelectorAll('[data-mode89]'))b.onclick=()=>{v.mode=b.dataset.mode89;vaultPanel89(v.id)};
+ for(const b of $('panel').querySelectorAll('[data-party89]'))b.onclick=()=>{const d=resident(+b.dataset.party89);if(d)citizen(d)}
+}
+function vaultModels89(stage,visible){
+ function put(i,k,scale=1,dx=0,dy=0,h=.035,yaw=0){stage.put(k,X(i)+.5+dx,Y(i)+.5+dy,h,yaw,scale)}
+ for(const v of s.depths89?.list||[]){
+  const a=v.gate;
+  if(visible(a)&&(wildTile88(a)||s.map[a]==='S')){
+   put(a,'land87-arch',[1.63,2.4,1.3],0,-.35);
+   for(const n of [-1,1]){
+    put(a,'land87-basalt',.81,n*.48,-.28,.01,n*.15);
+    put(a,'land87-amethyst',.68,n*.46,.23)
+   }
+  }
+  for(const r of v.rooms){
+   if(!r.open)continue;
+   if(visible(r.posts[0])&&wildTile88(r.posts[0]))put(r.posts[0],'lantern',.74,.28,-.3,.04);
+   for(const i of r.floor)if(visible(i)&&wildTile88(i)){
+    put(i,i===r.i?'inlay':'flagstone',[.98,.32,.98],0,0,.008);
+    if(!r.posts.includes(i)&&i!==r.i&&i%4===0)put(i,r.kind==='boss'?'land87-menhir':'land87-geode',.62,.23,-.18)
+   }
+   if(!visible(r.i)||!wildTile88(r.i))continue;
+   if(r.kind==='trap'&&!r.trap){
+    for(let k=-1;k<=1;k++)put(r.i,'land87-teeth',.51,.23*k,0,.045)
+   }else if(r.kind==='spring')put(r.i,'shrine',.68,0,-.2);
+   else if(r.kind==='boss'&&!v.done){
+    put(r.i,'crate',.74,.2,-.34);put(r.i,'gold-pile-3',.8,-.15,.15)
+   }
+  }
+ }
+}
+function drawVaults89(clay){
+ for(const v of s.depths89?.list||[]){
+  const ink=hues89[v.theme],active=s.depths89.run?.site===v.id;
+  if(z===0&&(s.map[v.gate]==='S'||wildTile88(v.gate))){
+   const x=ox+(X(v.gate)+.5)*size,y=oy+(Y(v.gate)+.5)*size;
+   const k=Math.max(10,Math.min(size*.47,19));
+   ctx.save();ctx.translate(x,y);ctx.scale(k,k);ctx.lineWidth=.115;
+   ctx.beginPath();ctx.moveTo(0,-1.12);ctx.lineTo(.94,-.54);ctx.lineTo(.94,.55);ctx.lineTo(0,1.12);ctx.lineTo(-.94,.55);ctx.lineTo(-.94,-.54);ctx.closePath();
+   ctx.fillStyle='#251a30';ctx.fill();ctx.strokeStyle=active?'#ffe381':ink;ctx.stroke();
+   ctx.fillStyle=ink;ctx.beginPath();ctx.arc(0,-.08,.53,0,2*Math.PI);ctx.fill();ctx.fillRect(-.32,.18,.64,.36);
+   ctx.fillStyle='#251a30';for(const n of [-1,1])ctx.fillRect(.21*n-.11,-.18,.22,.21);
+   ctx.fillRect(-.065,.27,.13,.3);
+   if(v.done){ctx.fillStyle='#96fbcd';ctx.fillRect(-.82,.62,1.64,.18)}
+   ctx.restore();trailHits88.push({world:s,i:v.gate,x,y,r:k+2})
+  }
+  if(z!==1)continue;
+  for(const r of v.rooms){
+   if(!r.open)continue;
+   if(!clay)for(const i of r.floor){
+    if(!wildTile88(i))continue;
+    const x=ox+X(i)*size,y=oy+Y(i)*size;
+    ctx.fillStyle='#17152283';ctx.fillRect(x,y,size,size);
+    ctx.fillStyle=ink+'48';ctx.fillRect(x+2,y+2,size-4,size-4)
+   }
+   if(!wildTile88(r.i))continue;
+   const mark=r.kind==='trap'&&!r.trap?'!':r.kind==='boss'&&!v.done?'✦':r.kind==='spring'?'✚':'';
+   if(!mark)continue;
+   const x=ox+(X(r.i)+.5)*size,y=oy+(Y(r.i)+.5)*size;
+   ctx.save();ctx.translate(x,y);ctx.fillStyle='#151621';ctx.beginPath();ctx.arc(0,0,size*.32,0,Math.PI*2);ctx.fill();
+   ctx.fillStyle=mark==='!'?'#ff9266':mark==='✚'?'#9aebd8':'#ffdf7a';ctx.font='bold '+size*.53+'px Georgia';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(mark,0,1);ctx.restore()
+  }
+ }
+}
+function drawGuardian89(g,d,x,y){
+ const k=+d.attire.kit3D.slice(3),col=hues89[vaultThemes89.findIndex(a=>a[3]===k||a[5]===k)];
+ g.save();g.translate(x+size*.5,y+size*.52);g.scale(size/24,size/24);
+ g.fillStyle='#12131b77';g.beginPath();g.ellipse(0,8,10,3,0,0,Math.PI*2);g.fill();
+ for(const n of [-1,1]){
+  g.fillStyle=col;g.beginPath();g.moveTo(n*4,-4);g.lineTo(n*10,-11);g.lineTo(n*8,1);g.fill();
+  g.fillStyle='#3c3548';g.fillRect(n*5-3,2,6,8);g.fillRect(n*9-2,1,4,5)
+ }
+ g.fillStyle='#242235';g.fillRect(-8,-7,16,13);g.fillStyle=col;g.fillRect(-6,-8,12,3);g.fillRect(-4,4,8,2);
+ g.fillStyle=d.max89>70?'#ffd96c':'#ff6d4d';g.fillRect(-6,-2,4,2);g.fillRect(2,-2,4,2);
+ if(d.max89>70){g.fillRect(-2,-11,4,4);g.fillRect(-8,2,2,5);g.fillRect(6,2,2,5)}
+ g.restore()
+}
+
+
+</script><script>
+"use strict";
 const signs88={ruin:'Π',cave:'◈',grove:'♣',shore:'≋',cairn:'▲'};
 function nearTrail88(eye){
  if(!eye||eye.world!==s)return;
@@ -14606,7 +15070,8 @@ function trailsPanel88(id=-1){
  if(!q){
   const rows=sites.slice().sort((a,b)=>Number(!!a.result)-Number(!!b.result)||Number(!!b.trip)-Number(!!a.trip)).map(a=>
    '<button type="button" data-trail88="'+a.id+'"><span class="sign88">'+(a.result?'✓':signs88[a.kind])+'</span><span><b>'+a.name+'</b><small>'+lore88[a.kind][0]+' · '+pos(lead88(a))+'</small><small>'+sheetText(status(a))+'</small></span><strong>'+a.phase+'/3 ›</strong></button>').join('');
-  modal('Exploration','<section class="trails88">'+header+'<p>Request a volunteer or explore in Avatar mode. From day two, residents can volunteer when work permits.</p><div class="sites88">'+(rows||'No accessible trails near this settlement.')+'</div></section>');
+  modal('Exploration','<section class="trails88">'+header+'<p>Request a volunteer or explore in Avatar mode. From day two, residents can volunteer when work permits.</p><div class="buttons88"><button id="vaults89">⚔ Dungeons · '+(s.depths89?.list.length||0)+'</button></div><div class="sites88">'+(rows||'No accessible trails near this settlement.')+'</div></section>');
+  $('vaults89').onclick=()=>vaultPanel89();
   for(const b of $('panel').querySelectorAll('[data-trail88]'))b.onclick=()=>trailsPanel88(+b.dataset.trail88);
   return
  }
@@ -22026,7 +22491,7 @@ function mainMenu(page='home'){
  panel.innerHTML=`<div id="expedition"><div id="court">
  <canvas id="dusk" width="640" height="360" aria-hidden="true"></canvas>
  <div id="courtLayout"><div id="courtNav">
- <small>8.8 &nbsp; ◆ &nbsp; Lost Places</small>
+ <small>8.9 &nbsp; ◆ &nbsp; The Undercrypts</small>
  <h1>Degen<br>Dungeon</h1>
  <nav>${running?'<button id="livingWorld" onclick="livingPanel()">Living world</button><button id="continueGame">'+(s.over?'Inspect ruins · ':'Continue · ')+escapeTitle(s.title)+'</button>':''}
  <button id="beginDungeon">New Dungeon</button>
@@ -22172,7 +22637,7 @@ function visibleTask(d){
 }
 const verbFor={Mine:'Mining',Chop:'Chopping',Farm:'Farming',Harvest:'Harvesting',Fish:'Fishing',Build:'Building',Haul:'Hauling'};
 function taskLabel(d){
- if(s.trails88?.scout===d.id&&d.action)return d.action;
+ if((inParty89(d)||s.trails88?.scout===d.id)&&d.action)return d.action;
  if(d.visit70&&d.action||s.orders[d.job]?.craft77&&d.action&&/^(Cutting blocks|Fitting beams)/.test(d.action))return d.action;
  const interaction=socialPose(d);
  if(interaction)return ({Eat:'Eating',Drink:'Drinking',Sleep:'Sleeping',Sit:'Seated',Talk:'Socializing',Celebrate:'Celebrating',Vigil:'Remembering',Combat:'Fighting'})[interaction.kind];
@@ -22385,7 +22850,7 @@ function travelSpan(d){
  if(d.enemy||s.enemies.length)interval=d.wounds?.leg?4:2;
  else if(d.minor)interval=2;
  else if(s.mountain?.climber===d.id)interval=d.wounds?.leg?3:2;
- else if(d.path?.length||s.hall47?.active?.hero===d.id||d.scholar?.visit||s.ecology?.herd?.task?.actor===d.id)
+ else if(inParty89(d)||d.path?.length||s.hall47?.active?.hero===d.id||d.scholar?.visit||s.ecology?.herd?.task?.actor===d.id)
   interval=d.chatPause?.mode==='walk'?d.chatPause.step:walkInterval(d);
  return interval-s.t%interval
 }
@@ -22410,7 +22875,7 @@ function drawActors(){
  if(layer.width!==map.width||layer.height!==map.height){layer.width=map.width;layer.height=map.height}
  const g=layer.getContext('2d');g.clearRect(0,0,layer.width,layer.height);g.imageSmoothingEnabled=false;
  wildLayer(g);
- for(const d of [...s.folk,...s.enemies,...childrenOf()]){
+ for(const d of [...s.folk,...s.enemies,...childrenOf(),...guardians89()]){
   if(Z(d.i)!==z)continue;
   const walk=walkerPose(d);
   const x=ox+size*walk.x,y=oy+size*walk.y;
@@ -22421,7 +22886,8 @@ function drawActors(){
   }
   if(!window.ClayGame?.active){
   const social=walk.moving?null:socialPose(d);
-  if(social)drawInteraction(g,d,x,y,motionTime,social);
+  if(d.guardian89)drawGuardian89(g,d,x,y);
+  else if(social)drawInteraction(g,d,x,y,motionTime,social);
   else if(d.minor){
    const scale=.5+ageYears(d)/55;
    g.drawImage(expressiveArt(d,kinSprite(peopleOf(d),d),motionTime,null),x+size*(1-scale)/2,y+size*(1-scale),size*scale,size*scale);
@@ -22431,7 +22897,7 @@ function drawActors(){
   else drawResident(g,d,x,y,motionTime,visibleTask(d),walk);
   if(!d.enemy)shoppingArt(g,d,x,y);
   }
-  if(d.enemy||d.hp<100){g.fillStyle='#351719';g.fillRect(x,y,size,3);g.fillStyle=d.enemy?'#ff745e':'#91d08b';g.fillRect(x,y,size*d.hp/(d.enemy?(d.armor?55:36):100),3)}
+  if(d.enemy||d.hp<100){g.fillStyle='#351719';g.fillRect(x,y,size,3);g.fillStyle=d.enemy?'#ff745e':'#91d08b';g.fillRect(x,y,size*d.hp/(d.enemy?(d.max89||(d.armor?55:36)):100),3)}
   if(d.flash>s.t){g.fillStyle='#ff685374';g.fillRect(x,y,size,size)}
  }
  paintDaylight(g);skyLayer(g);
@@ -23377,6 +23843,8 @@ let lightMask,lightTick,lightStart,lightSources=[];
 function collectLights(){
  if(lightTick!==s.t){lightTick=s.t;lightStart=readingTime}
  const sources=new Map();
+ for(const v of s.depths89?.list||[])for(const r of v.rooms)if(r.open&&wildTile88(r.posts[0]))sources.set(r.posts[0],4);
+ for(const a of members89())sources.set(a.i,4);
  for(const [key,v] of Object.entries(s.finishes||{})){
   if(v==='Lantern'||v==='Brazier')sources.set(+key,v==='Brazier'?5:4)
  }
@@ -24415,8 +24883,156 @@ function* visitFort59(f,run){
  const prior=s
  try{focusFort(f);yield null;return yield* run()}finally{focusFort(prior)}
 }
+function* choice8959(d,v,domain,weights,why){
+ const t=(yield* choose59(d,domain,weights,{margin:d.hp-25,place:v.name,health:d.hp,reason:why}));
+ const k=t.proposal,msg=d.name+' · '+k+' · '+v.name;
+ if(!dispatchAction(d,t,k,()=>msg))return null;
+ conclude(d,t,msg,k==='withdraw'?0:2);return {k,receipt:t.gateway.id}
+}
+function* muster8959(){
+ const b=s.depths89;
+ if(b.run||b.next>s.t||s.sealed||s.recall||s.enemies.length||s.trails88?.scout!=null)return;
+ let v=b.list.find(q=>q.request);
+ if(!v){
+  if(!s.autonomy||day()<4||s.t%120!==10||s.stock.Food<8||s.stock.Ale<5||s.trails88?.sites.some(q=>q.request))return;
+  // Small founding crews secure their first shelter before splitting up.
+  if(s.folk.length<10&&!s.city?.paused&&!s.rooms?.some(r=>r.built&&!r.type))return;
+  if(s.city&&(s.city.plans.length||s.city.sites80?.length)&&workload80(s.city).workers.length<9)return;
+  v=b.list.find(q=>!q.done&&!q.rest&&!readyVault89(q))
+ }
+ if(!v)return;
+ b.next=s.t+8;
+ const problem=readyVault89(v);
+ if(problem){v.note=problem;return}
+ const candidates=s.folk.filter(admit89);
+ if(candidates.length<2){v.note='Waiting for two rested, off-task adults';return}
+ const rank=d=>livedValue(d,'Discovery')*.58+d.hp*.23-d.fatigue*.3+Math.min(d.skill,16)+Number(!!activeGear(d,'arm'))*8+(d.role==='Warden'?24:0);
+ const pool=candidates.map(d=>({d,score:rank(d)})).sort((a,b)=>b.score-a.score).slice(0,10);
+ const team=[],receipts=[],paths={};
+ for(let n=0;n<6&&pool.length&&team.length<3;n++){yield null;
+  const friendship=d=>team.reduce((a,p)=>a+bound(d.bonds[p.id]||0,-12,12),0);
+  const priority=a=>a.score+friendship(a.d)*2+(team.some(p=>p.role===a.d.role)?0:18)+(team.length&&['Healer','Miner','Smith'].includes(a.d.role)?17:0);
+  if(team.length)pool.sort((a,b)=>priority(b)-priority(a));
+  const {d,score}=pool.shift(),path=route(d.i,v.gate);
+  if(!path)continue;
+  const bias=learnedBias(d,'Delving',v.theme,25);
+  const willing=score+friendship(d)+bias+(v.request?36:10)+(d.character?.risk||0)*.12;
+  const decision=(yield* choice8959(d,v,'expedition',{join:willing,stay:livedValue(d,'Security')*.55+d.fatigue*.32+path.length*.3},'Party of '+(team.length+1)+' · bond '+friendship(d)+' · '+path.length+' steps'));
+  if(decision?.k!=='join')continue;
+  receipts.push(decision.receipt);paths[d.id]=path;team.push(d)
+ }
+ if(team.length<2){v.note='No willing pair yet';b.next=s.t+20;return}
+ const ids=team.map(d=>d.id),studies=team.map((d,i)=>beginExperience(d,'Delving',v.theme,'Return from '+v.name,'chance',.65,receipts[i],v.name));
+ b.run={site:v.id,ids,studies,paths,stage:'Rally',started:s.t,last:s.t};
+ v.attempts++;v.note='';delete v.request;
+ const msg=team.map(d=>d.name).join(', ')+' set out for '+v.name+'.';
+ partyNote89(v,msg);log(msg)
+}
+function* trap8959(v,r,team){
+ const skill=d=>(['Miner','Smith','Builder'].includes(d.role)?24:0)+livedValue(d,'Mastery')*.42+(legendary89(d)==='Key'?25:0)+Math.min(12,d.xp);
+ const expert=team.slice().sort((a,b)=>skill(b)-skill(a))[0],tools=s.stock.Tools>0;
+ const t=(yield* choice8959(expert,v,'trap',{disarm:skill(expert)+livedValue(expert,'Security')*.6+(tools?20:0)+(v.mode==='Cautious'?35:0),rush:33+(expert.character?.risk||0)*.2+(v.mode==='Bold'?32:0)},r.name+' · '+(tools?'tools available':'no tools')));
+ if(!t)return false;
+ const slow=t.k==='disarm';
+ if(slow&&tools)change('Tools',-1);
+ const safe=r.roll<Math.min(98,skill(expert)+(slow?30:0)+(slow&&tools?15:0));
+ r.trap=safe?'Disarmed':'Sprung';
+ if(!safe){
+  const hit=Math.max(3,r.harm-(legendary89(expert)==='Ward'?4:0));
+  expert.hp-=hit;injure(expert,v.theme===2?'arm':'leg',hit);expert.flash=s.t+3
+ }
+ const text=expert.name+(safe?' disarmed ':' triggered ')+r.name+'.';
+ partyNote89(v,text);remember(expert,text,safe?6:-8);ARK.record(expert,text);log(text);
+ return true
+}
+function* delve8959(){
+ const b=s.depths89;if(!b)return;
+ if(!b.run){(yield* muster8959());return}
+ const run=b.run,v=b.list[run.site],team=members89(),leader=team[0];
+ if(!leader||s.sealed||s.enemies.length||s.recall||team.some(d=>confined(d)||dutyActive(d)||d.plan||d.visit70)){
+  dismiss89(v,'Company stood down');return
+ }
+ if(s.t-run.last>65||s.t-run.started>490){dismiss89(v,'Route lost');return}
+ if(run.stage!=='Returning'&&(run.retreat||team.length<2||team.some(d=>d.hp<28||d.hunger>=116||d.thirst>=116))){
+  return89(v,run.retreat?'Recalled by the Overseer':'Retreated for safety')
+ }
+ if(run.stage==='Returning'){
+  const moved=march89(run,team,team.map(()=>hub));
+  if(moved===1)dismiss89(v);else if(moved<0)dismiss89(v,'Return route blocked');
+  return
+ }
+ if(run.stage==='Rally'){
+  const moved=march89(run,team,team.map(()=>v.gate));
+  if(moved<0){dismiss89(v,'Entrance unreachable');return}
+  if(!moved)return;
+  stage89(run,'Descending')
+ }
+ const r=v.rooms[v.depth];
+ if(!r){
+  const moved=march89(run,team,team.map(()=>v.rooms.at(-1).i));
+  if(moved<0)return89(v,'Vault blocked');
+  if(moved===1){run.treasure=true;return89(v,'Carrying the relic')}
+  return
+ }
+ if(!r.open&&!reveal89(v,r,leader)){return89(v,'Chamber obstructed');return}
+ const foe=r.foe,alive=foe?.hp>0;
+ if(run.stage==='Descending'){
+  const goals=team.map((d,n)=>alive?r.posts[n]:n===0?r.i:r.posts[n-1]);
+  const moved=march89(run,team,goals);
+  if(moved<0){return89(v,'Passage blocked');return}
+  if(!moved)return;
+  stage89(run,alive?'Fighting':r.kind==='trap'&&!r.trap?'Checking traps':'Searching')
+ }
+ if(run.stage==='Fighting'){
+  if(alive){
+   if(team.some(d=>distance(d.i,foe.i)!==1)){stage89(run,'Descending');return}
+   if(!r.special&&r.kind==='boss'&&foe.hp<=foe.max89*.65){
+    r.special=true;
+    const power=['Scalding ash','A freezing roar','A petrifying gaze','A crushing wave'][v.theme];
+    partyNote89(v,power+' swept through the party.');
+    for(const d of team){yield null;
+     if(v.theme===0)d.hp-=legendary89(d)==='Ward'?2:6;
+     if(v.theme===1)d.fatigue=Math.min(130,d.fatigue+14);
+     if(v.theme===2)d.cool=Math.max(d.cool,s.t+4);
+     if(v.theme===3)wearGear(d,activeGear(d,'mail'),2)
+    }
+   }
+   for(const d of team){yield null;if(d.hp>0&&foe.hp>0&&s.t>=d.cool)attack(d,foe);}
+   if(foe.hp>0&&s.t>=foe.cool){
+    const target=team[(foe.skill+v.depth)%team.length];attack(foe,target)
+   }
+   if(foe.hp>0)return
+  }
+  const msg=team.map(d=>d.name).join(', ')+' defeated the '+foe.name+'.';
+  partyNote89(v,msg);log(msg);stage89(run,'Searching')
+ }
+ if(run.stage==='Checking traps'){
+  if(++run.work<4)return;
+  if(!(yield* trap8959(v,r,team)))return;
+  stage89(run,'Searching')
+ }
+ if(run.stage==='Searching'){
+  if(++run.work<3)return;
+  if(r.kind==='spring'||team.some(d=>legendary89(d)==='Tide')){
+   for(const d of team)d.hp=Math.min(100,d.hp+(r.kind==='spring'?15:6))
+  }
+  r.clear=day();v.depth++;run.last=s.t;
+  if(v.depth===v.rooms.length){run.treasure=true;return89(v,'Carrying the relic');return}
+  const weakest=Math.min(...team.map(d=>d.hp)),tired=Math.max(...team.map(d=>d.fatigue));
+  const morale=team.reduce((n,d)=>n+(d.bonds[leader.id]||0),0);
+  const choice=(yield* choice8959(leader,v,'dungeon',{advance:weakest*.68+morale*.6+livedValue(leader,'Discovery')*.45+(v.mode==='Bold'?24:0),camp:tired*.92+(v.mode==='Cautious'?17:0),withdraw:Math.max(1,78-weakest*.82+(v.mode==='Cautious'?12:0))},r.name+' · weakest health '+weakest+' · fatigue '+Math.ceil(tired)));
+  if(choice?.k==='withdraw'){return89(v,'Leader ordered a retreat');return}
+  if(choice?.k==='camp'||tired>106){
+   stage89(run,'Camping');partyNote89(v,'Made camp in '+r.name+'.');return
+  }
+  stage89(run,'Descending')
+ }else if(run.stage==='Camping'){
+  for(const d of team)d.fatigue=Math.max(0,d.fatigue-5);
+  if(++run.work>=12)stage89(run,'Descending')
+ }
+}
 function* survey8859(){
- if(!s.trails88&&!s.sealed&&s.t%120===11)seedTrails88();
+ if(!s.trails88&&!s.sealed&&s.t%120===11){seedTrails88();seedVaults89()}
  const book=s.trails88;if(!book)return;
  const current=book.sites.find(q=>q.trip);
  if(current){
@@ -24424,7 +25040,7 @@ function* survey8859(){
   if(!d||d.hp<=0||confined(d)||s.recall||s.sealed||s.t-t.last>155||(!s.autonomy&&!current.request))stopTrip88(current,'Expedition interrupted');
   return
  }
- if(s.t<book.next||s.enemies.length||s.recall||s.sealed)return;
+ if(s.depths89?.run||s.t<book.next||s.enemies.length||s.recall||s.sealed)return;
  const requested=book.sites.some(q=>q.request&&!blocked88(q));
  if(!requested&&(!s.autonomy||day()<2||![11,36,56].includes(s.t%120)))return;
  // Protect staffed projects, especially player-designated zones, until a crew can spare someone.
@@ -24823,12 +25439,13 @@ function* tickLocal59(){
  if(s.autoClose&&s.t%12===0){yield null;provisionHold();}
  for(let d of s.folk){{yield null;yield null;lifeMind(d);}{yield null;vitals(d);}if(s.office62?.law){yield null;personalOrder62(d);}{yield null;(yield* needs59(d))}}
  {yield null;gatheringTick();}{yield null;prepareTalks();}{yield null;childhoodTick();}{yield null;routineTick();}{yield null;(yield* conversationTick59());}
- if(s.recall&&!s.enemies.length){{yield null;recallCrew();}{yield null;(yield* casualties59());}if(s.t%120===0){yield null;(yield* dawn59());}return}
- {yield null;pioneerTurn();}{yield null;cityTick();}{yield null;(yield* initiative59());}{yield null;(yield* survey8859());}
+ if(s.recall&&!s.enemies.length){if(s.depths89?.run){yield null;(yield* delve8959());}{yield null;recallCrew();}{yield null;(yield* casualties59());}if(s.t%120===0){yield null;(yield* dawn59());}return}
+ {yield null;pioneerTurn();}{yield null;cityTick();}{yield null;(yield* initiative59());}{yield null;(yield* delve8959());}{yield null;(yield* survey8859());}
  if(s.enemies.length){yield null;(yield* battle59());}
  else for(let d of s.folk){yield null;
   if(d.hp<=0||confined(d))continue;
   d.action='';
+  if(inParty89(d)){d.action=s.depths89.run.stage+' · '+s.depths89.list[s.depths89.run.site].name;continue}
   if(escapeFlood(d))continue;
   if(climb(d))continue;
   if(s.trails88?.scout===d.id&&(yield* explore8859(d)))continue;
@@ -25148,7 +25765,7 @@ function* personalChoice59(d){
  const meal=['Breakfast','Lunch'].includes(activityAt(d));
  if((!mealAtHome(d)||d.hunger>=108)&&d.hunger>=(meal?60:102)&&(s.stock.Food||s.stock.Meal||personalItem(d,"Food")||personalItem(d,"Meal"))){weights.eat=d.hunger+fear*12;delta.eat=8}
  if(d.thirst>=(meal?60:102)&&(s.stock.Ale||personalItem(d,"Ale"))){weights.drink=d.thirst+drive*10;delta.drink=8}
- const idle=!d.chatPause&&!d.plan&&d.tending==null&&!d.load&&d.job==null&&!s.enemies.length;
+ const idle=!inParty89(d)&&!d.chatPause&&!d.plan&&d.tending==null&&!d.load&&d.job==null&&!s.enemies.length;
  if(idle&&(d.fatigue>=115||d.hp<45&&d.fatigue>45)){weights.sleep=d.fatigue+fear*18+(100-d.hp);delta.sleep=7}
  if(idle&&!mealAtHome(d)&&activityAt(d)==='Leisure'&&!s.community?.active&&!s.community?.routines?.some(p=>!p.done&&p.seats&&(p.a===d.id||p.b===d.id))&&(d.lonely>=78||d.mood<28&&d.lonely>40)){weights.socialize=d.lonely+care*24+(d.trait=='Sociable'?15:0);delta.socialize=6}
  if(!Object.keys(weights).length)return;
@@ -26656,7 +27273,7 @@ cityRoofs();
 for(const f of s.economy?.firms||[])if(f.cart?.day===day()&&Z(f.cart.tile)===z&&counterOpen(f)){
  const j=f.cart.tile;paintStall(ctx,f,ox+X(j)*size,oy+Y(j)*size,size,true)
 }
-drawTrails88(clayView);collectLights();drawWorkMeters();drawActors();
+drawTrails88(clayView);drawVaults89(clayView);collectLights();drawWorkMeters();drawActors();
 const quest=s.hall47?.active;
 if(quest){
  const i=quest.stage===2?quest.base:quest.target;
@@ -26712,7 +27329,7 @@ function guide(){modal('Field guide',`
 <h3>Every 24 seconds at 1×</h3><p>Each dwarf needs one food and one ale daily. Farms yield food by crop and season. Sown plots grow to maturity for a separate harvest. Stills use surplus food. Missing provisions or beds can drain health. Spare beds and food attract settlers every fourth day. Click a citizen to change their specialty.</p>
 <h3>Prepare for day seven</h3><p>Mine copper-colored iron veins and build a forge. Place guard posts before the weekly raid. Posts hit raiders within 12 tiles. Open Militia to mobilize civilians, or assign wardens from citizen profiles. Two steel buys personal armor. Wounded arms slow work and attacks, legs slow travel and head injuries reduce accuracy. Sleep in beds to heal. Trade spare stone or steel for gold to buy supplies.</p>
 <h3>Realm</h3><p>See the elected steward, families, trades, colonies and treaties. Close foreign spending there to reserve supplies. Click the fortress name to switch maps. All holds advance together while the clock runs.</p><h3>Citizens and construction</h3><p>Hold lists workshop recipes, recent output and discovered caves. Use Upstairs on Main and extend the landing with Deck on Above. Projects coordinates up to three crews. They sink stair galleries, mine veins and carve rooms. Dashed outlines show plans. Use Show on map to visit each level. Disable it to reserve construction choices for yourself. ${freeBuild86()?'Free construction is on for testing. Toggle it under Build → Free build.':'Wall (Q) costs one stone. Door (E) costs one wood.'} Use Inspect to toggle public access. Citizens can pass either way. Use Remove to dismantle.</p><h3>Supplies and travel</h3><p>Only stored goods are spendable. Paint stockpiles near farms and mines. Haulers can carry twelve units per trip. AMP shows what each citizen knows and lets you favor building or supply trips. You guide the realm as an unseen overseer. Open Overseer to hear petitions. Compare residents’ advice, choose a ruling and give your reason. Your precedent shapes later advice.</p><h3>Restore the runes</h3><p>Build stairs on open floor, then use ▼. Dig to the turquoise rune on Underground at ${[1,2,3].map(j=>"("+(39+(W-60)*.6+j*2)+","+(H/2-2+j)+")").join(", ")}. The upper stair connects Main to Above. All orders need a reachable approach.</p>
-<h3>Exploration · Lost Places</h3><p>Inspect gold markers or open Manage → World → Lost Places. Request one scout at a time, or follow the markers in Avatar. Press F or tap the action near each clue. Take the stairs down into caves. Preserving a find lowers the risk of future expeditions. Selling it pays more gold.</p><h3>Avatar · first person</h3><p>Choose Avatar to walk near the center of the map. Drag to look. Walk with WASD or the touch stick. Hold Shift to move faster. You can explore while paused.</p><p>Stand on a stairway, mountain trail or powered elevator and press E or tap the destination. Exit Avatar or press Esc to return to your map. To visit another settlement, switch fortresses on the map first.</p><h3>Controls and saves</h3><p>Inspect a tile for local actions. Choose Follow to track a resident. M toggles the map. Undo or Ctrl/⌘ Z cancels your last unfinished orders in this fortress. Demolition and finished work are permanent.</p><p>On touchscreens, swipe to pan and pinch to zoom. Tap a tile to inspect or use the selected tool. Hold a tile with a work or construction tool, then drag to mark an area. Tap Inspect to stop placing orders.</p><p>Space pauses. Number keys choose tools. Right-drag or WASD pans, the wheel zooms, and [ ] changes depth. Esc selects Inspect. This browser saves locally every 15 seconds and when you leave. </p>
+<h3>Dungeons</h3><p>Inspect a skull marker or open Manage → World → Dungeons. Request a party, choose a strategy and let time run. Two or three residents descend, make camp, fight and check traps. Recall the party to bring survivors home. Cleared rooms stay open. Relics reach the Quest hall only after the party returns.</p><h3>Exploration · Lost Places</h3><p>Inspect gold markers or open Manage → World → Lost Places. Request one scout at a time, or follow the markers in Avatar. Press F or tap the action near each clue. Take the stairs down into caves. Preserving a find lowers the risk of future expeditions. Selling it pays more gold.</p><h3>Avatar · first person</h3><p>Choose Avatar to walk near the center of the map. Drag to look. Walk with WASD or the touch stick. Hold Shift to move faster. You can explore while paused.</p><p>Stand on a stairway, mountain trail or powered elevator and press E or tap the destination. Exit Avatar or press Esc to return to your map. To visit another settlement, switch fortresses on the map first.</p><h3>Controls and saves</h3><p>Inspect a tile for local actions. Choose Follow to track a resident. M toggles the map. Undo or Ctrl/⌘ Z cancels your last unfinished orders in this fortress. Demolition and finished work are permanent.</p><p>On touchscreens, swipe to pan and pinch to zoom. Tap a tile to inspect or use the selected tool. Hold a tile with a work or construction tool, then drag to mark an area. Tap Inspect to stop placing orders.</p><p>Space pauses. Number keys choose tools. Right-drag or WASD pans, the wheel zooms, and [ ] changes depth. Esc selects Inspect. This browser saves locally every 15 seconds and when you leave. </p>
 <button onclick="atlas()">Choose a new world</button>`)}
 function point(e){let r=map.getBoundingClientRect(),a=Math.floor((e.clientX-r.left-ox)/size),b=Math.floor((e.clientY-r.top-oy)/size);return trailHit88(e.clientX-r.left,e.clientY-r.top)??window.ClayGame?.pickActor((e.clientX-r.left-ox)/size,(e.clientY-r.top-oy)/size)??(a>=0&&a<W&&b>=0&&b<H?at(a,b,z):-1)}
 map.oncontextmenu=e=>e.preventDefault();
@@ -26850,6 +27467,13 @@ window.commandHUD=(()=>{
    pen.save();pen.translate(x,y);pen.rotate(Math.PI/4);pen.fillStyle='#302036';pen.fillRect(-r,-r,2*r,2*r);
    pen.fillStyle=q.trip?'#6bf3d0':'#ffcf61';pen.fillRect(-r*.7,-r*.7,1.4*r,1.4*r);pen.restore()
   }
+  for(const v of s.depths89?.list||[]){
+   const i=z===0?v.gate:v.rooms.filter(r=>r.open).at(-1)?.i;
+   if(i==null||Z(i)!==z)continue;
+   const k=Math.max(5,W/12);
+   pen.fillStyle='#160e1b';pen.fillRect(X(i)*4+2-k,Y(i)*4+2-k,2*k,2*k);
+   pen.fillStyle=v.done?'#79e0ac':'#fc876a';pen.fillRect(X(i)*4+2-k*.7,Y(i)*4+2-k*.7,k*1.4,k*1.4)
+  }
   const w=map.width/size*4,h=map.height/size*4;
   pen.strokeStyle='#fff5d0';pen.lineWidth=Math.max(2,W/40);
   pen.strokeRect(cx*4-w/2,cy*4-h/2,w,h)
@@ -26920,6 +27544,8 @@ window.commandHUD=(()=>{
   show(i,name+' · '+X(i)+', '+Y(i),floorTitles[z]+(o?' · Pending '+(tools[o.k]?.[0]||'work'):'')+
    (s.piles[i]?' · '+s.piles[i]+' stockpile':'')+fieldLabel(i)+waterLabel(i)+driveLabel(i)+finishLabel(i));
   function go(label,fn){button(label,()=>{dismiss();fn();draw()})}
+  const vault=vaultAt89(i);
+  if(vault&&!concealed(i))go('⚔ '+vault.name+' · '+vault.depth+'/'+vault.rooms.length,()=>vaultPanel89(vault.id));
   const trail=atTrail88(i);
   if(trail&&!concealed(i))go('✦ '+trail.name+' · '+(trail.result?'Explored':goal88(trail)),()=>trailsPanel88(trail.id));
   const q=propertyAt78(i);
@@ -28242,7 +28868,7 @@ window.ClayGame=(()=>{
   let yaw=walking?Math.atan2(dx,dy):watching?Math.atan2(eye.x-x,eye.y-y):Number.isInteger(target)&&target!==d.i&&target>=0&&target<3*N?Math.atan2(X(target)-X(d.i),Y(target)-Y(d.i)):seat?0:(d.id%2?.45:-.45)
   if(hug){x+=Math.sin(yaw)*.31*hug;y+=Math.cos(yaw)*.31*hug}
   const {id,colors,kit}=appearance(peopleOf(d),d,state)
-  const scale=d.minor?.52+ageYears(d)/60:.96
+  const scale=d.guardian89?(d.max89>=78?1.3:1.03):d.minor?.52+ageYears(d)/60:.96
   // Ease changes of heading and the idle/stride handoff without resetting between adjacent steps.
   const previous=turns.get(d),dt=previous?Math.max(0,motionTime-previous.time):Infinity
   if(previous&&dt<400){
@@ -28350,7 +28976,7 @@ window.ClayGame=(()=>{
     return dx*dx+dy*dy<=306&&depth>=-2&&Math.abs(dx*fy-dy*fx)<2.3+slope59*(Math.max(0,depth)+Math.abs(Math.sin(eye.pitch))*3)
    }
    const visible=i=>(!eye||inView59(X(i)+.5-eye.x,Y(i)+.5-eye.y))&&Z(i)===z&&X(i)>=left&&X(i)<right&&Y(i)>=top&&Y(i)<bottom
-   const crowd=[...s.folk,...childrenOf(),...s.enemies].filter(d=>visible(d.i))
+   const crowd=[...s.folk,...childrenOf(),...s.enemies,...guardians89()].filter(d=>visible(d.i))
    const occupied=new Set(crowd.map(d=>d.i)),inside=new Set(crowd.map(d=>lookup.get(d.i)))
    const doors=new Map(),seatYaw=new Map()
    function approach(x,y){
@@ -28460,6 +29086,11 @@ window.ClayGame=(()=>{
      roofTile(r,i,x,y,inside.has(r)?.21:roof==='Fade'?.42:1)
    }
    trailModels88(stage,visible,eye,occupied)
+   vaultModels89(stage,visible)
+   for(const v of s.depths89?.list||[])for(const r of v.rooms){
+    const i=r.posts[0]
+    if(r.open&&visible(i)&&wildTile88(i))glows.push([X(i)+.78,Y(i)+.2,'lantern'])
+   }
    const stacks=new Map()
    for(let o of s.items)if(visible(o.i)&&o.owner==null&&!concealed(o.i)){
     let p=stacks.get(o.i)||{k:o.k,n:0};p.n+=o.n||1;stacks.set(o.i,p)
@@ -28952,6 +29583,7 @@ function wardrobe84(){
  find.oninput=show;show()
 }
 const find84={
+ Dungeons:'undercrypts adventuring party expeditions monsters traps vaults legendary loot relics',
  'Lost Places':'exploration explore expeditions ruins treasure caves groves points of interest trails wildlands scouting',
  Construction:'building builders projects crew worksites materials clearance delivery hauling supply shortage progress',
  Wardrobe:'clothing clothes 3d appearance outfits fantasy style armor weapon equipment dress skins gear',
@@ -29146,7 +29778,7 @@ window.hud56=(()=>{
   Settlement:{Generator:()=>generatorPanel85(),Construction:()=>sitesPanel82(),Zones:()=>zones78(),Stockpiles:()=>stores(),Hold:()=>holdPanel(),Projects:()=>council(),life:'City|Rooms|Blueprints|Furniture|Venues|Water|Power|Industry|Resources|Library|Culture & Knowledge'},
   Economy:{Trade:()=>trade(),econ:'Dashboard|Market|Bank|Loans|Property|Land|Businesses|Contracts|Guilds|Ledger'},
   Council:{Overseer:()=>officePanel62(),Militia:()=>forces(),econ:'Government|Constitution|Campaigns|Politics|Draft|Court|Prison|Appeals|Crime'},
-  World:{Atlas:()=>atlas(),'Lost Places':()=>trailsPanel88(),Realm:()=>realmPanel(),realm:'Households|Professions|Settlements|Foreign affairs|Peoples|Civilization|Nations|Campaigns|Forum',archive:'Relief|Plans|Timeline|Terms','Switch fortress':()=>fortressPanel(),Seasons:()=>naturePanel(),Herds:()=>stockPanel45(),AMP:()=>intelligence(),Gateway:()=>receipts(),life:'Calendar|Quests|Chronicles'}
+  World:{Atlas:()=>atlas(),'Lost Places':()=>trailsPanel88(),Dungeons:()=>vaultPanel89(),Realm:()=>realmPanel(),realm:'Households|Professions|Settlements|Foreign affairs|Peoples|Civilization|Nations|Campaigns|Forum',archive:'Relief|Plans|Timeline|Terms','Switch fortress':()=>fortressPanel(),Seasons:()=>naturePanel(),Herds:()=>stockPanel45(),AMP:()=>intelligence(),Gateway:()=>receipts(),life:'Calendar|Quests|Chronicles'}
  };
  fort.innerHTML='<input type="search" placeholder="Find a report, tool or resident…" aria-label="Find a report"><div id="links56"></div>';
  const search=fort.firstChild,links=$('links56');
@@ -29428,6 +30060,7 @@ window.avatar56=(()=>{
   }
   const lead=nearTrail88(eye);
   eye.lead88=lead;
+  eye.vault89=nearbyVault89(index());
   if(lead)chosen=null;
   if(chosen!==eye.focus)eye.since58=motionTime;
   eye.focus=chosen;
@@ -29435,6 +30068,9 @@ window.avatar56=(()=>{
   eye.interior70=inService82(room)&&room.ever70?room:null;
   inspect.hidden=!chosen&&!eye.interior70&&!lead;
   if(lead){const label='F · '+goal88(lead);if(inspect.textContent!==label)inspect.textContent=label;return}
+  if(!chosen&&!eye.interior70&&eye.vault89){
+   inspect.hidden=false;const label='F · '+eye.vault89.name;if(inspect.textContent!==label)inspect.textContent=label;return
+  }
   if(!chosen&&eye.interior70){
    const o=room.stations70.find(v=>v.at===index()||v.staff===index());
    const label='F · '+(o?.action||catalog70[room.ever70].name);
@@ -29445,7 +30081,7 @@ window.avatar56=(()=>{
    if(inspect.textContent!==label)inspect.textContent=label
   }
  }
- inspect.onclick=()=>{if(eye?.lead88){reset();trailsPanel88(eye.lead88.id)}else if(eye?.focus&&s.folk.includes(eye.focus)){reset();citizen(eye.focus)}else if(eye?.interior70){reset();const r=eye.interior70;inspect70(r,r.stations70.find(v=>v.at===index()||v.staff===index())?.tile??index())}};
+ inspect.onclick=()=>{if(eye?.lead88){reset();trailsPanel88(eye.lead88.id)}else if(eye?.focus&&s.folk.includes(eye.focus)){reset();citizen(eye.focus)}else if(eye?.interior70){reset();const r=eye.interior70;inspect70(r,r.stations70.find(v=>v.at===index()||v.staff===index())?.tile??index())}else if(eye?.vault89){reset();vaultPanel89(eye.vault89.id)}};
  quiet.onclick=()=>{
   const on=document.body.classList.toggle('quiet58');
   quiet.setAttribute('aria-pressed',String(on));
