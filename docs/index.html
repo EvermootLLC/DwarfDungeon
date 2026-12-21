@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Degen Dungeon 7.8 — Evermoot Zones</title>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Degen Dungeon 7.9 — Dwarven Planning</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#101519;color:#eee2c4;font:14px "Segoe UI",sans-serif;overflow:hidden;--gold:#f5bf65;--line:#384044;--dark:#141b1f}button,select{font:inherit;color:inherit;background:#222b30;border:1px solid #424b4c;border-radius:5px;padding:7px 11px;cursor:pointer}button:hover,button.active{background:#443827;border-color:#db9d4c;color:#ffcf78}button:disabled{opacity:.45;cursor:default}header,footer,.row,#stocks,.group{display:flex;align-items:center;gap:8px}header,footer{height:72px;padding:0 20px;background:#151b1e;border-bottom:1px solid #554630;justify-content:space-between}h1,h2,h3,p{margin:0}h1,h2{font: bold 24px Georgia;color:#ffcf7c}h1{font-size:21px;letter-spacing:1px}small,h3{display:block;font:bold 10px "Segoe UI";letter-spacing:1.5px;text-transform:uppercase;color:#a9ada6}h3{color:#d8b477;font-size:11px;margin-bottom:12px}#stocks{gap:clamp(8px,2vw,38px)}#stocks b{font: bold 17px Georgia}canvas{image-rendering:pixelated}main{display:grid;grid-template-columns:1fr 302px;height:calc(100vh - 158px)}#field{position:relative;overflow:hidden}#map{display:block;width:100%;height:100%;cursor:crosshair;touch-action:none}aside{background:#161d21;overflow:auto;border-left:1px solid #554630;scrollbar-width:thin;scrollbar-color:#504a3f transparent}section{padding:17px 18px;border-bottom:1px solid var(--line)}p{line-height:1.5;color:#c1c7c3;margin-top:6px}.split{justify-content:space-between}.person{display:flex;width:100%;align-items:center;text-align:left;padding:4px;background:none;border:1px solid transparent;gap:9px}.person span{flex:1}.person em{font:12px "Segoe UI";color:#acbdbd}.meter{height:5px;background:#343c40;margin:10px 0 0}.meter div{background:#88b586;height:100%}.person i{width:7px;height:7px;background:#9ac581;border-radius:50%}#history p{font-size:13px}#history b{color:#cea66c;margin-right:7px}.float{position:absolute;background:#10171bee;padding:8px;box-shadow:0 4px 14px #0006;border:1px solid #635439;border-radius:6px}#depth{top:16px;left:16px}#where{bottom:12px;left:16px;color:#e2d7ba;pointer-events:none}#zoom{right:16px;top:16px}footer{height:86px;border-top:1px solid #554630;padding:0 16px}#bar{display:flex;gap:6px;flex:1}#bar button{position:relative;width:90px;padding:4px;font-size:12px}#bar canvas{display:block;margin:auto}kbd{position:absolute;top:4px;left:6px;color:#aaa;font-size:10px}#tip{width:24%;font-size:13px;color:#bfcbc7}dialog{color:inherit;background:#182025;border:1px solid #ba9054;border-radius:8px;width:min(500px,95vw);padding:24px}dialog::backdrop{background:#060a10aa}dialog button{margin-top:12px}dialog h3{margin-top:20px}#notice{position:absolute;bottom:52px;left:50%;transform:translateX(-50%);background:#101519ee;color:#ffd593;padding:9px;pointer-events:none}#notice:empty{display:none}strong{color:var(--gold)}@media(max-width:1150px){#tip,#brand small,#stocks small{display:none}main{grid-template-columns:1fr 250px}#bar button{flex:1}header{padding:0 8px}#stocks{gap:7px}h1{font-size:16px}}@media(max-width:800px){aside,#brand,#stocks canvas{display:none}main{grid-template-columns:1fr}button{padding:5px}footer{overflow:auto}#bar button{min-width:60px}#stocks small{display:block;font-size:8px}}
 dialog:has(#atlas){width:min(700px,96vw)}#atlas{display:block;width:100%;margin-top:14px;background:#102331}input{background:#0d151a;color:#ffcf7c;padding:9px;width:130px;border:1px solid #635439}.scroll{max-height:220px;overflow:auto}.warn{color:#ff9579}#raid{top:70px;left:16px;color:#ffba92}#raid[hidden]{display:none}@media(max-width:800px){aside{display:block;position:absolute;right:0;top:128px;max-height:42vh;width:210px}}#bar{min-width:0}#bar button{flex:1;max-width:90px}#bar{overflow-x:auto}#bar button{min-width:60px}#tip{padding-left:8px}@media(max-width:1080px){aside section button{padding:6px}} dialog:has(#blueprints){width:min(670px,96vw)}.bluecard{border-top:1px solid var(--line);margin:14px 0;padding:0 0 10px}.blueprint{display:grid;gap:2px;line-height:21px;font-family:monospace;text-align:center}.planbody{display:flex;gap:20px;flex-wrap:wrap;align-items:center;margin:15px 0}
@@ -10129,9 +10129,102 @@ function assign78(area,uses,old){
     old&&!list.includes(old)||list.some(q=>q!==old&&q.areas.some(a=>intersects78(a,area))))return;
  const q=old||{layer:'property',id:(c.propertySerial78=(c.propertySerial78||0)+1)};
  q.areas=[area];q.uses=uses.slice();
+ delete q.review79;c.review79=0;
  if(!old)list.push(q);
  return q
 }
+function fitsZone79(p,q){
+ const [,,w,h]=q.areas[0].rect;
+ return p.w<=w&&p.h<=h&&q.uses.some(k=>p.uses.includes(k))
+}
+function preference79(p,q){
+ return (p.uses[0]===q.uses[0]?30:q.uses.includes(p.uses[0])?15:0)+
+  (p.key==='lumberCamp'&&s.stock.Wood<10||p.key==='quarry'&&s.stock.Stone<10||
+   p.key==='brewery'&&s.stock.Ale<s.folk.length||p.key==='publicWell'&&s.folk.some(d=>d.thirst>45)?24:0)
+}
+// Compare unmet needs only against plans that can actually fit player-designated land.
+function planZones79(c,free,sites,households,needs,zones){
+ c.review79=s.t+120;
+ const n=s.folk.length,lowFood=s.stock.Food<3*n,lowDrink=s.stock.Ale<2*n;
+ const hurt=free.filter(d=>d.hp<75).length,lonely=free.filter(d=>d.lonely>40).length;
+ const tools=s.stock.Tools<n,shortage=s.stock.Wood<12||s.stock.Stone<12;
+ const counts={};
+ for(const r of sites){
+  const f=catalog70[r.ever70].family;counts[f]=(counts[f]||0)+1
+ }
+ Object.assign(needs,{
+  Farm:lowFood?150:25+n*2,Market:Math.max(needs.Market,22+n*2),
+  Stockpile:Math.max(needs.Stockpile,20+n*2),Medical:hurt?100+hurt*35:n>=8?24:0,
+  Civic:24+n*2,Office:16+n,Military:30+n*2+Math.min(60,(s.battles||0)*15),
+  Castle:n>=16||s.battles>=3?55:0,Entertainment:20+lonely*14,
+  Infrastructure:lowDrink?68:24+n,'Resource Gathering':shortage?84:lowFood?70:24,
+  'Food Production':lowFood?106:lowDrink?82:20,'Resource Processing':s.stock.Ore>=4?55:22,
+  Artisan:n>=6||tools?32:0
+ });
+ if(tools)needs.Workshop+=42;
+ const lead=free.find(d=>d.role==='Builder')||free[0],bids=[],survey={};
+ for(const q of zones){
+  const fits=new Map();
+  for(const id of designs70){
+   const p=catalog70[id];if(p.event||!fitsZone79(p,q))continue;
+   const rating=q.uses.includes(p.uses[0])?1:.3;
+   fits.set(p.family,Math.max(fits.get(p.family)||0,Math.round((needs[p.family]||0)*rating)+preference79(p,q)))
+  }
+  q.review79=fits.size?'Current needs covered':'Too small for compatible plans';
+  for(const [family,demand] of fits){
+   const count=counts[family]||0;
+   if(!needs[family]||family!=='House'&&count>=Math.ceil(n/14))continue;
+   const score=Math.round(demand/(count+1));
+   bids.push({q,family,score});
+   q.review79='Awaiting a crew'
+  }
+ }
+ // Try a different use or zone when terrain blocks the first choice. Reuse
+ // terrain surveys for this review only, before any materials are committed.
+ bids.sort((a,b)=>b.score-a.score||a.q.id-b.q.id);
+ while(bids.length){
+  const weights={};
+  for(const bid of bids)if(!weights[bid.family]&&Object.keys(weights).length<6)weights[bid.family]=bid.score;
+  const kind=civicChoice(lead,'urban',weights,{residents:n,unhoused:households.length,food:s.stock.Food,injured:hurt,zones:zones.length},k=>k+' · Zoned construction');
+  const index=bids.findIndex(b=>b.family===kind);if(index<0)return false;
+  const {q,score}=bids.splice(index,1)[0],floor=q.areas[0].f;
+  const owner=kind==='House'?households[0]:free.find(d=>d.role===districts73[kind][2])||lead;
+  const receipt=lead.publicChoice?.receipt;
+  const why=kind==='House'?households.length+' unhoused':kind==='Medical'&&hurt?hurt+' injured':
+   kind==='Farm'&&lowFood?'Low food':kind==='Workshop'&&tools?'Tool shortage':
+   kind==='Resource Gathering'&&shortage?'Building materials needed':kind+' demand '+Math.round(needs[kind]);
+  const options=options75(kind,owner,score,sites,q);
+  const levels=floor===2?2:floor===1?1:chooseHeight71(owner,options[0].id,score);
+  for(const {id} of options){
+   const reason='Zone #'+q.id+' · '+why;
+   const job=commission70(id,owner,reason,levels,Infinity,q,survey)||
+    (!floor&&levels>1&&commission70(id,owner,reason,1,Infinity,q,survey));
+   if(!job)continue;
+   job.receipt=receipt;job.designReceipt=owner.publicChoice?.receipt||receipt;
+   delete q.review79;
+   c.review79=s.t+10;
+   return true
+  }
+  if(!bids.some(b=>b.q===q))q.review79=floor===1?'No safe site · Check stair access':'No clear footprint or safe entrance'
+ }
+ return false
+}
+function zoneStatus79(q){
+ const job=s.city.plans.find(v=>v.zone79===q.id);
+ const buildings=(s.rooms||[]).filter(r=>r.zone79===q.id);
+ const current=buildings.find(r=>!r.built),built=buildings.filter(r=>r.built);
+ const status=job?job.plan.name70+' · '+job.stage+(job.wait77?' · Waiting for '+job.wait77:'')+' · '+job.reason:
+  current?catalog70[current.ever70].name+' · Under construction · '+current.reason:q.review79||'Awaiting needs review';
+ return (built.length?built.length+' built · '+catalog70[built.at(-1).ever70].name+' · ':'')+status
+}
+function planningHold79(){
+ if(!s.autonomy||s.city?.paused)return 'City planning paused';
+ if(!s.civic.enabled)return 'Civic planning disabled';
+ if(community().manualVenues)return 'Automatic building paused';
+ if(s.sealed||!cityRunning())return 'Sheltering · Planning on hold';
+ return ''
+}
+function planningStatus79(){return planningHold79()||'Automatic construction active'}
 // A blueprint must fit inside a single compatible property on each zoned floor.
 // Unzoned sites stay legal. Match against the original plan, including its secondary uses.
 function zoneRank78(p,levels,base=0){
@@ -10181,10 +10274,11 @@ function zones78(old=null,initial=old?.uses||['RES']){
   '<div id="chosen78" aria-live="polite"></div>'+
   '<div class="buttons78"><button id="draw78">'+(old?'Save changes':'Draw zone')+'</button>'+
   (old?'<button id="redraw78">Redraw</button><button id="remove78">Remove</button><button id="back78">Back</button>':'<button id="map78">View zones</button>')+'</div>'+
-  '<p>Crews prefer matching zones. Each floor must fit inside a compatible zone or on unzoned land. Existing buildings and orders stay in place.</p>'+
+  '<p><strong>'+planningStatus79()+'</strong> · <button id="city79">City</button><br>Once you assign land, dwarves choose needed blueprints inside your zones, one project at a time. You can still build on unzoned land. Existing orders continue.</p>'+
   '<details><summary id="count78"></summary><div id="plans78"></div></details>'+
   '<div class="sub78">Fortress zones · '+list.length+'</div><div id="list78"></div></div>');
  $('panel').scrollTop=0;
+ $('city79').onclick=()=>communityPanel('City');
  function refresh(){
   for(const b of $('uses78').children)b.setAttribute('aria-pressed',uses.includes(b.dataset.use));
   $('chosen78').textContent=landUses78[uses[0]][0]+(uses.length>1?' (primary) + '+useNames78(uses.slice(1)):'');
@@ -10215,7 +10309,7 @@ function zones78(old=null,initial=old?.uses||['RES']){
    const b=$('remove78');
    b.textContent='Confirm removal';
    b.onclick=()=>{
-    const i=list.indexOf(old);if(i>=0)list.splice(i,1);
+    const i=list.indexOf(old);if(i>=0)list.splice(i,1);cityState().review79=0;
     zones78();draw();save()
    }
   }
@@ -10226,6 +10320,8 @@ function zones78(old=null,initial=old?.uses||['RES']){
   row.innerHTML='<div><strong>#'+q.id+' · '+useNames78(q.uses)+'</strong><br><small>'+floorTitles[f]+' · '+w+' × '+h+' at '+x+', '+y+'</small></div><button>Locate</button><button>Edit</button>';
   row.children[1].onclick=()=>startZone78(null,q);
   row.children[2].onclick=()=>zones78(q);
+  const status=document.createElement('div');status.textContent=zoneStatus79(q);
+  row.firstChild.append(status);
   $('list78').append(row)
  }
  if(!list.length)$('list78').textContent='No land assigned yet.';
@@ -10288,7 +10384,7 @@ function paintZones78(){
  if(b){
   if(b.area&&b.area.f!==z)b.first=b.area=null;
   const area=drag!=null&&hover>=0?area78(drag,hover):b.area;
-  let hint=b.q?'Zone #'+b.q.id+' · '+b.q.uses.join(' + ')+' · Tap to edit':'Select a zone to edit it';
+  let hint=b.q?'#'+b.q.id+' '+b.q.uses.join(' + ')+' · '+(planningHold79()||zoneStatus79(b.q)):'Select a zone to edit it';
   if(b.uses){
    const color=landUses78[b.uses[0]][1];
    hint=b.uses.join(' + ')+' · ';
@@ -10367,28 +10463,42 @@ function close70(r){
  s.living70=s.rooms.some(v=>v!==r&&v.built&&v.ever70)
 }
 // Commission a real city job. Prefer nearby, lightly wooded plots and leave a perimeter.
-function site70(id,levels=1,budget=Infinity){
- const p=catalog70[id],b=draft70(id,levels),reserved=new Set([...s.items.map(o=>o.i),...activePlans().flatMap(footprint),...cityState().plans.flatMap(v=>v.cells),...(s.rooms||[]).flatMap(roomTiles),hub]);
+function surveyLand79(floor){
+ const reserved=new Set([...s.items.map(o=>o.i),...activePlans().flatMap(footprint),...cityState().plans.flatMap(v=>v.cells),...(s.rooms||[]).flatMap(roomTiles),hub]);
  // Keep a walkable setback between footprints and reserve the approach.
- for(const r of s.rooms||[])if(!Z(r.i))for(const j of roomTiles(r))for(const dy of [-1,0,1])for(const dx of [-1,0,1]){
+ for(const r of s.rooms||[])if(Z(r.i)===floor)for(const j of roomTiles(r))for(const dy of [-1,0,1])for(const dx of [-1,0,1]){
   if(X(j)+dx>=0&&X(j)+dx<W)reserved.add(j+dx+dy*W)
  }
  const stride=W+1,ban=new Int32Array(stride*(H+1)),trees=new Int32Array(ban.length);
  for(let y=0;y<H;y++)for(let x=0;x<W;x++){
-  const j=at(x,y,0),u=(y+1)*stride+x+1;
+  const j=at(x,y,floor),u=(y+1)*stride+x+1;
   const blocked=!'.,T#og'.includes(s.map[j])||reserved.has(j)||s.orders[j]||s.piles[j]||s.city.network73?.reserved[j]||s.city.roads[j]||fieldAt(j)||s.drive?.parts[j]||s.hydro?.plants[j]||s.finishes?.[j]||parcelAt(j)||prisonAt(j);
   ban[u]=ban[u-1]+ban[u-stride]-ban[u-stride-1]+Number(!!blocked);
   trees[u]=trees[u-1]+trees[u-stride]-trees[u-stride-1]+(open(j)?0:s.map[j]==='T'?1:5)
  }
- const rank=zoneRank78(p,levels);
+ return {stride,ban,trees}
+}
+function site70(id,levels=1,budget=Infinity,zone=null,survey={}){
+ const p=catalog70[id],b=draft70(id,levels),area=zone?.areas[0];
+ const floor=area?.f===1?1:0;
+ if(area&&(!zone.uses.some(k=>p.uses.includes(k))||area.f===2&&levels<2||floor&&levels!==1))return;
+ if(floor===1){
+  survey.reach??=flood(new Set());
+  survey.stairs??=[...survey.reach].some(i=>Z(i)===1);
+  if(!survey.stairs)return
+ }
+ const [left,top,width,height]=area?.rect||[0,0,W,H];
+ const {stride,ban,trees}=survey[floor]??=surveyLand79(floor);
+ const rank=zoneRank78(p,levels,floor);
  const bias=placement73(p),w=p.w,h=p.h*stride,sum=(a,u)=>a[u+h+w]-a[u+w]-a[u+h]+a[u],opts=[];
- for(let y=1;y+p.h<H;y++)for(let x=1;x+w<W;x++){
+ for(let y=Math.max(1,top);y+p.h<=Math.min(top+height,H-1);y++)for(let x=Math.max(1,left);x+w<=Math.min(left+width,W-1);x++){
   const u=y*stride+x;if(sum(ban,u)||sum(trees,u)>budget)continue;
-  const i=at(x+p.entry%w,y+Math.floor(p.entry/w),0);
+  const i=at(x+p.entry%w,y+Math.floor(p.entry/w),floor);
   const match=rank?rank(x,y):0;if(match<0)continue;
   opts.push([i,distance(i,hub)*2+sum(trees,u)*2-bias(i),match])
  }
- const reachable=flood(new Set()),ranked=opts.sort((a,b)=>b[2]-a[2]||a[1]-b[1]);
+ if(!opts.length)return;
+ const reachable=survey.reach??=flood(new Set()),ranked=opts.sort((a,b)=>b[2]-a[2]||a[1]-b[1]);
  // Keep a separate shortlist for sites that need an access cut.
  const shortlist=[];
  for(const match of rank?[2,1,0]:[0]){
@@ -10412,20 +10522,25 @@ function reserve70(p){
   if(n){reserveSiteGoods(p,k,n);p.paid[k]+=n}
  }
 }
-function commission70(id,d,reason,levels=1,budget=Infinity){
+function commission70(id,d,reason,levels=1,budget=Infinity,zone=null,survey){
  if(levels>3)return;
- const p=catalog70[id],c=cityState(),r=site70(id,levels,budget);if(!r)return;
+ const p=catalog70[id],c=cityState(),r=site70(id,levels,budget,zone,survey);if(!r)return;
  const kind=districts73[p.family][0],ward=wardFor(r.i,kind,d).id,plan={...draft70(id,levels),culture:d.people??s.polity.people};
  const job={id:++c.serial,plan,i:r.i,approach:r.approach,cells:[...stack71(r.i,plan).flatMap(roomTiles),...r.approach],owner:d.id,name:d.name,type:r.type,kind,origin70:at(X(r.i)-p.entry%p.w,Y(r.i)-Math.floor(p.entry/p.w)),stage:'Surveyed',day:day(),ward,cost:cost71(p,levels),reason,receipt:d.publicChoice?.receipt};
+ if(zone){
+  job.zone79=zone.id;
+  job.origin70+=Z(r.i)*N
+ }
  reserve70(job);s.hasPlans70=true;c.plans.push(job);cityRecord(d,'Designed '+p.name+' · '+reason,r.i,ward,job.receipt);return job
 }
 // Rank actual Evermoot floorplans, keeping different sizes available when a site is tight.
-function options75(family,owner,need,sites){
+function options75(family,owner,need,sites,zone=null){
  const household=familySize(owner),target=family==='House'?Math.min(9,2+household+(household>=3?2:0)):Math.min(9,2+Math.floor(need/35)+Math.floor(s.folk.length/10));
  const used=new Set(sites.map(r=>r.ever70)),value=leadingValue(owner);
  const variants=new Map();
  for(const id of designs70){
-  const p=catalog70[id];if(p.family!==family||p.event||p.seq>=4)continue;
+  const p=catalog70[id];if(p.family!==family||p.event||!zone&&p.seq>=4)continue;
+  if(zone&&!fitsZone79(p,zone))continue;
   const cost=cost70(p),beds=p.places.filter(q=>furnishing70(q[2])==='bed').length;
   let score=100-(sites.length?0:p.w*p.h*.2)-Math.abs(target-p.rooms.length)*9-Math.max(0,cost.Wood-s.stock.Wood)*.8-Math.max(0,cost.Stone-s.stock.Stone)*.6;
   if(family==='House')score-=Math.max(0,household-beds)*28;
@@ -10436,22 +10551,29 @@ function options75(family,owner,need,sites){
    if(p.key==='bakery'&&s.stock.Food<3*s.folk.length)score+=38
   }
   if(used.has(id))score-=12;
+  if(zone){
+   score+=preference79(p,zone);
+   if(p.seq>=4)score-=5
+  }
   const tie=randomStream(s.world.seed^owner.id*83^p.seq*10713^p.w*677^sites.length*3411)();
   score+=tie*5;
-  const size=p.w+'x'+p.h;
+  const size=p.w+'x'+p.h+(zone?'/'+p.entry+'/'+p.uses.join(','):'');
   if(!variants.has(size)||score>variants.get(size).score)variants.set(size,{id,p,score,value})
  }
  return [...variants.values()].sort((a,b)=>b.score-a.score)
 }
 function auto70(c,free){
- if(s.sealed||!free.length||day()<4||day()<(c.review70||0)||c.plans.length||s.rooms?.some(r=>!r.built))return false;
- c.review70=day()+1;
+ const zones=properties78();
+ if(s.sealed||!free.length||c.plans.length||s.rooms?.some(r=>!r.built))return false;
+ if(zones.length?s.t<(c.review79||0):day()<Math.max(4,c.review70||0))return false;
  const sites=(s.rooms||[]).filter(r=>r.ever70&&r.i===r.anchor),pressure=pressure54();
  const households=free.filter(d=>!homeFor(d)).sort((a,b)=>familySize(b)-familySize(a)||b.fatigue-a.fatigue);
  const needs={House:households.length?(sites.length?64:155)+familySize(households[0])*12+households.length*4+(s.priority==='Housing'?75:0):0,
   Workshop:pressure.Workshop,Tavern:pressure.Tavern,School:pressure.School,Church:pressure.Temple,
   Market:pressure.Shop,Stockpile:Math.min(88,loose().length*3),Civic:s.folk.length>=10?40:0,
   Medical:free.filter(d=>d.hp<75).length*36,Farm:s.stock.Food<3*s.folk.length?70:0};
+ if(zones.length)return planZones79(c,free,sites,households,needs,zones);
+ c.review70=day()+1;
  const last=sites.at(-1);
  if(last&&planFor71(last).family==='House'&&s.priority!=='Housing')needs.House*=.48;
  for(const r of sites){
@@ -13373,6 +13495,7 @@ function advancePlan(p){
  delete p.paid;
  const r=roomAt(p.i);
  Object.assign(r,{approach:p.approach,ward:p.ward,designer:d.id,reason:p.reason,cityManaged:true,trade:d.role});
+ if(p.zone79)r.zone79=p.zone79;
  if(!r.type)r.host=d.id;
  r.designReceipt=p.designReceipt||p.receipt;
  for(const part of buildingParts(r).slice(1))Object.assign(part,{designer:d.id,reason:p.reason,ward:p.ward});
@@ -13421,6 +13544,12 @@ function furnishCityRoom(r,d){
 }
 function cityTick(){
  if(s.t%4===0&&s.city?.plans.length)for(const p of [...s.city.plans])if(p.manual76)advancePlan(p);
+ // Player designations can start work before the ordinary town survey on day 3.
+ if(s.t%10===8&&s.city&&(s.city.properties78?.length||s.city.plans.some(p=>p.zone79))&&cityRunning()&&s.civic.enabled&&!community().manualVenues){
+  const c=s.city;
+  if(day()<3)for(const p of [...c.plans])if(p.zone79)advancePlan(p);
+  if(c.properties78?.length&&!c.plans.length&&s.t>=(c.review79||0)&&!s.rooms?.some(r=>!r.built))auto70(c,s.folk.filter(d=>!confined(d)&&d.hp>0))
+ }
  if(day()<3)return;
  if(s.t%40!==18){
   if(s.t%10===8&&s.civic.enabled&&!community().manualVenues&&s.city?.plans.some(p=>['Clearing site','Gathering materials','Hauling materials'].includes(p.stage))&&cityRunning())
@@ -13457,7 +13586,7 @@ function cityTick(){
  for(const p of [...c.plans])if(!p.manual76)advancePlan(p);
  if(s.t%120!==58)return;
  for(const r of rooms)if(!r.annex&&r.host!=null&&r.deed==null)settleHome(r);
- if(!c.plans.length&&!s.rooms?.some(r=>!r.built))auto70(c,free);
+ if(!c.properties78?.length&&!c.plans.length&&!s.rooms?.some(r=>!r.built))auto70(c,free);
 }
 
 function cityGraph({id,node,edge,person,site}){
@@ -13586,7 +13715,7 @@ function cityView(){
  const c=cityState(),roads=Object.values(c.roads),rooms=(s.rooms||[]).filter(r=>r.cityManaged);
  const locateButton=i=>'<button onclick="locate('+i+')">Locate</button>';
  const crossing=roads.reduce((n,r)=>n+r.traffic,0);
- const summary=c.paused?'Paused':!s.autonomy?'Projects set to manual':s.front||s.recall||s.enemies.length?'Sheltering':community().manualVenues?'Streets only':day()<3?'Survey begins on day 3':'Planning active';
+ const summary=c.properties78?.length?planningStatus79():c.paused?'Paused':!s.autonomy?'Projects set to manual':s.front||s.recall||s.enemies.length?'Sheltering':community().manualVenues?'Streets only':day()<3?'Survey begins on day 3':'Planning active';
  return '<div id="urban"><h3>'+c.wards.length+' neighborhoods · '+roads.length+' road tiles · '+crossing+' crossings</h3>'+
  '<p>'+summary+' · '+rooms.filter(r=>r.built).length+' rooms built by residents</p>'+
  '<button id="toggleCity">'+(c.paused||!s.autonomy?'Enable city planning':'Pause city planning')+'</button> <button id="wardLayer">'+(c.overlay?'Hide neighborhood overlay':'Show neighborhoods on map')+'</button> <button id="autoVenues">'+(community().manualVenues?'Resume building':'Pause building')+'</button>'+
@@ -20281,7 +20410,7 @@ function mainMenu(page='home'){
  panel.innerHTML=`<div id="expedition"><div id="court">
  <canvas id="dusk" width="640" height="360" aria-hidden="true"></canvas>
  <div id="courtLayout"><div id="courtNav">
- <small>7.8 &nbsp; ◆ &nbsp; Evermoot Zones</small>
+ <small>7.9 &nbsp; ◆ &nbsp; Dwarven Planning</small>
  <h1>Degen<br>Dungeon</h1>
  <nav>${running?'<button id="livingWorld" onclick="livingPanel()">Living world</button><button id="continueGame">'+(s.over?'Inspect ruins · ':'Continue · ')+escapeTitle(s.title)+'</button>':''}
  <button id="beginDungeon">New Dungeon</button>
