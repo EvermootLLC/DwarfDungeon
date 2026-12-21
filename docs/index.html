@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Degen Dungeon 6.5 — Family Matters</title>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Degen Dungeon 6.6 — Heir Apparent</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#101519;color:#eee2c4;font:14px "Segoe UI",sans-serif;overflow:hidden;--gold:#f5bf65;--line:#384044;--dark:#141b1f}button,select{font:inherit;color:inherit;background:#222b30;border:1px solid #424b4c;border-radius:5px;padding:7px 11px;cursor:pointer}button:hover,button.active{background:#443827;border-color:#db9d4c;color:#ffcf78}button:disabled{opacity:.45;cursor:default}header,footer,.row,#stocks,.group{display:flex;align-items:center;gap:8px}header,footer{height:72px;padding:0 20px;background:#151b1e;border-bottom:1px solid #554630;justify-content:space-between}h1,h2,h3,p{margin:0}h1,h2{font: bold 24px Georgia;color:#ffcf7c}h1{font-size:21px;letter-spacing:1px}small,h3{display:block;font:bold 10px "Segoe UI";letter-spacing:1.5px;text-transform:uppercase;color:#a9ada6}h3{color:#d8b477;font-size:11px;margin-bottom:12px}#stocks{gap:clamp(8px,2vw,38px)}#stocks b{font: bold 17px Georgia}canvas{image-rendering:pixelated}main{display:grid;grid-template-columns:1fr 302px;height:calc(100vh - 158px)}#field{position:relative;overflow:hidden}#map{display:block;width:100%;height:100%;cursor:crosshair;touch-action:none}aside{background:#161d21;overflow:auto;border-left:1px solid #554630;scrollbar-width:thin;scrollbar-color:#504a3f transparent}section{padding:17px 18px;border-bottom:1px solid var(--line)}p{line-height:1.5;color:#c1c7c3;margin-top:6px}.split{justify-content:space-between}.person{display:flex;width:100%;align-items:center;text-align:left;padding:4px;background:none;border:1px solid transparent;gap:9px}.person span{flex:1}.person em{font:12px "Segoe UI";color:#acbdbd}.meter{height:5px;background:#343c40;margin:10px 0 0}.meter div{background:#88b586;height:100%}.person i{width:7px;height:7px;background:#9ac581;border-radius:50%}#history p{font-size:13px}#history b{color:#cea66c;margin-right:7px}.float{position:absolute;background:#10171bee;padding:8px;box-shadow:0 4px 14px #0006;border:1px solid #635439;border-radius:6px}#depth{top:16px;left:16px}#where{bottom:12px;left:16px;color:#e2d7ba;pointer-events:none}#zoom{right:16px;top:16px}footer{height:86px;border-top:1px solid #554630;padding:0 16px}#bar{display:flex;gap:6px;flex:1}#bar button{position:relative;width:90px;padding:4px;font-size:12px}#bar canvas{display:block;margin:auto}kbd{position:absolute;top:4px;left:6px;color:#aaa;font-size:10px}#tip{width:24%;font-size:13px;color:#bfcbc7}dialog{color:inherit;background:#182025;border:1px solid #ba9054;border-radius:8px;width:min(500px,95vw);padding:24px}dialog::backdrop{background:#060a10aa}dialog button{margin-top:12px}dialog h3{margin-top:20px}#notice{position:absolute;bottom:52px;left:50%;transform:translateX(-50%);background:#101519ee;color:#ffd593;padding:9px;pointer-events:none}#notice:empty{display:none}strong{color:var(--gold)}@media(max-width:1150px){#tip,#brand small,#stocks small{display:none}main{grid-template-columns:1fr 250px}#bar button{flex:1}header{padding:0 8px}#stocks{gap:7px}h1{font-size:16px}}@media(max-width:800px){aside,#brand,#stocks canvas{display:none}main{grid-template-columns:1fr}button{padding:5px}footer{overflow:auto}#bar button{min-width:60px}#stocks small{display:block;font-size:8px}}
 dialog:has(#atlas){width:min(700px,96vw)}#atlas{display:block;width:100%;margin-top:14px;background:#102331}input{background:#0d151a;color:#ffcf7c;padding:9px;width:130px;border:1px solid #635439}.scroll{max-height:220px;overflow:auto}.warn{color:#ff9579}#raid{top:70px;left:16px;color:#ffba92}#raid[hidden]{display:none}@media(max-width:800px){aside{display:block;position:absolute;right:0;top:128px;max-height:42vh;width:210px}}#bar{min-width:0}#bar button{flex:1;max-width:90px}#bar{overflow-x:auto}#bar button{min-width:60px}#tip{padding-left:8px}@media(max-width:1080px){aside section button{padding:6px}} dialog:has(#blueprints){width:min(670px,96vw)}.bluecard{border-top:1px solid var(--line);margin:14px 0;padding:0 0 10px}.blueprint{display:grid;gap:2px;line-height:21px;font-family:monospace;text-align:center}.planbody{display:flex;gap:20px;flex-wrap:wrap;align-items:center;margin:15px 0}
@@ -4680,7 +4680,7 @@ function householdChild(c,h){
  for(const id of h.parents){
   c.bonds[id]??=6;const p=resident(id);if(p)p.bonds[c.id]??=6
  }
- census(c)
+ register66(c);census(c)
 }
 function youthStage(c){return ageYears(c)<3?'Infant':ageYears(c)<6?'Young child':ageYears(c)<12?'Pupil':'Apprentice age'}
 function householdFor(c){return s.civic.families.find(h=>h.children.some(k=>k===c||k.person===(c.id??c.person)))}
@@ -4694,7 +4694,7 @@ function graduate(c,h){
  h.children[old]={person:c.id,grown:c.id,name:c.name,born:c.born,people:c.people,progress:c.progress};
  delete c.minor;c.adultDay=day();c.initialAge=18;c.action='';c.path=[];delete c.target;
  c.role=preferred;c.craft[preferred]=(c.craft[preferred]||0)+Math.min(8,Math.floor((c.school.math+c.school.reading)/6));
- s.folk.push(c);adult(c);registerCitizen(c);
+ s.folk.push(c);adult(c);registerCitizen(c);inheritFeud66(c);
  lifeEvent('Majority',c.name+' comes of age',[c.id,...c.parents]);
  chronicle('Family',c.name+' came of age and joined the '+preferred+' trade.',[...h.parents.map(resident).filter(Boolean),c])
 }
@@ -8750,6 +8750,8 @@ function answer61(d,f,k){
  return localChoice61(d,'invitation',{accept:appeal+trust*.4,decline:42+fear*12},{invitation:k,from:f.id,trust})==='accept'
 }
 function scene61(kind,a,b,text,delta){
+ const change={Brawl:-3,Theft:-5,Betrayal:-4,Kindness:1,Truce:2}[kind];
+ if(change)standing66(line66(a),change,kind+' · '+a.name);
  const c=circle61(),record=entry60(book60(),text,[a,b],kind);
  if(delta){bond61(a,b,delta>0?delta:Math.ceil(delta/2),text);bond61(b,a,delta,text)}
  c.history.unshift({kind,day:day(),text,a:a.id,b:b.id,record});c.history.length=Math.min(18,c.history.length);
@@ -8944,7 +8946,7 @@ function circlesPanel61(){
  const c=circle61(),p=c.case,esc=sheetText;
  const groups=[...c.cults.map(g=>[g.name,s.folk.filter(d=>d.cult61===g.key)]),...charters44.map((g,i)=>[g.group,s.folk.filter(d=>d.bloc61===i)])].filter(x=>x[1].length);
  modal('Resident stories','<section id="living60">'+(p?'<h3>'+esc(p.kind)+'</h3><p>'+esc(p.text)+'</p>'+
-  (p.response||selfRule50()?'<small>Awaiting the residents’ response</small>': (p.facts?'<small>'+(p.kind==='Custody'?'A shared meal encourages rotating care. Backing the proposed caregiver favors one home.':'A shared meal encourages compromise. Only the adult heir can agree to pay.')+'</small>':'<small>Both residents decide whether to reconcile. Court cases continue independently.</small>')+
+  (p.response||selfRule50()?'<small>Awaiting the residents’ response</small>': (p.facts?'<small>'+(p.kind==='Succession'?'A shared meal favors a peaceful handover. Support the challenger to press their claim. Property stays with the heirs.':p.kind==='Custody'?'A shared meal encourages rotating care. Backing the proposed caregiver favors one home.':'A shared meal encourages compromise. Only the adult heir can agree to pay.')+'</small>':'<small>Both residents decide whether to reconcile. Court cases continue independently.</small>')+
   ['Offer a shared meal · 2 food','Support '+esc(resident(p.b)?.name||'the injured party'),'Let them settle it'].map((t,i)=>'<button data-act61="'+(i+1)+'" class="choice60" '+(!i&&s.stock.Food<2?'disabled':'')+'>'+t+'</button>').join('')):'<p>No disputes awaiting intervention.</p>')+
   '<h3>Cults &amp; factions</h3>'+(groups.map(([name,members])=>'<details><summary>'+esc(name)+' · '+members.length+'</summary>'+members.map(d=>'<button onclick="citizenById('+d.id+')">'+esc(d.name)+'</button>').join('')+'</details>').join('')||'<p>No circles formed yet.</p>')+
   '<h3>Recent encounters</h3>'+c.history.map(e=>'<p><small>Day '+e.day+' · '+esc(e.kind)+'</small>'+esc(e.text)+'</p>').join('')+'</section>');
@@ -9516,7 +9518,7 @@ function wedding65(h,a,b){
  }
  h.step65=step.map(c=>c.id);
  const kind=step.length?'Blended family':'Wedding';
- const text=a.name+' married '+b.name+'. '+(step.length?'House '+h.id+' gained '+step.length+' stepchild'+(step.length===1?'':'ren')+' and a complicated seating plan.':'The vows were moving. The furniture was heavier.');
+ const text=a.name+' married '+b.name+'. '+(h.sponsor66!=null?memberName(h.sponsor66)+' arranged it. Both said yes before the relatives could. ':step.length?'House '+h.id+' gained '+step.length+' stepchild'+(step.length===1?'':'ren')+' and a complicated seating plan.':'The vows were moving. The furniture was heavier.');
  entry60(book60(),text,[a,b],kind);
  for(const d of [a,b])familyNote65(d,kind,text)
 }
@@ -9528,6 +9530,7 @@ function file65(kind,a,b,text,facts){
  return record
 }
 function rivalry65(a,b,text){
+ quarrel66(a,b,text);
  feudStart63(a,b,text);
  for(const [d,rival] of [[a,b],[b,a]]){
   bond61(d,rival,-9,text);
@@ -9587,6 +9590,7 @@ function estate65(d,estate){
  }
 }
 function resolve65(p){
+ if(p.kind==='Succession')return resolve66(p);
  const a=resident(p.a),b=resident(p.b),meal=p.response===1,back=p.response===2;
  let text,peace=false;
  if(!grown61(a)||!grown61(b)){
@@ -9635,6 +9639,180 @@ function houseSheet65(d){
  if(d.steps65?.length)rows.push('Stepparents · '+d.steps65.map(memberName).join(', '));
  if(d.family65)rows.push(d.family65.text);
  return rows.length?'<details id="house65"><summary>⌂ Family ties</summary>'+rows.map(x=>'<p>'+sheetText(x)+'</p>').join('')+'</details>':''
+}
+
+</script><script>
+"use strict";
+// People carry their birth line when moving. Each settlement keeps its own
+// roll of heads, alliances and standing. A household number is not a house ID.
+function register66(d){
+ const c=s.civic,roll=c.lines66??={};
+ if(d.line66==null){
+  const parents=(d.parents||[]).map(resident).filter(p=>p&&p!==d);
+  const origin=parents[0];
+  if(origin){
+   if(origin.line66==null)register66(origin);
+   d.line66=origin.line66;d.lineName66=origin.lineName66;d.generation66=(origin.generation66||1)+1
+  }else{
+   d.line66=d.id;d.lineName66=d.name;d.generation66=1
+  }
+ }
+ const key=d.line66;
+ return roll[key]??={key,name:'House '+d.lineName66,head:d.minor?null:d.id,standing:50,since:day(),past:[],rivals:{},allies:{}}
+}
+function line66(d){return d&&s.civic?.lines66?.[d.line66]}
+function standing66(h,n,why){
+ if(!h)return;
+ h.standing=bound(h.standing+n,0,100);
+ h.past.unshift({day:day(),why,n});h.past.length=Math.min(5,h.past.length)
+}
+function houseVote66(d,voter){
+ const h=line66(d),v=line66(voter);
+ if(!h||!v)return 0;
+ return Math.round((h.standing-50)/6)+(h.head===d.id&&d.id!==h.key?3:0)+
+  (v.rivals[h.key]&&voter.truce66?.[h.key]!==v.rivals[h.key].day?-10:v.allies[h.key]?5:0)
+}
+function quarrel66(a,b,why){
+ const left=register66(a),right=register66(b);
+ if(left===right||left.rivals[right.key])return;
+ for(const [h,k] of [[left,right],[right,left]]){
+  h.rivals[k.key]={day:day(),why};delete h.allies[k.key];standing66(h,-4,'Feud with '+k.name)
+ }
+ entry60(book60(),left.name+' and '+right.name+' declared a family feud. Children may collect their grievances at eighteen.',[a,b],'House feud')
+}
+function inheritFeud66(d){
+ const h=register66(d);
+ if(!grown61(d))return;
+ for(const [key,v] of Object.entries(h.rivals)){
+  const other=s.civic.lines66[key],r=resident(other?.head);
+  if(!r||r===d||d.partner===r.id||d.feuds66?.[key]===v.day)continue;
+  (d.feuds66??={})[key]=v.day;
+  const trust=impression(d,r)?.trust||0;
+  const accept=localChoice61(d,'ancestral feud',{dispute:18+traits(d)[0]*18+traits(d)[2]*35-trust*.4,
+   reconcile:20+traits(d)[1]*45+trust*.5},{rival:r.id,trust,since:v.day,standing:h.standing})==='dispute';
+  const text=d.name+(accept?' took up the grudge against '+other.name+'. It was the only heirloom that fit.':' declined the feud with '+other.name+'. There are enough living people to dislike.');
+  if(accept){delete d.truce66?.[key];feudStart63(d,r,text);bond61(d,r,-10,text)}
+  else{(d.truce66??={})[key]=v.day;bond61(d,r,5,text)}
+  familyNote65(d,accept?'Inherited feud':'Truce',text);
+  entry60(book60(),text,[d,r],accept?'Inherited feud':'Truce')
+ }
+}
+function alliance66(a,b){
+ const x=register66(a),y=register66(b);
+ if(x===y)return;
+ const rival=x.rivals[y.key];
+ for(const [h,k] of [[x,y],[y,x]]){
+  delete h.rivals[k.key];h.allies[k.key]=day();standing66(h,rival?8:3,'Alliance with '+k.name)
+ }
+ if(rival)entry60(book60(),x.name+' and '+y.name+' ended their feud at the wedding. The seating chart remains classified.',[a,b],'Truce')
+}
+// An invitation competes with waiting. Neither a sponsor nor the Overseer
+// can commit an adult to marriage. Existing courtships always take priority.
+function arrange66(a,b,sponsor){
+ if(!grown61(sponsor)||sponsor===a||sponsor===b||!freeHeart64(a,b)||!openToRomance(a,b)||courtship(a,b)||a.offer66>=day()||b.offer66>=day())return false;
+ const x=register66(a),y=register66(b);
+ if(x===y||!(a.parents?.includes(sponsor.id)||a.steps65?.includes(sponsor.id)||x.head===sponsor.id))return false;
+ const feud=!!x.rivals[y.key];
+ a.offer66=b.offer66=day()+5;
+ const propose=localChoice61(sponsor,'marriage alliance',{partner:y.standing*.65+traits(sponsor)[2]*25+(feud?22:0),wait:22+traits(sponsor)[3]*23},
+  {relative:a.id,match:b.id,standing:y.standing,feud});
+ if(propose!=='partner')return false;
+ const willing=(d,f,h)=>{
+  const trust=impression(d,f)?.trust||0,interest=impression(d,f)?.interest||0;
+  return localChoice61(d,'arranged marriage',{partner:12+traits(d)[0]*26+h.standing*.34+trust*.65+interest*.5+affinity(d,f)*2,
+   wait:24+traits(d)[3]*21+(feud?14:0)+(d.trait==='Solitary'?20:0)},
+   {sponsor:sponsor.id,match:f.id,trust,interest,feud,standing:h.standing})==='partner'
+ };
+ const yes=willing(a,b,y),also=willing(b,a,x);
+ if(!yes||!also){
+  const no=yes?b:a,other=no===a?b:a;
+  const text=no.name+' declined '+sponsor.name+'’s proposed match with '+other.name+'. The dowry was returned. The cake was not.';
+  entry60(book60(),text,[a,b,sponsor],'Match declined');familyNote65(no,'Match declined',text);
+  for(const [d,f] of [[a,b],[b,a]])impression(d,f,true).breakUntil=day()+6;
+  return false
+ }
+ marry66(a,b,sponsor);return true
+}
+function match66(){
+ const free=s.folk.filter(d=>d.partner==null&&d.generation66&&grown61(d)&&!d.secret64&&!(d.offer66>=day())&&!Object.values(d.socialLife?.contacts||{}).some(p=>p.dating&&resident(p.id)&&courtship(d,resident(p.id))));
+ if(free.length<2)return;
+ for(const a of free){
+  const sponsor=[...(a.parents||[]),...(a.steps65||[]),line66(a)?.head].map(resident).find(d=>d!==a&&grown61(d));
+  if(!sponsor)continue;
+  const b=free.filter(f=>f!==a&&f!==sponsor&&f.line66!==a.line66&&openToRomance(a,f)&&freeHeart64(a,f))
+    .sort((u,v)=>line66(v).standing-line66(u).standing||affinity(a,v)-affinity(a,u))[0];
+  if(b){arrange66(a,b,sponsor);return}
+ }
+}
+function crown66(h,d,text,cause){
+ h.head=d?.id??null;delete h.pending;
+ if(!d)return;
+ standing66(h,3,'Succession · '+d.name);
+ entry60(book60(),text,[d],'Succession',cause);familyNote65(d,'House head',text)
+}
+function vacant66(h,old,exclude){
+ if(h.pending)return;
+ h.head=null;
+ const candidates=s.folk.filter(d=>d.id!==exclude&&grown61(d)&&(d.line66===h.key||old&&
+  (d.parents?.includes(old.id)||d.partner===old.id||old.partner===d.id)));
+ const score=d=>traits(d)[0]*25+traits(d)[2]*20+Math.min(d.xp||0,25)+(d.line66===h.key?20:0);
+ const [a,b]=candidates.sort((a,b)=>score(b)-score(a)||a.id-b.id);
+ if(!a)return;
+ if(b){
+  const claim=localChoice61(b,'succession claim',{dispute:16+traits(b)[2]*55-(impression(b,a)?.trust||0)*.5,wait:20+traits(b)[1]*35},
+   {house:h.key,favorite:a.id,standing:h.standing});
+  if(claim==='dispute'){
+   standing66(h,-5,'Contested succession');
+   h.pending=file65('Succession',a,b,a.name+' leads the succession to '+h.name+'. '+b.name+' objects, principally to the part about '+a.name+'.',{line:h.key});
+   return
+  }
+ }
+ crown66(h,a,a.name+' now heads '+h.name+'. The ceremonial chair is still warm.')
+}
+function resolve66(p){
+ const h=s.civic.lines66?.[p.facts.line];
+ if(!h||h.pending!==p.record)return;
+ const a=resident(p.a),b=resident(p.b);
+ if(!grown61(a)||!grown61(b)){
+  delete h.pending;
+  const sole=[a,b].find(grown61);
+  if(sole)crown66(h,sole,sole.name+' took '+h.name+' by default. Turnout was decisive.',p.record);
+  else vacant66(h);
+  return
+ }
+ const concede=(d,f,pressure)=>localChoice61(d,'house succession',{reconcile:15+traits(d)[1]*26+pressure+(impression(d,f)?.trust||0)*.4,
+  dispute:22+traits(d)[2]*35},{rival:f.id,house:h.key,decision:p.response||0})==='reconcile';
+ const meal=p.response===1,back=p.response===2;
+ const step=concede(a,b,back?48:0),yielded=concede(b,a,meal?50:0);
+ const winner=step&&!yielded?b:a,loser=winner===a?b:a;
+ const peace=winner===a?yielded:step;
+ const text=winner.name+' heads '+h.name+'. '+loser.name+(peace?' conceded and kept the silverware.':' has requested a recount of the ancestors.');
+ crown66(h,winner,text,p.decision||p.record);
+ if(!peace)rivalry65(winner,loser,text);
+ else{truce63(a,b);bond61(loser,winner,6,text);if(meal)influence62(3,'Peaceful succession')}
+}
+function depart66(d){
+ const roll=s.civic?.lines66;if(!roll)return;
+ for(const h of Object.values(roll))if(h.head===d.id)vacant66(h,d,d.id)
+}
+function dynastyDay66(){
+ const c=s.civic;
+ for(const d of s.folk)register66(d);
+ for(const child of childrenOf())register66(child);
+ for(const d of s.folk){
+  const h=line66(d);
+  if(h.head==null&&!h.pending&&grown61(d))vacant66(h)
+ }
+}
+function dynastySheet66(d){
+ const h=line66(d);if(!h)return '';
+ const esc=sheetText,roll=s.civic.lines66;
+ const head=h.pending?'Contested':h.head==null?'Vacant':memberName(h.head);
+ const names=ids=>Object.keys(ids).map(k=>esc(roll[k]?.name||k)).join(', ');
+ return '<details id="dynasty66"><summary>♜ '+esc(h.name)+' · '+h.standing+'/100</summary><p>Generation '+d.generation66+' · Head · '+esc(head)+'</p>'+
+  (Object.keys(h.rivals).length?'<p>Feuds · '+names(h.rivals)+'</p>':'')+
+  (Object.keys(h.allies).length?'<p>Allies · '+names(h.allies)+'</p>':'')+
+  h.past.map(e=>'<small>Day '+e.day+' · '+esc(e.why)+' · '+(e.n>0?'+':'')+e.n+'</small>').join('')+'</details>'
 }
 
 </script><script>
@@ -13642,7 +13820,7 @@ function ballotWeights59(voter,tally){
  const weights={},priority=mandate(voter),bloc=partyOf(voter);
  tally.forEach((row,i)=>{
   const d=resident(row.id);
-  weights[['first','second','third'][i]]=Math.round(merit59(d)+campaignBonus(d,voter)+electionWeight44(d,voter)+affinity(voter,d)*5+(voter.partner===d.id?12:0)+
+  weights[['first','second','third'][i]]=Math.round(merit59(d)+houseVote66(d,voter)+campaignBonus(d,voter)+electionWeight44(d,voter)+affinity(voter,d)*5+(voter.partner===d.id?12:0)+
    (partyOf(d)&&bloc===partyOf(d)?18:0)+(priority===row.platform?22:0)+(d.id===voter.id?traits(voter)[2]*10:0))
  });
  return weights
@@ -13653,7 +13831,7 @@ function ballotContext59(voter,tally){
  return JSON.stringify([mandate(voter),partyOf(voter)?.id,voter.politics44?.ideal,
   tally.map(row=>{
    const d=resident(row.id);
-   return [partyOf(d)?.id,campaignBonus(d,voter),electionWeight44(d,voter),affinity(voter,d),voter.partner===d.id]
+   return [partyOf(d)?.id,houseVote66(d,voter),campaignBonus(d,voter),electionWeight44(d,voter),affinity(voter,d),voter.partner===d.id]
   })])
 }
 function castBallot(voter,tally,weights){
@@ -13736,6 +13914,7 @@ function election(deposed=null,scheduled=false){
  const bloc=partyOf(resident(winner.id));if(bloc)bloc.wins++;
  c.term++;c.leader=winner.id;c.platform=winner.platform;c.until=day()+charter44().term;c.ballots=tally;campaignResult(winner);
  const msg=winner.name+' elected steward · '+winner.votes+' of '+folk.length+' votes · '+c.platform;
+ standing66(line66(steward()),4,'Steward elected');
  term('steward',s.slot,winner.id,true);chronicle('Election',msg,[steward()]);ARK.record(steward(),msg)
 }
 function practice(d,role,n=1){
@@ -13786,6 +13965,7 @@ function households(){
   })
  }
  if(day()%3!==0||s.enemies.length)return;
+ if(day()%6===0)match66();
  const pairs=[];
  for(const a of s.folk)for(const b of s.folk)if(a.id<b.id&&familyEligible(a,b)&&affinity(a,b)>=2)pairs.push([a,b]);
  const pair=pairs.sort(([a,b],[x,y])=>Number(courtship(x,y))-Number(courtship(a,b))||affinity(x,y)-affinity(a,b))[0];if(!pair)return;
@@ -13796,16 +13976,21 @@ function households(){
   if(civicChoice(d,'household',{partner:25+bond*9+traits(d)[1]*35+trust*.4,wait:35+(d.trait==='Solitary'?32:0)+children*traits(d)[3]*6},
     {companion:f.name,bond,courting:courtship(d,f),trust,children},k=>k==='partner'?'Willing to pair with '+f.name:'Chose to remain single')!=='partner')return
  }
+ marry66(a,b)
+}
+function marry66(a,b,sponsor){
+ const c=s.civic;
  const h={id:c.families.length+1,parents:[a.id,b.id],lineage:[a.id,b.id,...a.lineage,...b.lineage],names:[a.name,b.name],since:day(),children:[]};
  c.families.push(h);a.partner=b.id;b.partner=a.id;
  for(const [d,f] of [[a,b],[b,a]])if(impression(d,f))impression(d,f).dating=false;
  for(const [d,f] of [[a,b],[b,a]]){d.bonds[f.id]=(d.bonds[f.id]||0)+4;remember(d,'Founded a household with '+f.name,12)}
  lifeEvent('Wedding',a.name+' & '+b.name+' · Wedding',h.parents);
- wedding65(h,a,b)
+ if(sponsor)h.sponsor66=sponsor.id;
+ wedding65(h,a,b);alliance66(a,b)
 }
 function depart(d,where){
  if(where==='Deceased'){if(d.relic47)entrust47(relic47(d),null);mourn(d)}
- withdrawCitizen(d,where);
+ withdrawCitizen(d,where);depart66(d);
  const uid=census(d);term('resident',uid,null);
  if(d.id===s.civic.leader)term('steward',s.slot,null);
  realmState().people[uid].home=null;
@@ -13918,7 +14103,7 @@ function civicDay(){
  if(!c.enabled||!s.folk.length)return;
  for(const d of s.folk)adult(d);
  if(!steward()||day()>=c.until)election(null,true);else {delete c.poll59;campaignDay()}
- households();cultureDay();
+ dynastyDay66();households();cultureDay();
  for(const d of s.folk){
   if(!d.roleLocked&&day()%4===d.id%4){
    const mentor=s.folk.find(f=>f!==d&&f.specialty&&affinity(d,f)>=3&&f.specialty===d.role);
@@ -15717,13 +15902,13 @@ function term(kind,subject,target,renew=false){
 }
 function registerCitizen(d){
  ancestry(d);initCitizenCulture(d);d.genes43??=baseline43(d);enroll(d);
- term('resident',census(d),s.slot)
+ register66(d);term('resident',census(d),s.slot)
 }
 function resumeRealm(){
  const first=!capital.realm;
  realmState().version='3.4';
  for(const f of forts())atFort(f,()=>{
-  initEconomy();s.folk.forEach(enroll);for(const d of s.folk)d.genes43??=baseline43(d);
+  initEconomy();s.folk.forEach(enroll);s.folk.forEach(register66);for(const d of s.folk)d.genes43??=baseline43(d);
   for(const d of s.folk){const entry=realmState().people[AMPBridge.actor(d)];if(entry)entry.people=d.people}
   if(first){
    for(const record of s.civic.records)realmState().people[AMPBridge.actor(record)]??={name:record.name,home:null};
@@ -17536,7 +17721,7 @@ function citizen(d,tab='Overview'){
  ${fold('Knowledge & Learning','Heritage & languages','<p>'+sheetText(peopleOf(d)?.name)+' · '+sheetText(peopleOf(d)?.origin)+' · '+sheetText(peopleOf(d)?.custom)+'</p><p>'+sheetText(d.faith)+' · Devotion '+d.devotion+'</p><p>'+Object.entries(d.languages).map(([k,n])=>sheetText(k)+' '+n+'%').join(' · ')+'</p>')}
 </div><div data-pane="Mind">${sheetMind(d,m)}${politicalMind44(d)}</div>
 <div data-pane="Memories">${standing50(d)}${resident49(d)}${heroPanel47(d)}${talesKnown46(d)}${sheetJournal(d,m)}</div>
-<div data-pane="Relationships">${personalSheet61(d)}${houseSheet65(d)}${heartSheet64(d)}${whispersSheet63(d)}<button onclick="communityPanel('Families')">Families</button> <button onclick="socialPanel(${d.id})">Social life &amp; memories</button>${sheetNetwork(d)}</div>
+<div data-pane="Relationships">${personalSheet61(d)}${dynastySheet66(d)}${houseSheet65(d)}${heartSheet64(d)}${whispersSheet63(d)}<button onclick="communityPanel('Families')">Families</button> <button onclick="socialPanel(${d.id})">Social life &amp; memories</button>${sheetNetwork(d)}</div>
 <div data-pane="Ambitions">${personalSheet61(d)}${sheetAmbitions(d,m)}</div>
 <div data-pane="Possessions"> <p>${balance(account(d))} marks · ${guildFor(d)?.name||'Independent'} · ${d.property.length} private items <button id="wallet38" onclick="personalLedger(${d.id})">Finances</button> <button onclick="economicPanel('Property')">Property</button></p>
 <p>${d.property.map(o=>sheetText(o.k)+(o.lien?" (pledged)":"")).join(" · ")||"No private goods yet."}</p><p>${s.economy.parcels.filter(p=>p.owner===d.id).length} plots · ${balance(savingsKey(d.id))} marks saved</p>
@@ -17947,7 +18132,7 @@ function worldOpening(w=expeditionWorld(),location,heritage=-1,league=false,plan
  const panel=$('panel'),saved=s&&capital&&!saveBlocked;
  let selected=location==null?w.sites[0]:scoutSite(w,location)||w.sites[0];
  panel.innerHTML=`<div id="expedition">
- <header class="voyageHead"><button id="surveyMenu" onclick="mainMenu()">← Main menu</button><div class="voyageBrand"><span id="sealArt"></span><div><strong>Degen Dungeon</strong><small>Family Matters</small></div></div>
+ <header class="voyageHead"><button id="surveyMenu" onclick="mainMenu()">← Main menu</button><div class="voyageBrand"><span id="sealArt"></span><div><strong>Degen Dungeon</strong><small>Heir Apparent</small></div></div>
  ${saved?'<button id="resumeRealm">Continue '+s.title+' &nbsp; · &nbsp; Day '+day()+' →</button>':''}</header>
  <div class="voyageBody">
  <div class="voyageHeading"><div><small>New expedition &nbsp; / &nbsp; World map</small><h1>${w.name}</h1></div>
@@ -18503,7 +18688,7 @@ function mainMenu(page='home'){
  panel.innerHTML=`<div id="expedition"><div id="court">
  <canvas id="dusk" width="640" height="360" aria-hidden="true"></canvas>
  <div id="courtLayout"><div id="courtNav">
- <small>6.5 &nbsp; ◆ &nbsp; Family Matters</small>
+ <small>6.6 &nbsp; ◆ &nbsp; Heir Apparent</small>
  <h1>Degen<br>Dungeon</h1>
  <nav>${running?'<button id="livingWorld" onclick="livingPanel()">Living world</button><button id="continueGame">'+(s.over?'Inspect ruins · ':'Continue · ')+escapeTitle(s.title)+'</button>':''}
  <button id="beginDungeon">New Dungeon</button>
@@ -21965,7 +22150,7 @@ function* civicDay59(){
  if(!c.enabled||!s.folk.length)return;
  for(const d of s.folk)adult(d);
  if(!steward()||day()>=c.until)(yield* election59(null,true));else {delete c.poll59;(yield* campaignDay59())}
- (yield* households59());cultureDay();
+ dynastyDay66();(yield* households59());cultureDay();
  for(const d of s.folk){yield null;
   if(!d.roleLocked&&day()%4===d.id%4){
    const mentor=s.folk.find(f=>f!==d&&f.specialty&&affinity(d,f)>=3&&f.specialty===d.role);
@@ -22050,6 +22235,7 @@ function* election59(deposed=null,scheduled=false){
  const bloc=partyOf(resident(winner.id));if(bloc)bloc.wins++;
  c.term++;c.leader=winner.id;c.platform=winner.platform;c.until=day()+charter44().term;c.ballots=tally;campaignResult(winner);
  const msg=winner.name+' elected steward · '+winner.votes+' of '+folk.length+' votes · '+c.platform;
+ standing66(line66(steward()),4,'Steward elected');
  term('steward',s.slot,winner.id,true);chronicle('Election',msg,[steward()]);ARK.record(steward(),msg)
 }
 function* civicChoice59(a,domain,weights,context,act){
@@ -22084,6 +22270,7 @@ function* households59(){
   }))
  }
  if(day()%3!==0||s.enemies.length)return;
+ if(day()%6===0)match66();
  const pairs=[];
  for(const a of s.folk)for(const b of s.folk){yield null;if(a.id<b.id&&familyEligible(a,b)&&affinity(a,b)>=2)pairs.push([a,b]);}
  const pair=pairs.sort(([a,b],[x,y])=>Number(courtship(x,y))-Number(courtship(a,b))||affinity(x,y)-affinity(a,b))[0];if(!pair)return;
@@ -22094,12 +22281,7 @@ function* households59(){
   if((yield* civicChoice59(d,'household',{partner:25+bond*9+traits(d)[1]*35+trust*.4,wait:35+(d.trait==='Solitary'?32:0)+children*traits(d)[3]*6},
     {companion:f.name,bond,courting:courtship(d,f),trust,children},k=>k==='partner'?'Willing to pair with '+f.name:'Chose to remain single'))!=='partner')return
  }
- const h={id:c.families.length+1,parents:[a.id,b.id],lineage:[a.id,b.id,...a.lineage,...b.lineage],names:[a.name,b.name],since:day(),children:[]};
- c.families.push(h);a.partner=b.id;b.partner=a.id;
- for(const [d,f] of [[a,b],[b,a]]){yield null;if(impression(d,f))impression(d,f).dating=false;}
- for(const [d,f] of [[a,b],[b,a]]){yield null;d.bonds[f.id]=(d.bonds[f.id]||0)+4;remember(d,'Founded a household with '+f.name,12)}
- lifeEvent('Wedding',a.name+' & '+b.name+' · Wedding',h.parents);
- wedding65(h,a,b)
+ marry66(a,b)
 }
 function* train59(d){
  const [duty,care,drive]=traits(d),known=Object.keys(d.craft);
