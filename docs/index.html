@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Degen Dungeon 8.6 — Free Construction Test</title>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Degen Dungeon 8.7 — Wildlands</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#101519;color:#eee2c4;font:14px "Segoe UI",sans-serif;overflow:hidden;--gold:#f5bf65;--line:#384044;--dark:#141b1f}button,select{font:inherit;color:inherit;background:#222b30;border:1px solid #424b4c;border-radius:5px;padding:7px 11px;cursor:pointer}button:hover,button.active{background:#443827;border-color:#db9d4c;color:#ffcf78}button:disabled{opacity:.45;cursor:default}header,footer,.row,#stocks,.group{display:flex;align-items:center;gap:8px}header,footer{height:72px;padding:0 20px;background:#151b1e;border-bottom:1px solid #554630;justify-content:space-between}h1,h2,h3,p{margin:0}h1,h2{font: bold 24px Georgia;color:#ffcf7c}h1{font-size:21px;letter-spacing:1px}small,h3{display:block;font:bold 10px "Segoe UI";letter-spacing:1.5px;text-transform:uppercase;color:#a9ada6}h3{color:#d8b477;font-size:11px;margin-bottom:12px}#stocks{gap:clamp(8px,2vw,38px)}#stocks b{font: bold 17px Georgia}canvas{image-rendering:pixelated}main{display:grid;grid-template-columns:1fr 302px;height:calc(100vh - 158px)}#field{position:relative;overflow:hidden}#map{display:block;width:100%;height:100%;cursor:crosshair;touch-action:none}aside{background:#161d21;overflow:auto;border-left:1px solid #554630;scrollbar-width:thin;scrollbar-color:#504a3f transparent}section{padding:17px 18px;border-bottom:1px solid var(--line)}p{line-height:1.5;color:#c1c7c3;margin-top:6px}.split{justify-content:space-between}.person{display:flex;width:100%;align-items:center;text-align:left;padding:4px;background:none;border:1px solid transparent;gap:9px}.person span{flex:1}.person em{font:12px "Segoe UI";color:#acbdbd}.meter{height:5px;background:#343c40;margin:10px 0 0}.meter div{background:#88b586;height:100%}.person i{width:7px;height:7px;background:#9ac581;border-radius:50%}#history p{font-size:13px}#history b{color:#cea66c;margin-right:7px}.float{position:absolute;background:#10171bee;padding:8px;box-shadow:0 4px 14px #0006;border:1px solid #635439;border-radius:6px}#depth{top:16px;left:16px}#where{bottom:12px;left:16px;color:#e2d7ba;pointer-events:none}#zoom{right:16px;top:16px}footer{height:86px;border-top:1px solid #554630;padding:0 16px}#bar{display:flex;gap:6px;flex:1}#bar button{position:relative;width:90px;padding:4px;font-size:12px}#bar canvas{display:block;margin:auto}kbd{position:absolute;top:4px;left:6px;color:#aaa;font-size:10px}#tip{width:24%;font-size:13px;color:#bfcbc7}dialog{color:inherit;background:#182025;border:1px solid #ba9054;border-radius:8px;width:min(500px,95vw);padding:24px}dialog::backdrop{background:#060a10aa}dialog button{margin-top:12px}dialog h3{margin-top:20px}#notice{position:absolute;bottom:52px;left:50%;transform:translateX(-50%);background:#101519ee;color:#ffd593;padding:9px;pointer-events:none}#notice:empty{display:none}strong{color:var(--gold)}@media(max-width:1150px){#tip,#brand small,#stocks small{display:none}main{grid-template-columns:1fr 250px}#bar button{flex:1}header{padding:0 8px}#stocks{gap:7px}h1{font-size:16px}}@media(max-width:800px){aside,#brand,#stocks canvas{display:none}main{grid-template-columns:1fr}button{padding:5px}footer{overflow:auto}#bar button{min-width:60px}#stocks small{display:block;font-size:8px}}
 dialog:has(#atlas){width:min(700px,96vw)}#atlas{display:block;width:100%;margin-top:14px;background:#102331}input{background:#0d151a;color:#ffcf7c;padding:9px;width:130px;border:1px solid #635439}.scroll{max-height:220px;overflow:auto}.warn{color:#ff9579}#raid{top:70px;left:16px;color:#ffba92}#raid[hidden]{display:none}@media(max-width:800px){aside{display:block;position:absolute;right:0;top:128px;max-height:42vh;width:210px}}#bar{min-width:0}#bar button{flex:1;max-width:90px}#bar{overflow-x:auto}#bar button{min-width:60px}#tip{padding-left:8px}@media(max-width:1080px){aside section button{padding:6px}} dialog:has(#blueprints){width:min(670px,96vw)}.bluecard{border-top:1px solid var(--line);margin:14px 0;padding:0 0 10px}.blueprint{display:grid;gap:2px;line-height:21px;font-family:monospace;text-align:center}.planbody{display:flex;gap:20px;flex-wrap:wrap;align-items:center;margin:15px 0}
@@ -3474,7 +3474,23 @@ function randomStream(seed){
 
 // A north-up crop of the atlas. River nodes retain the drainage edge used when
 // the world was generated, even at bends where unrelated streams touch.
+// Location-based fields share no random state with history, resources or river routing.
+function seed87(w,site){return (w.seed^Math.imul((site.i??0)+1,72817))>>>0}
+function noise87(seed,x,y){
+ const a=Math.floor(x),b=Math.floor(y);
+ function sample(i,j){
+  let k=(seed^Math.imul(i,1597334677)^Math.imul(j,3812015801))>>>0;
+  k=Math.imul(k^(k>>>16),0x7feb352d);k=Math.imul(k^(k>>>15),0x846ca68b);
+  return ((k^(k>>>16))>>>0)/4294967296
+ }
+ x-=a;y-=b;x=x*x*(3-2*x);y=y*y*(3-2*y);
+ return (sample(a,b)*(1-x)+sample(a+1,b)*x)*(1-y)+(sample(a,b+1)*(1-x)+sample(a+1,b+1)*x)*y
+}
+function grove87(seed,x,y){
+ return .66*noise87(seed,x/11,y/11)+.34*noise87(seed^37271,x/4.5,y/4.5)
+}
 function regionTiles74(w,site,tiles,info){
+ const landscapeSeed=seed87(w,site);
  const [cols,rows]=fortressSize(w),n=cols*rows,cx=site.i%AW,cy=Math.floor(site.i/AW);
  const rand=randomStream(w.seed^Math.imul(site.i+1,72817)),phase=rand()*6.28;
  const point=i=>[(.5+(i%AW-cx)*.39)*(cols-1),(.5+(Math.floor(i/AW)-cy)*.39)*(rows-1)];
@@ -3503,8 +3519,8 @@ function regionTiles74(w,site,tiles,info){
   const ocean=sea>.57&&edge>.48;
   coast.push(ocean?'1':'0');
   const stone=relief>.55&&edge>.26;
-  const grove=.1*Math.cos(9*a+phase)*Math.sin(8*b)+.06*Math.sin(16*(a+b));
-  const trees=[0,.09,.43,.17,.055,.27,.24][type]+grove;
+  const grove=grove87(landscapeSeed,x+.5,y+.5);
+  const trees=Math.min(.76,[0,.09,.43,.17,.055,.27,.24][type]*Math.max(.09,1+3.35*(grove-.5)));
   const t=ocean?'~':stone?(rand()<terrain.iron?'o':rand()<.025?'g':'#'):rand()<trees*(edge<.26?.18:1)?'T':'.';
   tiles.push(t)
  }
@@ -21606,7 +21622,7 @@ function mainMenu(page='home'){
  panel.innerHTML=`<div id="expedition"><div id="court">
  <canvas id="dusk" width="640" height="360" aria-hidden="true"></canvas>
  <div id="courtLayout"><div id="courtNav">
- <small>8.6 &nbsp; ◆ &nbsp; Free Construction Test</small>
+ <small>8.7 &nbsp; ◆ &nbsp; Wildlands</small>
  <h1>Degen<br>Dungeon</h1>
  <nav>${running?'<button id="livingWorld" onclick="livingPanel()">Living world</button><button id="continueGame">'+(s.over?'Inspect ruins · ':'Continue · ')+escapeTitle(s.title)+'</button>':''}
  <button id="beginDungeon">New Dungeon</button>
@@ -26616,7 +26632,9 @@ window.commandHUD=(()=>{
 })();
 
 </script><!--clay:start--><script>
-window.kitSource59="clay59.js?v=03cca2bfe827";
+window.kitSource59="clay59.js?v=bac5c20e7125";
+</script><script>
+
 </script><script>
 
 </script><script>
@@ -26657,7 +26675,8 @@ const Fantasy83=(()=>{
   return FANTASY_DATA.props[k]?k:fixtures[k]||(/ bench$| table$/.test(k)?'craft':null)
  }
  function install(models){
-  for(const [id,{dimensions,triangles}] of Object.entries(FANTASY_DATA.props)){
+  const wild=typeof LANDSCAPE87==='undefined'?{}:LANDSCAPE87.props
+  for(const [id,{dimensions,triangles}] of Object.entries({...FANTASY_DATA.props,...wild})){
    const category=models.entries[id]?.category||'Props'
    models.entries[id]={id,category,states:['Still'],footprint:[1,1],dimensions,triangles,farTriangles:triangles,materials:[]}
   }
@@ -26684,10 +26703,11 @@ const Fantasy83=(()=>{
  }
  function mesh(id,wardrobe,models){
   const key=wardrobe?.startsWith('dd-')&&wardrobe.slice(3)
-  const set=FANTASY_DATA.sets[key],prop=FANTASY_DATA.props[id]
+  const dataSource=id.startsWith('land87-')?LANDSCAPE87:FANTASY_DATA
+  const set=FANTASY_DATA.sets[key],prop=dataSource.props[id]
   if(!set&&!prop)return
   const tool=set&&handTools(models),female=key&&key[0]==='F'
-  const parts=(set||[prop.part]).map(k=>FANTASY_DATA.parts[k].map(bytes))
+  const parts=(set||[prop.part]).map(k=>dataSource.parts[k].map(bytes))
   const count=parts.reduce((s,[v])=>s+v.length/16,tool?tool.vertices.length/10:0)
   const data=new Float32Array(count*10),morph=set?new Float32Array(count*7):null
   const idx=new Uint32Array(parts.reduce((s,[,i])=>s+i.length/2,tool?tool.indices.length:0))
@@ -26880,11 +26900,157 @@ const Terrain57=(()=>{
   }
   return {rock,stream}
  }
- function height(x,y,eye){
+ function height(x,y,eye,phase=0){
+  x+=phase;y-=phase*.75
   const ridge=Math.sin(x*.51+y*.32)*Math.cos(y*.54-x*.38);
-  return (.82+.43*ridge+.22*Math.abs(Math.sin(x*1.32+y*.62+Math.sin(y*1.65)*.64))+.16*Math.abs(Math.sin(y*2.15-x*.46+Math.sin(x*1.3)*.78)))*(eye?1.68:1)
+  return (.82+.43*ridge+.22*Math.abs(Math.sin(x*1.32+y*.62+Math.sin(y*1.65)*.64))+.16*Math.abs(Math.sin(y*2.15-x*.46+Math.sin(x*1.3)*.78)))*(1+.30*Math.sin(x*.19+y*.12)*Math.cos(y*.18-x*.085))*(eye?1.68:1)
  }
  return {mesh,materials,profile,height}
+})()
+
+</script><script>
+// The map owns walkability and natural resources. Only the landscape recipe is cached.
+// Corner colors are shared by adjacent meshes, including across 8-tile chunk boundaries.
+const Wildlands87=(()=>{
+ const woods=[
+  ['willow','bog','rowan'],['acacia','palm','date','bent'],['pine','cedar','fir','oak','elm'],
+  ['pine','bent','fir','skeleton'],['rime','frost'],['willow','bog','elm'],['rowan','elm','goldleaf','oak','fir']
+ ];
+ const gladeTrees=['sunburst','goldleaf','fae','rowan','oak','fey','goldleaf','sunburst']
+ const flowers=['bells','poppy','heather'],ice=['ice','pebbles','shard'],rocks=['spire','basalt','pebbles'];
+ const flora=[
+  ['sedge','rush','bracken'],['sage','thistle','tussock','ochre','pebbles'],
+  ['fern','toads','clover','snag','bracken'],['heather','pebbles','tussock','sage'],
+  ice,['sedge','tussock','bracken','clover'],['clover','tussock','poppy','fern','heather']
+ ];
+ const palettes=[
+  [0xc8ad74,0x81a76e,0x487962], // estuary
+  [0xd59556,0xe1bb76,0x989951], // steppe
+  [0x919950,0x518354,0x276059], // pinewood
+  [0xab855a,0x8c935d,0x51715d], // highlands
+  [0x9dabc6,0xdfe9ec,0x94c7cd], // glacier
+  [0xacad60,0x73a352,0x308377], // river valley
+  [0xd3b45b,0x9abc59,0x508955], // meadow
+  [0x624656,0x736476,0x485c6b], // cave
+  [0x84849b,0xa8b5be,0xe1eced]  // summit
+ ]
+ function mix(a,b,f){
+  const t=1-f
+  return Math.round((a>>16)*t+(b>>16)*f)*65536+Math.round((a>>8&255)*t+(b>>8&255)*f)*256+Math.round((a&255)*t+(b&255)*f)
+ }
+ let world,seed,level,season,phase,corners,cache,riverbank
+ function begin(time){
+  const key=seed87(s.world,siteInfo())
+  if(world===s&&seed===key&&level===z&&season===time)return
+  world=s;seed=key;level=z;season=time;phase=(key%997)*.0625
+  corners=new Uint32Array((W+1)*(H+1));cache=new Array(N)
+  // A damp verge follows the original watershed even where a bridge now spans the channel.
+  riverbank=null
+  if(!level&&s.region74?.stream?.length){
+   riverbank=new Uint8Array(corners.length)
+   for(const i of s.region74.stream){
+    const x=i%W,y=Math.floor(i/W)
+    for(let a=Math.max(0,x-3);a<=Math.min(W,x+4);a++)for(let b=Math.max(0,y-3);b<=Math.min(H,y+4);b++){
+     const j=a+(W+1)*b,d=(x+.5-a)**2+(y+.5-b)**2
+     riverbank[j]=Math.max(riverbank[j],16-d)
+    }
+   }
+  }
+ }
+ function color(x,y){
+  const index=x+(W+1)*y
+  if(corners[index])return corners[index]
+  const b=level===1?7:level===2?8:localBiome74(at(Math.min(W-1,x),Math.min(H-1,y)))
+  const moisture=grove87(seed,x,y)*.67+.33*noise87(seed^91263,x/6,y/6)
+  const f=Math.max(0,Math.min(1,(moisture-.5)*1.72+.5))
+  const [a,m,c]=palettes[b]||palettes[6]
+  let col=f<.5?mix(a,m,f*2):mix(m,c,2*f-1)
+  if(!level&&b!==4){
+   if(riverbank?.[index])col=mix(col,b===1?0x99a853:0x377c66,riverbank[index]/23)
+   if(season===2)col=mix(col,b===2?0x957137:0xd58c42,.26+.4*(1-f))
+   if(season===3)col=mix(col,0xdce8f3,b===1?.36:.53+f*.45)
+   if(season===0&&b!==1)col=mix(col,0x76bd76,.18)
+  }
+  return corners[index]=col
+ }
+ function sample(x,y,i){
+  const j=i%N
+  if(cache[j])return cache[j]
+  const grove=grove87(seed,x+.5,y+.5)
+  const patch=noise87(seed^71937,x/6,y/6),realm=noise87(seed^173,x/16,y/16)
+  const b=localBiome74(i)
+  const frost=b===4||season===3&&b!==1
+  const glade=!level&&!frost&&b!==1&&realm>.69
+  const bloom=!level&&!frost&&b!==1&&patch>.57
+  return cache[j]={grove,patch,realm,b,frost,glade,bloom,phase,
+   colors:[color(x,y),color(x+1,y),color(x,y+1),color(x+1,y+1)]}
+ }
+ const pick=(list,n)=>list[n%list.length]
+ function tree(stage,x,y,n,v,stream,eye,near){
+  const {b,patch,grove,glade,frost}=v
+  let kind=pick(woods[b]||woods[6],Math.floor(patch*9)+(n%5===0?n>>>12:0))
+  if(frost)kind=n%3?'rime':'frost'
+  else if(stream)kind=b===1?n%2?'date':'palm':n%4?'willow':'bog'
+  else if(glade)kind=pick(gladeTrees,n>>>7)
+  else if(grove<.3&&n%3===0)kind='skeleton'
+  const k=.77+grove*.29+(n>>>6)%19*.012,dx=(n%19-9)*.016,dy=((n>>>5)%19-9)*.016
+  const width=k*(eye?1.27:1)*(kind==='oak'?.86:1),height=k*(eye?1.63:near?.55:1)*(kind==='oak'?1.22:1)
+  const tint=glade?90:season===2&&!frost?88+n%2:87
+  stage.shadow(x+dx,y+dy,1.26*k)
+  stage.put('land87-'+kind,x+dx,y+dy,-.018,(n>>>16)*.003,[width,height,width],.94+(n>>>2)%13*.012,tint)
+  if(!frost&&n%5===1&&size>=24)stage.put('land87-'+(glade?'cap':b===1?'sage':'fern'),x-.26,y+.18,.01,n%8,.66)
+ }
+ function stone(stage,x,y,n,v,top){
+  let id,scale=.75
+  const k=n%100
+  if(level===1){
+   if(k<18)id=v.patch>.64?'geode':'teeth'
+  }else if(k<3&&v.realm>.49){
+   id=pick(['menhir','broken','arch'],n>>>8);scale=.86
+  }else if(k<5+Math.max(0,v.patch-.35)*32){
+   id=v.frost?pick(ice,n>>>11):v.b===1?'ochre':v.patch>.72&&k%3===0?'amethyst':pick(rocks,n>>>13)
+   scale=.48+v.patch*.68
+  }
+  if(id)stage.put('land87-'+id,x,y,top-(id==='pebbles'?.025:.105),(n>>>6)%23*.273,scale+((n>>>16)%12)*.027)
+ }
+ function pond(stage,x,y,n,v,stream){
+  if(stream===511||v.frost||v.b===1||v.patch<.46||n%5>1)return
+  stage.put('land87-'+(n%3?'lily':'lotus'),x,y,-.094,n%13*.5,.83)
+ }
+ function scatter(stage,x,y,n,v,stream,rock,eye){
+  const {b,grove,patch,glade,bloom,frost}=v
+  const roll=(n>>>9)%1000
+  const dense=eye||size>21
+  let id,k=.68+(n>>>3)%16*.024,dx=((n>>>17)%19-9)*.023,dy=((n>>>23)%19-9)*.023
+  if(level===1){
+   if(!rock||roll>180)return
+   id=patch>.58?pick(['spores','cap','morel'],n):patch<.3?'shard':'teeth'
+   k*=.64
+  }else if(level===2){
+   if(roll>109)return
+   id=pick(ice,n);k*=.67
+  }else if(stream){
+   const edge=stream&2?0:stream&32?1:stream&128?2:stream&8?3:-1
+   if(edge<0||roll>540)return
+   if(edge%2)dx=edge===1?.32:-.32;else dy=edge===2?.32:-.32
+   id=frost?'ice':patch<.31?'pebbles':b===1?'rush':pick(['sedge','rush','fern','sedge'],n)
+  }else if(rock){
+   if(roll>190)return
+   id=frost?'ice':b===1?'ochre':glade?'geode':pick(['pebbles','bracken','tussock'],n)
+  }else{
+   const rate=frost?46:bloom?280+(patch-.57)*610:glade?290:70+grove*142
+   if(roll>rate*(dense?1:.55))return
+   if(frost)id=pick(ice,n)
+   else if(glade)id=pick(['toads','cap','heather','bells','clover'],n)
+   else if(bloom)id=pick(flowers,Math.floor(v.realm*10)+(n%4===0?1:0))
+   else id=pick(flora[b]||flora[6],n)
+  }
+  stage.put('land87-'+id,x+dx,y+dy,stream?-.012:.003,n%25*.252,k,1,87)
+  if(bloom&&dense&&!stream&&!rock&&n%3&&level===0){
+   stage.put('land87-'+pick(flowers,n>>>8),x-dx-.09,y-dy+.08,.006,n%8,k*.77,1,87)
+  }
+ }
+ return {begin,sample,tree,stone,pond,scatter}
 })()
 
 </script><script>
@@ -26952,11 +27118,16 @@ float blend57(int bits,vec2 q){
  return mix(mix(float((bits>>4)&1),float((bits>>(4+x))&1),f.x),
   mix(float((bits>>(4+y))&1),float((bits>>(4+x+y))&1),f.x),f.y);
 }
+vec3 packedSoil(float value){
+ int rgb=int(value);
+ return vec3(rgb>>16,(rgb>>8)&255,rgb&255)/255.;
+}
 float ridge57(vec2 p){
+ p+=vec2(stretch.w,-.75*stretch.w);
  float rolling=sin(p.x*.51+p.y*.32)*cos(p.y*.54-p.x*.38);
  float rift=abs(sin(p.x*1.32+p.y*.62+sin(p.y*1.65)*.64));
  float ledge=abs(sin(p.y*2.15-p.x*.46+sin(p.x*1.3)*.78));
- return (.82+.43*rolling+.22*rift+.16*ledge)*(eyeView.x>0.?1.68:1.);
+ return (.82+.43*rolling+.22*rift+.16*ledge)*(1.+.30*sin(p.x*.19+p.y*.12)*cos(p.y*.18-p.x*.085))*(eyeView.x>0.?1.68:1.);
 }
 vec3 relief57(vec2 q){
  vec2 world=loc.xz+q;
@@ -27140,7 +27311,18 @@ void main(){
    n=normalize(vec3(relief57(pos.xz-delta).z-relief57(pos.xz+delta).z,.092,
                     relief57(pos.xz-delta.yx).z-relief57(pos.xz+delta.yx).z));
   }
-  col=anim.x<.5?vec3(.48,.56,.25):anim.x<1.5?vec3(.77,.66,.44):anim.x<2.5?vec3(.79,.86,.87):vec3(.385,.345,.395);
+  vec2 f=pos.xz+.5;
+  col=mix(mix(packedSoil(outfit.x),packedSoil(outfit.y),f.x),
+          mix(packedSoil(outfit.z),packedSoil(outfit.w),f.x),f.y);
+  if(outfit.x==0.)col=vec3(.48,.56,.25);
+  if(anim.x==3.&&col.g>col.r)col=mix(col,vec3(.37,.36,.40),.75);
+ }else if(style==0&&state>=87&&state<=90){
+  // Retain the sampled stone and bark. Recolor foliage by season and grove.
+  float leaf=smoothstep(.008,.049,mat.g-mat.r);
+  vec3 dye=state==88?vec3(.99,.53,.175):state==89?vec3(.93,.30,.115):state==90?vec3(.24,.87,.82):vec3(.39,.72,.30);
+  if(state==87&&mat.b>mat.r) dye=vec3(.21,.63,.46);
+  col=mix(col,mix(col,dye*(.53+.79*mat.g),.75),leaf);
+  col=clamp((col-.38)*1.18+.35,0.,1.);
  }
  v*=stretch.xyz;n/=stretch.xyz;
  v.xz=rot(-loc.w)*v.xz;n.xz=rot(-loc.w)*n.xz;
@@ -27242,24 +27424,26 @@ void main(){
   float rock=uv.x,wet=uv.y;
   float patches=noise(land*.97)*.64+noise(land*2.63)*.26+noise(land*8.)*.1;
   vec3 soil=col*(.84+.27*patches+.08*grain);
-  if(col.g>col.r&&col.r<.72){
-   float variation=noise(land*.27+vec2(.6,1.34));
-   soil=mix(vec3(.31,.445,.225),vec3(.68,.66,.32),variation)*(.87+.26*patches+.087*grain);
-   soil=mix(soil,vec3(.61,.48,.30),smoothstep(.62,.86,patches));
-   soil=mix(soil,vec3(.31,.45,.20),1.-smoothstep(.16,.43,patches));
-  }
+  float fleck=noise(land*.54+vec2(1.65,3.71));
+  soil*=.86+.22*fleck+.12*smoothstep(.42,.77,patches);
+  soil=mix(soil,soil*vec3(1.13,.93,.77),smoothstep(.65,.83,patches)*.7);
   float chips=noise(land*4.3+p.y*1.4);
   float stone=smoothstep(.30,.62,rock+.23*(chips-.5));
   float stratum=sin(17.*p.y+1.3*land.x+3.1*noise(land*1.35));
   vec3 granite=mix(vec3(.31,.262,.31),vec3(.64,.55,.53),patches*.7+chips*.3);
   granite*=.97+.04*stratum+.065*grain;
-  granite=mix(granite,vec3(.39,.475,.218),smoothstep(.53,.78,patches)*max(n.y,0.)*.84);
+  float frost=smoothstep(.58,.79,col.b);
+  float arid=smoothstep(.10,.22,col.r-col.g);
+  granite=mix(granite,vec3(.74,.39,.225)*(.9+.18*stratum),arid*.8);
+  granite=mix(granite,col*.83,smoothstep(.52,.83,patches)*max(n.y,0.)*.8);
+  granite=mix(granite,vec3(.82,.916,.97),frost*smoothstep(.34,.78,n.y));
   soil=mix(soil,granite,stone);
   if(style==7){
    float bank=wet+.035*grain;
    soil=mix(soil,vec3(.68,.54,.355)*(.86+.23*chips),smoothstep(.13,.36,bank));
    soil=mix(soil,vec3(.37,.31,.23),smoothstep(.34,.485,bank));
-   vec3 water=mix(vec3(.28,.665,.606),vec3(.088,.33,.49),smoothstep(.46,.95,bank));
+   vec3 water=mix(mix(vec3(.19,.675,.625),vec3(.13,.62,.43),smoothstep(.12,.30,col.g-col.r)),vec3(.066,.29,.49),smoothstep(.46,.97,bank));
+   water=mix(water,vec3(.41,.79,.91),frost*.51);
    float wave=noise(vec2(land.x*2.4,land.y*11.-cam.w*1.42)+vec2(.29*sin(land.y*5.+cam.w),0.));
    water+=vec3(.12,.19,.21)*(wave-.39)+vec3(.44,.50,.48)*smoothstep(.8,.94,wave);
    water+=vec3(.18,.21,.18)*(1.-smoothstep(.0,.062,abs(bank-.48)))*(.45+wave);
@@ -27326,7 +27510,7 @@ class Stage{
  }
  create(id,far,wardrobe,dynamic=false){
   const fantasy=typeof Fantasy83!=='undefined'&&typeof FANTASY_DATA!=='undefined'
-  if(fantasy&&(wardrobe?.startsWith('dd-')||FANTASY_DATA.props[id]))far=false
+  if(fantasy&&(wardrobe?.startsWith('dd-')||FANTASY_DATA.props[id]||id.startsWith('land87-')))far=false
   let key=wardrobe?.startsWith('dd-')?wardrobe:(dynamic?'@':'')+id+(far?'!':'')+(wardrobe||''),batch=this.cache.get(key)
   if(batch)return batch
   const g=this.g,entry=this.models.entries[id],plane=id==='shadow'||id==='grid'
@@ -27690,7 +27874,8 @@ window.ClayGame=(()=>{
     }
    }
    if(eye)approach(eye.x,eye.y)
-   const cut=lookup.get(hover),snow=weatherAt().season===3
+   const cut=lookup.get(hover),season=weatherAt().season,snow=season===3
+   Wildlands87.begin(season)
    const overlay=[],glows=[];hits.length=0
    for(let cy0=top&~7;cy0<bottom;cy0+=8)for(let cx0=left&~7;cx0<right;cx0+=8)
    for(const {a,b,i,n} of chunk(cx0,cy0)){
@@ -27705,39 +27890,28 @@ window.ClayGame=(()=>{
     if(concealed(i)){put('cliff',0,1,0,.72);continue}
     if(s.orders[i]||s.piles[i]||r&&!r.built)overlay.push(i)
 
-    const biome=localBiome74(i),ground=z===1||c===','?'stone':snow?'snow':biome===1?'sand':biome===4?'snow':'grass'
+    const wild=Wildlands87.sample(a,b,i),biome=wild.b,ground=z===1||c===','?'stone':snow?'snow':biome===1?'sand':biome===4?'snow':'grass'
     const floor=({Planks:'boards',Flagstone:'flagstone',Mosaic:'inlay'})[f]||((r?.built||placed)&&!r.court55?['boards','brick','inlay','flagstone','cobble'][r.floor52]||'boards':roadAt(i)?s.city.roads[i].kind73==='Skybridge'?'boards':'cobble':field||c==='F'?'farmland':ground)
     const solid='#ogr'.includes(c),water=c==='~'||c==='=',natural=solid||water||floor===ground
     const {rock,stream}=natural?Terrain57.profile(a,b):{rock:0,stream:0}
     if(natural){
      const material=ground==='sand'?1:ground==='snow'?2:ground==='stone'?3:0;
-     stage.put(stream?'stream57':rock?'ridge57':'ground57',x,y,0,0,1,1,material,rock,stream)
+     stage.put(stream?'stream57':rock?'ridge57':'ground57',x,y,0,0,1,wild.phase,material,rock,stream,1,wild.colors)
     }else put(floor,0,1,0,.967+(n%9)*.008)
     if('R^'.includes(c)){
      put(c==='R'?'stairs':'banner',0,.83,.018)
      continue
     }
     if(solid){
-     const top=Terrain57.height(x,y,eye)
+     const top=Terrain57.height(x,y,eye,wild.phase)
      if(c!=='#')put(c==='o'?'ore57':'nugget57',n%7,1.25,top-.02)
-     else if(n%11===1)put('scree57',n%9,.96,top-.05)
+     else if(!r&&!s.orders[i])Wildlands87.stone(stage,x,y,n,wild,top)
      continue
     }
     if(water){
      if(c==='=')put('bridge',mask(i,'=')&5?angle:0,1,0)
-     else if(stream!==511&&n%14===0)put('scree57',n%7,.8,-.08)
+     else if(!r&&!s.orders[i]&&!s.hydro?.plants[i])Wildlands87.pond(stage,x,y,n,wild,stream)
      continue
-    }
-    if(natural&&!r&&!f&&!s.orders[i]&&!s.piles[i]&&c==='.'){
-     const rim=stream||rock
-     if(rim){
-      const dir=[[-1,0,8],[1,0,32],[0,-1,2],[0,1,128]].find(v=>rim&v[2])
-      if(dir&&n%5!==0){
-       const [dx,dy]=dir,along=((n>>5)%21-10)*.022;
-       const reed=stream&&n%3&&!snow
-       stage.put(reed?'reed57':'scree57',x+dx*.34+dy*along,y+dy*.34+dx*along,stream?-.052:.014,n%7,.63+n%11*.042)
-      }
-     }
     }
     if(!placed&&(r&&!r.built||s.orders[i]&&workKind(s.orders[i],i)==='Build')){
      const order=r&&!r.built?constructionOrder(r):s.orders[i]
@@ -27754,9 +27928,7 @@ window.ClayGame=(()=>{
     }
     if(waterDepth(i)>0)put('shallow',0,1,.111+Math.min(.3,waterDepth(i)*.004))
     if(c==='T'){
-     const k=.8+(n>>>8)%31*.016,dx=(n%17-8)*.014,dy=((n>>>4)%17-8)*.014
-     stage.shadow(x+dx,y+dy,1.26*k);stage.put(n%9===1?'oak':n%9===2?'maple':'fir-'+n%3,x+dx,y+dy,0,n%13*.51,k,.89+(n>>>12)%15*.013)
-     if(n%4===0)stage.put('mushrooms',x-.28,y+.23,0,n%6,.76)
+     Wildlands87.tree(stage,x,y,n,wild,stream,eye,occupied.has(i-W)||hover===i-W)
     }else if('WHJ'.includes(c)){
      const m=mask(i,'WHJ'),side=(m&5)&&!(m&10),yaw=side?angle:0
      const style=f==='Palisade'?'plank':['plank','rough','finished','timber','rough'][r?.wall52]||'finished'
@@ -27784,10 +27956,9 @@ window.ClayGame=(()=>{
       if(['forge','hearth','torch','lantern','candle','candles'].includes(piece)&&(roof==='Cut'||!r||r===cut))glows.push([x,y,piece])
       if(!field&&c!=='F')stage.shadow(x,y,.96)
       put(piece,piece==='bed'?0:r?.yaw70?.[i]??seatYaw.get(i)??0,occupied.has(i)&&!['bed','stairs','rug','chair','bench','stool','pew','throne'].includes(piece)?.68:occupied.has(i-W)&&piece==='forge'?[1,.48,1]:1,.041)
-     }else if(c==='.'&&!r&&!f&&!s.piles[i]&&floor==='grass'&&!rock&&!stream&&(eye||size>21)){
-      const sprig=n%37===0?'flowers':n%12===1?'tuft':n%67===3?'bush':n%57===4?'twig57':n%79===7?'mushrooms':n%71===2?'scree57':null
-      if(sprig)stage.put(sprig,x+((n>>>8)%19-9)*.023,y+((n>>>16)%19-9)*.023,.006,n%12*.52,.61+(n>>>5)%17*.023)
-     }else if(!r&&!piece&&!['.',',',' ','u'].includes(c))overlay.push(i)
+     }else if(natural&&(c==='.'||c===',')&&!r&&!f&&!s.piles[i]&&!s.orders[i]&&!occupied.has(i)&&!s.drive?.parts[i]&&!s.hydro?.plants[i]&&!waterDepth(i)){
+     Wildlands87.scatter(stage,x,y,n,wild,stream,rock,eye)
+    }else if(!r&&!piece&&!['.',',',' ','u'].includes(c))overlay.push(i)
     }
     if(!eye&&roof!=='Cut'&&!tool&&r?.built&&!r.court55&&!r.deck55?.includes(i)&&z!==1&&r!==cut&&!(cut&&cut.anchor!=null&&cut.anchor===r.anchor)&&!(z===0&&lookup.get(i+2*N)?.built))
      roofTile(r,i,x,y,inside.has(r)?.21:roof==='Fade'?.42:1)
