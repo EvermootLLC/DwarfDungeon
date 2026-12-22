@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Degen Dungeon 9.5 — Food &amp; Survival</title>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Degen Dungeon 9.6 — A* Pathfinding</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#101519;color:#eee2c4;font:14px "Segoe UI",sans-serif;overflow:hidden;--gold:#f5bf65;--line:#384044;--dark:#141b1f}button,select{font:inherit;color:inherit;background:#222b30;border:1px solid #424b4c;border-radius:5px;padding:7px 11px;cursor:pointer}button:hover,button.active{background:#443827;border-color:#db9d4c;color:#ffcf78}button:disabled{opacity:.45;cursor:default}header,footer,.row,#stocks,.group{display:flex;align-items:center;gap:8px}header,footer{height:72px;padding:0 20px;background:#151b1e;border-bottom:1px solid #554630;justify-content:space-between}h1,h2,h3,p{margin:0}h1,h2{font: bold 24px Georgia;color:#ffcf7c}h1{font-size:21px;letter-spacing:1px}small,h3{display:block;font:bold 10px "Segoe UI";letter-spacing:1.5px;text-transform:uppercase;color:#a9ada6}h3{color:#d8b477;font-size:11px;margin-bottom:12px}#stocks{gap:clamp(8px,2vw,38px)}#stocks b{font: bold 17px Georgia}canvas{image-rendering:pixelated}main{display:grid;grid-template-columns:1fr 302px;height:calc(100vh - 158px)}#field{position:relative;overflow:hidden}#map{display:block;width:100%;height:100%;cursor:crosshair;touch-action:none}aside{background:#161d21;overflow:auto;border-left:1px solid #554630;scrollbar-width:thin;scrollbar-color:#504a3f transparent}section{padding:17px 18px;border-bottom:1px solid var(--line)}p{line-height:1.5;color:#c1c7c3;margin-top:6px}.split{justify-content:space-between}.person{display:flex;width:100%;align-items:center;text-align:left;padding:4px;background:none;border:1px solid transparent;gap:9px}.person span{flex:1}.person em{font:12px "Segoe UI";color:#acbdbd}.meter{height:5px;background:#343c40;margin:10px 0 0}.meter div{background:#88b586;height:100%}.person i{width:7px;height:7px;background:#9ac581;border-radius:50%}#history p{font-size:13px}#history b{color:#cea66c;margin-right:7px}.float{position:absolute;background:#10171bee;padding:8px;box-shadow:0 4px 14px #0006;border:1px solid #635439;border-radius:6px}#depth{top:16px;left:16px}#where{bottom:12px;left:16px;color:#e2d7ba;pointer-events:none}#zoom{right:16px;top:16px}footer{height:86px;border-top:1px solid #554630;padding:0 16px}#bar{display:flex;gap:6px;flex:1}#bar button{position:relative;width:90px;padding:4px;font-size:12px}#bar canvas{display:block;margin:auto}kbd{position:absolute;top:4px;left:6px;color:#aaa;font-size:10px}#tip{width:24%;font-size:13px;color:#bfcbc7}dialog{color:inherit;background:#182025;border:1px solid #ba9054;border-radius:8px;width:min(500px,95vw);padding:24px}dialog::backdrop{background:#060a10aa}dialog button{margin-top:12px}dialog h3{margin-top:20px}#notice{position:absolute;bottom:52px;left:50%;transform:translateX(-50%);background:#101519ee;color:#ffd593;padding:9px;pointer-events:none}#notice:empty{display:none}strong{color:var(--gold)}@media(max-width:1150px){#tip,#brand small,#stocks small{display:none}main{grid-template-columns:1fr 250px}#bar button{flex:1}header{padding:0 8px}#stocks{gap:7px}h1{font-size:16px}}@media(max-width:800px){aside,#brand,#stocks canvas{display:none}main{grid-template-columns:1fr}button{padding:5px}footer{overflow:auto}#bar button{min-width:60px}#stocks small{display:block;font-size:8px}}
 dialog:has(#atlas){width:min(700px,96vw)}#atlas{display:block;width:100%;margin-top:14px;background:#102331}input{background:#0d151a;color:#ffcf7c;padding:9px;width:130px;border:1px solid #635439}.scroll{max-height:220px;overflow:auto}.warn{color:#ff9579}#raid{top:70px;left:16px;color:#ffba92}#raid[hidden]{display:none}@media(max-width:800px){aside{display:block;position:absolute;right:0;top:128px;max-height:42vh;width:210px}}#bar{min-width:0}#bar button{flex:1;max-width:90px}#bar{overflow-x:auto}#bar button{min-width:60px}#tip{padding-left:8px}@media(max-width:1080px){aside section button{padding:6px}} dialog:has(#blueprints){width:min(670px,96vw)}.bluecard{border-top:1px solid var(--line);margin:14px 0;padding:0 0 10px}.blueprint{display:grid;gap:2px;line-height:21px;font-family:monospace;text-align:center}.planbody{display:flex;gap:20px;flex-wrap:wrap;align-items:center;margin:15px 0}
@@ -3604,8 +3604,17 @@ if(preview)return true;
 if(span)reserveYard91(i,span);
 pay(cost);s.orders[i]={k,left:k==1?12:9};if(cost)s.orders[i].cost=cost;if(k===4&&s.finishChoice>=0)s.orders[i].culture=s.finishChoice;return true
 }
+// BFS chooses the nearest eligible work position in walking steps. The
+// destination is already known when only one position remains.
+function nearestJobStop(start,wanted){
+ if(wanted.size===1)return wanted.keys().next().value;
+ const queue=[start],seen=new Set(queue);
+ for(const i of queue){
+  if(wanted.has(i))return i;
+  for(const j of edges(i))if(!seen.has(j)){seen.add(j);queue.push(j)}
+ }
+}
 function search(d,trade93,food){
-let q=[d.i],prev=new Map([[d.i,-1]]),target,stop;
 let wanted=new Map();
 for(let key in s.orders){let j=+key,o=s.orders[j];if(o.team80)continue;if(s.sealed&&Z(j)!==1)continue;if(o.owner!=null||o.returnBy>s.t&&o.returning!==d.id&&resident(o.returning)||o.preferred!=null&&o.preferred!==d.id&&s.t<o.offerUntil)continue;
 if(trade93&&(o.site70||orderTrade93(o,j)!==trade93))continue;
@@ -3628,10 +3637,14 @@ if(d.requestedJob==null&&d.resumeJob==null&&s.land?.auto){
 }
 if(s.orders[d.requestedJob]?.preferred!==d.id)focusJobs(d,wanted);
 const priority=s.orders[d.requestedJob];if(priority?.preferred===d.id&&priority.offerUntil>s.t&&[...wanted.values()].includes(d.requestedJob))for(const [i,j] of wanted)if(j!==d.requestedJob)wanted.delete(i);
-for(let p=0;p<q.length;p++){let i=q[p];if(wanted.has(i)){target=wanted.get(i);stop=i;break}
-for(let j of edges(i))if(!prev.has(j)){q.push(j);prev.set(j,i)}}
-if(target==null)return;
-d.job=target;s.orders[target].owner=d.id;delete s.orders[target].returning;delete s.orders[target].returnBy;d.path=[];if(s.orders[target].crates?.some(v=>!v.done)){supplyRun(d,s.orders[target]);return}while(stop!=d.i){d.path.push(stop);stop=prev.get(stop)}
+const stop=nearestJobStop(d.i,wanted);
+if(stop==null)return;
+const path=route(d.i,stop);
+if(!path)return;
+const target=wanted.get(stop),o=s.orders[target];
+d.job=target;o.owner=d.id;delete o.returning;delete o.returnBy;
+if(o.crates?.some(v=>!v.done)){d.path=[];supplyRun(d,o);return}
+d.path=path
 }
 function finish(d,o){let j=d.job,c=s.map[j],a=s.stock;
 if(o.k==10){
@@ -3896,23 +3909,66 @@ function remember(d,text,delta){
  d.thoughts.unshift([day(),text]);d.thoughts.length=Math.min(5,d.thoughts.length);
  d.mood=Math.min(100,Math.max(0,d.mood+delta))
 }
-// Each synchronous search uses a fresh generation. Terrain and links can
-// change between searches, so only scratch space is shared across forts.
+// A* for a known destination. Reuse memory, never paths or terrain between
+// searches. A failed search leaves the reachable component in seen for crews.
 let routeScratch;
 function route(i,goal,hostile=false){
- if(i===goal)return [];
  if(!Number.isInteger(i)||i<0||i>=3*N||!Number.isInteger(goal)||goal<0||goal>=3*N)return null;
- const {queue,seen,back}=routeScratch??={queue:new Int32Array(3*N),seen:new Uint32Array(3*N),back:new Int32Array(3*N),epoch:0};
+ if(i===goal)return [];
+ const {heap,pos,seen,back,cost,score,first}=routeScratch??={
+  heap:new Int32Array(3*N),pos:new Int32Array(3*N),seen:new Uint32Array(3*N),
+  back:new Int32Array(3*N),cost:new Int32Array(3*N),score:new Int32Array(3*N),
+  first:new Uint8Array(3*N),epoch:0
+ };
  if(routeScratch.epoch===0xffffffff){seen.fill(0);routeScratch.epoch=0}
  const epoch=++routeScratch.epoch;
- queue[0]=i;seen[i]=epoch;let end=1;
- for(let j=0;j<end;j++)for(let next of edges(queue[j])){
-  if(seen[next]===epoch||hostile&&s.map[next]=='H')continue;
-  seen[next]=epoch;back[next]=queue[j];
-  if(next===goal){
-   const path=[];while(next!==i){path.push(next);next=back[next]}return path
+ const x=X(goal),y=Y(goal),z=Z(goal);
+ // Every edge costs one step. Vertical links keep x/y and can skip a
+ // level, so a different floor contributes only one guaranteed step.
+ const estimate=j=>Math.abs(X(j)-x)+Math.abs(Y(j)-y)+Number(Z(j)!==z);
+ // On equal estimates, keep the same first-step preference as the BFS
+ // job search, then favor the tile closest to the goal on that branch.
+ const before=(a,b)=>score[a]<score[b]||score[a]===score[b]&&
+  (first[a]<first[b]||first[a]===first[b]&&cost[a]>cost[b]);
+ let size=0;
+ function offer(j,g,parent,branch){
+  let p=seen[j]===epoch?pos[j]:size++;
+  seen[j]=epoch;back[j]=parent;cost[j]=g;score[j]=g+estimate(j);first[j]=branch;
+  while(p>0){
+   const up=(p-1)>>1,other=heap[up];
+   if(!before(j,other))break;
+   heap[p]=other;pos[other]=p;p=up
   }
-  queue[end++]=next
+  heap[p]=j;pos[j]=p
+ }
+ offer(i,0,-1,0);
+ while(size){
+  const current=heap[0];
+  if(current===goal){
+   const path=[];
+   for(let j=goal;j!==i;j=back[j])path.push(j);
+   return path // callers pop the next step from the end
+  }
+  const last=heap[--size];
+  if(size){
+   let p=0;
+   while(2*p+1<size){
+    let child=2*p+1;
+    if(child+1<size&&before(heap[child+1],heap[child]))child++;
+    const other=heap[child];
+    if(!before(other,last))break;
+    heap[p]=other;pos[other]=p;p=child
+   }
+   heap[p]=last;pos[last]=p
+  }
+  pos[current]=-1;
+  const g=cost[current]+1;
+  let branch=0;
+  for(const next of edges(current)){
+   if(hostile&&s.map[next]==='H')continue;
+   if(seen[next]===epoch&&(pos[next]<0||cost[next]<=g))continue;
+   offer(next,g,current,current===i?branch++:first[current])
+  }
  }
  return null
 }
@@ -3928,6 +3984,12 @@ function release(d){
 function distance(a,b){return Math.abs(X(a)-X(b))+Math.abs(Y(a)-Y(b))+N*Math.abs(Z(a)-Z(b))}
 function move(d){
  if(!d.path.length)return;
+ // A wall, closed stair or stopped elevator can invalidate a saved step.
+ if(!edges(d.i).includes(d.path.at(-1))){
+  const path=route(d.i,d.path[0]);
+  if(!path){release(d);return}
+  d.path=path;if(!path.length)return
+ }
  if(Z(d.i)!==Z(d.path.at(-1))&&s.drive?.parts[d.i]?.kind==='Elevator'){
   if(!liftLandings(d.i).includes(d.path.at(-1))){release(d);return}
   s.drive.parts[d.i].riderUntil=s.t+6;factoryState().rides++;d.i=d.path.pop();return
@@ -24069,7 +24131,7 @@ function mainMenu(page='home'){
  panel.innerHTML=`<div id="expedition"><div id="court">
  <canvas id="dusk" width="640" height="360" aria-hidden="true"></canvas>
  <div id="courtLayout"><div id="courtNav">
- <small>9.5 &nbsp; ◆ &nbsp; Food &amp; Survival</small>
+ <small>9.6 &nbsp; ◆ &nbsp; A* Pathfinding</small>
  <h1>Degen<br>Dungeon</h1>
  <nav>${running?'<button id="livingWorld" onclick="livingPanel()">Living world</button><button id="continueGame">'+(s.over?'Inspect ruins · ':'Continue · ')+escapeTitle(s.title)+'</button>':''}
  <button id="beginDungeon">New Dungeon</button>
