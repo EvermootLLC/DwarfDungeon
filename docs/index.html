@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Degen Dungeon 10.2 — Walk Among Them</title>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Degen Dungeon 10.3 — A Helping Hand</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#101519;color:#eee2c4;font:14px "Segoe UI",sans-serif;overflow:hidden;--gold:#f5bf65;--line:#384044;--dark:#141b1f}button,select{font:inherit;color:inherit;background:#222b30;border:1px solid #424b4c;border-radius:5px;padding:7px 11px;cursor:pointer}button:hover,button.active{background:#443827;border-color:#db9d4c;color:#ffcf78}button:disabled{opacity:.45;cursor:default}header,footer,.row,#stocks,.group{display:flex;align-items:center;gap:8px}header,footer{height:72px;padding:0 20px;background:#151b1e;border-bottom:1px solid #554630;justify-content:space-between}h1,h2,h3,p{margin:0}h1,h2{font: bold 24px Georgia;color:#ffcf7c}h1{font-size:21px;letter-spacing:1px}small,h3{display:block;font:bold 10px "Segoe UI";letter-spacing:1.5px;text-transform:uppercase;color:#a9ada6}h3{color:#d8b477;font-size:11px;margin-bottom:12px}#stocks{gap:clamp(8px,2vw,38px)}#stocks b{font: bold 17px Georgia}canvas{image-rendering:pixelated}main{display:grid;grid-template-columns:1fr 302px;height:calc(100vh - 158px)}#field{position:relative;overflow:hidden}#map{display:block;width:100%;height:100%;cursor:crosshair;touch-action:none}aside{background:#161d21;overflow:auto;border-left:1px solid #554630;scrollbar-width:thin;scrollbar-color:#504a3f transparent}section{padding:17px 18px;border-bottom:1px solid var(--line)}p{line-height:1.5;color:#c1c7c3;margin-top:6px}.split{justify-content:space-between}.person{display:flex;width:100%;align-items:center;text-align:left;padding:4px;background:none;border:1px solid transparent;gap:9px}.person span{flex:1}.person em{font:12px "Segoe UI";color:#acbdbd}.meter{height:5px;background:#343c40;margin:10px 0 0}.meter div{background:#88b586;height:100%}.person i{width:7px;height:7px;background:#9ac581;border-radius:50%}#history p{font-size:13px}#history b{color:#cea66c;margin-right:7px}.float{position:absolute;background:#10171bee;padding:8px;box-shadow:0 4px 14px #0006;border:1px solid #635439;border-radius:6px}#depth{top:16px;left:16px}#where{bottom:12px;left:16px;color:#e2d7ba;pointer-events:none}#zoom{right:16px;top:16px}footer{height:86px;border-top:1px solid #554630;padding:0 16px}#bar{display:flex;gap:6px;flex:1}#bar button{position:relative;width:90px;padding:4px;font-size:12px}#bar canvas{display:block;margin:auto}kbd{position:absolute;top:4px;left:6px;color:#aaa;font-size:10px}#tip{width:24%;font-size:13px;color:#bfcbc7}dialog{color:inherit;background:#182025;border:1px solid #ba9054;border-radius:8px;width:min(500px,95vw);padding:24px}dialog::backdrop{background:#060a10aa}dialog button{margin-top:12px}dialog h3{margin-top:20px}#notice{position:absolute;bottom:52px;left:50%;transform:translateX(-50%);background:#101519ee;color:#ffd593;padding:9px;pointer-events:none}#notice:empty{display:none}strong{color:var(--gold)}@media(max-width:1150px){#tip,#brand small,#stocks small{display:none}main{grid-template-columns:1fr 250px}#bar button{flex:1}header{padding:0 8px}#stocks{gap:7px}h1{font-size:16px}}@media(max-width:800px){aside,#brand,#stocks canvas{display:none}main{grid-template-columns:1fr}button{padding:5px}footer{overflow:auto}#bar button{min-width:60px}#stocks small{display:block;font-size:8px}}
 dialog:has(#atlas){width:min(700px,96vw)}#atlas{display:block;width:100%;margin-top:14px;background:#102331}input{background:#0d151a;color:#ffcf7c;padding:9px;width:130px;border:1px solid #635439}.scroll{max-height:220px;overflow:auto}.warn{color:#ff9579}#raid{top:70px;left:16px;color:#ffba92}#raid[hidden]{display:none}@media(max-width:800px){aside{display:block;position:absolute;right:0;top:128px;max-height:42vh;width:210px}}#bar{min-width:0}#bar button{flex:1;max-width:90px}#bar{overflow-x:auto}#bar button{min-width:60px}#tip{padding-left:8px}@media(max-width:1080px){aside section button{padding:6px}} dialog:has(#blueprints){width:min(670px,96vw)}.bluecard{border-top:1px solid var(--line);margin:14px 0;padding:0 0 10px}.blueprint{display:grid;gap:2px;line-height:21px;font-family:monospace;text-align:center}.planbody{display:flex;gap:20px;flex-wrap:wrap;align-items:center;margin:15px 0}
@@ -940,6 +940,25 @@ body.walking56{grid-template-rows:auto minmax(0,1fr)}
 @media(max-height:450px){#stick56{bottom:12px}#hint56{right:8px;left:auto;transform:none}}
 #quiet58{top:60px;right:10px}
 #perspective102{left:10px;top:60px}
+#walk56 #pack103{top:110px;left:10px;color:#ffda92;border-color:#987442;font-variant-numeric:tabular-nums}
+#tools103{position:absolute;display:flex;z-index:5;bottom:58px;right:12px;max-width:calc(100% - 146px);gap:5px}
+#walk56 #tools103 button{position:static;color:#ffdfa4;background:#30261aee;border-color:#bb8b4f}
+#walk56 #tools103 #cycle103{min-width:40px;font-size:24px}
+#walk56 .busy103 #work103{min-width:128px;background:linear-gradient(to right,#256758 var(--done,0%),#102129 var(--done,0%))}
+#walk56:has(#tools103:not([hidden])) #cross56{bottom:162px}
+#tool103{position:absolute;bottom:-10px;left:63%;width:clamp(120px,27vh,260px);animation:swing103 .57s ease-in-out infinite;pointer-events:none;transform-origin:65% 95%;filter:drop-shadow(1px 3px 3px #0009)}
+@keyframes swing103{0%,100%{transform:rotate(8deg)}55%{transform:rotate(-35deg)}}
+body.walking56 #field:has(#tools103:not([hidden])) #notice{bottom:63%;font-size:13px}
+@media(prefers-reduced-motion:reduce){#tool103{animation:none}}
+#panel:has(#inventory103){width:min(450px,94vw);max-height:92dvh;background:#11232b;border:1px solid #a8875a;padding:18px}
+#inventory103{font:15px/1.45 "Segoe UI",sans-serif;color:#bed4d5}
+#inventory103 header{position:static;display:flex;height:auto;padding:0;justify-content:space-between;align-items:center;background:none;border:none;gap:6px}
+#inventory103 h2{margin:0;font:normal 24px Georgia;color:#ffdc9c}
+#inventory103 p:first-of-type{color:#ffdc9c}
+#inventory103 button{margin:0;min-height:44px;white-space:normal}
+#inventory103 .places103{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+#inventory103 #drop103{color:#ffdc9c;border-color:#a8875a}
+@media(max-height:480px){#tools103{bottom:12px}#walk56:has(#tools103:not([hidden])) #hint56{display:none}#walk56:has(#tools103:not([hidden])) #cross56{bottom:64px}}
 body.overhead102 #aim56{display:none}
 body.overhead102 #look56{cursor:default}
 body.walking56 #bearing56{max-width:calc(100% - 150px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block;line-height:42px}
@@ -1876,7 +1895,7 @@ function arrival101(review=false){
  <h3>The first seven</h3>${review?'<p>Select a local follower to find them on the map.</p>':''}
  <div id="seven101"></div>
  ${review?'':`<blockquote>“${name}, I saw the sky split open. I was the first to put down my pack and kneel. Now there are seven of us. What would you have us do?”<cite>— ${escapeTitle(speaker.name)}, ${escapeTitle(speaker.role)}</cite></blockquote>`}
- <div class="tips101"><div><b>Look around</b>Swipe or use WASD to pan. Pinch or scroll to zoom.</div><div><b>Walk among them</b>Choose Walk, then move with WASD or the stick. Tap a follower or press F to talk.</div><div><b>Control time</b>Use the clock controls or press Space to pause and resume.</div><div><b>Give orders</b>Use Build for projects. Open the crown for decrees and this guide.</div></div>
+ <div class="tips101"><div><b>Look around</b>Swipe or use WASD to pan. Pinch or scroll to zoom.</div><div><b>Walk among them</b>Choose Walk, then move with WASD or the stick. F to talk, R to work. Open Pack to find resources.</div><div><b>Control time</b>Use the clock controls or press Space to pause and resume.</div><div><b>Give orders</b>Use Build for projects. Open the crown for decrees and this guide.</div></div>
  ${review?'':'<h3>Your first order</h3><div class="orders101"><button data-first="Forage" class="gold101">Forage for food</button><button data-first="Farm">Plant a field</button></div><div id="issue101" role="status"></div>'}
  <button id="walk102">${human102()?'Walk as ':'Visit as '}${name}</button>
  <button id="free101">${review?'Return to the Overseer':'Explore while paused'}</button></section>`;
@@ -2043,6 +2062,19 @@ function drawHuman102(g){
    if(p.beard!==2){box(-4+side,-7,8,p.beard?5:3,hair);box(-1+side,-6,2,1,body)}
   }
   if(p.style===2){box(-6,-6,2,5,hair);box(4,-6,2,5,hair)}
+  const hands=window.avatar56?.hands;
+  if(hands?.job){
+   const kind=hands.job.kind;
+   g.save();g.scale(side<0?-1:1,1);g.translate(8,0);
+   g.rotate(.12+1.46*Math.abs(Math.sin(hands.progress*Math.PI*3)));
+   if(kind==='Forage'||kind==='Gather')box(-1,-8,4,5,body);
+   else{
+    box(0,-13,2,15,'#925226');box(-3,-14,8,3,'#b3ced4');
+    if(kind==='Chop')box(4,-16,3,8,'#f4f7ed');
+    if(kind==='Mine'){box(-5,-13,2,4,'#e3ede5');box(5,-13,2,4,'#e3ede5')}
+   }
+   box(-1,-3,4,4,body);g.restore()
+  }
  }else{g.translate(0,-29);g.scale(.76,.76)}
  box(-7,-17,14,4,ink);box(-6,-17,12,3,gold);
  box(-6,-19,2,4,bright);box(4,-19,2,4,bright);box(-1,-21,2,6,bright);
@@ -2056,7 +2088,302 @@ function modelHuman102(stage,place){
  const kit=128+(p.beard===2?2:p.beard===0?64:0)+(p.style===3?256:p.style===2?16:p.style===1?8:0);
  const base=floor58(x,y);
  stage.shadow(x,y,1,base+.008);
- stage.put('folk-human'+(p.face===1?'-female':''),x,y,base,Math.PI-yaw,[p.face===2?1.1:1,1.06,1],1,pose==null?0:1,0,0,kit,colors)
+ const hands=window.avatar56?.hands,kind=hands?.job?.kind;
+ const [action,tool]=({Mine:[5,7],Chop:[6,9],Craft:[7,8],Build:[7,8],Gather:[8,10],Forage:[8,10]})[kind]||[pose==null?0:1,0];
+ stage.put('folk-human'+(p.face===1?'-female':''),x,y,base,Math.PI-yaw,[p.face===2?1.1:1,1.06,1],1,action,kind&&!speed?hands.progress*2:0,tool,kit,colors)
+}
+
+</script><script>
+"use strict";
+// The human carries actual inventory records. Only delivered goods count as stock.
+const packLimit103=12;
+function reachable103(i){
+ const p=human102();
+ if(!p||s.over||Z(i)!==p.level||s.sealed&&p.level!==1||concealed(i))return false;
+ return distance(humanTile102(p),i)<=1&&waterDepth(i)<40
+}
+function pile103(){
+ const place=human102();if(!place)return [];
+ const j=humanTile102(place);
+ return [j,...around(j)].filter(i=>s.piles[i]&&reachable103(i))
+}
+function deliver103(drop=false){
+ if(!s.pack103?.length||!human102())return '';
+ const piles=pile103(),here=humanTile102(human102());
+ let stored=0,left=0;
+ s.pack103=s.pack103.filter(item=>{
+  const dest=piles.find(i=>matches(i,item.k)&&room(i)>0);
+  if(dest==null&&!drop)return true;
+  item.i=dest??here;
+  if(dest!=null){
+   item.stored=true;s.stock[item.k]++;recordFlow(item.k,1);stored++
+  }else left++;
+  s.items.push(item);return false
+ });
+ return [stored&&stored+' stored',left&&left+' left for haulers'].filter(Boolean).join(' · ')
+}
+function packItems103(items){
+ const batch=new Set(items.slice(0,packLimit103-(s.pack103?.length||0)));
+ if(!batch.size)return 0;
+ (s.pack103??=[]).push(...batch);s.items=s.items.filter(o=>!batch.has(o));
+ return batch.size
+}
+function packList103(items){
+ const counts=new Map();
+ for(const item of items)counts.set(item.k,(counts.get(item.k)||0)+1);
+ return Array.from(counts,([k,n])=>n+' '+k).join(' · ')
+}
+function construction103(i){
+ const r=roomAt(i),o=r&&!r.built&&s.orders[r.anchor],t=o?.team80;
+ if(!t||!r.laid80||!t.live82||waterDepth(i)>=15)return;
+ const workers=Object.values(t.workers);
+ if(i===o.i){
+  for(const k of ['Stone','Wood']){
+   const craft=k==='Wood'?'beams':'blocks';
+   if(!workers.some(w=>w.craft===craft)&&o.craft77[craft]<o.crates.reduce((n,b)=>n+(b.done?b[k]:0),0))
+    return {kind:'Craft',i,o,k,craft,label:k==='Wood'?'Fit beams':'Cut blocks',time:900}
+  }
+ }
+ if(r.laid80[i]===2||workers.some(w=>w.tile===i)||!o.left)return;
+ if(Z(i)===2?!t.deck:!open(i))return;
+ if(Z(i)===1&&o.dig72?.left&&'#*'.includes(r.mask70[i]))return;
+ const k=r.mask70[i]==='#'?'Stone':'Wood';
+ if(workFace82(r,i)==null||!materialReady103(o,k,workers))return;
+ if('Wq'.includes(structuralTile(r,i))&&humanTile102(human102())===i)return;
+ return {kind:'Build',i,o,k,r,label:r.furniture[i]?'Fit furniture':roomEdge(r,i)?'Build wall':'Lay floor',time:r.laid80[i]?500:950}
+}
+function option103(i,items){
+ if(!reachable103(i))return;
+ const site=construction103(i);
+ if(site)return site;
+ if((s.pack103?.length||0)>=packLimit103)return;
+ const o=s.orders[i],c=s.map[i],k=c==='T'?2:'#ogr'.includes(c)?1:0;
+ if(k){
+  // Unclaimed clearing orders may be completed by hand. Never take a
+  // worker's reservation or reinterpret a specialised construction order.
+  if(o?(o.k!==k||o.urban||o.owner!=null||o.returnBy>s.t||o.offerUntil>s.t):!order(i,k,true))return;
+  return {kind:k===2?'Chop':'Mine',i,o,k,c,label:k===2?'Chop tree':'Mine '+({'#':'stone',o:'ore',g:'gold',r:'rune'})[c],time:k===2?1350:1750}
+ }
+ const first=(items||loose()).find(a=>a.i===i);
+ if(first&&open(i))return {kind:'Gather',i,k:first.k,label:'Gather '+first.k.toLowerCase(),time:450};
+ const patch=s.food95?.patches.find(a=>a.i===i&&a.ready<=day());
+ if(patch&&!o&&foodLand95(i))return {kind:'Forage',i,patch,label:'Forage food',time:850}
+}
+function options103(p){
+ const tile=humanTile102(p),items=loose();
+ return [tile,...around(tile)].map(i=>option103(i,items)).filter(Boolean)
+}
+function complete103(job){
+ const {i,k,kind,o}=job,a=option103(i);
+ if(!a||a.kind!==kind||a.k!==k||a.c!==job.c||a.o!==o||a.patch!==job.patch)return 'Work changed · choose another task';
+ if(kind==='Build'||kind==='Craft'){
+  const name=catalog70[o.site70].name,t=o.team80;
+  o.crew.human=regnal101(s.world);
+  if(kind==='Craft'){o.craft77[a.craft]++;return name+' · '+o.craft77[a.craft]+' '+a.craft+' prepared'}
+  installTile103(o,a.r,i,k);
+  if(!o.left&&affordable80(o)&&!o.dig72?.left){
+   if(!finishBuilding(o.i))return name+' · site became unsafe';
+   delete s.orders[o.i];log(regnal101(s.world)+' helped finish '+name+'.');
+   return name+' completed'
+  }
+  return name+' · '+t.done+' / '+t.total+' tiles'
+ }
+ if(kind==='Gather'){
+  const n=packItems103(loose().filter(a=>a.i===i&&a.k===k));
+  return '+'+n+' '+k
+ }
+ const end=s.items.length;
+ if(kind==='Forage'){
+  const food=gatherPatch103(i);
+  if(!food)return 'Nothing left to gather';
+  produce('Food',food.n,i);recordCrop(food.name,food.n);
+  foodNote95('Forage',regnal101(s.world)+' · '+food.name+' · '+food.n+' food gathered',i,food.n)
+ }else{
+  if(o)delete s.orders[i];
+  harvestTile103(i,k);
+  if(Z(i)===1)discover()
+ }
+ const goods=s.items.slice(end),n=packItems103(goods);
+ return '+'+packList103(goods)+(job.c==='r'?' · Rune recovered':'')+(n<goods.length?' · '+(goods.length-n)+' left for haulers':'')
+}
+
+</script><script>
+"use strict";
+function toolArt103(kind){
+ const p=s.world.player101,coat=options101.cloak[p.cloak];
+ const head={
+  Mine:'<path d="M4 60Q44 -4 117 48L71 38 46 38Z" fill="#71849a"/><path d="M4 60Q44 7 117 48Q57 11 4 60" fill="#dfeced"/>',
+  Chop:'<path d="M39 21L75 16 87 38 69 44 43 38 19 64Q4 40 10 12Z" fill="#8597a7"/><path d="M10 12L19 15Q15 36 25 57L19 64Q4 40 10 12" fill="#edf3ef"/>',
+  Build:'<path d="M12 13H91L100 35 79 49H12Z" fill="#64788a"/><path d="M12 13H91L85 21H12Z" fill="#ecf5f7"/><path d="M12 14H32V48H12Z" fill="#becacb"/>'
+ };
+ const steel=head[kind==='Craft'?'Build':kind];
+ return `<svg viewBox="0 0 140 210" width="100%" aria-hidden="true"><g stroke="#1c1a26" stroke-width="3" stroke-linejoin="round">
+ <path fill="${coat}" d="M55 140L101 126 157 204 88 229Z"/>
+ <path fill="#eaa849" d="M49 134L94 115 109 135 59 157Z"/>
+ ${steel?`<path fill="#9c603a" d="M44 12L60 9 75 163 58 166Z"/><path fill="#edaa60" stroke="none" d="M47 22L52 21 65 163 61 163Z"/>${steel}`:
+ '<path fill="#a9683e" d="M51 113L23 61 31 54 49 72 42 44 52 41 64 70 65 40 77 41 81 74 88 56 97 63 92 108Z"/>'}
+ <path fill="#734129" d="M59 139L39 111 43 90 79 82 97 103 98 121Z"/>
+ <path fill="#bd7c49" d="M42 95L67 88 73 99 52 108 74 104 79 114 53 128 43 118Z"/>
+ <path fill="#cf9159" d="M94 105L73 92 65 72 76 69 95 87Z"/></g></svg>`
+}
+function playerControls103(layer,look){
+ layer.insertAdjacentHTML('beforeend',`
+ <button hidden id="pack103"></button>
+ <div hidden id="tools103"><button id="work103"></button><button id="cycle103" title="Next target (Q)" aria-label="Next target">›</button></div>
+ <div hidden id="tool103" aria-hidden="true"></div>`);
+ const pack=$('pack103'),bar=$('tools103'),work=$('work103'),cycle=$('cycle103'),tool=$('tool103');
+ let current,near=[],picked,job,elapsed=0,tracked,last,scan=0;
+ const position=()=>humanTile102(human102());
+ const count=()=>s.pack103?.length||0;
+ const label=(el,text)=>{if(el.textContent!==text)el.textContent=text};
+ function cancel(){
+  job=null;elapsed=0;tool.hidden=true;work.style.removeProperty('--done');
+  bar.classList.remove('busy103');last=null
+ }
+ function leave(){
+  if(current===s&&human102()&&count()){
+   const message=deliver103(true);if(message)tell(message)
+  }
+  current=null;picked=tracked=null;near=[];pack.hidden=bar.hidden=true;cancel()
+ }
+ function enter(){
+  current=s;
+  if(!s.sealed)patches95();
+  pack.hidden=bar.hidden=false;
+  packet();refresh()
+ }
+ function packet(){
+  const msg=deliver103();
+  if(msg){tell(msg);update()}
+  const i=position();
+  if(tracked!=null&&(Z(i)!==Z(tracked)||distance(i,tracked)<=1)){
+   if(near.some(a=>a.i===tracked))picked=tracked;
+   tracked=null
+  }
+  label(pack,'Pack '+count()+'/'+packLimit103+(tracked==null?'  ›':' · '+bearing(tracked)))
+ }
+ function bearing(i){
+  const p=human102(),x=X(i)+.5-p.x,y=Y(i)+.5-p.y;
+  const dir=['N','NE','E','SE','S','SW','W','NW'][(Math.round(Math.atan2(x,-y)*4/Math.PI)+8)%8];
+  return Math.round(Math.hypot(x,y))+' '+dir
+ }
+ function refresh(){
+  const p=human102();
+  near=options103(p);
+  const angle=i=>Math.atan2(X(i)+.5-p.x,p.y-Y(i)-.5);
+  const score=a=>a.i===picked?3:a.i===position()?-.05:Math.cos(angle(a.i)-p.yaw);
+  near.sort((a,b)=>score(b)-score(a));
+  if(!near.some(a=>a.i===picked))picked=null;
+  cycle.hidden=near.length<2||!!job;
+  const target=near[0];
+  const direction=target&&avatar56.firstPerson&&target.i!==position()?' '+bearing(target.i).split(' ')[1]:'';
+  label(work,job?'Cancel · '+Math.floor(elapsed*100/job.time)+'%':'R · '+(target?.label||(count()===packLimit103?'Pack full':'Find work'))+direction);
+  last=position();scan=0
+ }
+ function start(a=near[0]){
+  if(current!==s||$('panel').open)return;
+  if(job){cancel();refresh();draw();return}
+  if(!a){inventory();return}
+  const p=human102();picked=a.i;
+  avatar56.eye.vx=avatar56.eye.vy=0;
+  job=a;elapsed=0;
+  if(a.i!==position()){
+   const angle=Math.atan2(X(a.i)+.5-p.x,p.y-Y(a.i)-.5);
+   if(!avatar56.firstPerson)p.yaw=avatar56.eye.yaw=angle
+  }
+  job.from=position();
+  bar.classList.add('busy103');
+  tool.hidden=!avatar56.firstPerson;
+  if(!tool.hidden)tool.innerHTML=toolArt103(job.kind);
+  refresh();draw()
+ }
+ function tick(dt,moving){
+  if(!current||current!==s)return;
+  scan+=dt;
+  if(job&&(moving||job.from!==position())){cancel();tell('Work stopped')}
+  if(job){
+   elapsed=Math.min(job.time,elapsed+dt*1000);
+   work.style.setProperty('--done',100*elapsed/job.time+'%');
+   if(elapsed>=job.time&&!perf59.busy){
+    const message=complete103(job),deposit=deliver103();
+    cancel();picked=null;refresh();packet();update();draw();
+    tell(message+(deposit?' · '+deposit:''));return
+   }
+   label(work,'Cancel · '+Math.floor(elapsed*100/job.time)+'%')
+  }
+  if(last!==position()||scan>=.16){
+   const was=near[0]?.i;refresh();packet();
+   if(was!==near[0]?.i&&!speed)draw()
+  }
+ }
+ function inventory(){
+  if(!current||current!==s||$('panel').open)return;
+  cancel();
+  const panel=$('panel'),here=position(),places=new Map(),looseTiles=new Set(loose().map(a=>a.i));
+  const land=new Set([here]);
+  // Use the same walking rules as the human, stopping at a work face.
+  const add=(key,i)=>{if(!places.has(key))places.set(key,i)};
+  for(const t of land){
+   for(const i of [t,...around(t)]){
+    if(concealed(i)||waterDepth(i)>=40)continue;
+    if(s.piles[i])add('Stockpile',i);
+    if(s.map[i]==='T')add('Timber',i);
+    if('#ogr'.includes(s.map[i]))add('Rock',i);
+    if(looseTiles.has(i))add('Loose goods',i);
+    if(s.food95?.patches.some(a=>a.i===i&&a.ready<=day())&&foodLand95(i))add('Wild food',i);
+    if(roomAt(i)?.laid80&&roomAt(i).laid80[i]!==2)add('Construction',i);
+    if(!land.has(i)&&avatar56.legal(X(i),Y(i),z))land.add(i)
+   }
+   if(places.size===6)break
+  }
+  panel.innerHTML=`<section id="inventory103">
+   <header><h2>Field pack · ${count()} / ${packLimit103}</h2><button id="close103">Back</button></header>
+   <p>${escapeTitle(packList103(s.pack103||[])||'Your pack is empty.')}</p>
+   <p>Walk beside a matching stockpile to store goods. Returning to Overseer leaves any remaining goods on the ground for haulers.</p>
+   ${count()?'<button id="drop103">Leave goods for haulers</button>':''}
+   <h3>Find nearby</h3><div class="places103"></div>
+   <p>Choose a destination to track its direction and distance on this level. Get next to it and press R or tap the action. Use Q or › to switch targets.</p>
+   <p>Construction needs a ready tile and prepared materials. If the crew is waiting for supplies, help clear trees and rock or carry goods to storage.</p></section>`;
+  for(const [title,i] of places){
+   const b=document.createElement('button');b.textContent=title+' · '+(distance(i,here)<=1?'Here':bearing(i));
+   b.onclick=()=>{tracked=i;picked=i;close()};panel.querySelector('.places103').append(b)
+  }
+  const close=()=>{panel.close();look.focus({preventScroll:true});refresh();packet();draw()};
+  $('close103').onclick=close;
+  if($('drop103'))$('drop103').onclick=()=>{tell(deliver103(true));close();update()};
+  panel.showModal();panel.scrollTop=0
+ }
+ function next(){
+  if(!job&&near.length>1){
+   const tiles=near.map(a=>a.i).sort((a,b)=>a-b);
+   picked=tiles[(tiles.indexOf(near[0].i)+1)%tiles.length];refresh();draw()
+  }
+  look.focus({preventScroll:true})
+ }
+ pack.onclick=inventory;cycle.onclick=next;
+ work.onclick=()=>{start();look.focus({preventScroll:true})};
+ function tap(i){
+  const a=near.find(a=>a.i===i);if(!a)return false;
+  start(a);return true
+ }
+ function paint(g){
+  if(current!==s||avatar56.firstPerson)return;
+  g.save();
+  for(const f of s.food95?.patches||[]){
+   if(f.ready>day()||Z(f.i)!==z||!foodLand95(f.i))continue;
+   const x=ox+(X(f.i)+.5)*size,y=oy+(Y(f.i)+.5)*size;
+   g.fillStyle='#123f36';g.beginPath();g.arc(x,y,9,0,Math.PI*2);g.fill();
+   g.fillStyle='#b9ea75';g.font='bold 15px Georgia';g.textAlign='center';g.fillText('♣',x,y+5)
+  }
+  for(const i of [tracked,job?.i??near[0]?.i]){
+   if(i==null||Z(i)!==z)continue;
+   const x=ox+X(i)*size,y=oy+Y(i)*size;
+   g.lineWidth=3;g.strokeStyle=i===tracked?'#80fff0':'#ffdb83';g.strokeRect(x+2,y+2,size-4,size-4);
+   if(job?.i===i){g.fillStyle='#ffdb83';g.fillRect(x+2,y+size-7,(size-4)*elapsed/job.time,5)}
+  }
+  g.restore()
+ }
+ return {enter,leave,tick,cancel,tap,paint,next,inventory,start:()=>start(),get job(){return job},get progress(){return job?elapsed/job.time:0}}
 }
 
 </script><script>
@@ -4767,6 +5094,20 @@ d.job=target;o.owner=d.id;delete o.returning;delete o.returnBy;
 if(o.crates?.some(v=>!v.done)){d.path=[];supplyRun(d,o);return}
 d.path=path
 }
+function harvestTile103(j,k,d){
+ const c=s.map[j];
+ if(k===2){
+  produce('Wood',hasDiscovery('Coppicing')?5:3,j);s.map[j]='.';cutStand(j,d);return
+ }
+ produce('Stone',hasDiscovery('Split wedges')?2:1,j);
+ if(c==='o')produce('Ore',hasDiscovery('Vein reading')?5:3,j);
+ if(c==='g')produce('Gold',4,j);
+ if(c==='r'){
+  s.runes++;log('Recovered a deep rune!');
+  if(s.runes===3)log('All three runes restored. '+s.title+' is a mountain capital!')
+ }
+ s.map[j]=','
+}
 function finish(d,o){let j=d.job,c=s.map[j],a=s.stock;
 if(o.k==10){
  if(s.items.some(o=>o.i===j)||s.piles[j]){order(j,9);log('Wall canceled and refunded. Tile in use.');return}
@@ -4782,8 +5123,7 @@ else if(o.k===designTool){if(!finishBuilding(j))return}
 else if(o.k>=suiteTool){if(!furnishRoom(j))return}
 else if(o.k===13){s.map[j]=s.map[j+2*N]='U';log('Upper stairs opened.')}
 else if(o.k==12){if(!s.piles[j])zone(j,o.filter)}
-else if(o.k==1){produce('Stone',hasDiscovery('Split wedges')?2:1,j);if(c=='o')produce('Ore',hasDiscovery('Vein reading')?5:3,j);if(c=='g')produce('Gold',4,j);if(c=='r'){s.runes++;log('Recovered a deep rune!');if(s.runes==3)log('All three runes restored. '+s.title+' is a mountain capital!')}s.map[j]=','}
-else if(o.k==2){produce('Wood',hasDiscovery('Coppicing')?5:3,j);s.map[j]='.';cutStand(j,d)}
+else if(o.k===1||o.k===2)harvestTile103(j,o.k,d)
 else {s.map[j]=tools[o.k][3];if(o.k==8){s.map[j+N]='S';log('Stairs opened to Underground.')}}
 if(s.yard91?.[j]){
  const f=s.yard91[j];
@@ -12338,8 +12678,17 @@ function carryFood95(d,i,first){
  for(const item of batch){item.owner=d.id;item.to=to}
  d.load={k:'Food',from:i,to,n:batch.length};d.path=[]
 }
+function gatherPatch103(i,forester=false){
+ const patch=pantry95().patches.find(p=>p.i===i);
+ if(!patch||patch.ready>day()||!foodLand95(i))return;
+ const season=seasonIndex(day()),name=['Wild greens','Berries','Mushrooms','Roots'][season];
+ const n=[4,5,5,2][season]+Number(forester);
+ patch.ready=day()+(season===3?6:3);
+ const habitat=patchAt(nature(),i);habitat.grass=Math.max(0,habitat.grass-8);
+ return {name,n}
+}
 function finishWild95(d,i,o){
- const f=pantry95(),e=nature(),season=seasonIndex(day());
+ const e=nature();
  let n,name;
  if(!foodLand95(i)||d.i!==i){cancelCityJob(i);return false}
  if(o.food95==='Hunt'){
@@ -12351,12 +12700,9 @@ function finishWild95(d,i,o){
   name=a.kind;n=({Hare:4,Stag:8,Ibex:7})[name];
   a.energy=0;removeBeasts45(e);wildNote(e,d.name+' hunted a wild '+name.toLowerCase())
  }else{
-  const patch=f.patches.find(p=>p.i===i);
-  if(!patch||patch.ready>day()){cancelCityJob(i);return false}
-  name=['Wild greens','Berries','Mushrooms','Roots'][season];
-  n=[4,5,5,2][season]+Number(d.role==='Forester');
-  patch.ready=day()+(season===3?6:3);
-  const habitat=patchAt(e,i);habitat.grass=Math.max(0,habitat.grass-8)
+  const food=gatherPatch103(i,d.role==='Forester');
+  if(!food){cancelCityJob(i);return false}
+  name=food.name;n=food.n
  }
  const first=s.serial;
  produce('Food',n,i);carryFood95(d,i,first);
@@ -17678,6 +18024,18 @@ function label80(o){
  const t=o.team80,n=Object.keys(t.workers).length;
  return t.done+' / '+t.total+' tiles · '+n+' working'
 }
+// Active assignments reserve capacity even before the builder reaches the site.
+function materialReady103(o,k,workers){
+ const t=o.team80,made=o.craft77[k==='Stone'?'blocks':'beams'],n=t.slots[k].length;
+ const limit=o.cost[k]===0?n:Math.min(n-Number(made<o.cost[k]),Math.ceil(made*n/o.cost[k]));
+ return t.used[k]+workers.filter(w=>w.kind==='lay'&&w.k===k).length<limit
+}
+function installTile103(o,r,j,k){
+ const t=o.team80;
+ r.laid80[j]=2;t.used[k]++;t.done++;o.left--;
+ if(Z(j)===1&&!t.caves82&&!o.dig72?.left){preserveCaves72(r);t.caves82=true}
+ install82(o,r,j);refresh82(o)
+}
 function schedule80(d){
  if(d.nextDuty>s.t||d.requestedJob!=null||s.recall||s.enemies.length)return false;
  // Spread shift arrivals across sites, then keep each worker local between
@@ -17716,12 +18074,8 @@ function schedule80(d){
   let best,score=Infinity;
   const choices=[];
   for(const k of kinds){
-   const made=o.craft77[k==='Stone'?'blocks':'beams'],list=t.slots[k];
-   // A material unit unlocks a proportional batch. Active claims consume
-   // capacity so two workers never spend the same last block.
-   const limit=o.cost[k]===0?list.length:Math.min(list.length-Number(made<o.cost[k]),Math.ceil(made*list.length/o.cost[k]));
-   if(t.used[k]+workers.filter(w=>w.kind==='lay'&&w.k===k).length>=limit)continue;
-   for(const j of list){
+   if(!materialReady103(o,k,workers))continue;
+   for(const j of t.slots[k]){
     if(pending.has(j)||waterDepth(j)>=15||(Z(j)===2?!t.deck:!open(j)))continue;
     const r=roomAt(j);if(r.laid80[j]===2||Z(j)===1&&o.dig72?.left&&'#*'.includes(r.mask70[j]))continue;
     const face=workFace82(r,j);if(face==null)continue;
@@ -17780,9 +18134,7 @@ function work80(d,o){
   d.action=r.furniture[j]?'Fitting out':roomEdge(r,j)?'Raising walls':'Laying floors';
   markWork(d,'Build',j);
   if(!r.laid80[j]){r.laid80[j]=1;return}
-  r.laid80[j]=2;t.used[w.k]++;t.done++;o.left--;
-  if(Z(j)===1&&!t.caves82&&!o.dig72?.left){preserveCaves72(r);t.caves82=true}
-  install82(o,r,j);refresh82(o);
+  installTile103(o,r,j,w.k);
   if(t.done%8===0)practice(d,'Builder')
  }
  o.crew[d.id]=d.name;
@@ -20722,7 +21074,7 @@ function cutStand(i,d){
  // Retain living stools on a cleared tile unless it is needed for construction.
  const l=landState();l.cuts++;
  if(!urbanReserved(i)&&!activePlans().some(p=>footprint(p).includes(i))&&!s.piles[i]&&!roomAt(i)&&!s.drive?.parts[i]&&!s.hydro?.plants[i]){
-  activatePlot(i,'Grove',d.id);l.plots[i].stump=true
+  activatePlot(i,'Grove',d?.id??null);l.plots[i].stump=true
  }
 }
 function fieldSite(i,kind){
@@ -25982,7 +26334,7 @@ function mainMenu(page='home'){
  panel.innerHTML=`<div id="expedition"><div id="court">
  <canvas id="dusk" width="640" height="360" aria-hidden="true"></canvas>
  <div id="courtLayout"><div id="courtNav">
- <small>10.2 &nbsp; ◆ &nbsp; Walk Among Them</small>
+ <small>10.3 &nbsp; ◆ &nbsp; A Helping Hand</small>
  <h1>Degen<br>Dungeon</h1>
  <nav>${running?'<button id="livingWorld" onclick="livingPanel()">Living world</button><button id="continueGame">'+(s.over?'Inspect ruins · ':'Continue · ')+escapeTitle(s.title)+'</button>':''}
  <button id="beginDungeon">Create character <span>New game</span></button>
@@ -26406,6 +26758,7 @@ function drawActors(){
   if(d.enemy||d.hp<100){g.fillStyle='#351719';g.fillRect(x,y,size,3);g.fillStyle=d.enemy?'#ff745e':'#91d08b';g.fillRect(x,y,size*d.hp/(d.enemy?(d.max89||(d.armor?55:36)):100),3)}
   if(d.flash>s.t){g.fillStyle='#ff685374';g.fillRect(x,y,size,size)}
  }
+ window.avatar56?.hands.paint(g);
  drawHuman102(g);
  paintDaylight(g);skyLayer(g);
  if(size>=29&&s.living70&&!window.avatar56?.eye&&typeof shiftLabels90==='function')shiftLabels90(g,anchors);
@@ -31144,7 +31497,7 @@ function guide(){modal('Field guide',`
 <h3>Every 24 seconds at 1×</h3><p>Each dwarf needs one food and one ale daily. Farms yield food by crop and season. Sown plots grow to maturity for a separate harvest. Stills use surplus food. Missing provisions or beds can drain health. Spare beds and food attract settlers every fourth day. Click a citizen to change their specialty.</p>
 <h3>Prepare for day seven</h3><p>Mine copper-colored iron veins and build a forge. Place guard posts before the weekly raid. Posts hit raiders within 12 tiles. Open Militia to mobilize civilians, or assign wardens from citizen profiles. Two steel buys personal armor. Wounded arms slow work and attacks, legs slow travel and head injuries reduce accuracy. Sleep in beds to heal. Trade spare stone or steel for gold to buy supplies.</p>
 <h3>Realm</h3><p>See the elected steward, families, trades, colonies and treaties. Close foreign spending there to reserve supplies. Click the fortress name to switch maps. All holds advance together while the clock runs.</p><h3>Citizens and construction</h3><p>Hold lists workshop recipes, recent output and discovered caves. Use Upstairs on Main and extend the landing with Deck on Above. Projects coordinates up to three crews. They sink stair galleries, mine veins and carve rooms. Dashed outlines show plans. Use Show on map to visit each level. Disable it to reserve construction choices for yourself. ${freeBuild86()?'Free construction is on for testing. Toggle it under Build → Free build.':'Wall (Q) costs one stone. Door (E) costs one wood.'} Use Inspect to toggle public access. Citizens can pass either way. Use Remove to dismantle.</p><h3>Supplies and travel</h3><p>Only stored goods are spendable. Paint stockpiles near farms and mines. Haulers can carry twelve units per trip. AMP shows what each citizen knows and lets you favor building or supply trips. You guide the realm as its Overseer. Open Overseer to hear petitions. Compare residents’ advice, choose a ruling and give your reason. Your precedent shapes later advice.</p><h3>Restore the runes</h3><p>Build stairs on open floor, then use ▼. Dig to the turquoise rune on Underground at ${[1,2,3].map(j=>"("+(39+(W-60)*.6+j*2)+","+(H/2-2+j)+")").join(", ")}. The upper stair connects Main to Above. All orders need a reachable approach.</p>
-<h3>Dungeons</h3><p>Inspect a skull marker or open Manage → World → Dungeons. Request a party, choose a strategy and let time run. Two or three residents descend, make camp, fight and check traps. Recall the party to bring survivors home. Cleared rooms stay open. Relics reach the Quest hall only after the party returns.</p><h3>Exploration · Lost Places</h3><p>Inspect gold markers or open Manage → World → Lost Places. Request one scout at a time, or follow the markers in Avatar. Press F or tap the action near each clue. Take the stairs down into caves. Preserving a find lowers the risk of future expeditions. Selling it pays more gold.</p><h3>Walking and first person</h3><p>Choose Walk to control your human. Use WASD or the stick to move. Approach a follower and press F or tap Talk to ask about their work or offer help. Choose First person or press V to change views. In older worlds, Avatar opens the free camera. Drag to look. Walk with WASD or the touch stick. Hold Shift to move faster. You can explore while paused.</p><p>Stand on a stairway, mountain trail or powered elevator and press E or tap the destination. Choose Overseer or press Esc to return to your map. To visit another settlement, switch fortresses on the map first.</p><h3>Controls and saves</h3><p>Inspect a tile for local actions. Choose Follow to track a resident. M toggles the map. Undo or Ctrl/⌘ Z cancels your last unfinished orders in this fortress. Demolition and finished work are permanent.</p><p>On touchscreens, swipe to pan and pinch to zoom. Tap a tile to inspect or use the selected tool. Hold a tile with a work or construction tool, then drag to mark an area. Tap Inspect to stop placing orders.</p><p>Space pauses. Number keys choose tools. Right-drag or WASD pans, the wheel zooms, and [ ] changes depth. Esc selects Inspect. This browser saves locally every 15 seconds and when you leave. </p>
+<h3>Dungeons</h3><p>Inspect a skull marker or open Manage → World → Dungeons. Request a party, choose a strategy and let time run. Two or three residents descend, make camp, fight and check traps. Recall the party to bring survivors home. Cleared rooms stay open. Relics reach the Quest hall only after the party returns.</p><h3>Exploration · Lost Places</h3><p>Inspect gold markers or open Manage → World → Lost Places. Request one scout at a time, or follow the markers in Avatar. Press F or tap the action near each clue. Take the stairs down into caves. Preserving a find lowers the risk of future expeditions. Selling it pays more gold.</p><h3>Walking and first person</h3><p>Choose Walk to control your human. Use WASD or the stick to move. Approach a follower and press F or tap Talk to ask about their work or offer help. Stand beside loose goods, a wild food patch, a tree, rock or an unfinished blueprint. Tap the highlighted action or press R to work. Q switches targets. Move to stop. Open Pack with B to find work or storage. Walk beside a matching stockpile to unload. Choose First person or press V to change views. In older worlds, Avatar opens the free camera. Drag to look. Walk with WASD or the touch stick. Hold Shift to move faster. You can explore while paused.</p><p>Stand on a stairway, mountain trail or powered elevator and press E or tap the destination. Choose Overseer or press Esc to return to your map. To visit another settlement, switch fortresses on the map first.</p><h3>Controls and saves</h3><p>Inspect a tile for local actions. Choose Follow to track a resident. M toggles the map. Undo or Ctrl/⌘ Z cancels your last unfinished orders in this fortress. Demolition and finished work are permanent.</p><p>On touchscreens, swipe to pan and pinch to zoom. Tap a tile to inspect or use the selected tool. Hold a tile with a work or construction tool, then drag to mark an area. Tap Inspect to stop placing orders.</p><p>Space pauses. Number keys choose tools. Right-drag or WASD pans, the wheel zooms, and [ ] changes depth. Esc selects Inspect. This browser saves locally every 15 seconds and when you leave. </p>
 <button onclick="atlas()">Choose a new world</button>`)}
 function point(e){let r=map.getBoundingClientRect(),a=Math.floor((e.clientX-r.left-ox)/size),b=Math.floor((e.clientY-r.top-oy)/size);return trailHit88(e.clientX-r.left,e.clientY-r.top)??window.ClayGame?.pickActor((e.clientX-r.left-ox)/size,(e.clientY-r.top-oy)/size)??(a>=0&&a<W&&b>=0&&b<H?at(a,b,z):-1)}
 map.oncontextmenu=e=>e.preventDefault();
@@ -34907,6 +35260,7 @@ window.avatar56=(()=>{
  let eye=null,last=0,phase=0,dragLook=null,stickId=null,ax=0,ay=0,other;
  let overhead=false,oldZoom,stride;
  const toggle=$('perspective102'),enterButton=$('enterAvatar');
+ const hands=playerControls103(layer,look);
  const index=()=>at(Math.floor(eye.x),Math.floor(eye.y),z);
  function legal(x,y,level=z){
   if(x<0||x>=W||y<0||y>=H)return false;
@@ -34953,7 +35307,7 @@ window.avatar56=(()=>{
   toggle.hidden=!eye.human;toggle.textContent=overhead?'First person':'Overhead';
   $('exitAvatar').textContent=eye.human?'‹ Overseer':'‹ Exit Avatar';
   const coarse=matchMedia('(pointer:coarse)').matches;
-  $('hint56').textContent=overhead?(coarse?'Left stick to walk · Tap a nearby follower':'WASD to walk · F to interact · V for first person · Esc to exit'):
+  $('hint56').textContent=overhead?(coarse?'Move with the stick · Tap to talk or work':'WASD move · R work · Q target · F talk · V view · Esc exit'):
    (coarse?'Left stick to walk · Drag to look':'WASD to walk · Drag or arrows to look · Esc to exit');
   look.setAttribute('aria-label',$('hint56').textContent);
   reset();sync();status();look.focus({preventScroll:true});draw()
@@ -34972,10 +35326,12 @@ window.avatar56=(()=>{
   overhead=!overhead;eye.pitch=avatarPitch;perspective()
  };
  function reset(){
+  if(hands.job)hands.cancel();
   if(eye){eye.vx=0;eye.vy=0}stride=undefined;keys.clear();dragLook=null;stickId=null;ax=ay=0;last=0;stick.firstChild.style.transform=''
  }
  function leave(redraw=true){
   if(!eye)return;
+  if(eye.human)hands.leave();
   if(eye.human&&eye.world===s)size=oldZoom;
   overhead=false;document.body.classList.remove('overhead102');
   reset();eye=null;layer.hidden=true;document.body.classList.remove('walking56','quiet58');quiet.textContent='Hide HUD';quiet.setAttribute('aria-pressed','false');
@@ -35068,7 +35424,7 @@ window.avatar56=(()=>{
   if(human){oldZoom=size;size=Math.max(size,innerWidth<600?50:62);z=pos.level;overhead=true}
   eye={world:s,human,level:z,yaw:0,pitch:avatarPitch,height:1.23,light:z===1?0:1,sun:0,...pos};
   document.body.classList.add('walking56');layer.hidden=false;
-  if(human){lighting();perspective();return}
+  if(human){lighting();hands.enter();perspective();return}
   // Face nearby activity when entering a settlement.
   const people=s.folk.filter(d=>Z(d.i)===z).map(d=>({x:X(d.i)+.5-pos.x,y:Y(d.i)+.5-pos.y})).filter(v=>Math.hypot(v.x,v.y)>1.4&&Math.hypot(v.x,v.y)<10);
   if(people.length)eye.yaw=Math.atan2(people[0].x,-people[0].y);
@@ -35123,11 +35479,12 @@ window.avatar56=(()=>{
   sync();
   phase+=moved*5;
   stride=moved&&!reduced.matches?(phase/(2*Math.PI))%1:undefined;
+  if(eye.human)hands.tick(dt,moved>0);
   const aim=1.181+floor58(eye.x,eye.y)+(moved&&!reduced.matches?.017*Math.sin(phase):0);
   eye.height+=reduced.matches||Math.abs(aim-eye.height)<.001?aim-eye.height:(aim-eye.height)*(1-Math.exp(-dt*14));
   lighting();
   status();
-  if(!speed||overhead&&!ClayGame.active){const keyFrame=[eye.x,eye.y,eye.pitch,eye.yaw,eye.height,z,eye.focus?.id,stride].join();if(eye.frame!==keyFrame){eye.frame=keyFrame;draw()}}
+  if(!speed||overhead&&!ClayGame.active){const keyFrame=[eye.x,eye.y,eye.pitch,eye.yaw,eye.height,z,eye.focus?.id,stride,hands.progress].join();if(eye.frame!==keyFrame){eye.frame=keyFrame;draw()}}
  }
  const reduced=matchMedia('(prefers-reduced-motion: reduce)');
  $('enterAvatar').onclick=enter;$('exitAvatar').onclick=()=>leave();cross.onclick=travel;
@@ -35137,6 +35494,9 @@ window.avatar56=(()=>{
   if(k===' '&&e.target.tagName==='BUTTON')return;
   if(k===' '){e.preventDefault();if(!e.repeat){speed=speed?0:1;update()}}
   else if(k==='escape')leave();
+  else if(k==='r'&&eye.human){if(!e.repeat)hands.start()}
+  else if(k==='q'&&eye.human){if(!e.repeat)hands.next()}
+  else if(k==='b'&&eye.human){if(!e.repeat)hands.inventory()}
   else if(k==='v'&&eye.human){if(!e.repeat)toggle.click()}
   else if(k==='f'){if(!e.repeat)inspect.click()}
   else if(k==='h'){if(!e.repeat)quiet.click()}
@@ -35152,6 +35512,7 @@ window.avatar56=(()=>{
   if(overhead){
    const i=point(e),d=s.folk.find(a=>a.i===i&&!a.sailing100&&!inParty89(a));
    if(d){if(speakingRange102(d))meet(d);else tell('Walk closer to '+d.name+' to talk.')}
+   else hands.tap(i);
    return
   }
   look.setPointerCapture(e.pointerId);dragLook={id:e.pointerId,x:e.clientX,y:e.clientY}
@@ -35171,7 +35532,7 @@ window.avatar56=(()=>{
  stick.onpointerdown=e=>{if(stickId==null){stick.setPointerCapture(e.pointerId);stickId=e.pointerId;steer(e)}};
  stick.onpointermove=steer;
  stick.onlostpointercapture=()=>{ax=ay=0;stickId=null;stick.firstChild.style.transform=''};
- return {get eye(){return eye},get firstPerson(){return overhead?null:eye},get stride(){return stride},get mapSize(){return eye?.human?oldZoom:size},enter,leave,check,step}
+ return {get eye(){return eye},get firstPerson(){return overhead?null:eye},get stride(){return stride},get mapSize(){return eye?.human?oldZoom:size},enter,leave,check,step,legal,hands}
 })();
 
 </script></body></html>
