@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Degen Dungeon 9.6 — A* Pathfinding</title>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Degen Dungeon 9.6.1 — Underground Kitchens</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#101519;color:#eee2c4;font:14px "Segoe UI",sans-serif;overflow:hidden;--gold:#f5bf65;--line:#384044;--dark:#141b1f}button,select{font:inherit;color:inherit;background:#222b30;border:1px solid #424b4c;border-radius:5px;padding:7px 11px;cursor:pointer}button:hover,button.active{background:#443827;border-color:#db9d4c;color:#ffcf78}button:disabled{opacity:.45;cursor:default}header,footer,.row,#stocks,.group{display:flex;align-items:center;gap:8px}header,footer{height:72px;padding:0 20px;background:#151b1e;border-bottom:1px solid #554630;justify-content:space-between}h1,h2,h3,p{margin:0}h1,h2{font: bold 24px Georgia;color:#ffcf7c}h1{font-size:21px;letter-spacing:1px}small,h3{display:block;font:bold 10px "Segoe UI";letter-spacing:1.5px;text-transform:uppercase;color:#a9ada6}h3{color:#d8b477;font-size:11px;margin-bottom:12px}#stocks{gap:clamp(8px,2vw,38px)}#stocks b{font: bold 17px Georgia}canvas{image-rendering:pixelated}main{display:grid;grid-template-columns:1fr 302px;height:calc(100vh - 158px)}#field{position:relative;overflow:hidden}#map{display:block;width:100%;height:100%;cursor:crosshair;touch-action:none}aside{background:#161d21;overflow:auto;border-left:1px solid #554630;scrollbar-width:thin;scrollbar-color:#504a3f transparent}section{padding:17px 18px;border-bottom:1px solid var(--line)}p{line-height:1.5;color:#c1c7c3;margin-top:6px}.split{justify-content:space-between}.person{display:flex;width:100%;align-items:center;text-align:left;padding:4px;background:none;border:1px solid transparent;gap:9px}.person span{flex:1}.person em{font:12px "Segoe UI";color:#acbdbd}.meter{height:5px;background:#343c40;margin:10px 0 0}.meter div{background:#88b586;height:100%}.person i{width:7px;height:7px;background:#9ac581;border-radius:50%}#history p{font-size:13px}#history b{color:#cea66c;margin-right:7px}.float{position:absolute;background:#10171bee;padding:8px;box-shadow:0 4px 14px #0006;border:1px solid #635439;border-radius:6px}#depth{top:16px;left:16px}#where{bottom:12px;left:16px;color:#e2d7ba;pointer-events:none}#zoom{right:16px;top:16px}footer{height:86px;border-top:1px solid #554630;padding:0 16px}#bar{display:flex;gap:6px;flex:1}#bar button{position:relative;width:90px;padding:4px;font-size:12px}#bar canvas{display:block;margin:auto}kbd{position:absolute;top:4px;left:6px;color:#aaa;font-size:10px}#tip{width:24%;font-size:13px;color:#bfcbc7}dialog{color:inherit;background:#182025;border:1px solid #ba9054;border-radius:8px;width:min(500px,95vw);padding:24px}dialog::backdrop{background:#060a10aa}dialog button{margin-top:12px}dialog h3{margin-top:20px}#notice{position:absolute;bottom:52px;left:50%;transform:translateX(-50%);background:#101519ee;color:#ffd593;padding:9px;pointer-events:none}#notice:empty{display:none}strong{color:var(--gold)}@media(max-width:1150px){#tip,#brand small,#stocks small{display:none}main{grid-template-columns:1fr 250px}#bar button{flex:1}header{padding:0 8px}#stocks{gap:7px}h1{font-size:16px}}@media(max-width:800px){aside,#brand,#stocks canvas{display:none}main{grid-template-columns:1fr}button{padding:5px}footer{overflow:auto}#bar button{min-width:60px}#stocks small{display:block;font-size:8px}}
 dialog:has(#atlas){width:min(700px,96vw)}#atlas{display:block;width:100%;margin-top:14px;background:#102331}input{background:#0d151a;color:#ffcf7c;padding:9px;width:130px;border:1px solid #635439}.scroll{max-height:220px;overflow:auto}.warn{color:#ff9579}#raid{top:70px;left:16px;color:#ffba92}#raid[hidden]{display:none}@media(max-width:800px){aside{display:block;position:absolute;right:0;top:128px;max-height:42vh;width:210px}}#bar{min-width:0}#bar button{flex:1;max-width:90px}#bar{overflow-x:auto}#bar button{min-width:60px}#tip{padding-left:8px}@media(max-width:1080px){aside section button{padding:6px}} dialog:has(#blueprints){width:min(670px,96vw)}.bluecard{border-top:1px solid var(--line);margin:14px 0;padding:0 0 10px}.blueprint{display:grid;gap:2px;line-height:21px;font-family:monospace;text-align:center}.planbody{display:flex;gap:20px;flex-wrap:wrap;align-items:center;margin:15px 0}
@@ -4182,7 +4182,7 @@ function tickLocal(){
  if(s.recall&&!s.enemies.length){if(s.living70)roster90();if(s.depths89?.run)delve89();recallCrew();casualties();if(s.t%120===0)dawn();return}
  founding91();survivalTick95();cityTick();
  if(!s.frontier?.opening91||s.frontier.opening91.house!=null)pioneerTurn();
- if(!s.frontier?.opening91)initiative()
+ initiative();
  delve89();survey88();
  workforce93();
  if(s.living70)roster90();
@@ -5066,10 +5066,16 @@ function manageLot(p,d){
 }
 function initiative(){
  if(!s.autonomy||s.enemies.length||s.t%10||s.recall)return;
+ // A paused surface town can keep the founding camp pending indefinitely.
+ // Once the hold has stairs or a hearth, its projects can proceed even
+ // before the first cottage. "Seal when stocked" also requests preparation.
+ const opening=s.frontier?.opening91;
+ const hold=s.autoClose||s.sealed||opening&&(s.map.includes('S',N)||s.map.includes('I',N));
+ if(opening&&!hold)return;
  const idle=s.folk.filter(d=>!confined(d)&&d.tending==null&&!d.plan&&!d.load&&d.job==null&&d.hp>0);
  if(!idle.length)return;
  // Leave the founding crew free to secure their first food and drink before adding districts.
- if(activePlans().length<3&&s.t%60===30&&(s.frontier?.firstHouse91==null||day()>8||count('F')&&count('A')))convene(idle);
+ if(activePlans().length<3&&s.t%60===30&&(hold||s.frontier?.firstHouse91==null||day()>8||count('F')&&count('A')))convene(idle);
  const active=activePlans();
  if(!active.length){if(s.t%60===0)manageLot(null,idle[0]);return}
  const offset=Math.floor(s.t/10)%active.length;
@@ -24131,7 +24137,7 @@ function mainMenu(page='home'){
  panel.innerHTML=`<div id="expedition"><div id="court">
  <canvas id="dusk" width="640" height="360" aria-hidden="true"></canvas>
  <div id="courtLayout"><div id="courtNav">
- <small>9.6 &nbsp; ◆ &nbsp; A* Pathfinding</small>
+ <small>9.6.1 &nbsp; ◆ &nbsp; Underground Kitchens</small>
  <h1>Degen<br>Dungeon</h1>
  <nav>${running?'<button id="livingWorld" onclick="livingPanel()">Living world</button><button id="continueGame">'+(s.over?'Inspect ruins · ':'Continue · ')+escapeTitle(s.title)+'</button>':''}
  <button id="beginDungeon">New Dungeon</button>
@@ -27331,7 +27337,7 @@ function* tickLocal59(){
  if(s.recall&&!s.enemies.length){if(s.living70){yield null;roster90();}if(s.depths89?.run){yield null;(yield* delve8959());}{yield null;recallCrew();}{yield null;(yield* casualties59());}if(s.t%120===0){yield null;(yield* dawn59());}return}
  {yield null;founding91();}{yield null;survivalTick95();}{yield null;cityTick();}
  if(!s.frontier?.opening91||s.frontier.opening91.house!=null){yield null;pioneerTurn();}
- if(!s.frontier?.opening91){yield null;(yield* initiative59())}
+ {yield null;(yield* initiative59());}
  {yield null;(yield* delve8959());}{yield null;(yield* survey8859());}
  {yield null;workforce93();}
  if(s.living70){yield null;roster90();}
@@ -27461,10 +27467,16 @@ if(!s.sealed&&!s.recall&&!s.autoClose&&day()%4==0&&b>s.folk.length+childCount()+
 }
 function* initiative59(){
  if(!s.autonomy||s.enemies.length||s.t%10||s.recall)return;
+ // A paused surface town can keep the founding camp pending indefinitely.
+ // Once the hold has stairs or a hearth, its projects can proceed even
+ // before the first cottage. "Seal when stocked" also requests preparation.
+ const opening=s.frontier?.opening91;
+ const hold=s.autoClose||s.sealed||opening&&(s.map.includes('S',N)||s.map.includes('I',N));
+ if(opening&&!hold)return;
  const idle=s.folk.filter(d=>!confined(d)&&d.tending==null&&!d.plan&&!d.load&&d.job==null&&d.hp>0);
  if(!idle.length)return;
  // Leave the founding crew free to secure their first food and drink before adding districts.
- if(activePlans().length<3&&s.t%60===30&&(s.frontier?.firstHouse91==null||day()>8||count('F')&&count('A')))(yield* convene59(idle));
+ if(activePlans().length<3&&s.t%60===30&&(hold||s.frontier?.firstHouse91==null||day()>8||count('F')&&count('A')))(yield* convene59(idle));
  const active=activePlans();
  if(!active.length){if(s.t%60===0)(yield* manageLot59(null,idle[0]));return}
  const offset=Math.floor(s.t/10)%active.length;
