@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Degen Dungeon 9.6.1 — Underground Kitchens</title>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Degen Dungeon 9.7 — Environment &amp; Culture</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#101519;color:#eee2c4;font:14px "Segoe UI",sans-serif;overflow:hidden;--gold:#f5bf65;--line:#384044;--dark:#141b1f}button,select{font:inherit;color:inherit;background:#222b30;border:1px solid #424b4c;border-radius:5px;padding:7px 11px;cursor:pointer}button:hover,button.active{background:#443827;border-color:#db9d4c;color:#ffcf78}button:disabled{opacity:.45;cursor:default}header,footer,.row,#stocks,.group{display:flex;align-items:center;gap:8px}header,footer{height:72px;padding:0 20px;background:#151b1e;border-bottom:1px solid #554630;justify-content:space-between}h1,h2,h3,p{margin:0}h1,h2{font: bold 24px Georgia;color:#ffcf7c}h1{font-size:21px;letter-spacing:1px}small,h3{display:block;font:bold 10px "Segoe UI";letter-spacing:1.5px;text-transform:uppercase;color:#a9ada6}h3{color:#d8b477;font-size:11px;margin-bottom:12px}#stocks{gap:clamp(8px,2vw,38px)}#stocks b{font: bold 17px Georgia}canvas{image-rendering:pixelated}main{display:grid;grid-template-columns:1fr 302px;height:calc(100vh - 158px)}#field{position:relative;overflow:hidden}#map{display:block;width:100%;height:100%;cursor:crosshair;touch-action:none}aside{background:#161d21;overflow:auto;border-left:1px solid #554630;scrollbar-width:thin;scrollbar-color:#504a3f transparent}section{padding:17px 18px;border-bottom:1px solid var(--line)}p{line-height:1.5;color:#c1c7c3;margin-top:6px}.split{justify-content:space-between}.person{display:flex;width:100%;align-items:center;text-align:left;padding:4px;background:none;border:1px solid transparent;gap:9px}.person span{flex:1}.person em{font:12px "Segoe UI";color:#acbdbd}.meter{height:5px;background:#343c40;margin:10px 0 0}.meter div{background:#88b586;height:100%}.person i{width:7px;height:7px;background:#9ac581;border-radius:50%}#history p{font-size:13px}#history b{color:#cea66c;margin-right:7px}.float{position:absolute;background:#10171bee;padding:8px;box-shadow:0 4px 14px #0006;border:1px solid #635439;border-radius:6px}#depth{top:16px;left:16px}#where{bottom:12px;left:16px;color:#e2d7ba;pointer-events:none}#zoom{right:16px;top:16px}footer{height:86px;border-top:1px solid #554630;padding:0 16px}#bar{display:flex;gap:6px;flex:1}#bar button{position:relative;width:90px;padding:4px;font-size:12px}#bar canvas{display:block;margin:auto}kbd{position:absolute;top:4px;left:6px;color:#aaa;font-size:10px}#tip{width:24%;font-size:13px;color:#bfcbc7}dialog{color:inherit;background:#182025;border:1px solid #ba9054;border-radius:8px;width:min(500px,95vw);padding:24px}dialog::backdrop{background:#060a10aa}dialog button{margin-top:12px}dialog h3{margin-top:20px}#notice{position:absolute;bottom:52px;left:50%;transform:translateX(-50%);background:#101519ee;color:#ffd593;padding:9px;pointer-events:none}#notice:empty{display:none}strong{color:var(--gold)}@media(max-width:1150px){#tip,#brand small,#stocks small{display:none}main{grid-template-columns:1fr 250px}#bar button{flex:1}header{padding:0 8px}#stocks{gap:7px}h1{font-size:16px}}@media(max-width:800px){aside,#brand,#stocks canvas{display:none}main{grid-template-columns:1fr}button{padding:5px}footer{overflow:auto}#bar button{min-width:60px}#stocks small{display:block;font-size:8px}}
 dialog:has(#atlas){width:min(700px,96vw)}#atlas{display:block;width:100%;margin-top:14px;background:#102331}input{background:#0d151a;color:#ffcf7c;padding:9px;width:130px;border:1px solid #635439}.scroll{max-height:220px;overflow:auto}.warn{color:#ff9579}#raid{top:70px;left:16px;color:#ffba92}#raid[hidden]{display:none}@media(max-width:800px){aside{display:block;position:absolute;right:0;top:128px;max-height:42vh;width:210px}}#bar{min-width:0}#bar button{flex:1;max-width:90px}#bar{overflow-x:auto}#bar button{min-width:60px}#tip{padding-left:8px}@media(max-width:1080px){aside section button{padding:6px}} dialog:has(#blueprints){width:min(670px,96vw)}.bluecard{border-top:1px solid var(--line);margin:14px 0;padding:0 0 10px}.blueprint{display:grid;gap:2px;line-height:21px;font-family:monospace;text-align:center}.planbody{display:flex;gap:20px;flex-wrap:wrap;align-items:center;margin:15px 0}
@@ -1294,6 +1294,60 @@ body.walking56:has(#panel[open]) #walk56 button{visibility:hidden}
  #survival95 .controls95 label{min-height:44px}
  #survival95 article{gap:8px}
 }
+
+/* Environment & Culture */
+#panel:has(#directory97){width:min(930px,97vw)}
+#directory97{color:#d3e2dd;font:14px/1.5 system-ui;letter-spacing:normal}
+#directory97 button,#directory97 input,#directory97 select{margin:0;min-height:40px;font:600 14px system-ui;letter-spacing:normal}
+#directory97 :is(.world97,.tools97,.tabs97,header,.meter97){display:flex;align-items:center;justify-content:space-between;gap:10px}
+#directory97 .world97{padding:12px 0;color:#abc9c8}
+#directory97 .world97 b{color:#ffda92}
+#directory97 .tools97{margin-bottom:10px}
+#query97{flex:1;min-width:0;padding:0 12px;background:#0b1d24;color:#fff;border:1px solid #58747b;border-radius:5px}
+#directory97 label{display:flex;align-items:center;gap:6px;white-space:nowrap;cursor:pointer}
+#local97{width:17px;accent-color:#ffc776}
+#directory97 .tabs97{gap:3px;border-bottom:1px solid #496061}
+#directory97 .tabs97 button{flex:1;min-height:45px;background:transparent;border:none;border-bottom:3px solid transparent;border-radius:0;box-shadow:none;color:#b6cbc9}
+#directory97 .tabs97 span{margin-left:4px;color:#99baad;font-size:12px}
+#directory97 .tabs97 [aria-pressed=true]{color:#ffdb9c;background:#393426;border-color:#eeb966}
+#directory97 .body97{display:grid;grid-template-columns:28% minmax(0,1fr)}
+#list97,#entry97{overflow:auto;overscroll-behavior:contain;max-height:min(52vh,545px);scrollbar-color:#577373 #111e22}
+#list97{position:relative;background:#102126;border-right:1px solid #3c5559}
+#directory97 #list97 button{display:block;width:100%;padding:6px 14px;text-align:left;border:0;border-radius:0;border-left:3px solid transparent;border-bottom:1px solid #2a4348;box-shadow:none;color:#e5eddf;background:none;overflow-wrap:anywhere}
+#directory97 #list97 span{display:block;font:12px/1.65 system-ui;color:#a5c3bf}
+#directory97 #list97 button[aria-pressed=true]{background:#21423d;border-left-color:#91daba;color:#fce9c8}
+#directory97 #list97 button:hover,#directory97 .tabs97 button:hover{background:#25404a}
+#pick97{display:none}
+#entry97{padding:16px 22px;overflow-wrap:anywhere}
+#entry97 header{position:static;background:linear-gradient(110deg,#244640,#14272e);border:1px solid #42625c;border-radius:6px;min-height:106px;height:auto;padding:12px 18px;margin-bottom:10px;text-align:left}
+#directory97 header small,#entry97 dt{color:#a9cfc3;font:600 11px/1.5 system-ui;letter-spacing:.07em;text-transform:uppercase}
+#directory97 header h2{font:bold 28px Georgia;margin:4px 0;color:#ffdd9c;letter-spacing:0;text-transform:none}
+#directory97 canvas{image-rendering:pixelated;flex:none}
+#directory97 .atlas97{width:min(42%,168px);border-radius:3px}
+#directory97 p{margin:6px 0 11px;font:14px/1.5 system-ui;color:#cadee0}
+#entry97 dl{display:grid;grid-template-columns:repeat(auto-fit,minmax(125px,1fr));gap:10px;margin:12px 0}
+#entry97 dd{margin:2px 0;color:#ffebc7;font-weight:600}
+#directory97 #entry97 h3{margin:0 0 6px;color:#f7cd8d;font:600 16px Georgia;text-transform:none;letter-spacing:0}
+#entry97 .block97{border-top:1px solid #395154;margin-top:13px;padding-top:12px}
+#entry97 table{width:100%;margin:4px 0;font-variant-numeric:tabular-nums}
+#entry97 :is(th,td){text-align:right;padding:5px;font-size:13px}
+#entry97 :is(th,td):first-child{text-align:left}
+#entry97 table+p{font-size:12px;color:#aac5c4}
+#directory97 #entry97 button{margin:4px 5px 3px 0;color:#bbe5d3}
+#entry97 meter{flex:1;min-width:55px}
+@media(max-width:680px),(max-height:530px){
+ #directory97 .body97{display:block}
+ #list97{display:none}
+ #directory97 #pick97{display:block;width:100%;margin:10px 0;padding:0 10px}
+ #directory97 .tabs97 button{font-size:12px;padding:4px 2px}
+ #directory97 .tabs97 span{margin:0}
+ #entry97{max-height:none;padding:0 0 14px}
+ #entry97 header{padding:10px;min-height:85px}
+ #directory97 header h2{font-size:22px}
+ #directory97 :is(button,select,input){min-height:44px}
+ #directory97 .world97,#directory97 .tools97{font-size:13px}
+ #export97{white-space:nowrap}
+}
 </style><style>/* Evermoot drafting table */
 #panel:has(#studio85){width:min(1140px,96vw);max-height:94dvh;padding:14px 18px;box-sizing:border-box;background:#15252e}
 #panel:has(#studio85)>.row:first-child h2{margin:0;color:#ffe1ac;font:700 clamp(17px,2.2vw,25px) Georgia}
@@ -1477,6 +1531,211 @@ body.walking56:has(#panel[open]) #walk56 button{visibility:hidden}
 <footer><div id="commands" hidden></div><div id="bar"></div><strong id="commandName"></strong><div id="tip"></div></footer>
 <dialog id="panel"></dialog>
 <script>
+"use strict";
+// The first seven indices are persisted in the atlas. Underground is a
+// growing environment, never an extra world-map tile type.
+const surface97=[
+ {name:'Sea',color:'#164051',good:null,temp:0,wet:0,trees:0,crops:[],
+  advice:'Open water separates the coasts. Choose a land tile to establish a settlement.'},
+ {name:'Steppe',color:'#bb944f',good:'Food',temp:5,wet:-.14,trees:.09,crops:['Millet','Sorghum','Squash'],
+  advice:'Thin woods and slow growth. Plant early.'},
+ {name:'Pinewood',color:'#427158',good:'Wood',temp:0,wet:.1,trees:.43,crops:['Rye','Beans','Turnips'],
+  advice:'Heavy woodland for fuel and construction.'},
+ {name:'Highlands',color:'#8c8170',good:'Stone',temp:-5,wet:.03,trees:.17,crops:['Barley','Potatoes','Buckwheat'],
+  advice:'Iron-rich slopes and deep caverns.'},
+ {name:'Glacier',color:'#abc6c5',good:'Ore',temp:-14,wet:.04,trees:.055,crops:['Oats','Kale','Beets'],
+  advice:'Short growing season. Stock food early.'},
+ {name:'River',color:'#579daa',good:'Food',temp:1,wet:.16,trees:.27,crops:['Rice','Beans','Kale'],
+  advice:'Riverbanks support wetland crops. Check the flood forecast before planting.'},
+ {name:'Meadow',color:'#88a159',good:'Food',temp:2,wet:.03,trees:.24,crops:['Wheat','Carrots','Barley'],
+  advice:'Fast growth and two extra food per farm day.'}
+];
+const underground97={name:'Underground',color:'#9881be',good:null,crops:['Mushrooms','Cave wheat'],
+ advice:'Sheltered plots grow through winter. A kitchen turns two food and one fuel into five meals.'};
+
+// Build a serializable view of the active world. Use saved people IDs, even
+// when older worlds assigned a mixed lineage before adding new kindreds.
+function database97(){
+ const w=s.world,site=siteInfo(),region=s.region74,weather=weatherAt(),c=s.culture42;
+ const locals=new Set([site.type,...Array.from(region?.zones||'',Number)]);
+ if(region?.sea?.includes('1'))locals.add(0);
+ if(region?.stream?.length||w.land[site.i]===5)locals.add(5);
+ const caves=(s.caves||[]).filter(v=>v.found).length;
+ const counts=surface97.map(()=>0);
+ for(const k of w.land)counts[k]++;
+ const wildlife=Array.from({length:surface97.length+1},()=>({}));
+ for(const a of s.ecology?.animals||[]){
+  if(a.energy<=0||a.tame||concealed(a.i))continue;
+  const group=wildlife[Z(a.i)===1?surface97.length:localBiome74(a.i)];
+  group[a.kind]=(group[a.kind]||0)+1
+ }
+ const residents=[...s.folk,...childrenOf()];
+ const peoples=w.peoples.map(p=>{
+  const roots=p.roots.map(id=>w.peoples[id]);
+  const members=residents.filter(d=>d.people===p.id);
+  const t=s.civic?.traditions?.[p.id];
+  return {id:p.id,name:p.name,origin:p.origin,custom:p.custom,description:p.description,
+   roots:[...p.roots],born:p.born,style:houseStyles[p.form]?.[0],trade:p.trade,
+   trades:[...new Set(roots.map(r=>r.trade))],
+   environments:[...new Set(roots.map(r=>biomes.indexOf(r.terrain)).filter(i=>i>=0))],
+   residents:members.length,local:members.length>0,teaching:t?.role||null,since:t?.since??null,
+   towns:w.towns.filter(t=>t.people===p.id).map(t=>t.name)}
+ });
+ const environments=[...surface97,underground97].map((v,id)=>{
+  const cave=v===underground97;
+  return {id,name:v.name,color:v.color,description:v.advice,frontierGood:v.good,
+   atlasTiles:cave?null:counts[id],temperatureOffset:v.temp??null,precipitationOffset:v.wet??null,
+   local:cave?!!(caves||s.sealed||s.map.includes('S',N)):locals.has(id),
+   wildlife:wildlife[id],crops:v.crops.map(name=>{
+    const [growth,grain,food]=crops[name];return {name,growth,grain,food}
+   }),
+   peoples:peoples.filter(p=>p.environments.includes(id)).map(p=>p.id),
+   towns:cave?[]:w.towns.filter(t=>w.land[t.i]===id).map(t=>t.name)}
+ });
+ const paths=paths42.map((p,id)=>{
+  const known=c?.known.find(k=>k.n===id),rite=c?.rites.find(r=>r.n===id);
+  const status=known?'Proven':c?.project?.n===id?'In trial':c?.inbox.some(m=>m.n===id)?'Imported':'Unproven';
+  const score=Math.round(c?.scores[id]||0),leading=c?.lead===id;
+  const carriers=residents.filter(d=>d.methods42?.some(k=>k.n===id)).length;
+  return {id,...p,score,leading,status,carriers,local:!!(score||leading||rite||carriers||status!=='Unproven'),
+   lastEvent:c?.witness?.[id]??null,provenDay:known?.day??null,founder:rite?.founder??null,gatherings:rite?.held??0,
+   peoples:peoples.filter(a=>a.trades.includes(p.role)||a.teaching===p.role).map(a=>a.id)}
+ });
+ return {version:1,seed:w.seed,settlement:s.title,day:day(),environment:site.type,
+  season:seasonNames[weather.season],weather:weather.sky,temperature:weather.temp,caves,
+  environments,peoples,paths}
+}
+
+function directory97(){
+ const db=database97(),esc=sheetText;
+ const tabs={environments:'Environments',peoples:'Peoples',paths:'Cultural paths'};
+ let tab='environments',id=db.environment;
+ modal('Environment &amp; Culture',`<div id="directory97">
+  <div class="world97"><span><b>${esc(db.settlement)}</b> · Day ${db.day} · ${db.season} · ${db.weather} ${db.temperature}°</span>
+  <button id="export97" title="Download all records in this world">Export JSON</button></div>
+  <div class="tools97"><input id="query97" type="search" placeholder="Search records…" aria-label="Search all records">
+  <label><input type="checkbox" id="local97"> Local only</label></div>
+  <div class="tabs97">${Object.entries(tabs).map(([k,v])=>'<button data-tab97="'+k+'">'+v+' <span></span></button>').join('')}</div>
+  <div class="body97"><div id="list97"></div><select id="pick97" aria-label="Choose a record"></select>
+   <article id="entry97" aria-live="polite"></article></div>
+ </div>`);
+ const root=$('directory97'),query=$('query97'),local=$('local97'),entry=$('entry97'),list=$('list97'),pick=$('pick97');
+ const find=(k,i)=>db[k].find(a=>a.id===i);
+ const links=(k,ids)=>ids.map(i=>'<button data-open97="'+k+'" data-id97="'+i+'">'+esc(find(k,i).name)+' ↗</button>').join('');
+ const section=(title,content)=>content?'<div class="block97"><h3>'+title+'</h3>'+content+'</div>':'';
+ const facts=rows=>'<dl>'+rows.map(([k,v])=>'<div><dt>'+k+'</dt><dd>'+esc(v)+'</dd></div>').join('')+'</dl>';
+ const towns=v=>v.towns.length?section('Towns',esc(v.towns.join(' · '))):'';
+ const traits=(p)=>p.trades.concat(p.teaching||[]).join(' ');
+ function subtitle(k,v){
+  if(k==='environments')return v.id===db.environment?'Home region':v.id===7?db.caves+' caves found':v.atlasTiles+' map tiles';
+  if(k==='peoples')return v.local?v.residents+(v.residents===1?' resident':' residents'):v.trade;
+  return v.leading?'Leading influence':v.value
+ }
+ function environment(v){
+  const delta=n=>(n>0?'+':'')+n;
+  const climate=v.temperatureOffset==null||v.id===0?'':facts([
+   ['Frontier goods',v.frontierGood],['Temperature shift',delta(v.temperatureOffset)+'°'],
+   ['Rain or snow chance',delta(Math.round(100*v.precipitationOffset))+' percentage points']
+  ]);
+  const field=v.crops.length?'<table><thead><tr><th>Crop</th><th>Growth</th><th>Grain</th><th>Food</th></tr></thead><tbody>'+
+   v.crops.map(c=>'<tr><td>'+c.name+'</td><td>'+c.growth+'%</td><td>'+c.grain+'</td><td>'+c.food+'</td></tr>').join('')+
+   '</tbody></table><p>Base growth per day and yield per harvest, before local modifiers.</p>':'';
+  const animals=Object.entries(v.wildlife).map(([name,n])=>esc(name)+' × '+n).join(' · ');
+  return '<p>'+esc(v.description)+'</p>'+climate+section('Crops',field)+section('Local wildlife',animals)+section('Ancestral ties',links('peoples',v.peoples))+towns(v)
+ }
+ function people(v){
+  const relatives=v.roots.length>1?v.roots:db.peoples.filter(p=>p.id!==v.id&&p.roots.includes(v.id)).map(p=>p.id);
+  const matches=db.paths.filter(p=>p.peoples.includes(v.id)).map(p=>p.id);
+  return '<p>'+esc(v.description)+'</p>'+facts([['Origin',v.origin],['Custom',v.custom],['Architecture',v.style],
+   ['Inherited trades',v.trades.join(', ')],['Local teaching',v.teaching?v.teaching+' · Day '+v.since:'None recorded'],['Residents',v.residents]])+
+   section('Ancestral environments',links('environments',v.environments))+
+   section(v.roots.length===1?'Descendant lineages':'Parent peoples',links('peoples',relatives))+
+   section('Related paths by trade',links('paths',matches))+towns(v)
+ }
+ function path(v){
+  return '<p>'+esc(v.cause)+(v.lastEvent?' · Last recorded on day '+v.lastEvent:' · No local event recorded')+'</p><div class="meter97"><meter min="0" max="100" value="'+v.score+'"></meter> '+v.score+' / 100 influence</div>'+
+   section(v.tech,'<p>'+esc(v.effect)+'</p>'+facts([['Practice',v.status+(v.provenDay?' · Day '+v.provenDay:'')],['Local teachers',v.carriers]]))+
+   section('Rite','<b>'+v.rite+'</b><p>'+(v.founder?'Founded by '+esc(v.founder)+' · '+v.gatherings+' gatherings':'Not yet founded here.')+'</p>')+
+   section('Peoples with the '+v.role+' trade',links('peoples',v.peoples))+'<button id="council97">Culture &amp; Knowledge ↗</button>'
+ }
+ function show(){
+  const v=find(tab,id);
+  for(const b of list.children)b.setAttribute('aria-pressed',+b.dataset.id97===id);
+  if(!v){
+   entry.innerHTML='<p>No matching records. Try a different search or show the whole world.</p><button id="reset97">Show all records</button>';
+   $('reset97').onclick=()=>{query.value='';local.checked=false;refresh()};return
+  }
+  pick.value=id;
+  entry.scrollTop=0;
+  entry.innerHTML='<header><div><small>'+esc(subtitle(tab,v))+'</small><h2>'+esc(v.name)+'</h2></div></header>'+
+   (tab==='environments'?environment(v):tab==='peoples'?people(v):path(v));
+  const head=entry.firstElementChild;
+  if(tab==='peoples'){
+   head.append(kinIcon(s.world.peoples[v.id],{id:v.id,role:v.trade},72))
+  }else if(tab==='paths'){
+   const a=document.createElement('canvas');a.width=60;a.height=76;
+   banner42(a.getContext('2d'),v.id,0,0,60);head.append(a);
+   $('council97').onclick=()=>communityPanel('Culture & Knowledge')
+  }else{
+   const a=document.createElement('canvas'),g=a.getContext('2d'),cave=v.id===7;
+   a.width=cave?W:AW;a.height=cave?H:AH;a.className='atlas97';
+   a.title=cave?'Discovered underground passages':'Highlighted terrain on the world map';
+   a.setAttribute('aria-label',a.title);
+   for(let j=0;j<a.width*a.height;j++){
+    const k=s.world.land[j];
+    g.fillStyle=cave?(open(N+j)&&!concealed(N+j)?'#bfa4ee':'#282436'):k===v.id?'#ffcf72':k?'#38605b':'#112837';
+    g.fillRect(j%a.width,Math.floor(j/a.width),1,1)
+   }
+   head.append(a)
+  }
+ }
+ function refresh(prefer=false){
+  const terms=query.value.trim().toLowerCase().split(/\s+/),results={};
+  for(const k of Object.keys(tabs)){
+   results[k]=db[k].filter(v=>{
+    if(local.checked&&!v.local)return false;
+    const text=(k==='environments'?[v.name,v.description,v.frontierGood,...Object.keys(v.wildlife),...v.crops.map(o=>o.name),...v.towns]:
+     k==='peoples'?[v.name,v.origin,v.custom,v.description,v.style,traits(v),...v.towns,...v.environments.map(i=>db.environments[i].name)]:
+     [v.name,v.value,v.role,v.cause,v.rite,v.tech,v.effect,v.founder,v.status]).join(' ').toLowerCase();
+    return terms.every(t=>text.includes(t))
+   })
+  }
+  if(!prefer&&!results[tab].length)tab=Object.keys(tabs).find(k=>results[k].length)||tab;
+  for(const b of root.querySelectorAll('[data-tab97]')){
+   const k=b.dataset.tab97;
+   b.setAttribute('aria-pressed',tab===k);
+   b.firstElementChild.textContent=results[k].length
+  }
+  const rows=results[tab];
+  if(!rows.some(v=>v.id===id))id=rows[0]?.id;
+  list.innerHTML=rows.map(v=>'<button data-id97="'+v.id+'"><b>'+esc(v.name)+'</b><span>'+esc(subtitle(tab,v))+'</span></button>').join('');
+  pick.replaceChildren(...rows.map(v=>new Option(v.name,v.id)));
+  pick.disabled=!rows.length;
+  show();
+  const active=list.querySelector('[aria-pressed=true]');
+  list.scrollTop=active?Math.max(0,active.offsetTop+active.offsetHeight-list.clientHeight):0
+ }
+ query.oninput=local.onchange=()=>refresh();
+ pick.onchange=()=>{id=+pick.value;show()};
+ root.onclick=e=>{
+  const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.tab97){tab=b.dataset.tab97;id=tab==='environments'?db.environment:undefined;refresh(true)}
+  else if(b.dataset.open97){
+   tab=b.dataset.open97;id=+b.dataset.id97;query.value='';
+   if(!find(tab,id).local)local.checked=false;
+   refresh();$('panel').scrollTop=0
+  }else if(b.dataset.id97!=null){id=+b.dataset.id97;show()}
+ };
+ $('export97').onclick=()=>{
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(new Blob([JSON.stringify(db,null,2)],{type:'application/json'}));
+  a.download='environment-culture-'+db.seed+'-day-'+db.day+'.json';a.click();
+  setTimeout(()=>URL.revokeObjectURL(a.href),5000)
+ };
+ refresh()
+}
+
+</script><script>
 "use strict";
 const occasions={
  Story46:['Story night','Hear a story from the realm archive.'],
@@ -2035,7 +2294,7 @@ function nationEvent(a,b,kind,text,receipts=[]){
  h.unshift({day:day(),a:a.slot,b:b.slot,kind,text,receipts});h.length=Math.min(h.length,80);
  messageBetween(a,b,text);atFort(a,()=>landmark(kind,text,[],{from:a.slot,to:b.slot,receipts}))
 }
-function frontierGood(i){return [null,'Food','Wood','Stone','Ore','Food','Food'][capital.world.land[i]]}
+function frontierGood(i){return surface97[capital.world.land[i]]?.good}
 function expandNation(f){
  const w=f.world,r=w.states,p=f.polity,head=steward();
  if(!head||confined(head)||s.enemies.length)return;
@@ -3697,7 +3956,7 @@ if(!s.sealed&&!s.recall&&!s.autoClose&&day()%4==0&&b>s.folk.length+childCount()+
 
 </script><script>
 "use strict";
-const AW=96,AH=52,biomes=['Sea','Steppe','Pinewood','Highlands','Glacier','River','Meadow'];
+const AW=96,AH=52,biomes=surface97.map(v=>v.name);
 function randomStream(seed){
  let n=seed>>>0;
  return ()=>{n=(Math.imul(n,1664525)+1013904223)>>>0;return n/4294967296}
@@ -3751,7 +4010,7 @@ function regionTiles74(w,site,tiles,info){
   coast.push(ocean?'1':'0');
   const stone=relief>.55&&edge>.26;
   const grove=grove87(landscapeSeed,x+.5,y+.5);
-  const trees=Math.min(.76,[0,.09,.43,.17,.055,.27,.24][type]*Math.max(.09,1+3.35*(grove-.5)));
+  const trees=Math.min(.76,surface97[type].trees*Math.max(.09,1+3.35*(grove-.5)));
   const t=ocean?'~':stone?(rand()<terrain.iron?'o':rand()<.025?'g':'#'):rand()<trees*(edge<.26?.18:1)?'T':'.';
   tiles.push(t)
  }
@@ -15014,8 +15273,8 @@ const seasonIndex=n=>Math.floor(((n-1)%28)/7);
 function weatherAt(t=s.t){
  const n=1+Math.floor(t/120),season=seasonIndex(n),type=siteInfo().type,band=Math.floor(t/30);
  const rng=randomStream((s.world.seed^Math.imul(1+siteInfo().i,104729)^Math.imul(band+7,2654435761))>>>0);
- const temp=[11,23,10,-4][season]+[0,5,0,-5,-14,1,2][type]+[0,5,1,-5][band%4]+Math.round(rng()*8-4);
- const rain=rng(),wet=[.42,.22,.39,.3][season]+[0,-.14,.1,.03,.04,.16,.03][type];
+ const temp=[11,23,10,-4][season]+surface97[type].temp+[0,5,1,-5][band%4]+Math.round(rng()*8-4);
+ const rain=rng(),wet=[.42,.22,.39,.3][season]+surface97[type].wet;
  const surge=(n+s.slot*5)%18===14||s.hydro?.surgeUntil>t;
  const sky=surge?'Storm':rain<wet?(temp<=1?'Snow':'Rain'):temp>=30?'Heat':rain>.9?'Fog':rain>.75?'Wind':'Clear';
  return {band,season,sky,temp,wind:sky==='Storm'?45:sky==='Wind'?33:3+Math.floor(rng()*18),rain:sky==='Rain'?16:sky==='Storm'?23:sky==='Snow'?7:0}
@@ -23472,8 +23731,8 @@ function preparation(w,site,heritage,league,previous,journey=null){
 </script><script>
 "use strict";
 // The preview owns only a draft. No fortress, save or simulated time until embarkation.
-const mapPaint=['#164051','#bb944f','#427158','#8c8170','#abc6c5','#579daa','#88a159'];
-const biomeAdvice=['','Thin woods and slow growth. Plant early.','Heavy woodland for fuel and construction.','Iron-rich slopes and deep caverns.','Short growing season. Stock food early.','','Fast growth and two extra food per farm day.'];
+const mapPaint=surface97.map(v=>v.color);
+const biomeAdvice=surface97.map(v=>v.advice);
 function paintContinent(w){
  const a=document.createElement('canvas');a.width=1536;a.height=832;
  const g=a.getContext('2d'),rand=randomStream(w.seed^98513);
@@ -24137,7 +24396,7 @@ function mainMenu(page='home'){
  panel.innerHTML=`<div id="expedition"><div id="court">
  <canvas id="dusk" width="640" height="360" aria-hidden="true"></canvas>
  <div id="courtLayout"><div id="courtNav">
- <small>9.6.1 &nbsp; ◆ &nbsp; Underground Kitchens</small>
+ <small>9.7 &nbsp; ◆ &nbsp; Environment &amp; Culture</small>
  <h1>Degen<br>Dungeon</h1>
  <nav>${running?'<button id="livingWorld" onclick="livingPanel()">Living world</button><button id="continueGame">'+(s.over?'Inspect ruins · ':'Continue · ')+escapeTitle(s.title)+'</button>':''}
  <button id="beginDungeon">New Dungeon</button>
@@ -26258,8 +26517,8 @@ const crops={
  Rice:[22,8,2,'#c8e57c'],Wheat:[26,6,2,'#ffd356'],Carrots:[27,1,6,'#ff7736'],
  Mushrooms:[29,1,5,'#c896ee'],'Cave wheat':[22,7,2,'#83c5f1']
 };
-const cropSets=[[],['Millet','Sorghum','Squash'],['Rye','Beans','Turnips'],['Barley','Potatoes','Buckwheat'],['Oats','Kale','Beets'],['Rice','Beans','Kale'],['Wheat','Carrots','Barley']];
-function localCrops(i){return Z(i)===1?['Mushrooms','Cave wheat']:cropSets[localBiome74(i)]||cropSets[6]}
+const cropSets=surface97.map(v=>v.crops);
+function localCrops(i){return Z(i)===1?underground97.crops:cropSets[localBiome74(i)]||cropSets[6]}
 function cropFor(i){
  const list=localCrops(i);
  return list[(s.world.seed+i)%list.length]
@@ -32467,6 +32726,7 @@ const find84={
  Zones:'land use districts zoning neighborhood plots',Stockpiles:'inventory storage goods hauling stockpile items',
  City:'roads bridges planning tunnels settlements',Furniture:'beds tables props decoration furnishing',
  Jobs:'orders professions employment tasks assignment',Schedule:'hours work shifts routine time',
+ 'Environment & Culture':'database cultures biomes habitat crops heritage peoples customs traditions atlas climate terrain',
  Seasons:'weather field guide temperature biome wildlife ecology soil',
  Resources:'plants agriculture farms mines forestry trees harvest seeds',Herds:'animals pasture livestock breeding domestication',
  'Food & survival':'hunting forage foraging farming rations food hunger berries wild game',
@@ -32687,7 +32947,7 @@ window.hud56=(()=>{
   Settlement:{'Food & survival':()=>foodPanel95(),Generator:()=>generatorPanel85(),Construction:()=>sitesPanel82(),Zones:()=>zones78(),Stockpiles:()=>stores(),Hold:()=>holdPanel(),Projects:()=>council(),life:'City|Rooms|Blueprints|Furniture|Venues|Water|Power|Industry|Resources|Library|Culture & Knowledge'},
   Economy:{Trade:()=>trade(),econ:'Dashboard|Market|Bank|Loans|Property|Land|Businesses|Contracts|Guilds|Ledger'},
   Council:{Overseer:()=>officePanel62(),'Dynasty Council':()=>council92(),'Construction petitions':()=>petitions94(),Militia:()=>forces(),econ:'Government|Constitution|Campaigns|Politics|Draft|Court|Prison|Appeals|Crime'},
-  World:{Atlas:()=>atlas(),'Lost Places':()=>trailsPanel88(),Dungeons:()=>vaultPanel89(),Realm:()=>realmPanel(),realm:'Households|Professions|Settlements|Foreign affairs|Peoples|Civilization|Nations|Campaigns|Forum',archive:'Relief|Plans|Timeline|Terms','Switch fortress':()=>fortressPanel(),Seasons:()=>naturePanel(),Herds:()=>stockPanel45(),AMP:()=>intelligence(),Gateway:()=>receipts(),life:'Calendar|Quests|Chronicles'}
+  World:{'Environment & Culture':()=>directory97(),Atlas:()=>atlas(),'Lost Places':()=>trailsPanel88(),Dungeons:()=>vaultPanel89(),Realm:()=>realmPanel(),realm:'Households|Professions|Settlements|Foreign affairs|Peoples|Civilization|Nations|Campaigns|Forum',archive:'Relief|Plans|Timeline|Terms','Switch fortress':()=>fortressPanel(),Seasons:()=>naturePanel(),Herds:()=>stockPanel45(),AMP:()=>intelligence(),Gateway:()=>receipts(),life:'Calendar|Quests|Chronicles'}
  };
  fort.innerHTML='<input type="search" placeholder="Find a report, tool or resident…" aria-label="Find a report"><div id="links56"></div>';
  const search=fort.firstChild,links=$('links56');
