@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Degen Dungeon 10.3 — A Helping Hand</title>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Degen Dungeon 10.4 — The First Seven</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#101519;color:#eee2c4;font:14px "Segoe UI",sans-serif;overflow:hidden;--gold:#f5bf65;--line:#384044;--dark:#141b1f}button,select{font:inherit;color:inherit;background:#222b30;border:1px solid #424b4c;border-radius:5px;padding:7px 11px;cursor:pointer}button:hover,button.active{background:#443827;border-color:#db9d4c;color:#ffcf78}button:disabled{opacity:.45;cursor:default}header,footer,.row,#stocks,.group{display:flex;align-items:center;gap:8px}header,footer{height:72px;padding:0 20px;background:#151b1e;border-bottom:1px solid #554630;justify-content:space-between}h1,h2,h3,p{margin:0}h1,h2{font: bold 24px Georgia;color:#ffcf7c}h1{font-size:21px;letter-spacing:1px}small,h3{display:block;font:bold 10px "Segoe UI";letter-spacing:1.5px;text-transform:uppercase;color:#a9ada6}h3{color:#d8b477;font-size:11px;margin-bottom:12px}#stocks{gap:clamp(8px,2vw,38px)}#stocks b{font: bold 17px Georgia}canvas{image-rendering:pixelated}main{display:grid;grid-template-columns:1fr 302px;height:calc(100vh - 158px)}#field{position:relative;overflow:hidden}#map{display:block;width:100%;height:100%;cursor:crosshair;touch-action:none}aside{background:#161d21;overflow:auto;border-left:1px solid #554630;scrollbar-width:thin;scrollbar-color:#504a3f transparent}section{padding:17px 18px;border-bottom:1px solid var(--line)}p{line-height:1.5;color:#c1c7c3;margin-top:6px}.split{justify-content:space-between}.person{display:flex;width:100%;align-items:center;text-align:left;padding:4px;background:none;border:1px solid transparent;gap:9px}.person span{flex:1}.person em{font:12px "Segoe UI";color:#acbdbd}.meter{height:5px;background:#343c40;margin:10px 0 0}.meter div{background:#88b586;height:100%}.person i{width:7px;height:7px;background:#9ac581;border-radius:50%}#history p{font-size:13px}#history b{color:#cea66c;margin-right:7px}.float{position:absolute;background:#10171bee;padding:8px;box-shadow:0 4px 14px #0006;border:1px solid #635439;border-radius:6px}#depth{top:16px;left:16px}#where{bottom:12px;left:16px;color:#e2d7ba;pointer-events:none}#zoom{right:16px;top:16px}footer{height:86px;border-top:1px solid #554630;padding:0 16px}#bar{display:flex;gap:6px;flex:1}#bar button{position:relative;width:90px;padding:4px;font-size:12px}#bar canvas{display:block;margin:auto}kbd{position:absolute;top:4px;left:6px;color:#aaa;font-size:10px}#tip{width:24%;font-size:13px;color:#bfcbc7}dialog{color:inherit;background:#182025;border:1px solid #ba9054;border-radius:8px;width:min(500px,95vw);padding:24px}dialog::backdrop{background:#060a10aa}dialog button{margin-top:12px}dialog h3{margin-top:20px}#notice{position:absolute;bottom:52px;left:50%;transform:translateX(-50%);background:#101519ee;color:#ffd593;padding:9px;pointer-events:none}#notice:empty{display:none}strong{color:var(--gold)}@media(max-width:1150px){#tip,#brand small,#stocks small{display:none}main{grid-template-columns:1fr 250px}#bar button{flex:1}header{padding:0 8px}#stocks{gap:7px}h1{font-size:16px}}@media(max-width:800px){aside,#brand,#stocks canvas{display:none}main{grid-template-columns:1fr}button{padding:5px}footer{overflow:auto}#bar button{min-width:60px}#stocks small{display:block;font-size:8px}}
 dialog:has(#atlas){width:min(700px,96vw)}#atlas{display:block;width:100%;margin-top:14px;background:#102331}input{background:#0d151a;color:#ffcf7c;padding:9px;width:130px;border:1px solid #635439}.scroll{max-height:220px;overflow:auto}.warn{color:#ff9579}#raid{top:70px;left:16px;color:#ffba92}#raid[hidden]{display:none}@media(max-width:800px){aside{display:block;position:absolute;right:0;top:128px;max-height:42vh;width:210px}}#bar{min-width:0}#bar button{flex:1;max-width:90px}#bar{overflow-x:auto}#bar button{min-width:60px}#tip{padding-left:8px}@media(max-width:1080px){aside section button{padding:6px}} dialog:has(#blueprints){width:min(670px,96vw)}.bluecard{border-top:1px solid var(--line);margin:14px 0;padding:0 0 10px}.blueprint{display:grid;gap:2px;line-height:21px;font-family:monospace;text-align:center}.planbody{display:flex;gap:20px;flex-wrap:wrap;align-items:center;margin:15px 0}
@@ -1664,7 +1664,7 @@ body.walking56:has(#panel[open]) #walk56 button{visibility:hidden}
 #panel:has(#arrival101){width:min(620px,95vw);padding:0;max-height:94dvh;background:#101e26;border:1px solid #ad8b56}
 #arrival101{padding:24px}
 #arrival101 header,.profile101{display:flex;align-items:center;gap:18px}
-#arrival101 header{border-bottom:1px solid #94784b;padding-bottom:14px}
+#arrival101 header{position:static;height:auto;justify-content:flex-start;background:none;border-bottom:1px solid #94784b;padding:0 0 14px}
 #arrival101 svg,.profile101 svg{width:84px;flex:none;border:1px solid #cbab68;border-radius:50% 50% 4px 4px / 32% 32% 4px 4px}
 #arrival101 small,#arrival101 h3{font:600 12px "Segoe UI",sans-serif;letter-spacing:2px;text-transform:uppercase;color:var(--gold)}
 #arrival101 h2{font:normal 31px Georgia;letter-spacing:0;margin:4px 0;text-transform:none;overflow-wrap:anywhere}
@@ -1732,6 +1732,29 @@ body.walking56:has(#panel[open]) #walk56 button{visibility:hidden}
  #arrival101 button.gold101{font-size:16px}
 }
 @media(max-width:365px){#creator101 .head101 small{display:none}}
+#arrival101 h3 span{font:13px "Segoe UI",sans-serif;color:var(--muted);text-transform:none;letter-spacing:0;display:inline-block;margin-inline-start:4px}
+#arrival101 #seven101{align-items:stretch}
+#arrival101 #seven101 button{background:#142933;border:1px solid #435455;color:#d1dedc;display:flex;flex-direction:column;align-items:center;justify-content:end;gap:4px}
+#arrival101 #seven101 button:hover,#arrival101 #seven101 button[aria-pressed=true]{border-color:#edc582;background:#38413b;color:#ffdf99}
+#arrival101 #seven101 button[aria-pressed=true]{box-shadow:inset 0 -3px #edc582}
+#arrival101 #seven101 span{display:block;width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:0 3px 4px}
+.tale104{margin:12px 0;color:#f6e5c5;overflow-wrap:anywhere;font:14px/1.4 "Segoe UI",sans-serif}
+.tale104 strong{font:20px/1.3 Georgia;color:#ffdf99}
+.traits104,.step104{font-size:13px;color:#a3d8c9}
+#arrival101 .tale104 p,#founder104 p{margin:7px 0;color:#e3e8dd}
+.tale104 b{font:600 12px "Segoe UI",sans-serif;text-transform:uppercase;letter-spacing:1px;color:#edc582;margin-right:4px}
+#arrival101 .tale104 blockquote,#founder104 blockquote{margin:8px 0;padding:10px 14px;font:italic 17px/1.35 Georgia;background:#1c343c;border-left:2px solid #f6c36b}
+#tips104 summary{cursor:pointer;color:#edc582;padding:6px 0;font-size:14px}
+#talk102 .questions104{grid-template-columns:1fr 1fr 1fr}
+#talk102 .questions104 button{padding:6px 2px}
+@media(max-width:520px){
+ #arrival101{padding:12px}
+ #arrival101 header{padding-bottom:8px}
+ #arrival101 h3{margin:10px 0 6px}
+ #arrival101 #seven101 button{font-size:11px}
+ #arrival101 #seven101 canvas{width:34px;height:34px}
+ #arrival101 .tale104 blockquote{font-size:16px;padding:8px 10px}
+}
 </style></head><body>
 <header><div class="row" id="brand"><span id="logo"></span><div><h1>DEGEN DUNGEON</h1><small>Fortress chronicles</small></div></div><div id="stocks"></div><div class="group" id="speed"></div><div id="hudActions"><button id="sideToggle" aria-controls="fortPanel">Fortress</button><button id="more" aria-controls="extras">More</button><div id="extras"><button id="mainMenu" onclick="visitMenu()">Menu</button> <button id="newDungeon" onclick="save();worldOpening()">New Dungeon</button> <button onclick="save(true)">Save</button> <button onclick="guide()">Guide</button></div></div></header>
 <main><div id="field"><canvas id="map"></canvas><canvas id="actors" aria-hidden="true" style="position:absolute;inset:0;width:100%;height:100%;pointer-events:none"></canvas>
@@ -1887,28 +1910,19 @@ function profile101(){
 function arrival101(review=false){
  const panel=$('panel'),w=s.world,p=w.player101,was=speed;
  speed=0;update();
- const group=p.followers.map(f=>s.folk.find(d=>d.firstFollower101&&d.id===f.id));
- const speaker=group.find(d=>d?.role==='Farmer')||group.find(Boolean);
  const name=escapeTitle(regnal101(w));
  panel.innerHTML=`<section id="arrival101">
  <header>${portrait101(p)}<div><small>Human &nbsp; ✦ &nbsp; Overseer</small><h2>${name}</h2><span>${escapeTitle(s.title)} · Day ${day()} · Paused</span></div></header>
- <h3>The first seven</h3>${review?'<p>Select a local follower to find them on the map.</p>':''}
- <div id="seven101"></div>
- ${review?'':`<blockquote>“${name}, I saw the sky split open. I was the first to put down my pack and kneel. Now there are seven of us. What would you have us do?”<cite>— ${escapeTitle(speaker.name)}, ${escapeTitle(speaker.role)}</cite></blockquote>`}
+ <h3>The First Seven <span>Choose a portrait to hear their story</span></h3>
+ <div id="seven101" role="group" aria-label="Founding followers"></div>
+ <div id="story104" aria-live="polite"></div>
+ <details id="tips104"><summary>Controls &amp; getting started</summary>
  <div class="tips101"><div><b>Look around</b>Swipe or use WASD to pan. Pinch or scroll to zoom.</div><div><b>Walk among them</b>Choose Walk, then move with WASD or the stick. F to talk, R to work. Open Pack to find resources.</div><div><b>Control time</b>Use the clock controls or press Space to pause and resume.</div><div><b>Give orders</b>Use Build for projects. Open the crown for decrees and this guide.</div></div>
+ </details>
  ${review?'':'<h3>Your first order</h3><div class="orders101"><button data-first="Forage" class="gold101">Forage for food</button><button data-first="Farm">Plant a field</button></div><div id="issue101" role="status"></div>'}
  <button id="walk102">${human102()?'Walk as ':'Visit as '}${name}</button>
  <button id="free101">${review?'Return to the Overseer':'Explore while paused'}</button></section>`;
- for(const [j,d] of group.entries()){
-  const tile=document.createElement(review&&d?'button':'div');
-  if(review&&d)tile.onclick=()=>{
-   panel.oncancel=null;speed=was;commandHUD.person(d,true);update()
-  };
-  if(d)tile.append(kinIcon(peopleOf(d),d,46));
-  const n=document.createElement('span');n.textContent=p.followers[j].name;tile.append(n);
-  tile.title=d?peopleOf(d).name+' · '+d.role:'Founding follower';
-  $('seven101').append(tile)
- }
+ meetSeven104(review,was);
  if(!panel.open)panel.showModal();
  panel.scrollTop=0;
  const leave=()=>{
@@ -1980,13 +1994,13 @@ function concern102(d){
  if(s.enemies.length)return 'I’m worried about the fighting. Keep everyone close.';
  if(foodCount95()<mouths95()*2)return 'The pantry is running low. Could we send someone to forage?';
  if(d.mood<42)return 'It’s been a rough day. Thank you for asking.';
- return d.firstFollower101?'I still remember the light when you stepped through. I’m glad I came with you.':'I’m settling in. I never thought I’d meet a human here.'
+ return origin104(d)?.habit||'I’m settling in. I never thought I’d meet a human here.'
 }
 function talk102(d){
  if(!speakingRange102(d))return;
  const panel=$('panel'),esc=escapeTitle;
  const neighbors=s.folk.filter(a=>speakingRange102(a));
- const name=regnal101(s.world);
+ const name=regnal101(s.world),origin=origin104(d);
  const greeting=d.listened102===day()?'Good to see you again, '+name+'.':
   trust49(d)<35?'I’ll hear you out, '+name+'.':d.firstFollower101?'You came to see me, '+name+'?':'So you’re the human everyone talks about.';
  panel.innerHTML=`<section id="talk102">
@@ -1995,6 +2009,7 @@ function talk102(d){
  <blockquote aria-live="polite" id="reply102"></blockquote>
  <div id="reaction102" role="status"></div>
  <div class="asks102"><button id="needs102">How are you?</button><button id="work102">What are you doing?</button></div>
+ ${origin?'<div class="asks102 questions104"><button id="past104">Your past?</button><button id="wish104">Your hopes?</button><button id="why104">Why follow me?</button></div>':''}
  <div id="help102"></div>
  ${neighbors.length>1?'<div id="others102"><small>Also nearby</small></div>':''}
  <footer><button id="details102">View profile</button><button id="finish102">Back to walking</button></footer></section>`;
@@ -2017,6 +2032,12 @@ function talk102(d){
   }
  }
  reply(greeting);refresh();
+ if(origin){
+  const answer=text=>{$('reaction102').textContent='';reply(text)};
+  $('past104').onclick=()=>answer('I came from '+origin.home+'. '+origin.past+' '+origin.habit);
+  $('wish104').onclick=()=>answer(origin.goal);
+  $('why104').onclick=()=>answer(origin.reason)
+ }
  $('needs102').onclick=()=>{
   reply(concern102(d));
   if(listen102(d)){
@@ -2205,6 +2226,211 @@ function complete103(job){
  }
  const goods=s.items.slice(end),n=packItems103(goods);
  return '+'+packList103(goods)+(job.c==='r'?' · Rune recovered':'')+(n<goods.length?' · '+(goods.length-n)+' left for haulers':'')
+}
+
+</script><script>
+"use strict";
+// These are memories of life before the rift. They stay with the original
+// seven even after a change of profession, home, ambitions or allegiance.
+const trades104={
+ Miner:[
+  ['Bell keeper','I rang the shift bell underground. Once I heard a hammer answer from a gallery we thought was empty.'],
+  ['Salt delver','I cut salt for caravan cooks. Even now I taste the dust before I trust a new seam.'],
+  ['Rescue digger','I spent three nights digging toward a voice under a cave-in. On the fourth morning we shared breakfast.']
+ ],
+ Forester:[
+  ['Trail cutter','I marked safe paths for strangers. I still carry a knife with seven kinds of bark stuck to it.'],
+  ['Orchard keeper','I tended a dying orchard. A single branch from each tree went into my pack.'],
+  ['Charcoal burner','I slept beside the charcoal pits and learned to wake at the first change in the smoke.']
+ ],
+ Builder:[
+  ['Bridge mender','I learned my trade hanging under a bridge while wagons rattled over my head.'],
+  ['Roofer','I put roofs over half my old street. I rented a corner of a stable for myself.'],
+  ['Apprentice mason','My master made me carve my mistakes into the back of every stone. I could fill a book.']
+ ],
+ Farmer:[
+  ['Seed keeper','I carried our seed jars through a flood. The labels washed off, so spring was a surprise.'],
+  ['Tenant farmer','I grew barley on rented ground. Most years the landlord took the first cart and the last.'],
+  ['Kitchen gardener','I raised herbs behind a hospice. The patients taught me which ones could make thin soup taste rich.']
+ ],
+ Smith:[
+  ['Lock maker','I made the locks for a treasury. I still dream about the night a child opened one with a nail.'],
+  ['Bell founder','I helped cast a temple bell. I could pick out its cracked note from three valleys away.'],
+  ['Traveling smith','I mended plows for a meal and a warm floor. My anvil wore through two carts.']
+ ],
+ Brewer:[
+  ['Cellar keeper','I kept the keys to an inn cellar. Half the town came down those stairs to tell me secrets.'],
+  ['Maltster','I turned barley on the malt floor beside my grandmother. She taught me to judge heat with bare feet.'],
+  ['Feast brewer','I brewed for weddings. Once two feuding families drank from the same cask all night.']
+ ],
+ Warden:[
+  ['Gate guard','I kept the night gate. One winter I broke orders to let a family in out of the snow.'],
+  ['Caravan escort','I guarded wagons for merchants who insured every bolt of cloth and none of us.'],
+  ['Watch captain','I took command of a watch when the captain fled. We kept the town safe with three spears and a drum.']
+ ],
+ Healer:[
+  ['Field medic','I stitched wounds under a wagon while arrows struck the wheels.'],
+  ['Herbalist','I learned remedies from a shepherd who knew every poisonous leaf by its smell.'],
+  ['Hospice attendant','I took the night shift by the sickbeds. Some nights a familiar song did more than my medicine.']
+ ],
+ Hauler:[
+  ['Porter','I carried other people’s whole lives on my back when they had to leave home in a hurry.'],
+  ['Courier','I ran letters between villages. I learned to read so I could help people answer them.'],
+  ['Wagon driver','I brought grain over a washed-out pass. We carried the last sacks by hand.']
+ ],
+ other:[
+  ['Refugee','I left home with one blanket. By the end of the road four of us slept under it.'],
+  ['Debt worker','I worked off a family debt. The day I was free I kept walking until the lamps disappeared.'],
+  ['Shrine attendant','I swept a wayside shrine. I knew the regulars by the sound of their footsteps.'],
+  ['Pilgrim','I walked the old pilgrimage road. At the last shrine I found a bird nesting in the offering bowl.'],
+  ['Guild exile','I spoke against a guild elder and had to hand back my tools before sunset.'],
+  ['Story keeper','I learned our oldest songs by heart when damp ruined the village records.'],
+  ['Fosterling','I grew up in three different households. Each taught me a different grace before supper.']
+ ]
+};
+// Each pair connects a personal hope to the reason this stranger followed
+// a human. The value comes from the same profile that drives decisions.
+const hopes104={
+ Fellowship:[
+  ['I want to take the next stray under my wing.','When the sky split, you looked every bit as lost as I felt. Even a god might need a friend.'],
+  ['I want a place at the fire for anyone who comes alone.','My mother always set an extra bowl for a god in disguise. I think I finally know who it was for.'],
+  ['I want to teach someone a trade without making them afraid to fail.','I saw seven strangers turn to each other when you appeared. I wanted to keep that little crowd together.']
+ ],
+ Security:[
+  ['I want enough food put by to get us through a failed harvest.','My prayers were always for one more winter. When you came through, I wagered my last winter on you.'],
+  ['I want every household to have an emergency store.','The rift closed behind you. You have as much to lose here as we do. I can trust a god who has to stay.'],
+  ['I want a pantry that can feed every traveler caught in a storm.','The old priests promised safety from far away. I chose the god I could walk up to and ask for help.']
+ ],
+ Discovery:[
+  ['I want to collect an account of the crossing from every witness.','I was counting the stars when one of them opened. I have a lifetime of questions for you.'],
+  ['I want to learn a song from the world you left.','I heard music in the rift. If I follow you long enough, perhaps I’ll hear the rest.'],
+  ['I want to teach the next generation what lies beyond our maps.','Every scholar I knew said humans were impossible. Then you stepped out of the sky. I had to see where you went.']
+ ],
+ Mastery:[
+  ['I want to earn the right to put my own mark on my work.','My old guild judged me by my family name. A god from another world might judge me by my hands.'],
+  ['I want to make something that will outlive all seven of us.','I saw the light go out behind you and knew how quickly a miracle could vanish. I want to leave proof.'],
+  ['I want my finest work to be worthy of an offering.','I used to leave my best work on an empty altar. Now I can put it in your hands.']
+ ],
+ Accord:[
+  ['I want to bring two old enemies to the same table.','For a moment under that open sky we all fell silent. I followed you for the chance to make peace last longer.'],
+  ['I want to help settle our first quarrels before they become feuds.','You owe nothing to any of our old Houses. I thought you might give both sides a hearing.'],
+  ['I want us to keep a promise even when it costs us something.','I promised my sister I would follow the next sign from heaven. You were rather hard to miss.']
+ ],
+ Independence:[
+  ['I want to learn a second trade so I can always make my own way.','I chose you before anyone could order me to kneel. That choice is precious to me.'],
+  ['I want to be able to build my own home and grow my own food.','There are no guild seals on a miracle. I thought following you might be my way out of their rules.'],
+  ['I want to try every job the old masters said was beyond my station.','I saw someone cross the boundary between worlds. Suddenly the boundaries of my old life seemed very small.']
+ ]
+};
+const habits104={
+ Resolute:['I keep my promises, even the foolish ones.','I finish the hardest job first.','I have trouble admitting when I need help.',
+  'I keep count of every debt I owe.','I practice the same knot until I can tie it blind.','I hate leaving a task half done.','I rarely change my mind before morning.'],
+ Sociable:['I learn names before I unpack.','I like a little company on a long shift.','I make a point of meeting whoever eats alone.',
+  'I trade gossip for recipes.','I always carry a pair of dice.','I tell stories until the last candle burns out.','I remember every birthday I hear.'],
+ Solitary:['I think best on the early watch.','I take my supper at the edge of the firelight.','I need an hour alone after a crowded meal.',
+  'I take long walks before breakfast.','I prefer letters to long conversations.','I keep a journal nobody gets to read.','My favorite company is a sleeping cat.'],
+ Restless:['I always want to know what’s over the next ridge.','I volunteer before I know how far the walk is.','I keep my boots beside my bed, ready to go.',
+  'I tap out marching songs with my fingers.','I never take the same path home twice.','I pace when I need to think.','I like the first day of any job best.'],
+ Cheerful:['I sing when the work gets heavy.','I save a good joke for the worst part of the day.','I celebrate the little victories with anyone who’ll join me.',
+  'I put flowers in old boots.','I can find an excuse to dance in any weather.','I laugh at my own jokes halfway through.','I name my tools after old friends.']
+};
+const signs104=[
+ 'I dreamt of a stranger with no kin in this world. I recognized you at once.',
+ 'I wanted to see what a god does on an ordinary morning.',
+ 'I was the last in my family to keep the old prayers. Then the sky answered.',
+ 'A friend laughed when I said I’d serve a living god. I intend to bring back a good story.'
+];
+// A custom expedition can give all seven the same ideal.
+const moreGoals104={
+ Fellowship:['I want to hold a feast for the whole settlement.','I want to find a friend who will grow old beside me.','I want to start a circle of apprentices.','I want to make a home for people who have lost theirs.'],
+ Security:['I want to put away enough to retire.','I want our watch to have a warm meal every night.','I want a reserve of seed nobody has to eat.','I want to fill a storehouse before the next storm.'],
+ Discovery:['I want to learn the names of the local stars.','I want to chart a new road.','I want to learn a forgotten language.','I want to write a history of this place.'],
+ Mastery:['I want my tools to outlive me.','I want to train a master.','I want to earn my own maker’s mark.','I want to invent a better way to do my work.'],
+ Accord:['I want a seat on the council.','I want to make amends with an old rival.','I want to broker a lasting treaty.','I want to give the quiet ones a voice.'],
+ Independence:['I want to work without a patron.','I want to travel on my own earnings.','I want a workshop of my own.','I want to leave my children free of debts.']
+};
+function startingTraits104(seed){
+ const rng=randomStream(seed^0x104ee);
+ const deal=pool=>{
+  const left=[];
+  return ()=>{
+   if(!left.length)left.push(...pool);
+   return left.splice(Math.floor(rng()*left.length),1)[0]
+  }
+ };
+ return {trait:deal(traitsList),ideal:deal(Object.keys(ideals))}
+}
+function origin104(d){
+ return d?.firstFollower101?s.world.player101?.followers?.find(f=>f.id===d.id)?.origin104:null
+}
+function firstSeven104(){
+ const w=s.world,seven=w.player101?.followers;
+ if(!seven?.length||seven.every(f=>f.origin104))return;
+ const people=forts().flatMap(f=>f.folk).filter(d=>d.firstFollower101);
+ const taken=new Set(seven.flatMap(f=>f.origin104?[f.origin104.past,f.origin104.reason,f.origin104.habit,f.origin104.goal]:[]));
+ for(const f of seven){
+  if(f.origin104)continue;
+  const d=people.find(a=>a.id===f.id);if(!d)continue;
+  const rng=randomStream(w.seed^Math.imul(w.sites[w.site].i+1,13579)^Math.imul(d.id+1,0x9e3779b1));
+  const pick=pool=>pool[Math.floor(rng()*pool.length)];
+  const kin=w.peoples[d.people],towns=w.towns.filter(t=>!t.colony);
+  const local=towns.filter(t=>t.people===d.people);
+  const home=pick(local.length?local:towns)?.name||w.name;
+  const careers=(trades104[d.role]||[]).filter(a=>!taken.has(a[1]));
+  const [title,past]=pick(careers.length?careers:trades104.other.filter(a=>!taken.has(a[1])));
+  const value=d.biography?.goal?.value||d.character?.core?.[0]||'Fellowship';
+  const pairs=hopes104[value],free=pairs.filter(a=>!taken.has(a[1]));
+  const [goal,reason]=free.length?pick(free):[pick(moreGoals104[value].filter(v=>!taken.has(v))),pick(signs104.filter(v=>!taken.has(v)))];
+  const habits=habits104[d.trait]||habits104.Resolute;
+  const habit=pick(habits.filter(h=>!taken.has(h)));
+  const risk=d.character?.risk||0;
+  f.origin104={title,past,home,kin:kin.name,trade:d.role,trait:d.trait,habit,value,goal,reason,
+   outlook:risk>15?'Bold':risk< -15?'Cautious':'Measured'};
+  taken.add(past);taken.add(reason);taken.add(habit);taken.add(goal)
+ }
+}
+function story104(o,name,d){
+ const esc=escapeTitle,g=d?.biography?.goal;
+ const progress=o.milestone?'First milestone · '+lifeGoals[o.value][0]+' · Day '+o.milestone:
+  g?.value===o.value?g.title+' · '+Math.min(g.count,g.target)+'/'+g.target+' days'+
+   (o.value==='Independence'?' · '+Math.min(2,g.skills.length)+'/2 trades':''):'';
+ return `<div class="tale104">
+ <strong>${esc(name)} · ${esc(o.title)} from ${esc(o.home)}</strong>
+ <div class="traits104">${[o.kin,d?.role||o.trade,o.trait,o.outlook,o.value].map(esc).join(' · ')}</div>
+ <p>${esc(o.past)} ${esc(o.habit)}</p>
+ <p><b>My hope</b> ${esc(o.goal)}</p>
+ <blockquote><b>Why I followed you</b> “${esc(o.reason)}”</blockquote>
+ ${progress?'<div class="step104">'+esc(progress)+'</div>':''}</div>`
+}
+function founderPanel104(d){
+ const o=origin104(d);
+ return o?`<details class="fold56" id="founder104"><summary>${residentIcon('Overview')}The First Seven · ${escapeTitle(o.title)}</summary>${story104(o,d.name,d)}</details>`:''
+}
+function meetSeven104(review,was){
+ const records=s.world.player101.followers;
+ const group=records.map(f=>s.folk.find(d=>d.firstFollower101&&d.id===f.id));
+ const list=$('seven101'),story=$('story104');
+ function show(j){
+  const d=group[j],f=records[j];
+  for(const [i,b] of Array.from(list.children).entries())b.setAttribute('aria-pressed',String(i===j));
+  story.innerHTML=f.origin104?story104(f.origin104,f.name,d):'<p>No surviving account for '+escapeTitle(f.name)+'.</p>';
+  if(review&&d){
+   const locate=document.createElement('button');
+   locate.id='locate104';locate.textContent='Find '+d.name+' on the map';
+   locate.onclick=()=>{$('panel').oncancel=null;speed=was;commandHUD.person(d,true);update()};
+   story.append(locate)
+  }
+ }
+ for(const [j,d] of group.entries()){
+  const tile=document.createElement('button');
+  tile.onclick=()=>show(j);
+  if(d)tile.append(kinIcon(peopleOf(d),d,46));
+  else tile.append('✦');
+  const n=document.createElement('span');n.textContent=records[j].name;tile.append(n);
+  tile.title=records[j].name+(d?' · '+d.role:' · Away from this settlement');
+  list.append(tile)
+ }
+ show(Math.max(0,group.findIndex(d=>d?.role==='Farmer')))
 }
 
 </script><script>
@@ -3925,8 +4151,9 @@ function firstFollowers101(){
  for(const d of s.folk){
   d.faith=name;
   d.firstFollower101=true;
-  remember(d,'I chose to follow '+name+' into the wilds.',8)
  }
+ firstSeven104();
+ for(const d of s.folk)remember(d,'I chose to follow '+name+'. '+origin104(d).reason,8);
  landmark('Faith','Seven followers hailed '+name+', the only human in this world.',s.folk)
 }
 function populatePeoples(world){
@@ -25319,6 +25546,7 @@ function citizen(d,tab='Overview'){
  </div>
  <nav aria-label="Character details">${tabs.map((k,i)=>'<button data-sheet="'+k+'" aria-label="'+k+'" title="'+k+'">'+residentIcon(k)+short[i]+(k==='Ambitions'&&m.request?' ◆':'')+'</button>').join('')}</nav>
  <div id="sub84"></div><div data-pane="Overview">
+ ${founderPanel104(d)}
  ${explain84(d)}${offerPanel62(d)}
  <div class="now61"><button onclick="citizen(resident(${d.id}),'Ambitions')">${sheetText(status61(d)[1])} · ${sheetText(d.aim61&&!d.aim61.closed?aims61[d.aim61.kind][0]:m.goal.title)} →</button></div>
  <button class="star60" aria-pressed="${!!d.favorite60}" onclick="toggleStar60(${d.id},true)">${d.favorite60?"★ Favorited":"☆ Favorite resident"}</button>
@@ -25468,13 +25696,14 @@ function foundingProfile(p){
 }
 function newParty(w,v,heritage){
  const rng=randomStream(w.seed^Math.imul(v.i,13579));
+ const mix=w.player101&&!w.player101.followers&&startingTraits104(w.seed^Math.imul(v.i,13579));
  const crew=Array.from({length:7},(_,j)=>{
-  const trait=traitsList[(w.seed+j)%5],actor={trait};
+  const trait=mix?mix.trait():traitsList[(w.seed+j)%5],actor={trait};
   identity(actor,w.seed+j*881);
   const people=heritage>=0?heritage:j<3?0:mixedKin101(w.peoples,w.seed+j);
   return {seed:(w.seed^Math.imul(v.i+1,12347)^Math.imul(j+1,881))>>>0,name:kinName(w.peoples[people],j),role:roles[j],age:20+Math.floor(rng()*27),trait,
    people,
-   facets:signals.map(k=>actor.profile.values[k]),ideal:Object.keys(ideals)[(j+v.i)%6],
+   facets:signals.map(k=>actor.profile.values[k]),ideal:mix?mix.ideal():Object.keys(ideals)[(j+v.i)%6],
    rank:1,combat:j===6?1:0,kit:j===0||j===2,armor:j===6,axe:j===6}
  });
  return {crew,heritage,links:{},cargo:{Food:35,Ale:24,Wood:12,Stone:8,Gold:4,Seeds:8,Grain:0,Steel:0,Ore:0,Tools:0,Meal:0,Fuel:0}}
@@ -26198,7 +26427,7 @@ async function restoreDungeon(id,slot,play=true){
  try{
   const data=JSON.parse(await fetchSlot(id));
   if(!data?.world||!data.map||!data.folk)throw Error('Missing record');
-  s=data;upgrade();forts().forEach(markRuins);focusFort(forts()[slot??capital.selected]||capital);
+  s=data;upgrade();firstSeven104();forts().forEach(markRuins);focusFort(forts()[slot??capital.selected]||capital);
   const meta=slotInfo(id);
   if(capital.world.awayWorld&&meta&&forts().every(f=>f.over)){
    const days=Math.min(30,Math.floor((Date.now()-meta.time)/3600000));
@@ -26334,7 +26563,7 @@ function mainMenu(page='home'){
  panel.innerHTML=`<div id="expedition"><div id="court">
  <canvas id="dusk" width="640" height="360" aria-hidden="true"></canvas>
  <div id="courtLayout"><div id="courtNav">
- <small>10.3 &nbsp; ◆ &nbsp; A Helping Hand</small>
+ <small>10.4 &nbsp; ◆ &nbsp; The First Seven</small>
  <h1>Degen<br>Dungeon</h1>
  <nav>${running?'<button id="livingWorld" onclick="livingPanel()">Living world</button><button id="continueGame">'+(s.over?'Inspect ruins · ':'Continue · ')+escapeTitle(s.title)+'</button>':''}
  <button id="beginDungeon">Create character <span>New game</span></button>
@@ -28077,6 +28306,8 @@ function advanceAspiration(d,kind,skill){
  g.last=day();g.count++;
  if(g.count<g.target||g.value==='Independence'&&g.skills.length<2)return;
  g.finished=day();m.achievements.unshift({...g});m.achievements.length=Math.min(6,m.achievements.length);
+ const origin=origin104(d);
+ if(origin&&origin.value===g.value)origin.milestone??=g.finished;
  const text=d.name+' spent '+g.count+' days working toward a goal in '+s.title+' — '+g.title.toLowerCase();
  const event=landmark('Ambition',text,[d]);
  episode(d,'Ambition',text,'Pride',34,null,null,event.id);
