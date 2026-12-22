@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Degen Dungeon 10.5 — Faith and Doubt</title>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Degen Dungeon 10.5.1 — Faith and Doubt</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#101519;color:#eee2c4;font:14px "Segoe UI",sans-serif;overflow:hidden;--gold:#f5bf65;--line:#384044;--dark:#141b1f}button,select{font:inherit;color:inherit;background:#222b30;border:1px solid #424b4c;border-radius:5px;padding:7px 11px;cursor:pointer}button:hover,button.active{background:#443827;border-color:#db9d4c;color:#ffcf78}button:disabled{opacity:.45;cursor:default}header,footer,.row,#stocks,.group{display:flex;align-items:center;gap:8px}header,footer{height:72px;padding:0 20px;background:#151b1e;border-bottom:1px solid #554630;justify-content:space-between}h1,h2,h3,p{margin:0}h1,h2{font: bold 24px Georgia;color:#ffcf7c}h1{font-size:21px;letter-spacing:1px}small,h3{display:block;font:bold 10px "Segoe UI";letter-spacing:1.5px;text-transform:uppercase;color:#a9ada6}h3{color:#d8b477;font-size:11px;margin-bottom:12px}#stocks{gap:clamp(8px,2vw,38px)}#stocks b{font: bold 17px Georgia}canvas{image-rendering:pixelated}main{display:grid;grid-template-columns:1fr 302px;height:calc(100vh - 158px)}#field{position:relative;overflow:hidden}#map{display:block;width:100%;height:100%;cursor:crosshair;touch-action:none}aside{background:#161d21;overflow:auto;border-left:1px solid #554630;scrollbar-width:thin;scrollbar-color:#504a3f transparent}section{padding:17px 18px;border-bottom:1px solid var(--line)}p{line-height:1.5;color:#c1c7c3;margin-top:6px}.split{justify-content:space-between}.person{display:flex;width:100%;align-items:center;text-align:left;padding:4px;background:none;border:1px solid transparent;gap:9px}.person span{flex:1}.person em{font:12px "Segoe UI";color:#acbdbd}.meter{height:5px;background:#343c40;margin:10px 0 0}.meter div{background:#88b586;height:100%}.person i{width:7px;height:7px;background:#9ac581;border-radius:50%}#history p{font-size:13px}#history b{color:#cea66c;margin-right:7px}.float{position:absolute;background:#10171bee;padding:8px;box-shadow:0 4px 14px #0006;border:1px solid #635439;border-radius:6px}#depth{top:16px;left:16px}#where{bottom:12px;left:16px;color:#e2d7ba;pointer-events:none}#zoom{right:16px;top:16px}footer{height:86px;border-top:1px solid #554630;padding:0 16px}#bar{display:flex;gap:6px;flex:1}#bar button{position:relative;width:90px;padding:4px;font-size:12px}#bar canvas{display:block;margin:auto}kbd{position:absolute;top:4px;left:6px;color:#aaa;font-size:10px}#tip{width:24%;font-size:13px;color:#bfcbc7}dialog{color:inherit;background:#182025;border:1px solid #ba9054;border-radius:8px;width:min(500px,95vw);padding:24px}dialog::backdrop{background:#060a10aa}dialog button{margin-top:12px}dialog h3{margin-top:20px}#notice{position:absolute;bottom:52px;left:50%;transform:translateX(-50%);background:#101519ee;color:#ffd593;padding:9px;pointer-events:none}#notice:empty{display:none}strong{color:var(--gold)}@media(max-width:1150px){#tip,#brand small,#stocks small{display:none}main{grid-template-columns:1fr 250px}#bar button{flex:1}header{padding:0 8px}#stocks{gap:7px}h1{font-size:16px}}@media(max-width:800px){aside,#brand,#stocks canvas{display:none}main{grid-template-columns:1fr}button{padding:5px}footer{overflow:auto}#bar button{min-width:60px}#stocks small{display:block;font-size:8px}}
 dialog:has(#atlas){width:min(700px,96vw)}#atlas{display:block;width:100%;margin-top:14px;background:#102331}input{background:#0d151a;color:#ffcf7c;padding:9px;width:130px;border:1px solid #635439}.scroll{max-height:220px;overflow:auto}.warn{color:#ff9579}#raid{top:70px;left:16px;color:#ffba92}#raid[hidden]{display:none}@media(max-width:800px){aside{display:block;position:absolute;right:0;top:128px;max-height:42vh;width:210px}}#bar{min-width:0}#bar button{flex:1;max-width:90px}#bar{overflow-x:auto}#bar button{min-width:60px}#tip{padding-left:8px}@media(max-width:1080px){aside section button{padding:6px}} dialog:has(#blueprints){width:min(670px,96vw)}.bluecard{border-top:1px solid var(--line);margin:14px 0;padding:0 0 10px}.blueprint{display:grid;gap:2px;line-height:21px;font-family:monospace;text-align:center}.planbody{display:flex;gap:20px;flex-wrap:wrap;align-items:center;margin:15px 0}
@@ -13196,11 +13196,52 @@ function queueFood95(kind,manual=false){
  const o=s.orders[i];o.food95=kind;o.posted95=s.t;f.last[kind]=day();
  return true
 }
+// An opening outing can start in a large staffed building. Give the closest
+// worker who can finish this shift a short first refusal, including a guest
+// about to finish a meal. The normal scheduler still owns the actual claim.
+function openingForage95(i,o){
+ if(!o.firstOrder101||o.food95!=='Forage')return;
+ const worker=o.owner==null?null:resident(o.owner);
+ if(worker&&worker.job===i){
+  // A shift change can put the old posting deadline in the middle of a
+  // return trip. Only new progress extends it, never repeated reservations.
+  const remaining=worker.path.length+o.left;
+  if(remaining<(o.best95??Infinity)){
+   o.best95=remaining;o.progress95=s.t
+  }
+  return
+ }
+ if(o.owner!=null||o.offerUntil>s.t||o.returnBy>s.t||s.recall||s.enemies.length)return;
+ let best,finish=Infinity;
+ for(const d of s.folk){
+  if(d.hp<=0||d.minor||confined(d)||d.sailing100||inParty89(d)||s.trails88?.scout===d.id||
+     dutyActive(d)||d.plan||d.nextPlan||d.path.length||d.requestedJob!=null||d.resumeJob!=null||d.nextDuty>s.t||
+     activityAt(d)!=='Work')continue;
+  const visit=d.visit70;
+  if(visit&&(visit.staff||visit.post90!=null||visit.until==null||visit.until>s.t+4))continue;
+  const path=route(d.i,i);
+  if(!path||path.some(j=>waterDepth(j)>=40))continue;
+  // priorityFood95 checks each worker every four ticks. move() consumes
+  // the route from the end, with lunch suspending both travel and work.
+  let t=visit?visit.until+1:s.t;
+  while(t%4!==d.id%4)t++;
+  let from=d.i,work=o.left;
+  for(;t<Math.min(finish,s.t+120);t++){
+   const activity=activityAt(d,t);
+   if(activity==='Lunch')continue;
+   if(activity!=='Work')break;
+   if(path.length){if(t%walkInterval(d,from)===0)from=path.pop()}
+   else if(--work<=0){best=d;finish=t;break}
+  }
+ }
+ if(best){o.preferred=best.id;o.offerUntil=s.t+9}
+}
 function survivalTick95(){
  if(!s.frontier||s.t%10!==1)return;
  for(const [i,o] of Object.entries(s.orders)){
   if(!o.food95||o.food95==='Farm')continue;
-  if(!foodLand95(+i)||s.t-o.posted95>120||o.prey95&&!huntable95().some(a=>a.id===o.prey95)){
+  if(o.firstOrder101)openingForage95(+i,o);
+  if(!foodLand95(+i)||s.t-(o.progress95??o.posted95)>120||o.prey95&&!huntable95().some(a=>a.id===o.prey95)){
    if(o.prey95)foodNote95('Hunt','Hunt ended · no safe target',+i);
    cancelCityJob(+i)
   }
@@ -26796,7 +26837,7 @@ function mainMenu(page='home'){
  panel.innerHTML=`<div id="expedition"><div id="court">
  <canvas id="dusk" width="640" height="360" aria-hidden="true"></canvas>
  <div id="courtLayout"><div id="courtNav">
- <small>10.5 &nbsp; ◆ &nbsp; Faith and Doubt</small>
+ <small>10.5.1 &nbsp; ◆ &nbsp; Faith and Doubt</small>
  <h1>Degen<br>Dungeon</h1>
  <nav>${running?'<button id="livingWorld" onclick="livingPanel()">Living world</button><button id="continueGame">'+(s.over?'Inspect ruins · ':'Continue · ')+escapeTitle(s.title)+'</button>':''}
  <button id="beginDungeon">Create character <span>New game</span></button>
@@ -28027,11 +28068,11 @@ function prepareTalks(){
   }
  }
 }
-function walkInterval(d){
- if(waterDepth(d.i)>5)return 4;
+function walkInterval(d,from=d.i){
+ if(waterDepth(from)>5)return 4;
  if(d.wounds.leg)return 3;
  if(s.orders[d.job]?.team80)return 1;
- return roadAt(d.i)&&(s.city.roads[d.i].condition??100)>40?1:2
+ return roadAt(from)&&(s.city.roads[from].condition??100)>40?1:2
 }
 function pauseForTalk(d){
  if(d.chatPause?.mode!=='stop'||d.chatPause.end<=s.t)return false;
@@ -32721,6 +32762,12 @@ async function openStag90(player){
  if(issue||!s.orders[entry]||!finishBuilding(entry))throw Error(issue||'Inn site unavailable');
  delete s.orders[entry];
  const r=roomAt(entry),plan=planFor71(r);
+ // The staffed inn opens with more supplies than the camp pile holds.
+ // Separate food and stone so the first harvest fits even in free-build mode.
+ for(const [pile,kind] of [[hub+1,'Food'],[hub-1,'Stone']]){
+  if(!zone(pile,kind))continue;
+  for(const item of s.items)if(item.stored&&item.i===hub&&item.k===kind)item.i=pile
+ }
  r.sign90=party.title;s.t=10;
  const tile=(x,y)=>entry+x-plan.entry%plan.w+(y-Math.floor(plan.entry/plan.w))*W;
  const decorate=(key,points)=>{
