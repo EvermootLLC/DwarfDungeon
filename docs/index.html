@@ -8361,10 +8361,11 @@ function placed95(i){
  const r=site95(a),n=r?.stations70?.findIndex(o=>o.tile===a&&o.plan95)
  if(n>=0)return {r,n,o:r.stations70[n]}
 }
-function price95(k){
+function materials95(k){
  const material=/anvil|forge|millstone|hearth|kiln|oven|furnace|well|fountain|statue|plinth|basin|pool|stone|block|altar|mortar|font|vein/.test(k)?'Stone':'Wood'
- return buildCost86({[material]:length91(k)})
+ return {[material]:length91(k)}
 }
+function price95(k){return buildCost86(materials95(k))}
 function hint95(o){
  const e=o.effect95,p=catalog70[o.plan95]
  if(e==='Store')return o.capacity+' spaces · '+filter95(o)
@@ -28243,7 +28244,8 @@ function collectLights(){
   if(!r.built&&r.laid80[i]!==2)continue;
   if(window55(r,i))sources.set(i,1.85);
   const f=furnitureAt(r,i);
-  if(f==='lamp'||f==='candle')sources.set(i,f==='lamp'?3.6:2.6)
+  if(f==='lamp'||f==='candle'||f==='candle stand')sources.set(i,f==='lamp'?3.6:f==='candle stand'?3:2.6)
+  if(['smith hearth','bread oven','cookstove'].includes(f))sources.set(i,3.6)
  }
  lightSources=[...sources].filter(([i])=>Z(i)===z)
 }
@@ -29186,6 +29188,7 @@ function dockMenu(name,index=null){
  group();
  if(name==='Build'){
   item('Blueprints','W',freeBuild86()?'Free construction':'Crews gather supplies',()=>library70()).className='primary82';
+  item('Furniture & props','B','Core catalog · 3D preview',()=>PropCatalog.open());
   item('Blueprint fixtures','K','159 · by category',fixturesPanel95);
   item('Generator','W','Procedural buildings',()=>generatorPanel85());
   if(coast100())item('Harbor','Fish','Ships, trade & piracy',()=>harborPanel100());
@@ -32847,6 +32850,510 @@ function shiftLabels90(g,words){
 
 
 </script><script>
+// Hearthbrook furnishings. Y up, +Z front, dimensions in sixteenths of a tile.
+// The same mesh is used for a blueprint, a loose piece and its catalog portrait.
+const HearthProps=(()=>{
+ const stock=('bed|chair|stool|bench|pew|table|desk|counter|chest|barrel|crate|shelf|lantern|candle|candles|torch|forge|anvil|craft|hearth|cook|work-campfire|work-embers|work-feast table|work-tool bench|work-anvil block|work-smith hearth|work-bread oven|work-cookstove|work-candle stand|work-bottle shelf|work-bread rack|work-cutting board|work-mixing bench|work-ale tap|work-guest ledger|work-medicine chest').split('|')
+ const extras='cot|couch|booth|basket|produce basket|brazier|beacon|stone saw|sign|board|roster|lute'.split('|')
+ for(const key of extras)stock.push('work-'+key)
+ function install(lib){
+  for(const key of extras)lib.entries['work-'+key]={id:'work-'+key,category:'Props',states:['Still']}
+ }
+ const built=new Map(),names=new Set(stock)
+ const wood=0x965430,oak=0xb87541,honey=0xd89950,heart=0x67382a,dark=0x442a25,
+       iron=0x403943,steel=0x827b82,bronze=0xb17638,brass=0xe1aa54,linen=0xf6ddac,
+       ruby=0x983e39,wine=0x642b33,moss=0x497165,blue=0x315364,stone=0x816570,
+       plum=0x594752,flame=0xff9a20,glow=0xffe187
+ const sides=[-1,1],tau=Math.PI*2
+ function mesh(id){
+  if(!names.has(id))return
+  if(built.has(id))return built.get(id)
+  const data=[],idx=[],k=id.replace(/^work-/,'')
+  // Rolled rims, softened corners and a flat inset on the top of each part.
+  function lathe(x,y,z,w,d,rings,col,angular=false,spin=0){
+   const n=angular?12:10,first=data.length/10,cs=Math.cos(spin),sn=Math.sin(spin)
+   const rgb=[col>>16,(col>>8)&255,col&255].map(c=>c/255)
+   const shape=t=>angular?Math.sign(t)*Math.abs(t)**.32:t
+   for(let j=0;j<rings.length;j++){
+    const [h,r,up,dx=0]=rings[j]
+    for(let i=0;i<n;i++){
+     const a=i*tau/n,u=Math.sin(a),v=Math.cos(a),X=shape(u)*w*r*.5+dx,Z=shape(v)*d*r*.5
+     let nx=(angular?u**3:u)*(1-Math.abs(up)),nz=(angular?v**3:v)*(1-Math.abs(up))
+     const len=Math.hypot(nx,nz,up)||1,light=angular?1+.032*Math.sin(i*2.45+x+z):1
+     data.push((x+X*cs+Z*sn)/16,(y+h)/16,(z+Z*cs-X*sn)/16,(nx*cs+nz*sn)/len,up/len,(nz*cs-nx*sn)/len,...rgb.map(c=>c*light),0)
+     if(j){
+      const p=first+(j-1)*n+i,q=first+(j-1)*n+(i+1)%n
+      idx.push(p,q,p+n,q,q+n,p+n)
+     }
+    }
+   }
+   const end=data.length/10-n
+   for(let i=1;i<n-1;i++)idx.push(first,first+i+1,first+i,end,end+i,end+i+1)
+  }
+  function box(x,y,z,w,h,d,c,angle=0){
+   const b=Math.min(.35*h,.15*w,.15*d,.39)
+   lathe(x,y,z,w,d,[[0,.9,-.78],[b,1,0],[h-b,1,.04],[h,.9,.87]],c,true,angle)
+  }
+  const disc=(x,y,z,r,h,c,t=r)=>lathe(x,y,z,r*2,r*2,[[0,.91,-.86],[.19*h,1,0],[h*.84,t/r,.1],[h,t/r*.86,.93]],c)
+  function flameAt(x,y,z,h=2){
+   lathe(x,y,z,h*.64,h*.64,[[0,.64,-.75],[h*.28,1,0],[h*.67,.49,.3,.12],[h,.05,1,-.19]],flame)
+   disc(x,y+.08,z+.15,h*.184,h*.62,glow,.05)
+  }
+  function wax(x,y,z,h){
+   disc(x,y,z,.85,.24,bronze);disc(x,y+.24,z,.52,h,linen)
+   disc(x,y+h+.25,z,.09,.33,dark);flameAt(x,y+h+.45,z,1.36)
+  }
+  function jug(x,y,z,c){
+   lathe(x,y,z,1.96,1.96,[[0,.83,-.8],[.41,1,0],[2.15,.92,.16],[2.6,.41,.77],[3.38,.4,.14]],c)
+   disc(x,y+3.26,z,.54,.22,brass);disc(x,y+3.49,z,.32,.34,oak)
+  }
+  function loaf(x,y,z){
+   lathe(x,y,z,3.58,2.45,[[0,.85,-.77],[.58,1,.03],[1.32,.74,.52],[1.54,.32,.93]],0xd98835)
+   for(let i=-1;i<=1;i++)box(x+i*.74,y+1.37,z,.24,.15,1.05,linen,.32)
+  }
+  function plankTop(w,d,y){
+   for(let i=-1;i<=1;i++)box(0,y,i*d/3,w,1.06,d/3-.076,i===0?oak:0xaa6535)
+   for(const a of sides)for(const b of sides)disc(a*(w/2-1),y+1.02,b*(d/2-1),.172,.105,iron)
+  }
+  function trestle(w,d,h){
+   for(const a of sides){
+    box(a*(w/2-2),0,0,2,.81,d-.43,heart)
+    for(const b of sides)box(a*(w/2-2),.66,b*(d/2-1.62),1.48,h-.7,1.51,wood)
+    box(a*(w/2-2),h-1,0,1.92,1,d-.24,heart)
+   }
+   box(0,2,0,w-1.41,1.09,1.31,wood);plankTop(w,d,h)
+  }
+  function book(x,y,z){
+   box(x,y,z,6.21,.36,4.36,wine)
+   for(const a of sides){
+    box(x+a*1.43,y+.36,z,2.82,.38,3.99,linen)
+    for(let i=-1;i<=1;i++)box(x+a*1.46,y+.76,z+i*.71,1.82,.06,.14,heart)
+   }
+  }
+  function ironwork(y){
+   disc(0,y,0,3.14,3,wood,2.68)
+   for(const u of [.31,2.24])disc(0,y+u,0,3.18-u*.12,.46,iron)
+   box(0,y+2.9,0,6.14,1.25,4,iron);box(0,y+4,0,3.41,2.39,2.7,steel)
+   box(-.5,y+6,0,7.7,1.56,3.5,iron);box(-.5,y+7.48,0,7.98,.45,3.6,steel)
+   for(let i=0;i<4;i++)box(3.66+.64*i,y+6.41+i*.22,0,.88,1.43-i*.22,2.94-i*.61,steel)
+  }
+  if(k==='cot'||k==='couch'){
+   const cot=k==='cot',w=cot?10.3:14.4,d=cot?14.2:8.6
+   for(const x of sides)for(const z of sides)box(x*(w/2-.76),0,z*(d/2-.76),1.41,4.5,1.41,wood)
+   box(0,2.6,0,w,1.21,d,heart)
+   box(0,3.75,0,w-.58,1.59,d-.72,cot?0xc5a775:moss)
+   if(cot){box(0,5.19,-4,7.46,1.23,3.24,linen);box(0,5.2,3.25,9.9,.67,5.75,blue)}
+   else{
+    box(0,4.6,-3.52,w,3.99,1.74,blue)
+    for(const x of sides)box(x*6.22,4.6,0,2.05,2.73,8,moss)
+    box(-3.76,5.22,-.8,3.41,1.55,4.47,linen,.34)
+   }
+  }else if(k==='basket'||k==='produce basket'){
+   disc(0,0,0,4.06,5.31,oak,5.81)
+   for(let j=0;j<5;j++)disc(0,.61+j*1.03,0,4.64+j*.34,.44,j%2?wood:honey)
+   disc(0,5.18,0,5.43,.28,heart)
+   for(let j=0;j<9;j++)disc(3.69*Math.sin(j*tau/9),5.29,3.69*Math.cos(j*tau/9),1.27,1.94,j%3?ruby:0x79923c,.98)
+   for(const x of sides)disc(x*1.29,5.29,0,1.5,2.75,0xd6672e,.92)
+  }else if(k==='booth'){
+   trestle(14.4,9,7)
+   for(const a of sides)box(a*6.33,0,-2,1.35,14,1.35,wood)
+   for(let i=-3;i<=3;i++)box(i*2.12,13.97,-.74,2.2,1.34,8.96,i%2?wine:linen)
+   book(0,8.12,1.21)
+  }else if(k==='sign'||k==='board'||k==='roster'){
+   const sign=k==='sign'
+   for(const x of sign?[0]:sides)box(x*4.72,0,0,1.44,13.5,1.41,wood)
+   box(0,sign?7:4,0,13,sign?5.25:9.5,1.65,heart)
+   if(sign){
+    box(0,9.29,1,8,.86,.3,honey)
+    for(let j=-2;j<=2;j++)box(4-Math.abs(j),9.32+j*.68,1,.96,.88,.3,honey)
+   }else{
+    for(const x of sides){
+     box(x*2.92,5.32,1,4.73,6.75,.25,linen);disc(x*2.92,11.39,1.24,.35,.47,bronze)
+     for(let j=0;j<3;j++)box(x*2.92,6.4+j*1.17,1.21,3.38,.21,.24,wood)
+    }
+   }
+  }else if(k==='lute'){
+   box(0,0,0,6.31,.83,4.1,heart)
+   lathe(0,.62,0,7,4,[[0,.38,-.92],[1.48,.93,-.42],[3.38,1,0],[5.75,.65,.42],[7,.24,.86]],oak)
+   box(0,6.04,0,1.39,7.03,1.05,heart)
+   box(0,12.38,0,2,2,1.32,bronze)
+   box(0,3.14,2,1.54,1.46,.31,dark)
+   for(const s of sides)box(s*.28,3.32,2.19,.12,9.54,.14,linen)
+  }else if(k==='brazier'||k==='beacon'){
+   const y=k==='beacon'?9:4.36
+   disc(0,0,0,4.7,1.25,plum)
+   disc(0,1.25,0,2.6,y-1.25,stone,2)
+   disc(0,y,0,2.81,2.6,iron,5.14);disc(0,y+2.56,0,5.3,.62,bronze)
+   for(let i=-1;i<=1;i++)flameAt(i*2.39,y+3.1,0,6.54-2.65*Math.abs(i))
+  }else if(k==='stone saw'){
+   trestle(14.5,10.4,5.88)
+   for(const i of sides)box(i*5.81,6.82,-1,1,6,1.23,heart)
+   box(0,11.62,-1,13.72,1.38,1.59,wood)
+   box(0,8.96,-1,10.38,2.52,.63,steel)
+   for(let j=-4;j<=4;j++)box(j,8.29,-1,.47,1.12,.64,steel)
+   box(0,6.96,1,8.48,1.51,5.31,stone)
+  }else if(k==='bed'){
+   box(0,1.62,0,11.65,1.62,14.86,heart)
+   for(const sign of sides){
+    box(0,1.36,sign*7,11.64,sign===1?3.6:5.6,1.03,wood)
+    for(const side of sides){
+     const ht=sign===1?5.2:7.49
+     box(side*5.24,0,sign*6.91,1.31,ht,1.34,oak)
+     disc(side*5.24,ht,sign*6.91,.73,.52,brass)
+    }
+   }
+   box(0,3,0,10.82,2.16,13.2,linen);box(0,5,-4.17,7.9,1.74,3.76,0xffedce)
+   box(0,3.94,1.76,11.5,2.16,9.57,wine)
+   box(0,4.04,1.76,11.63,2.23,8.86,ruby)
+   for(const z of [-2.33,5.41])box(0,5.45,z,11.73,.99,.54,0xc7624a)
+   for(let i=-1;i<=1;i++)box(i*3.34,6.21,1.71,1.05,.12,1.05,0xd58a51,.785)
+  }else if(['chair','stool','bench','pew'].includes(k)){
+   const wide=k==='bench'||k==='pew',w=wide?14.7:7.71,d=wide?5.72:7.22
+   for(const a of sides)for(const b of sides){
+    const ht=b<0&&(k==='chair'||k==='pew')?10.91:4.26
+    box(a*(w/2-1),0,b*(d/2-.82),1.08,ht,1.09,wood)
+    if(ht>5)disc(a*(w/2-1),ht,b*(d/2-.82),.59,.34,bronze)
+   }
+   if(k==='stool'){disc(0,3.77,0,4.67,1,oak);disc(0,4.72,0,4.03,.75,0x974331)}
+   else{
+    plankTop(w,d,3.77)
+    if(k==='chair'||k==='pew'){
+     for(const j of [6.57,9.23])box(0,j,-d/2+.69,w-1.13,1.47,.97,oak)
+     box(0,4.78,.51,w-1,.77,d-1.38,k==='pew'?ruby:moss)
+     box(0,8.01,-d/2+1.12,1.08,2.31,.49,bronze)
+    }
+   }
+  }else if(['chest','crate','barrel','medicine chest'].includes(k)){
+   if(k==='barrel'){
+    lathe(0,0,0,11.47,11.47,[[0,.81,-.62],[.87,.88,-.2],[6,1,0],[11.35,.88,.21],[12,.8,.85]],wood)
+    for(const h of [1.14,5.61,10.15])disc(0,h,0,h===5.61?5.95:5.46,.84,iron)
+    disc(0,11.94,0,4.58,.37,oak)
+    for(let i=-1;i<=1;i++)box(i*2.31,12.27,0,.13,.08,7.25,heart)
+    disc(1.34,12.26,1.8,.55,.27,dark)
+   }else{
+    const crate=k==='crate'
+    box(0,0,0,13.22,6.92,8.72,heart)
+    for(let j=0;j<3;j++)box(0,.27+j*2.05,0,13.53,1.88,9,j%2?wood:oak)
+    box(0,6.31,0,13.94,crate?1.37:2.63,9.54,k==='medicine chest'?moss:oak)
+    for(const side of sides)box(side*4.49,.17,0,1.05,crate?7.71:9,9.86,crate?heart:iron)
+    if(!crate){box(0,4.32,4.81,2.1,2.89,.71,brass);box(0,5,5.24,.52,1.1,.22,dark)}
+    if(k==='medicine chest'){box(0,8.93,0,1,.26,5,linen);box(0,8.93,0,4.8,.28,1,linen)}
+   }
+  }else if(['shelf','bottle shelf','bread rack'].includes(k)){
+   for(const s of sides)box(s*6.27,0,0,1.27,15.61,5.68,heart)
+   for(let j=0;j<3;j++){
+    const y=.55+5.47*j;box(0,y,0,13.84,.89,5.76,oak)
+    if(k==='bread rack'){for(let i=-1;i<=1;i++)loaf(3.78*i,y+.86,0)}
+    else for(let i=-2;i<=2;i++){
+     if((i+3*j)%4===1)continue
+     if(k==='shelf'&&i>0)box(i*2.16,y+.89,0,1.65,3.51,3.55,j===1?ruby:blue)
+     else jug(i*2.18,y+.89,0,[moss,ruby,blue,bronze,heart][(i+j+2)%5])
+    }
+   }
+  }else if(['candle','candles','candle stand','torch','lantern'].includes(k)){
+   disc(0,0,0,3.32,.96,iron);disc(0,.87,0,2.84,.59,bronze)
+   if(k==='lantern'){
+    disc(0,1,0,2.27,4.9,glow)
+    for(const a of sides)for(const b of sides)box(a*1.64,1,b*1.61,.41,5.24,.4,iron)
+    disc(0,5.83,0,3.04,1.89,iron,1.06);disc(0,7.66,0,.76,.75,brass)
+   }else if(k==='torch'){
+    disc(0,1.41,0,.88,8.56,heart);disc(0,9.54,0,1.43,2.45,iron,2.41)
+    flameAt(0,11.86,0,4.46)
+   }else{
+    const h=k==='candle stand'?9.6:1.39
+    if(h>2){disc(0,1,0,.74,8.74,bronze);box(0,h,0,9.63,.57,.9,brass)}
+    wax(0,h+.1,0,4.03)
+    if(k!=='candle')for(const a of sides)wax(a*(h>2?4:1.91),h+.1,.26,a<0?2.92:2.39)
+   }
+  }else if(k==='campfire'){
+   for(let i=0;i<10;i++){
+    const a=i*tau/10
+    box(6.21*Math.sin(a),0,6.21*Math.cos(a),3.7,2.3+.36*(i%3),3.1,[stone,plum,steel][i%3],a)
+   }
+   disc(0,.09,0,5.2,1.32,dark)
+   for(const a of sides)for(const b of sides)box(a*1.65,b===1?1.42:3.11,0,1.98,1.85,9.6,b===1?heart:wood,b*.82)
+   for(let j=0;j<6;j++)flameAt(2.58*Math.sin(j*tau/6),3.6,2.38*Math.cos(j*tau/6),3.97+1.79*(j%2))
+  }else if(k==='embers'){
+   flameAt(0,-1.71,0,7.36);flameAt(1.75,-.85,.67,3.46);flameAt(-1.5,-1.17,1.48,4.71)
+  }else if(['forge','hearth','smith hearth','bread oven','cookstove','cook'].includes(k)){
+   const oven=k==='bread oven',cooking=['cook','cookstove'].includes(k)
+   box(0,0,0,14.8,1.9,12,plum);box(0,1.8,-1.54,13.32,7.25,8.65,oven?heart:iron)
+   for(let j=0;j<3;j++)for(const s of sides)box(s*5.29,1.77+j*2.39,0,3.52,2.4,11.14,oven?wood:j%2?stone:0x705760)
+   box(0,9,0,14.69,1.54,11.75,oven?oak:steel)
+   box(0,1.78,3.71,7.55,4.78,1.23,dark)
+   for(let i=-2;i<=2;i++)flameAt(i*1.25,1.83,4.91,4.42-.82*Math.abs(i))
+   for(let i=-2;i<=2;i++)box(i*1.48,7.52-i*i*.31,4.52,1.65,1.92,2.68,oven?oak:stone)
+   if(cooking){
+    disc(0,10.53,0,3.4,3.84,iron,4.61);disc(0,14.31,0,4.18,.32,0xcd6323)
+    box(0,12.74,0,11.22,.68,.87,iron)
+   }else if(oven){loaf(-2,10.49,1);loaf(2,10.49,1)}
+   else{
+    box(0,10.42,-3,8.25,4.47,5,stone);box(0,14.79,-3,9,1.14,5.73,plum)
+    box(2,10.55,1.93,6.18,.57,1.22,iron,.28)
+   }
+  }else if(k==='anvil'||k==='anvil block')ironwork(0)
+  else{
+   trestle(14.85,10.71,7.46)
+   if(['counter','ale tap','guest ledger'].includes(k)){
+    box(0,.65,3.28,13.27,6.91,2.15,heart)
+    for(let i=-2;i<=2;i++)box(i*2.45,1,4.41,2.28,6.35,.65,wood)
+    for(const y of [1.14,6.46])box(0,y,4.64,13.86,.63,.76,honey)
+   }
+   if(['craft','tool bench'].includes(k)){
+    box(0,8.42,-4,13.72,6.26,1.41,heart)
+    for(const i of [-1,0,1]){
+     box(i*4,9.38,-3.1,.76,4.34,.69,oak)
+     box(i*4,12.74,-3.08,i===0?.99:2.62,i<0?1.64:.93,1.28,steel)
+    }
+    box(1.1,8.56,.84,6.41,.83,2,iron,.26);disc(-4.6,8.55,2.26,1.16,1.13,bronze)
+   }else if(k==='feast table'){
+    jug(5.1,8.49,-2.03,moss);wax(-5,8.49,-2,2.22)
+    for(const a of sides){
+     disc(a*3,8.51,2,2.15,.32,linen);loaf(a*3,8.87,2)
+    }
+    disc(0,8.55,-2,2.2,1.12,bronze,2.62);disc(0,9.62,-2,2.12,.17,ruby)
+   }else if(k==='ale tap'){
+    box(0,8.49,-3,12.32,3.82,2.36,heart)
+    for(let i=-1;i<=1;i++){
+     disc(i*4.18,11,-2.11,.68,3.52,bronze)
+     box(i*4.18,11.53,-.5,1.29,1.12,3.58,brass)
+     disc(i*4.18,8.52,2.24,1.2,2.26,oak);disc(i*4.18,10.76,2.24,1.21,.48,linen)
+    }
+   }else if(k==='guest ledger'||k==='desk'){book(0,8.51,1);wax(-5,8.51,-2,2.54);jug(5,8.51,-2,blue)}
+   else if(k==='mixing bench'||k==='cutting board'){
+    box(0,8.5,1,9,.58,5.34,honey);loaf(-2,9.09,1)
+    if(k==='mixing bench'){disc(3,9.08,0,1.32,2.39,blue,2.49);disc(3,11.4,0,2,.19,linen)}
+    else {box(2.67,9.09,.39,1,.4,3.22,steel);box(2.67,9.1,2.79,.64,.46,1.56,dark)}
+   }
+  }
+  const out={data:new Float32Array(data),idx:new Uint32Array(idx)}
+  built.set(id,out);return out
+ }
+ const decor={lamp:'lantern',flower:'flowers',star:'rug',feast:'work-feast table',board:'bookshelf',book:'books',lute:'stool'}
+ function model(key,o,base){
+  if(extras.includes(o?.k||key))return 'work-'+(o?.k||key)
+  const joinery=Joinery90.tile(o,key)
+  if(joinery)return 'work-'+joinery
+  return (o&&Fantasy83.station(o.k))||base||decor[key]||key
+ }
+ const light={'work-brazier':.63,'work-beacon':.91,lantern:.25,torch:.94,candle:.33,candles:.33,'work-candle stand':.86,
+  forge:.24,hearth:.24,cook:.24,'work-smith hearth':.24,'work-bread oven':.24,'work-cookstove':.24}
+ return {mesh,names,model,light,install}
+})()
+
+</script><script>
+// One entry per physical object, with its blueprint activities and loose versions.
+const PropCatalog=(()=>{
+ const rooms={
+  'Beds & seating':'bed|chair|stool|bench|cot|couch|pew|throne',
+  'Tables & service':'table|feast table|counter|desk|bar|booth|tasting table|ale tap|guest ledger|feast|mug',
+  'Fire & lighting':'campfire|lantern|candle|candle stand|brazier|hearth|lamp|candles|beacon|wall sconce',
+  'Storage':'chest|barrel|crate|shelf|sacks|basket|rack|bottle shelf|bread rack|wardrobe|medicine chest',
+  'Kitchen & brewing':'prep|cutting board|mixing bench|oven|bread oven|cookstove|range|kettle|millstone|flour mill|vat|brewing vat|still|keg',
+  'Crafting stations':'tool bench|repair bench|sawhorse|saw|loom|forge|anvil|anvil block|smith hearth|grindstone|kiln|furnace|stone saw|cutting table',
+  'Water & supplies':'well|basin|trough|plot|logs|cart|weapon rack|armor stand|target|dummy',
+  'Room details':'rug|banner|flowers|book|ledger|sign|altar|board|statue|lute'
+ }
+ const core=new Map()
+ for(const [name,list] of Object.entries(rooms))for(const key of list.split('|'))core.set(key,name)
+ const basics={bed:4,still:5,forge:6}
+ const utilities={lantern:'Lantern',brazier:'Brazier',banner:'Banner'}
+ const auto={'campfire':['work-campfire','Settlers gather fieldstone and kindling, then build the founding fire.'],'wall sconce':['wall-lamp','Appears beside eligible doorways when the wall is built.']}
+ const title=k=>k[0].toUpperCase()+k.slice(1)
+ function rows(){
+  const cat=catalog95(),groups={}
+  for(const [name,list] of Object.entries(fixtureGroups95))for(const k of list.split('|'))groups[k]=name
+  for(const [name,list] of Object.entries(furnitureGroups))for(const k of list.split('|'))groups[k]??=name
+  const keys=new Set([...core.keys(),...Object.keys(cat).sort(),...furnitureKeys])
+  const result=[]
+  for(const key of keys){
+   const choices=[]
+   function add(kind,action,model,tiles,cost,note,o){
+    const span=tiles===3?'2–3 tiles':tiles===2?'2 tiles':tiles===1?'1 tile':tiles
+    choices.push({kind,action,model,span,cost,note,o})
+   }
+   for(const o of cat[key]||[]){
+    const access=o.service?'Keep separate customer and staff tiles clear.':'Keep one access tile clear.'
+    add('Fixture',o.label95,HearthProps.model(furnishing70(key),o),length91(key),materials95(key),hint95(o)+' · '+access,o)
+   }
+   if(furnitureKeys.includes(key))add('Furniture','Furnish a room',HearthProps.model(key),length91(key),{Wood:1},'Place on a finished interior floor. This adds no staffed work post.')
+   if(basics[key])add('Build',tools[basics[key]][0],({bed:'bed',forge:'forge',still:'brew'})[key],key==='forge'?'2–4 tiles':2,tools[basics[key]][2],toolHint86(basics[key]))
+   if(utilities[key])add('Finish','Install '+key,key==='brazier'?'work-brazier':key,1,finishTypes[utilities[key]][1],'Choose open ground outside buildings, paths and reserved plots.')
+   if(auto[key])add('Automatic',key==='campfire'?'Founding camp':'Door light',auto[key][0],key==='campfire'?1:'Wall',null,auto[key][1])
+   if(choices.length)result.push({key,group:core.get(key)||groups[key]||'Other',core:core.has(key),choices})
+  }
+  return result
+ }
+ function place(key,c){
+  if(c.kind==='Fixture')return choose95(c.o)
+  if(c.kind==='Automatic')return
+  $('panel').close()
+  if(c.kind==='Build'){select(basics[key]);tell(toolHint86(basics[key]));return}
+  if(c.kind==='Finish'){
+   select(0);frontierCursor={fort:s,kind:utilities[key]}
+   $('commandName').textContent=title(key);$('tip').textContent=c.note
+  }else {select(decorTool);decorChoice=key;moveFrom=null}
+  tell(title(key)+' · '+c.note)
+ }
+ let stage
+ function preview(canvas,id,angle=.49){
+  if(!stage||stage.lost)stage=new ClayRender.Stage(document.createElement('canvas'),false,true)
+  if(!stage.models.entries[id]&&id!=='wall-lamp')id='crate'
+  const g=canvas.getContext('2d'),w=canvas.width,h=canvas.height
+  // Fit the projected silhouette at every rotation, including tall chimneys.
+  stage.measureProps=true
+  const points=stage.create(id,false).points
+  const co=Math.cos(angle),si=Math.sin(angle)
+  let x0=Infinity,x1=-Infinity,y0=Infinity,y1=-Infinity
+  for(let i=0;i<points.length;i+=10){
+   const x=points[i]*co+points[i+2]*si
+   const y=.52*(points[i+2]*co-points[i]*si)-.86*points[i+1]
+   x0=Math.min(x0,x);x1=Math.max(x1,x);y0=Math.min(y0,y);y1=Math.max(y1,y)
+  }
+  if(id==='work-campfire')y0-=.11
+  const px=Math.min(w*.82/(x1-x0),h*.80/(y1-y0),h*2)
+  stage.begin(w,h,px,(x0+x1)/2,(y0+y1)/1.04,0,0,.52)
+  stage.shadow(0,0,(x1-x0)*.68,0)
+  stage.put(id,0,0,.01,angle)
+  if(id==='work-campfire')stage.put('work-embers',0,0,.385,angle)
+  stage.finish();g.clearRect(0,0,w,h);g.drawImage(stage.canvas,0,0)
+ }
+ function dataset(list=rows()){
+  const entries=ClayRender.models().entries
+  return list.map(({key,group,core,choices})=>({key,group,core,choices:choices.map(({kind,action,model,span,cost,note,o})=>{
+   const missing=!entries[model]&&model!=='wall-lamp'
+   const id=missing?'crate':model
+   const source=missing?'Fallback crate':HearthProps.names.has(id)?'Hearthbrook':id==='wall-lamp'?'Masonry':id.startsWith('work-')?'Joinery':FANTASY_DATA.props[id]?'Fantasy':'Clayworks'
+   return {kind,action,model:id,source,placeholder:missing||id==='chest'&&key!=='chest',span,cost,note,effect:o?.effect95,staff:o?.service||null,plan:o?.plan95}
+  })}))
+ }
+ function open(){
+  const list=rows(),pageSize=9
+  modal('Furniture & props',`<style>
+  #panel:has(#propBook){width:min(940px,96vw);max-width:96vw}
+  #propBook{color:#e8e5d5;line-height:1.35}
+  #propBook :is(select,input,button){min-width:0;max-width:100%;margin:0;font:inherit}
+  #propBook :is(select,input){width:100%;box-sizing:border-box;padding:8px;border:1px solid #506168;border-radius:5px;background:#13232c;color:#eef2e8}
+  #propBook button{padding:6px 10px}
+  #propBook .filters{display:grid;grid-template-columns:1.3fr 1fr .88fr;gap:7px;margin:6px 0 10px}
+  #propBook .spreads{display:grid;grid-template-columns:1.6fr 1fr;gap:14px}
+  #propBook .squares{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+  #propBook .squares button{display:flex;flex-direction:column;align-items:center;justify-content:center;background:radial-gradient(ellipse at 50% 44%,#495052,#232f35 76%);border:1px solid #48555a;min-height:106px;line-height:1.16;padding:4px 3px 8px;font-size:14px;color:#f9f0dc}
+  #propBook .squares button[aria-pressed=true]{background:radial-gradient(ellipse at center,#6a5741,#382d27);border-color:#f6be68;box-shadow:inset 0 0 0 1px #e69c42}
+  #propBook canvas{width:100%;max-height:94px;object-fit:contain;display:block}
+  #propBook .squares button:hover{border-color:#cca664}
+  #propBook .line{display:flex;align-items:center;justify-content:space-between;gap:5px;margin:8px 0}
+  #propBook small{font-size:12px;color:#b1ceca}
+  #propDetail{padding:13px;border:1px solid #68553d;border-radius:8px;background:#1d292d;min-width:0;align-self:start}
+  #propDetail h3{margin:2px 0;color:#ffd399;font-size:22px}
+  #propDetail canvas{max-height:178px;background:radial-gradient(ellipse at center,#65513b,#263136 69%);border-radius:6px}
+  #propDetail select,#propPlace{width:100%;min-height:38px}
+  #propDetail p{margin:10px 0;font-size:14px}
+  #propPlace{background:#d69a52;color:#211a12;font-weight:bold!important}
+  #propBook [hidden]{display:none!important}
+  @media(max-width:680px){
+   #propBook .filters{grid-template-columns:1fr 1fr}#propBook input{grid-column:1/-1}
+   #propBook .spreads{display:flex;flex-direction:column;gap:6px}
+   #propBook .squares button{min-height:71px;font-size:12px}#propBook canvas{max-height:53px}
+   #propDetail{width:100%;box-sizing:border-box;padding:8px}#propDetail canvas{max-height:115px;width:42%;float:left;margin:0 9px 6px 0}
+   #propDetail .line{margin:5px 0;flex-wrap:wrap}#propDetail select{clear:both;display:block}
+   #propBook :is(select,input,button){font-size:13px}#propDetail h3{font-size:18px}
+  }</style>
+  <div id="propBook"><div class="filters">
+  <input id="propFind" type="search" placeholder="Search pieces or activities" aria-label="Search pieces or activities">
+  <select id="propGroup" aria-label="Room or category"><option value="">All categories</option></select>
+  <select id="propScope" aria-label="Collection"><option value="Core">Core pieces</option><option value="All">Full catalog</option><option>Fixture</option><option>Furniture</option><option>Automatic</option></select>
+  </div><div class="spreads"><div><div class="squares" id="propTiles"></div>
+  <div class="line"><button id="propBack">‹ Prev</button><small role="status" id="propStatus"></small><button id="propNext">Next ›</button></div>
+  </div><section id="propDetail">
+  <canvas width="420" height="274" id="propHero"></canvas>
+  <small id="propCategory"></small><h3 id="propName"></h3>
+  <div class="line"><small id="propMeta"></small><button id="propTurn" aria-label="Rotate preview">↻ Turn</button></div>
+  <select id="propAction" aria-label="Placement or activity"></select>
+  <p id="propNote"></p><button id="propPlace"></button></section></div>
+  <div class="line"><small id="propInfo">Loading 3D previews…</small><button id="propSave" disabled>Export JSON</button></div></div>`)
+  const q=n=>$('prop'+n),root=q('Book'),sel=q('Action'),scope=q('Scope'),cat=q('Group')
+  $('panel').scrollTop=0
+  let page=0,visible=[],current,angle=.49,ready=false
+  const unavailable=()=>{ready=false;q('Info').textContent='3D unavailable. Placement is still available.'}
+  function paint(canvas,c){
+   if(!ready)return
+   try{preview(canvas,c.model,angle)}catch(e){console.warn(e);unavailable()}
+  }
+  function detail(){
+   const c=current.choices[sel.selectedIndex]
+   q('Meta').textContent=c.span+(c.cost?' · '+buildPrice86(c.cost):'')
+   q('Note').textContent=c.note+(c.model==='chest'&&current.key!=='chest'?' A chest represents this fixture on the 3D map.':'')
+   q('Place').hidden=c.kind==='Automatic'
+   q('Place').textContent='Place '+current.key
+   q('Place').onclick=()=>place(current.key,c)
+   paint(q('Hero'),c)
+  }
+  function focus(row,index=0){
+   current=row;angle=.49
+   for(const b of q('Tiles').children)b.setAttribute('aria-pressed',String(b.dataset.prop===row.key))
+   q('Category').textContent=row.group;q('Name').textContent=title(row.key)
+   sel.replaceChildren()
+   for(const c of row.choices){
+    const duplicate=c.o&&row.choices.some(a=>a!==c&&a.action===c.action)
+    sel.add(new Option(c.kind+' · '+c.action+(duplicate?' · '+(c.o.service||c.o.plan95.split('/')[1]):'')))
+   }
+   sel.selectedIndex=index;detail()
+  }
+  function show(){
+   const from=page*pageSize,items=visible.slice(from,from+pageSize)
+   q('Tiles').replaceChildren()
+   q('Detail').hidden=!items.length
+   q('Status').textContent=items.length?(from+1)+'–'+(from+items.length)+' of '+visible.length:'No matches'
+   q('Back').disabled=!page;q('Next').disabled=from+pageSize>=visible.length
+   for(const row of items){
+    const b=document.createElement('button'),canvas=document.createElement('canvas')
+    b.dataset.prop=row.key;canvas.width=240;canvas.height=150
+    b.append(canvas,title(row.key));b.onclick=()=>{
+     focus(row)
+     if(innerWidth<=680)q('Detail').scrollIntoView({block:'nearest'})
+    }
+    q('Tiles').append(b);angle=.49;paint(canvas,row.choices[0])
+   }
+   if(items.length)focus(items[0])
+  }
+  function filter(){
+   page=0
+   const term=q('Find').value.trim().toLowerCase()
+   visible=[]
+   for(const row of list){
+    if(cat.value&&cat.value!==row.group)continue
+    if(scope.value==='Core'&&!term&&!row.core)continue
+    const match=(row.key+' '+row.group).toLowerCase().includes(term)
+    const choices=row.choices.filter(c=>(scope.value==='Core'||scope.value==='All'||c.kind===scope.value)&&
+     (match||(c.action+' '+c.note+' '+(c.o?.service||'')).toLowerCase().includes(term)))
+    if(choices.length)visible.push({...row,choices})
+   }
+   show()
+  }
+  for(const group of new Set(list.map(r=>r.group)))cat.add(new Option(group))
+  scope.onchange=filter;cat.onchange=()=>{if(scope.value==='Core'&&cat.value&&!Object.hasOwn(rooms,cat.value))scope.value='All';filter()};q('Find').oninput=filter
+  q('Back').onclick=()=>{page--;show()};q('Next').onclick=()=>{page++;show()}
+  q('Turn').onclick=()=>{angle+=Math.PI/2;detail()};sel.onchange=detail
+  q('Save').title='Export the complete catalog with normal material costs'
+  q('Save').onclick=()=>{
+   const link=document.createElement('a')
+   link.href=URL.createObjectURL(new Blob([JSON.stringify(dataset(list),null,2)],{type:'application/json'}))
+   link.download='DwarfDungeon-Props.json';link.click();setTimeout(()=>URL.revokeObjectURL(link.href),2500)
+  }
+  filter()
+  ClayGame.assets59().then(()=>{
+   if(!root.isConnected)return
+   ready=true;q('Save').disabled=false
+   q('Info').textContent='Fixtures offer activities. Furniture decorates rooms. Search includes all pieces.'
+   const index=sel.selectedIndex,prior=current
+   show();if(prior&&!q('Detail').hidden)focus(prior,index)
+  }).catch(unavailable)
+ }
+ return {open,rows,dataset,preview}
+})()
+
+</script><script>
 // The Oath of the Lantern. Y up, +Z forward. Authoring dimensions are in cm.
 // Lofted profiles and tapered locks generate the same geometry in Blender and WebGL.
 const Dawnwatch=(()=>{
@@ -34072,6 +34579,7 @@ function models(){
   library=ClayRegistry.load(array.buffer)
   if(typeof Fantasy83!=='undefined'&&typeof FANTASY_DATA!=='undefined')Fantasy83.install(library)
   if(typeof Joinery90!=='undefined')Joinery90.install(library)
+  if(typeof HearthProps!=='undefined')HearthProps.install(library)
  }
  return library
 }
@@ -35018,8 +35526,8 @@ class Stage{
   const g=this.g,entry=this.models.entries[id],plane=id==='shadow'||id==='grid'
   const custom=typeof Terrain57!=='undefined'&&Object.hasOwn(Terrain57.materials,id)
   if(!custom&&!entry&&!plane)throw Error('Unknown model '+id)
-  const sculpt=this.cacheScenery&&typeof Terrain57!=='undefined'&&Terrain57.sculpt(id,this.px<42)
-  const asset=sculpt||(entry?.work90?Joinery90.bake(entry.work90):fantasy&&Fantasy83.mesh(id,wardrobe,this.models,smallDawn))
+  const sculpt=(this.cacheScenery||id==='wall-lamp')&&typeof Terrain57!=='undefined'&&Terrain57.sculpt(id,this.px<42)
+  const asset=sculpt||(typeof HearthProps!=='undefined'&&HearthProps.mesh(id))||(entry?.work90?Joinery90.bake(entry.work90):fantasy&&Fantasy83.mesh(id,wardrobe,this.models,smallDawn))
   const {data,idx,morph,skin}=asset||(custom?Terrain57.mesh(id):plane?{data:new Float32Array([[-.5,-.5],[-.5,.5],[.5,.5],[.5,-.5]].flatMap(([x,y])=>[x,0,y,0,1,0,1,1,1,0])),idx:new Uint32Array([0,1,2,0,2,3])}:this.models.bake(id,far,wardrobe))
   if(!sculpt&&id.startsWith('land87-'))softenScenery(data)
   let vao=g.createVertexArray();g.bindVertexArray(vao)
@@ -35057,6 +35565,7 @@ class Stage{
    batch.rigScale=[1,1,-2]
    batch.anchors=[1.088,1.016,.683,0]
   }
+  if(this.measureProps)batch.points=data
   this.cache.set(key,batch);return batch
  }
  begin(width,height,px,cx,cy,time,yaw=0,aspect=1,eye=null){
@@ -35232,7 +35741,7 @@ window.ClayGame=(()=>{
  let enabled=false,active=false,stage,roof='Cut',lastWorld,lookup,chunks=new Map(),lastRooms
  try{enabled=localStorage.getItem('dd.clay.view')==='3d'}catch{}
  const angle=Math.PI/2,hits=[],actorHeights=new WeakMap()
- const decor={lamp:'lantern',mug:'mug',flower:'flowers',altar:'altar',star:'rug',throne:'throne',feast:'table',pew:'pew',board:'bookshelf',banner:'banner',book:'books',lute:'stool'}
+
  const actions={Mine:5,Chop:6,Build:7,Farm:8,Harvest:8,Haul:9,Sleep:10,Eat:11,Drink:11,Fish:12,Combat:13,Talk:2,Celebrate:3,Vigil:4,Sit:14}
  const toolsFor={5:7,6:9,7:8,8:10,12:11,13:9}
  let portraitStage
@@ -35575,37 +36084,31 @@ window.ClayGame=(()=>{
      let piece=fire?'work-campfire':({B:'bed',A:'brew',K:'forge',D:'pillar',C:'cook',S:'stairs',U:'stairs'})[c]
      let furniture=r?.built||placed?furnitureAt(r,i):null
      if(r?.place54==='Workshop'&&furniture==='counter')piece='craft'
-     if(r?.ever70&&furniture){
-      const kind=r.stations70.find(v=>v.tile===i)?.k
-      piece=Fantasy83.station(kind)||piece
-     }
-     if(furniture&&typeof Joinery90!=='undefined'){
-      const model=Joinery90.tile(r?.stations70?.find(o=>o.tile===i),furniture)
-      if(model)piece='work-'+model
-     }
-     if(!piece&&furniture)piece=decor[furniture]||furniture
+     if(furniture)piece=HearthProps.model(furniture,r?.stations70?.find(o=>o.tile===i),piece)
      if(field||c==='F'){
       const progress=field?.progress??100,crop=field?.crop||s.farmCrops?.[i]
       piece=field?.kind==='Grove'?'stump':progress<25?'sprout':progress<65?'seedling':crop==='Turnips'||crop==='Squash'?'turnip':'wheat'
      }
-     piece=piece||({Lantern:'lantern',Brazier:'torch',Banner:'banner'})[f]
+     piece=piece||({Lantern:'lantern',Brazier:'work-brazier',Banner:'banner'})[f]
      if(r?.deck55?.includes(i))piece='fence'
      if(piece){
       if(!stage.models.entries[piece])piece='crate'
-      if(['forge','hearth','torch','lantern','candle','candles'].includes(piece)&&(roof==='Cut'||!r||r.yard95||r===cut))glows.push([x,y,piece])
+      if(HearthProps.light[piece]&&(roof==='Cut'||!r||r.yard95||r===cut)){
+       glows.push([wide?wide.x+wide.w/2:x,wide?wide.y+wide.h/2:y,piece])
+      }
       if(fire){
-       glows.push([x,y,'lantern']);
+       glows.push([x,y,'campfire']);
        stage.put('work-embers',x,y,.385,0,[1.12,1.1+.25*Math.sin(motionTime*.009),1.12])
       }
       if(wide){
        const {x:left,y:top,w,h,cells}=wide;
        for(const j of cells)stage.shadow(X(j)+.5,Y(j)+.5,1.05);
-       const along=piece==='bed'?w>h:h>w;
+       const along=piece==='bed'||piece==='work-cot'?w>h:h>w;
        const yaw=along?Math.PI*.5:0;
        stage.put(piece,left+w/2,top+h/2,.041,yaw,[along?h:w,1.14,along?w:h])
       }else{
        if(!field&&c!=='F')stage.shadow(x,y,.96)
-       put(piece,piece==='bed'?0:r?.yaw70?.[i]??seatYaw.get(i)??0,occupied.has(i)&&!['bed','stairs','rug','chair','bench','stool','pew','throne'].includes(piece)?.68:occupied.has(i-W)&&piece==='forge'?[1,.48,1]:1,.041)
+       put(piece,piece==='bed'||piece==='work-cot'?0:r?.yaw70?.[i]??seatYaw.get(i)??0,occupied.has(i)&&!['bed','work-cot','work-couch','stairs','rug','chair','bench','stool','pew','throne'].includes(piece)?.68:occupied.has(i-W)&&piece==='forge'?[1,.48,1]:1,.041)
       }
      }else if(natural&&(c==='.'||c===',')&&!r&&!f&&!s.piles[i]&&!s.orders[i]&&!occupied.has(i)&&!s.drive?.parts[i]&&!s.hydro?.plants[i]&&!waterDepth(i)){
      Wildlands87.scatter(stage,x,y,n,wild,stream,rock,eye)
@@ -35650,8 +36153,10 @@ window.ClayGame=(()=>{
    if(eye){active=true;return true}
    ctx.save()
    for(let [x,y,piece] of glows){
-    const fire=piece==='forge',u=ox+x*size,v=oy+(y+(piece==='sconce'?-1.036:fire?.139:-.46)*ClayRender.mapRise)*size
-    let a=size*(fire?1.93:1.15)*(1+.051*Math.sin(motionTime*.007+x))
+    const fire=/forge|hearth|oven|cook|campfire/.test(piece)
+    const height=piece==='sconce'?1.036:HearthProps.light[piece]||.46
+    const u=ox+x*size,v=oy+(y-height*ClayRender.mapRise)*size
+    let a=size*(fire?1.47:/candle/.test(piece)?.72:1.05)*(1+.051*Math.sin(motionTime*.007+x))
     let light=ctx.createRadialGradient(u,v,0,u,v,a)
     light.addColorStop(0,'#fff7a0f2');light.addColorStop(.09,'#ffbb37ab');light.addColorStop(.27,'#ff8d2359');light.addColorStop(.61,'#ff86241f');light.addColorStop(1,'#ff730000')
     ctx.fillStyle=light;ctx.fillRect(u-a,v-a,a*2,a*2)
