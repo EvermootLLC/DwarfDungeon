@@ -33408,6 +33408,226 @@ const Wildlands87=(()=>{
 })()
 
 </script><script>
+// WebGL adaptation of Kunai's Amplify MMAdvancedToon_URP, Mask8Toon and
+// URP 17x skin, hair and fabric samples. All controls are neutral on old looks.
+const KunaiShader=(()=>{
+ const regions=['Skin','Hair','Beard','Cloth','Leather','Armor','Trim','Gems']
+ const colors=['#d4936d','#c85628','#8f3b26','#2a9e99','#854b37','#7494bd','#ebb150','#38e1cd']
+ const fields=[
+  ['toon','Toon mix',0,100,0],['bands','Light bands',2,8,3],['blur','Softness',0,100,14],
+  ['cut','Shadow size',0,100,48],['gloss','Highlight',0,100,35],['spot','Spot size',0,100,38],
+  ['line','Outline',0,50,0],
+  ['skin','Skin',0,100,0,'Warm, softly wrapped light'],
+  ['hair','Hair & beard',0,100,0,'Directional shine along strands'],
+  ['cloth','Cloth',0,100,0,'Matte weave and soft edges'],
+  ['hide','Leather',0,100,0,'Fine grain and worn highlights'],
+  ['metal','Metal',0,100,0,'Reflections on armor and trim']
+ ]
+ const dyeFields=[['h','Hue',-180,180,0],['s','Saturation',0,200,100],['v','Value',25,200,100],['mix','Dye amount',0,100,0]]
+ const key=(k,i='')=>'ku'+k+i
+ const defaults={kuink:'#23172d',kuLight:'#fff2ce',kuDark:'#795483'}
+ for(const [k,,,,d] of fields)defaults[key(k)]=d
+ colors.forEach((color,i)=>{
+  defaults[key('color',i)]=color
+  for(const [k,,,,d] of dyeFields)defaults[key(k,i)]=d
+ })
+ function read(v){
+  const out={...defaults}
+  for(const k in defaults)if(typeof defaults[k]==='string'&&typeof v?.[k]==='string'&&/^#[0-9a-f]{6}$/i.test(v[k]))out[k]=v[k]
+  function range([k,,a,b],i){
+   const name=key(k,i)
+   if(Number.isFinite(v?.[name]))out[name]=Math.round(Math.max(a,Math.min(b,v[name])))
+  }
+  for(const f of fields)range(f)
+  regions.forEach((_,i)=>{for(const f of dyeFields)range(f,i)})
+  return out
+ }
+ const rgb=hex=>hex.slice(1).match(/../g).map(n=>parseInt(n,16)/255)
+ function settings(v){
+  const dyes=[],hsv=[]
+  let colored=false
+  for(let i=0;i<8;i++){
+   const h=v[key('h',i)]/360,s=v[key('s',i)]/100,b=v[key('v',i)]/100,a=v[key('mix',i)]/100
+   const changed=h!==0||s!==1||b!==1||a!==0
+   colored||=changed
+   dyes.push(...rgb(v[key('color',i)]),a)
+   hsv.push(h,s,b,+changed)
+  }
+  return {ramp:[v.kutoon/100,v.kubands,v.kublur/100,v.kucut/100],
+   dark:[...rgb(v.kuDark),v.kugloss/100],light:[...rgb(v.kuLight),v.kuspot/100],
+   ink:[...rgb(v.kuink),v.kuline/10],finish:[v.kuskin,v.kuhair,v.kucloth,v.kuhide].map(x=>x/100),
+   metal:v.kumetal/100,dyes,hsv,colored}
+ }
+ // Decode masks once per shared mesh, before wardrobe and heraldic dyes.
+ // Original palette IDs distinguish brass edging, gems, iron and hide on a single panel.
+ function masks(data,wardrobe){
+  const ids=new Uint8Array(data.length/10),slot=wardrobe?.split(':')[1]||''
+  const beard=slot.startsWith('Beard'),ears=slot.startsWith('Ears')
+  const textile=/^(Top9|Arms4|Legs6|Collar6|Boots4|Overlayer[1345679]|Back[1-4])$/.test(slot)
+  for(let i=0;i<ids.length;i++){
+   const p=i*10,tag=Math.floor(data[p+9]),dye=tag>>5,j=tag&31
+   const r=Math.round(data[p+6]*255),g=Math.round(data[p+7]*255),b=Math.round(data[p+8]*255),c=(r<<16)|(g<<8)|b
+   if(dye===1||ears&&c===0xa85745)ids[i]=0
+   else if(dye===2)ids[i]=beard||j===2?2:1
+   else if(c===0xefad49||c===0xffd97f||c===0xdea24d)ids[i]=6
+   else if(c===0x1ce4bd||c===0xf43a3c||c===0x52dbfa)ids[i]=7
+   else if(!textile&&(c===0x2d3b4c||c===0x4a607a||c===0xabc6d4||j===15||j===16))ids[i]=5
+   else if(c===0x442d38||c===0xaa603c||c===0x704135||c===0xbe833b||(!slot&&dye===0&&r>g*1.38&&b<g*.95))ids[i]=4
+   else if(!slot&&dye===0&&b>=r&&Math.abs(b-r)<55&&g>65)ids[i]=5
+   else ids[i]=3
+  }
+  return ids
+ }
+ const toon={kutoon:85,kubands:3,kublur:14,kucut:48,kugloss:35,kuspot:38,kuline:18}
+ const natural={kuskin:65,kuhair:78,kucloth:70,kuhide:80,kumetal:90}
+ const starter={...toon,...natural,kutoon:68,kuline:14,kucolor3:'#329899',kumix3:88,kucolor6:'#ffbf59',kumix6:68}
+ function summary(v){
+  const terms=[]
+  if(v.kutoon||v.kuline)terms.push('Toon')
+  if(Object.keys(natural).some(k=>v[k]))terms.push('Materials')
+  const n=regions.filter((_,i)=>dyeFields.some(([k])=>v[key(k,i)]!==defaults[key(k,i)])).length
+  if(n)terms.push(n+' '+(n===1?'dye':'dyes'))
+  return terms.length?'Kunai · '+terms.join(' · '):''
+ }
+ const base=settings(defaults)
+ function bind(stage,program){
+  const g=stage.g
+  const locations={}
+  for(const k of ['kuRamp','kuDark','kuLight','kuFinish','kuMetal','kuInk','kuStroke','kuDye[0]','kuHSV[0]','kuColored'])
+   locations[k]=g.getUniformLocation(program,k)
+  return locations
+ }
+ function apply(stage,settings){
+  const g=stage.g,u=stage.ku,x=settings||base
+  g.uniform4fv(u.kuRamp,x.ramp);g.uniform4fv(u.kuDark,x.dark);g.uniform4fv(u.kuLight,x.light)
+  g.uniform4fv(u.kuFinish,x.finish);g.uniform1f(u.kuMetal,x.metal)
+  g.uniform4fv(u.kuInk,x.ink);g.uniform1i(u.kuColored,+x.colored)
+  if(x.colored){g.uniform4fv(u['kuDye[0]'],x.dyes);g.uniform4fv(u['kuHSV[0]'],x.hsv)}
+  stage.kuWidth=x.ink[3]
+ }
+
+ const css=`
+ #shadeLab .kuTabs{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:12px 0 16px}
+ #shadeLab .kuTabs button{font-size:13px;gap:8px;padding:0 5px}
+ #shadeLab .kuTabs i{width:16px;height:16px;display:inline-block;transform:rotate(45deg);border:1px solid #ffffff42;border-radius:4px;background:linear-gradient(90deg,#f9d99d 34%,#d47b4f 34% 67%,#6e3e51 67%)}
+ #shadeLab .kuTabs button:nth-child(2) i{background:linear-gradient(100deg,#647889,#f7ffff 43%,#4d617b 48%,#92a4b8)}
+ #shadeLab .kuTabs button:nth-child(3) i{background:conic-gradient(#ff9e73,#fcd672,#6bd3ac,#5bacef,#c38eec,#ff9e73)}
+ #shadeLab .kuHead{display:flex;align-items:center;justify-content:space-between;gap:4px;margin:4px 0 9px}
+ #shadeLab .kuHead b{font:600 18px Georgia;color:#ffe0ac}
+ #shadeLab .kuHead button{font-size:12px;height:30px;padding:0 9px}
+ #shadeLab .kuHead button:first-of-type{margin-left:auto}
+ #shadeLab .kuHead [data-ku-start]{color:#ffdb9f;border-color:#8e704e}
+ #shadeLab .kuPanel .slRow{min-height:38px;grid-template-columns:103px 1fr 50px}
+ #shadeLab .kuPanel .slRow label{font-size:13px}
+ #shadeLab .kuPair{display:flex;align-items:center;gap:16px;margin:6px 0 10px}
+ #shadeLab .kuPair label{display:flex;align-items:center;gap:8px;color:#afc6cc;font-size:13px}
+ #shadeLab .kuRamp{height:12px;border-radius:3px;box-shadow:inset 0 0 0 1px #ffffff33;margin:6px 0}
+ #shadeLab .kuPanel>.kuHint{color:#91aab1;font-size:12px;line-height:1.3;padding:0 0 10px;border-bottom:1px solid #334451}
+ #shadeLab #kuPresent{font-size:12px;color:#f4c989}
+ #shadeLab .kuChips{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:16px}
+ #shadeLab .kuChips button{padding:4px;font-size:12px;gap:6px;height:46px}
+ #shadeLab .kuChips button i{border-radius:50%;width:18px;height:18px;border:1px solid #ffffff77;box-shadow:inset -2px -3px 2px #0004}
+ #shadeLab .kuChips button[data-active=true] i{outline:1px solid #ffd393;outline-offset:2px}
+ #shadeLab .kuPanel small{display:block;font:12px/1.4 "Segoe UI",sans-serif;color:#adc3ca;margin:10px 0}
+ #shadeLab .slTabs{gap:clamp(6px,1.12vw,14px)}
+ @media(max-width:760px),(max-height:540px){
+  #shadeLab .slTabs{gap:2px;justify-content:space-between}
+  #shadeLab .slTabs button,#shadeLab .slTabs #slReset{font-size:clamp(11px,3.2vw,13px);margin:0;padding:0 1px}
+  #shadeLab .slTabs #slReset svg{display:none}
+  #shadeLab .kuTabs button{font-size:12px}
+  #shadeLab .kuTabs{margin:8px 0}
+  #shadeLab .kuChips{gap:4px;margin-bottom:10px}
+  #shadeLab .kuChips button{font-size:11px;height:39px;gap:4px}
+  #shadeLab .kuChips button i{width:14px;height:14px}
+  #shadeLab .kuPanel .slRow{grid-template-columns:89px 1fr 40px}
+  #shadeLab .kuPair{gap:9px}
+ }
+ `
+ function slider([k,label,lo,hi,,hint]){
+  return '<div class="slRow"><label for="ku-'+k+'">'+label+'</label><div class="slTrack"><input id="ku-'+k+'" data-ku="'+k+'" type="range" min="'+lo+'" max="'+hi+'">'+(k==='line'?swatch('ink','Outline color'):'')+'</div><output for="ku-'+k+'"></output></div>'+(hint?'<div class="kuHint">'+hint+'</div>':'')
+ }
+ function swatch(k,label){
+  return '<input aria-label="'+label+'" type="color" data-ku="'+k+'" id="ku-'+k+'">'
+ }
+ const pages=['Toon','Materials','Dyes']
+ function head(title,i){
+  return '<div class="kuHead"><b>'+title+'</b>'+(i<2?'<button data-ku-start="'+i+'">'+(i?'Natural finish':'Use toon')+'</button>':'')+'<button data-ku-reset="'+i+'">'+(i===2?'Reset region':'Clear')+'</button></div>'
+ }
+ const panel='<div data-sheet106="kunai" hidden><div class="kuTabs">'+pages.map((name,i)=>'<button data-ku-tab="'+i+'"><i></i>'+name+'</button>').join('')+'</div>'+
+  '<div class="kuPanel">'+head('Advanced toon',0)+
+  '<div class="kuRamp"></div><div class="kuPair"><label>'+swatch('Dark','Shadow color')+'Shadow</label><label>'+swatch('Light','Light color')+'Light</label></div>'+
+  fields.slice(0,4).map(slider).join('')+'<div class="slGroup">Specular &amp; outline</div>'+fields.slice(4,7).map(slider).join('')+
+  '<small>Use toon sets a starting look. The outline also works on its own.</small></div>'+
+  '<div class="kuPanel" hidden>'+head('Surface response',1)+fields.slice(7).map(slider).join('')+
+  '<small>Each finish follows its own surface across outfits. Hair includes beards.</small></div>'+
+  '<div class="kuPanel" hidden>'+head('Eight color regions',2)+'<div class="kuChips">'+
+  regions.map((r,i)=>'<button data-region="'+i+'"><i></i>'+r+'</button>').join('')+'</div>'+
+  '<div class="kuPair"><label>'+swatch('color','Region dye')+'<b id="kuSelected"></b></label><div class="kuHint" id="kuPresent"></div></div>'+
+  dyeFields.slice(3).concat(dyeFields.slice(0,3)).map(slider).join('')+
+  '<small>Use hue, saturation and value on the original palette, or choose a dye and blend it in. A gold ring marks an edited region.</small></div></div>'
+ function attach(el,edit){
+  const root=el.querySelector('[data-sheet106="kunai"]')
+  const all=q=>root.querySelectorAll(q),one=q=>root.querySelector(q)
+  let index=0,mask=0
+  function select(tab){
+   all('[data-ku-tab]').forEach((b,i)=>b.setAttribute('aria-pressed',i===tab))
+   all('.kuPanel').forEach((p,i)=>p.hidden=i!==tab)
+   el.querySelector('.slSettings').scrollTop=0
+  }
+  all('[data-ku-tab]').forEach((b,i)=>b.onclick=()=>select(i))
+  select(0)
+  const dye=k=>['color','h','s','v','mix'].includes(k)
+  const field=k=>key(k,dye(k)?index:'')
+  let values
+  function presence(bits){
+   mask=bits
+   one('#kuPresent').textContent=bits&&!(bits&(1<<index))?'Absent on this outfit':''
+  }
+  function sync(v){
+   values=v
+   for(const input of all('[data-ku]')){
+    const k=input.dataset.ku,n=v[field(k)]
+    input.value=n
+    if(input.type==='color')continue
+    input.style.setProperty('--pct',(n-input.min)*100/(input.max-input.min)+'%')
+    const label=k==='bands'?String(n):k==='line'?(n/10).toFixed(1)+' px':k==='h'?n+'°':n+'%'
+    input.setAttribute('aria-valuetext',label)
+    input.parentElement.nextElementSibling.textContent=label
+   }
+   const a=rgb(v.kuDark),b=rgb(v.kuLight)
+   const stops=Array.from({length:v.kubands},(_,j)=>{
+    const c=a.map((x,i)=>Math.round(255*(x+(b[i]-x)*j/(v.kubands-1))))
+    return 'rgb('+c.join(',')+') '+j*100/v.kubands+'% '+(j+1)*100/v.kubands+'%'
+   })
+   one('.kuRamp').style.background='linear-gradient(90deg,'+stops.join(',')+')'
+   all('[data-region]').forEach((btn,i)=>{
+    btn.setAttribute('aria-pressed',i===index)
+    btn.dataset.active=dyeFields.some(([k])=>v[key(k,i)]!==defaults[key(k,i)])
+    btn.firstChild.style.background=v[key('mix',i)]?v[key('color',i)]:colors[i]
+   })
+   one('#kuSelected').textContent=regions[index]+' dye';presence(mask)
+  }
+  all('[data-region]').forEach((b,i)=>b.onclick=()=>{index=i;sync(values)})
+  for(const input of all('[data-ku]'))input.oninput=()=>{
+   const k=input.dataset.ku
+   const changes={[field(k)]:input.type==='color'?input.value:input.valueAsNumber}
+   if(k==='color'&&!values[field('mix')])changes[field('mix')]=85
+   if(k==='ink'&&!values.kuline)changes.kuline=18
+   if(!dye(k)&&!['ink','line','toon'].includes(k)&&!fields.slice(7).some(f=>f[0]===k)&&!values.kutoon)changes.kutoon=85
+   edit(changes)
+  }
+  all('[data-ku-start]').forEach((b,i)=>b.onclick=()=>edit(i?natural:toon))
+  all('[data-ku-reset]').forEach((b,i)=>b.onclick=()=>{
+   const keys=i===0?fields.slice(0,7).map(f=>f[0]).concat('Dark','Light','ink'):i===1?fields.slice(7).map(f=>f[0]):['color','h','s','v','mix']
+   edit(Object.fromEntries(keys.map(k=>[field(k),defaults[field(k)]])))
+  })
+  return {sync,presence}
+ }
+ return {defaults,starter,summary,settings,read,masks,bind,apply,css,panel,attach}
+})()
+
+
+</script><script>
 // Orthographic shear keeps the ground grid identical to the strategy map.
 const ClayRender=(()=>{
 let library
@@ -33435,6 +33655,23 @@ layout(location=8) in vec3 leaner;
 layout(location=9) in float layer;
 layout(location=10) in vec4 boneIDs;
 layout(location=11) in vec4 weights;
+layout(location=12) in float kuMask;
+flat out int kuRegion;
+uniform vec4 kuDye[8],kuHSV[8];
+uniform bool kuColored;
+uniform float kuStroke;
+// Mask8Toon uses two RGBA masks. These meshes have discrete painted faces,
+// so a single region index addresses the same eight HSV adjustments.
+vec3 kuRecolor(vec3 base,int r){
+ vec4 adj=kuHSV[r];
+ if(adj.w==0.)return base;
+ vec4 dye=kuDye[r];
+ vec3 c=mix(base,dye.rgb*(.48+dot(base,vec3(.30,.55,.15))),dye.a);
+ float v=max(c.r,max(c.g,c.b)),d=v-min(c.r,min(c.g,c.b));
+ float hue=d<.00001?0.:(v==c.r?(c.g-c.b)/d:v==c.g?2.+(c.b-c.r)/d:4.+(c.r-c.g)/d)/6.;
+ vec3 wheel=abs(fract(hue+adj.x+vec3(0.,.66666667,.33333333))*6.-3.);
+ return v*adj.z*mix(vec3(1.),clamp(wheel-1.,0.,1.),min(1.,adj.y*d/max(.00001,v)));
+}
 uniform highp sampler2D rigTexture;
 uniform vec3 rigScale;
 uniform vec2 idleLoop;
@@ -33701,6 +33938,16 @@ void main(){
  v*=stretch.xyz;n/=stretch.xyz;
  v.xz=rot(-loc.w)*v.xz;n.xz=rot(-loc.w)*n.xz;
  p=v+loc.xyz;normal=normalize(n);
+ kuRegion=int(kuMask);
+ if(style==3){
+  if(kuColored&&surfaceID!=4)col=kuRecolor(col,kuRegion);
+  // Project the animated normal extrusion in pixel units. Restrict the hull
+  // in distant views so a crowd doesn't turn into a single black mass.
+  if(kuStroke>0.){
+   float scale=eyeView.x>0.?length(p-vec3(cam.x,eyeView.x,cam.y))/(screen.y*.64):1./screen.z;
+   p+=normal*min(.04,kuStroke*scale);
+  }
+ }
  if(style==1&&p.y<-.076)p.y+=.009*sin(p.z*7.-2.*cam.w+p.x*4.);
  vec2 origin=p.xz-cam.xy;
  vec3 light=vec3((origin+vec2(.65,-.48)*p.y)/extent,-p.y*.1);
@@ -33849,6 +34096,55 @@ vec3 studioEffect(vec3 rgb,float facing,out float opacity){
  opacity=1.-fade*strength;
  return mix(rgb,c,strength);
 }
+flat in highp int kuRegion;
+uniform vec4 kuRamp,kuLight,kuDark,kuInk,kuFinish;
+uniform float kuMetal,kuStroke;
+vec3 kuShade(vec3 rgb,vec3 n,vec3 view,float light,float facing,vec3 rest){
+ int r=kuRegion;
+ float amount=r==0?kuFinish.x:r<=2?kuFinish.y:r==3?kuFinish.z:r==4?kuFinish.w:r<=6?kuMetal:0.;
+ if(kuRamp.x<=0.&&amount<=0.)return rgb;
+ vec3 key=vec3(-.48,.798,.36),halfway=normalize(view+key);
+ float shine=max(dot(n,halfway),0.);
+ float fresnel=pow(1.-facing,3.);
+ if(kuRamp.x>0.){
+  // Quantized diffuse ramp with a softened threshold at each light step.
+  float steps=kuRamp.y-1.,width=.005+.485*kuRamp.z;
+  float q=clamp(light+.5-kuRamp.w,0.,1.)*steps;
+  float band=(floor(q)+smoothstep(.5-width,.5+width,fract(q)))/steps;
+  vec3 toon=col*mix(kuDark.rgb,kuLight.rgb*1.16,band);
+  float cut=1.-mix(.003,.22,kuLight.w);
+  float spec=smoothstep(cut-.022,cut+.012,shine)*kuDark.w*light;
+  rgb=mix(rgb,toon+spec*kuLight.rgb,kuRamp.x);
+ }
+ if(amount<=0.)return rgb;
+ vec3 result=rgb;
+ if(r==0){
+  // Skin wrap and warm transmission on the light boundary.
+  float wrap=clamp((dot(n,key)+.48)/1.48,0.,1.);
+  result=rgb*.34+col*(vec3(.41,.285,.29)+vec3(.55,.47,.38)*wrap)
+    +vec3(.16,.043,.022)*(1.-light)*(.28+fresnel)+vec3(.11,.082,.07)*pow(shine,17.);
+ }else if(r<=2){
+  vec3 strand=vec3(.09,1.,.14);
+  vec3 tangent=normalize(strand-n*dot(strand,n)+vec3(.001));
+  float along=dot(tangent,halfway);
+  float flow=pow(max(0.,1.-along*along),15.);
+  float threads=noise(vec2(rest.x+rest.z*.51,rest.y*.12)*102.);
+  result=rgb*(.77+.26*threads)+mix(col,vec3(1.),.42)*(.43*flow+.20*fresnel)*(.27+.73*light);
+ }else if(r==3){
+  vec2 st=vec2(rest.x+rest.z*.66,rest.y)*270.;
+  float weave=sin(st.x)*sin(st.y)*(1.-smoothstep(.7,3.,max(fwidth(st.x),fwidth(st.y))));
+  result=rgb*(.82+.14*weave)+col*.06+vec3(.20,.18,.16)*fresnel;
+ }else if(r==4){
+  float grain=noise(vec2(rest.x+rest.z*.67,rest.y)*72.);
+  result=rgb*vec3(.98,.79,.70)*(.75+.42*grain)+vec3(.54,.34,.19)*(.61*pow(shine,10.)+.30*fresnel);
+ }else{
+  vec3 reflection=reflect(-view,n);
+  float stripe=1.-smoothstep(.03,.22,abs(reflection.y-.38));
+  float bright=.29+.76*smoothstep(-.15,.06,reflection.y)+.54*stripe;
+  result=col*bright+mix(vec3(.77,.88,1.),col,.30)*(.53*stripe+.34*fresnel+.9*pow(shine,51.));
+ }
+ return mix(rgb,result,amount);
+}
 // A printed sky with a warm horizon. Zero light means underground.
 vec3 horizon(){
  if(eyeView.z==0.)return vec3(.079,.065,.14);
@@ -33933,6 +34229,7 @@ void main(){
   color=vec4(film(skyline(ray)),1.);return;
  }
  if(depthOnly){if(alpha<.6)discard;return;}
+ if(kuStroke>0.){color=vec4(kuInk.rgb,1.);return;}
  if(style==4){color=vec4(.105,.057,.078,.43*pow(max(0.,1.-dot(uv,uv)*4.),1.8));return;}
  if(style==5){
   vec2 a=abs(fract(p.xz+.5)-.5);
@@ -34039,6 +34336,7 @@ void main(){
   bool effect=studioTypes.z!=0&&studioMix.z>0.;
   if(styled)paint=studioStyle(paint,n,view,light,facing);
   if(coated)paint=studioMaterial(paint,n,view,facing,light);
+  if(surfaceID!=4)paint=kuShade(paint,n,view,light,facing,modelPos);
   float band=smoothstep(.20,.24,light)*.27+smoothstep(.60,.64,light)*.27+.71;
   paint*=mix(1.,band/(.76+.45*light),figureGrade.w);
   paint*=mix(vec3(1.),figureShade.rgb*1.25,figureShade.w*(1.-light));
@@ -34086,6 +34384,7 @@ class Stage{
   g.linkProgram(program)
   if(!g.getProgramParameter(program,g.LINK_STATUS))throw Error(g.getProgramInfoLog(program))
   g.useProgram(program)
+  this.ku=KunaiShader.bind(this,program)
   for(let name of ['eyeView','cam','screen','joint','style','depthOnly','extent','softness','rigScale','idleLoop','figureGrade','figureRim','figureShade','studioTypes','studioMix','studioTint','figureDepth'])this[name]=g.getUniformLocation(program,name)
   g.enable(g.DEPTH_TEST);g.depthFunc(g.LEQUAL);g.blendFunc(g.SRC_ALPHA,g.ONE_MINUS_SRC_ALPHA)
   this.sun=g.createTexture();g.bindTexture(g.TEXTURE_2D,this.sun)
@@ -34134,7 +34433,14 @@ class Stage{
   for(let i=0;i<4;i++)attr(i+3,4,64,i*16,1)
   const j=entry?.joints
   const style=custom?Terrain57.materials[id]:id==='grid'?5:id==='shadow'?4:entry.category==='Characters'?3:entry.states.includes('flow')?1:entry.category==='Terrain'?2:0
-  batch={figure:entry?.figure,dynamic,vao,buffer,n:idx.length,style,instances:new Float32Array(16*8),count:0,anchors:[j?.head?.[1]||0,j?.armL?.[1]||0,j?.legR?.[1]||0,j?.hinge?.[2]||0]}
+  let regions=0
+  if(style===3){
+   const mask=KunaiShader.masks(data,wardrobe)
+   bind(g.ARRAY_BUFFER,mask)
+   g.enableVertexAttribArray(12);g.vertexAttribPointer(12,1,g.UNSIGNED_BYTE,false,1,0)
+   for(let i=0;i<mask.length;i++)if(!(morph&&asset?.character&&morph[i*7+6]>=5)&&((data[i*10+9]|0)%32<7||(data[i*10+9]|0)%32>12))regions|=1<<mask[i]
+  }
+  batch={regions,figure:entry?.figure,dynamic,vao,buffer,n:idx.length,style,instances:new Float32Array(16*8),count:0,anchors:[j?.head?.[1]||0,j?.armL?.[1]||0,j?.legR?.[1]||0,j?.hinge?.[2]||0]}
   if(skin)batch.rigScale=[j.armR[0]/.18,j.armR[1]/1.065,entry.body==='Female'?this.models.motion.width/2:0]
   if(asset?.character){
    batch.rigScale=[1,.76,-1]
@@ -34150,6 +34456,7 @@ class Stage{
   const l=eye?.light??0
   g.uniform4f(this.eyeView,eye?.height??0,eye?.pitch??0,l,eye?.sun??0)
   const look=this.previewLook??window.CharacterShader?.current
+  KunaiShader.apply(this,look?.kunai)
   g.uniform4fv(this.figureGrade,look?.grade||[0,1,1,0])
   g.uniform4fv(this.figureShade,look?.shade||[1,1,1,0])
   g.uniform4fv(this.figureRim,look?.rim||[1,1,1,0])
@@ -34259,7 +34566,20 @@ class Stage{
     if(b.style===3)g.uniform3fv(this.rigScale,b.rigScale||[0,0,0])
     g.uniform1i(this.style,b.style);g.uniform4fv(this.joint,b.anchors)
     g.drawElementsInstanced(g.TRIANGLES,b.n,g.UNSIGNED_INT,0,b.count)
-    if(!depth&&!prepass){this.triangles+=b.n*b.count/3;b.count=0}
+    if(!depth&&!prepass){
+     if(b.style===3&&this.kuWidth>0){
+      // Extra outline pass on the same animated, instanced geometry.
+      if(reuse){g.depthFunc(g.LEQUAL);g.disable(g.BLEND)}
+      g.enable(g.CULL_FACE);g.cullFace(g.FRONT)
+      g.uniform1f(this.ku.kuStroke,this.kuWidth)
+      g.drawElementsInstanced(g.TRIANGLES,b.n,g.UNSIGNED_INT,0,b.count)
+      g.uniform1f(this.ku.kuStroke,0)
+      g.disable(g.CULL_FACE);g.cullFace(g.BACK)
+      if(reuse){g.depthFunc(g.EQUAL);g.enable(g.BLEND)}
+      this.triangles+=b.n*b.count/3
+     }
+     this.triangles+=b.n*b.count/3;b.count=0
+    }
    }
    for(const b of batches){
     if(depth&&[1,4,5].includes(b.style)||figures&&b.style===3)continue
@@ -34750,7 +35070,7 @@ window.CharacterShader=(()=>{
  const targets=['Whole figure','Skin','Hair & beard','Clothing & gear']
  const hues=['#91e9ff','#30dfff','#80ffca','#ffd067','#b876ff','#ff561f']
  const gradeDefaults={exposure:0,contrast:100,saturation:100,cel:0,shadow:0,rim:0,shadowColor:'#72508a',rimColor:'#ffce80'}
- const defaults={...gradeDefaults,style:0,material:0,effect:0,target:0,styleMix:100,materialMix:88,effectMix:80,rate:100,effectColor:hues[0]}
+ const defaults={...KunaiShader.defaults,...gradeDefaults,style:0,material:0,effect:0,target:0,styleMix:100,materialMix:88,effectMix:80,rate:100,effectColor:hues[0]}
  const presets=[
   ['Original',gradeDefaults,'#dbac73','#694752'],
   ['Ember',{exposure:12,contrast:114,saturation:123,cel:33,shadow:42,rim:76,shadowColor:'#aa4260',rimColor:'#ffb34f'},'#ffb149','#a12831'],
@@ -34763,7 +35083,8 @@ window.CharacterShader=(()=>{
   ['Ancestral spirit',{style:5,material:4,materialMix:42,effect:2,effectMix:93,shadow:32,saturation:63}],
   ['Winter scout',{style:3,material:5,target:2,rim:58,rimColor:'#a4d8ff',shadow:38,shadowColor:'#516183'}],
   ['Arcane projection',{style:1,material:1,materialMix:53,effect:1,rate:63}],
-  ['Ash dwarf',{style:4,styleMix:58,material:3,materialMix:69,effect:5,rate:74}]
+  ['Ash dwarf',{style:4,styleMix:58,material:3,materialMix:69,effect:5,rate:74}],
+  ['Kunai · Jadeguard',KunaiShader.starter]
  ].map(([name,v])=>({name,values:{...defaults,...v,effectColor:hues[v.effect||0]}}))
  const gradeControls=[
   ['exposure','Exposure',-100,100],['contrast','Contrast',50,160],['saturation','Saturation',0,200],
@@ -34772,7 +35093,7 @@ window.CharacterShader=(()=>{
  const controls=[...gradeControls,...Object.keys(layers).map(k=>[k+'Mix','Strength',0,100]),['rate','Speed',0,200]]
  const colors=['shadowColor','rimColor','effectColor']
  function validated(raw){
-  const v={...defaults}
+  const v={...defaults,...KunaiShader.read(raw)}
   for(const [k,,min,max] of controls)if(Number.isFinite(raw?.[k]))v[k]=Math.min(max,Math.max(min,Math.round(raw[k])))
   for(const k of colors)if(typeof raw?.[k]==='string'&&/^#[a-f0-9]{6}$/i.test(raw[k]))v[k]=raw[k]
   for(const [k,values] of Object.entries({...layers,target:targets}))
@@ -34791,7 +35112,7 @@ window.CharacterShader=(()=>{
  function uniforms(v){
   const rgb=k=>v[k+'Color'].slice(1).match(/../g).map(n=>parseInt(n,16)/255)
   const color=k=>[...rgb(k),v[k]/100]
-  return {grade:[v.exposure/100,v.contrast/100,v.saturation/100,v.cel/100],shade:color('shadow'),rim:color('rim'),
+  return {kunai:KunaiShader.settings(v),grade:[v.exposure/100,v.contrast/100,v.saturation/100,v.cel/100],shade:color('shadow'),rim:color('rim'),
    types:[v.style,v.material,v.effect,v.target],mix:[v.styleMix/100,v.materialMix/100,v.effectMix/100,v.rate/100],tint:rgb('effect')}
  }
  const equal=(a,b)=>Object.keys(b).every(k=>a[k]===b[k])
@@ -34982,7 +35303,7 @@ window.CharacterShader=(()=>{
   if(dialog?.open)return
   const el=dialog=document.createElement('dialog')
   el.id='shadeLab';el.setAttribute('aria-labelledby','slTitle')
-  el.innerHTML='<style>'+css+'</style><div class="slBar">'+jewel('#ffda93','#a45328')+`
+  el.innerHTML='<style>'+css+KunaiShader.css+'</style><div class="slBar">'+jewel('#ffda93','#a45328')+`
    <strong id="slTitle">Character Shader Studio</strong>
    <button id="slClose" class="slSquare" aria-label="Close without applying">`+cross+`</button>
   </div>
@@ -35003,10 +35324,11 @@ window.CharacterShader=(()=>{
    </div>
    <div class="slSettings">
     <div class="slTabs">
-     <button data-pane106="layers">Layers</button><button data-pane106="grade">Color &amp; light</button>
-     <button data-pane106="looks">Looks</button><button id="slReset" title="Reset all layers, color and lighting">`+undo+` Reset</button>
+     <button data-pane106="layers">Layers</button><button data-pane106="kunai">Kunai</button><button data-pane106="grade">Color &amp; light</button>
+     <button data-pane106="looks">Looks</button><button id="slReset" title="Reset all layers, materials, dyes and lighting">`+undo+` Reset</button>
     </div>
     <div data-sheet106="layers">`+layerRow('style','Rendering style')+layerRow('material','Material')+layerRow('effect','Visual effect')+`</div>
+    `+KunaiShader.panel+`
     <div data-sheet106="grade" hidden>
      <div class="slHead">Color presets</div>
      <div class="slPresets">`+presets.map(([name,,a,b],i)=>'<button data-look="'+i+'">'+jewel(a,b)+name+'</button>').join('')+`</div>
@@ -35015,7 +35337,7 @@ window.CharacterShader=(()=>{
     </div>
     <div data-sheet106="looks" hidden>
      <div class="slHead">My looks</div>
-     <p class="slInfo">Save your current layers, color and lighting in this browser. Select a look to preview it before applying.</p>
+     <p class="slInfo">Save your layers, materials, dyes and lighting in this browser. Select a look to preview it before applying.</p>
      <form class="slSave"><input id="slName" aria-label="Look name" maxlength="32" required placeholder="Name your look"><button id="slSave">Save look</button></form>
      <div id="slNotice" role="status"></div><div id="slList"></div>
      <div class="slGroup">Starter looks</div><div id="slStarters"></div>
@@ -35038,7 +35360,9 @@ window.CharacterShader=(()=>{
   for(const [name,i,body,role,cut] of [['Dwarf smith',0,0,'Smith',1],['Elven warden',6,1,'Warden',2],['Human brewer',5,1,'Brewer',3],['Orc guard',8,0,'Guard',0],['Goblin scout',7,1,'Forester',1]]){
    add(name,{cultures:[i],form:kinForms[i]},{role,age:30,look:i*8,attire:{body,cut,hair3D:false,hair:0}})
   }
+  const kunai=KunaiShader.attach(el,edit)
   function sync(){
+   kunai.sync(draft)
    look=uniforms(draft);dirty=true
    for(const [k,,min,max] of controls){
     const v=draft[k],input=q('-'+k)
@@ -35086,7 +35410,8 @@ window.CharacterShader=(()=>{
     const item=document.createElement('div'),use=document.createElement('button'),remove=document.createElement('button')
     item.className='slLook';use.dataset[starter?'starter':'slot']=index;use.textContent=name
     const info=document.createElement('span')
-    info.textContent=Object.keys(layers).map(k=>layers[k][values[k]]).join(' · ')
+    const custom=KunaiShader.summary(values)
+    info.textContent=custom||Object.keys(layers).map(k=>layers[k][values[k]]).join(' · ')
     use.append(info);use.onclick=()=>{edit(values);q('Notice').textContent='Previewing '+name}
     remove.textContent='Delete';remove.setAttribute('aria-label','Delete '+name)
     remove.onclick=()=>{
@@ -35112,7 +35437,7 @@ window.CharacterShader=(()=>{
    edit(changes)
   })
   q('Target').onchange=()=>edit({target:+q('Target').value})
-  el.querySelectorAll('input[type=range],input[type=color]').forEach(input=>input.oninput=()=>{
+  el.querySelectorAll('input[type=range]:not([data-ku]),input[type=color]:not([data-ku])').forEach(input=>input.oninput=()=>{
    const k=input.id.slice(3)
    draft[k]=input.type==='range'?input.valueAsNumber:input.value
    if(input.type==='color'&&k!=='effectColor'&&!draft[k.slice(0,-5)])draft[k.slice(0,-5)]=50
@@ -35167,6 +35492,10 @@ window.CharacterShader=(()=>{
      stage.begin(w,h,px,0,-(closeUp ? .89 : .63)*tall/pitch,elapsed,0,pitch)
      stage.put(id,0,0,0,angle,[width,tall,1],1,+q('Pose').value,0,0,kit,colors)
      stage.finish()
+     const bits=stage.batches.reduce((sum,b)=>sum|b.regions,0)
+     if(bits!==stage.kuMask||model!==stage.kuModel){
+      kunai.presence(bits);stage.kuMask=bits;stage.kuModel=model
+     }
     }
     raf=requestAnimationFrame(frame)
    }catch(e){fail(e)}
