@@ -3553,6 +3553,10 @@ if(s.map[i]==='U'){const j=i+(Z(i)?-2*N:2*N);if(s.map[j]==='U')a.push(j)}if(s.dr
 function afford(cost){return Object.entries(cost||{}).every(([k,v])=>s.stock[k]>=v)}
 function pay(cost,m=1){for(let k in cost)change(k,-cost[k]*m)}
 function order(i,k,preview=false){
+ if(s.space95?.[i]!=null){
+  const f=placed95(i);
+  return !!(k===9&&!preview&&f?.o.cells95.includes(i)&&!remove95(i))
+ }
  if(s.yardPart91?.[i]!=null){if(k!==9)return false;i=s.yardPart91[i]}
 
 if(preview&&(k===9||k>=suiteTool))return false;
@@ -4225,7 +4229,7 @@ function initStores(){
  for(const k in goods){s.stock[k]=0;change(k,goods[k])}
 }
 function matches(i,k){return s.piles[i]=='All'||s.piles[i]==k}
-function pileCapacity82(i){return s.living70&&roomAt(i)?.capacity70?.[i]||capacity}
+function pileCapacity82(i){return s.living70&&(s.yards95?.[s.space95?.[i]]||roomAt(i))?.capacity70?.[i]||capacity}
 function room(i){return pileCapacity82(i)-s.items.filter(o=>o.stored&&o.i===i||o.to===i).length}
 function storeFor(k,i,reachable){
  const reserve=['Food','Ale','Meal'].includes(k)&&preparing();
@@ -4261,6 +4265,7 @@ function dropLoad(d){
  delete d.load;delete d.carrying;d.path=[]
 }
 function zone(i,filter){
+ if(s.space95?.[i]!=null)return false;
  if(fieldAt(i))return false;
  if(roomAt(i)||prisonAt(i)||parcelAt(i))return false;
  if(s.yardPart91?.[i]!=null||s.sealed&&Z(i)!==1||i==hub||!open(i)||[10,11].includes(s.orders[i]?.k))return false;
@@ -4747,6 +4752,7 @@ function survey(){
   if(!p.done||!p.infrastructure)for(const i of (p.done?p.lot:footprint(p)))reserved.add(i)
  }
  for(const [i,o] of Object.entries(s.orders))if(o.k===8)reserved.add(+i+N);
+ for(const k of Object.keys(s.space95||{}))reserved.add(+k);
  for(const k of Object.keys(s.yardPart91||{}))reserved.add(+k);
  for(const k of Object.keys(s.finishes||{}))reserved.add(+k);
  for(const k of Object.keys(s.piles))reserved.add(+k);
@@ -5979,7 +5985,7 @@ function buildingSite(rooms,work={},project=null){
  const base=rooms[0],tiles=new Set(rooms.flatMap(roomTiles));
  const reserved=new Set((s.city?.plans||[]).filter(p=>p!==project).flatMap(p=>p.cells));
  for(const i of tiles){
-  if(s.yardPart91?.[i]!=null||s.city?.network73?.reserved[i]||s.finishes?.[i]||s.city?.roads[i]||reserved.has(i))return 'Road or reserved plot';
+  if(s.space95?.[i]!=null||s.yardPart91?.[i]!=null||s.city?.network73?.reserved[i]||s.finishes?.[i]||s.city?.roads[i]||reserved.has(i))return 'Road or reserved plot';
   if(Z(i)===2&&s.map[i]!==' ')return 'Upper floor requires open sky';
   if(fieldAt(i)||s.drive?.parts[i]||s.hydro?.plants[i]||i===hub||roomAt(i)||s.orders[i]&&!clearingOrder76(i)||s.piles[i]||parcelAt(i)||prisonAt(i)||s.orders[i-N]?.k===8||s.orders[i-2*N]?.k===13||i===s.ecology?.herd?.i)return 'Site already in use';
   if(Z(i)===2)continue;
@@ -6084,6 +6090,7 @@ function finishBuilding(i){
  start54(parts[0]);assignHomes();household53(parts[0]);settleHome(parts[0]);log('Completed a building with '+parts.length+' rooms.');return true
 }
 function dismantleBuilding(r){
+ if(buildingParts(r).some(v=>v.stations70?.some(o=>o.plan95))){log('Move or remove individual fixtures before dismantling.');return false}
  const parts=buildingParts(r),i=r.anchor;
  if(s.orders[i]?.work72)return cancelCityJob(i);
  if(!r.built){
@@ -6114,7 +6121,7 @@ function dismantleBuilding(r){
   }
   for(const v of parts)roomTiles(v).forEach((j,n)=>s.map[j]=v.ground[n])
  }
- if(r.ever70){if(r.built)for(const part of parts)close70(part);s.living70=s.rooms.some(v=>inService82(v)&&v.ever70&&v.anchor!==i)}
+ if(r.ever70){if(r.built)for(const part of parts)close70(part);s.living70=floors95().some(v=>inService82(v)&&v.ever70&&v.anchor!==i)}
  releaseCityJobs(parts);s.rooms=s.rooms.filter(v=>v.anchor!==i);return true
 }
 function editFurniture(i,key,from=null){
@@ -6183,7 +6190,6 @@ function previewBuilding(i,survey=surveyBuilding76(i)){
  ctx.globalAlpha=1;ctx.lineWidth=3;ctx.strokeStyle=good?'#84ffc5':'#ff6b66';
  const b=planBounds(rooms);ctx.strokeRect(ox+b.left*size,oy+b.top*size,b.w*size,b.h*size);ctx.restore()
 }
-
 const furnitureGroups={
  'Beds & seating':'bed|chair|stool|bench|pew|throne',
  'Tables & counters':'table|feast table|counter|desk',
@@ -6206,8 +6212,8 @@ function furnitureView(){
    '<small style="display:block;text-transform:none;color:#abd3cf">'+(size===3?'2–3 tiles':size===2?'2 tiles':'1 tile')+'</small></button>'
  }
  return '<h3>Furniture · '+furnitureKeys.length+' pieces</h3><p>Choose a finished interior floor. '+buildPrice86({Wood:1})+' per piece · '+(s.finishChoice>=0?s.world.peoples[s.finishChoice].name:'Household style')+'</p>'+
- '<details><summary>Placement &amp; staffed workstations</summary><p>Change style in Build. Keep doors, stairs and work spots clear. Loose pieces decorate rooms. Use a blueprint for staffed stations.</p><p>To move a piece, select it and then its new tile. Removal returns no wood.</p></details>'+
- '<button data-decor="move">Move piece</button> <button data-decor="remove">Remove piece</button> <button data-life="Blueprints">Evermoot Blueprints</button>'+
+ '<details><summary>Placement &amp; staffed workstations</summary><p>Change style in Build. Keep doors, stairs and work spots clear. Loose pieces decorate rooms. Open Blueprint fixtures to place working stations.</p><p>To move a piece, select it and then its new tile. Removal returns no wood.</p></details>'+
+ '<button data-decor="move">Move piece</button> <button data-decor="remove">Remove piece</button> <button id="open95">Blueprint fixtures</button> <button data-life="Blueprints">Evermoot Blueprints</button>'+
  '<div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:12px"><input id="findPiece" style="min-width:110px;flex:1" type="search" placeholder="Find furniture" aria-label="Find furniture">'+
  '<select id="pieceGroup" aria-label="Furniture category"><option value="">All categories</option>'+groups.map(([label])=>'<option>'+label+'</option>').join('')+'</select></div>'+
  '<div id="pieces" style="display:block">'+groups.map(([label,keys])=>'<details open data-category="'+label+'" style="margin-bottom:10px">'+
@@ -6216,6 +6222,7 @@ function furnitureView(){
  '<div hidden id="noPieces" role="status">No matches. Try another name or category.</div></div>'
 }
 function wireDesigner(){
+ if($('open95'))$('open95').onclick=fixturesPanel95;
  if($('findPiece')){
   const filter=()=>{
    const q=$('findPiece').value.trim().toLowerCase(),category=$('pieceGroup').value;
@@ -6241,6 +6248,7 @@ function selectBuilding(){
  $('panel').close();select(designTool);tell(tools[tool][1])
 }
 function previewFurniture(i){
+ if(decorChoice==='fixture95')return preview95(i);
  const src=moveFrom==null?null:roomAt(moveFrom);
  const key=src?furnitureAt(src,moveFrom):decorChoice;
  if(!furnitureKeys.includes(key))return;
@@ -6256,6 +6264,12 @@ function previewFurniture(i){
  roomArt(ctx,roomAt(i)?.type||0,12,ox+X(i)*size,oy+Y(i)*size,size,false,key,s.finishChoice>=0?s.finishChoice:roomCulture(roomAt(i)||{},i));ctx.restore()
 }
 function placePiece(i){
+ if(decorChoice==='fixture95')return place95(i);
+ const fixed=placed95(i);
+ if(moveFrom==null&&fixed?.o.cells95.includes(i)){
+  if(decorChoice==='move')return choose95(fixed.o,fixed.o.tile);
+  if(decorChoice==='remove')return tell(remove95(i)||'Fixture removed')
+ }
  if(decorChoice==='move'&&moveFrom==null){
   i=anchor91(i);
   const r=roomAt(i);if(!inService82(r)||!furnitureAt(r,i)||r.stations70?.some(a=>a.tile===i))return tell('Pick a piece of furniture');
@@ -6274,6 +6288,279 @@ function paintSpan91(g,span,x,y,unit,key,r,a){
  g.scale(vertical?span.h:span.w,vertical?span.w:span.h);
  roomArt(g,r?.type||0,12,-unit/2,-unit/2,unit,false,key,r?roomCulture(r,a):s.bedCulture?.[a]??s.polity.people,a,r);
  g.restore()
+}
+
+</script><script>
+"use strict";
+// A placed fixture keeps its source plan and action even inside a different building.
+const fixtureGroups95={
+ 'Beds, seats & tables':'bed|cot|couch|bench|pew|throne|table|desk|counter|booth|bar|tasting table',
+ 'Storage & displays':'barrel|basket|bin|box|case|chest|chip rack|crate|display case|drawers|keg|lockers|pallet|parts bin|rack|sacks|safe|shelf|slab rack|stack|stand|tool display|wardrobe',
+ 'Kitchens & brewing':'boiler|cake|churn|hearth|hopper|kettle|millstone|mortar|oven|pitcher|platter|prep|press|produce basket|range|sieve|tray|vat',
+ 'Workbenches & crafts':'barrel bench|bow bench|bundle table|cutting table|dressing bench|dye vat|engraving table|finishing bench|fletching bench|frame|last|loom|precision bench|repair bench|rivet bench|wheel stand',
+ 'Forge, stone & tools':'anvil|block|bolts|brake|brush|draw drum|forge|form|furnace|gauge|grindstone|kiln|mold|peg|rolls|saw|scale|stone saw|template|test tub|wheel',
+ 'Farms & resources':'bale|flail|flowers|fork|grass|line|logs|manger|net|pine|plot|trough|vein',
+ 'Lighting & decoration':'banner|beacon|candles|lamp|lantern|mirror|ribbon|screen|sign|standard|statue|trophy',
+ 'Learning, games & performance':'board|dice tray|drums|game board|harp|lectern|ledger|music stand|podium|roster|scenic arch|scope|score|stage',
+ 'Worship & ceremony':'altar|bell|dais|font|plinth|pulpit',
+ 'Guard & training':'armor stand|bars|bunker|dummy|mark|saddle stand|target|weapon rack',
+ 'Water & sanitation':'basin|fountain|pool|tank|wc|well',
+ 'Buildings & transport':'arch|cart|cleat|hatch|hoist|ledge|post|rail|stall|winch'
+}
+let fixtureCatalog95
+function action95(p,o){
+ if(p.production&&o.k===workbench70[p.key])return 'Make'
+ if(o.accepts)return 'Store'
+ if(/quench metal|rinse cloth|assemble joinery|stitch garments|finish leather|fit garment|repair equipment|pack orders/i.test(o.action))return 'Design'
+ if(o.k==='lamp'||o.k==='sign')return o.k==='lamp'?'Watch':'Records'
+ if(/knead dough/.test(o.action.toLowerCase()))return 'Bake'
+ const effect=baseEffect95(p,o)
+ if(effect!=='Visit'&&effect!=='Service')return effect
+ const kinds={
+  Rest:'bed|cot|bench|basin|hearth|pool|wc|lockers|mirror|screen',
+  Care:'mortar|couch',Eat:'cake|platter|tasting table',Drink:'bar|keg|pitcher',
+  Cook:'prep|range',Water:'barrel|boiler|well',Animal:'manger|grass|fork|brush|rail|trough',
+  Seed:'plot',Games:'dice tray|game board|draw drum|chip rack|peg',
+  Music:'drums|harp|music stand|ribbon|stage|stall|score|scenic arch|flowers|trophy',
+  Watch:'lantern|lamp|beacon|bell|post|scope|winch|hatch',Pray:'candles|font|pew|statue|altar|pulpit',
+  Council:'throne|dais|fountain|podium|stand|lectern',Drill:'armor stand|target|arch|standard|mark|dummy',
+  Dispatch:'cart|scale|hoist|bundle table|cleat',Trade:'booth|case|display case|counter',
+  Records:'desk|sign|ledger|roster|board|shelf',Assay:'forge|gauge|mold|grindstone',
+  Repair:'repair bench',Lesson:'table|tool display',Pantry:'basket|produce basket|churn'
+ }
+ for(const [e,list] of Object.entries(kinds))if(list.split('|').includes(o.k))return e
+ return 'Design'
+}
+function catalog95(){
+ if(fixtureCatalog95)return fixtureCatalog95
+ const byKey={}
+ for(const [id,p] of Object.entries(catalog70)){
+  for(const [, ,k,, ,action,staff,service,,accepts,capacity] of p.places){
+   const o={k,action,service:staff==null?null:service,accepts,capacity,plan95:id}
+   o.effect95=action95(p,o)
+   const list=byKey[k]??=[]
+   const label=o.effect95==='Make'?'Make '+p.production.output:o.accepts?'Store '+o.accepts.join(', '):action
+   const match=list.find(a=>a.label95===label&&a.service===o.service&&a.effect95===o.effect95)
+   if(match){if(capacity>match.capacity)Object.assign(match,o);continue}
+   o.label95=label;list.push(o)
+  }
+ }
+ const priority=o=>{
+  if(o.k==='table'&&o.effect95==='Eat'||o.k==='churn'&&o.effect95==='Dairy')return 7
+  if(['bed','cot','bench'].includes(o.k)&&o.effect95==='Rest')return 6
+  return o.effect95==='Make'?5:o.effect95==='Store'?2:o.service?3:o.effect95==='Design'?0:1
+ }
+ for(const list of Object.values(byKey))list.sort((a,b)=>priority(b)-priority(a))
+ return fixtureCatalog95=byKey
+}
+function stationPlan95(r,o){return o?.plan95?catalog70[o.plan95]:planFor71(r)}
+function site95(i){return s.yards95?.[i]||roomAt(i)}
+function floors95(){return s.yards95?[...(s.rooms||[]),...Object.values(s.yards95)]:s.rooms||[]}
+function placed95(i){
+ const a=s.space95?.[i];if(a==null)return
+ const r=site95(a),n=r?.stations70?.findIndex(o=>o.tile===a&&o.plan95)
+ if(n>=0)return {r,n,o:r.stations70[n]}
+}
+function price95(k){
+ const material=/anvil|forge|millstone|hearth|kiln|oven|furnace|well|fountain|statue|plinth|basin|pool|stone|block|altar|mortar|font|vein/.test(k)?'Stone':'Wood'
+ return buildCost86({[material]:length91(k)})
+}
+function hint95(o){
+ const e=o.effect95,p=catalog70[o.plan95]
+ if(e==='Store')return o.capacity+' spaces · '+filter95(o)
+ if(e==='Make')return Object.entries(recipe70(p)).map(([k,n])=>(n>1?n+' ':'')+k).join(' + ')+' → '+p.production.output
+ return tasks71[e]?.[4]||({Rest:'Recover fatigue',Care:'Receive treatment',Eat:'Food or meal',Drink:'Uses ale',Pray:'Ease grief',Cook:'Food → meal'})[e]||e
+}
+function filter95(o){
+ return ({food:'Food',grain:'Grain',seed:'Grain',tools:'Tools',arms:'Steel',armor:'Steel',iron:'Steel',timber:'Wood',stone:'Stone',drink:'Ale',flour:'Flour',silver:'Gold',ore:'Ore',charcoal:'Fuel',boards:'Plank',wool:'Fiber',cloth:'Fiber',hides:'Fiber'})[o.accepts[0]]||'All'
+}
+function posts95(r){
+ const posts=[]
+ r.stations70.forEach((o,n)=>{
+  if(!o.plan95||!o.service&&!['Bake','Brew','Cook','Mill','Make','Dairy','Butcher'].includes(o.effect95))return
+  const p=stationPlan95(r,o),trade=tasks71[o.effect95]?.[2]||profiles71[p.family][4]||'Hauler'
+  posts.push({title:o.k+' · '+(o.service||o.label95),main:n,stops:[n],service:o.staff!=null,trade})
+ })
+ return posts
+}
+// A footprint reserves every occupied cell, plus separate walkable guest and staff squares.
+function fit95(i,spec,preview=false){
+ if(!spec||i<0||i>=s.map.length||s.sealed&&Z(i)!==1)return
+ const r=roomAt(i),letter=r?.mask70?.[i]
+ if(r&&(!r.ever70||!r.built||!/[A-Z]/.test(letter||'')||s.orders[r.anchor]?.work72))return
+ const blocked=new Set(r?[r.i,...r.stations70.flatMap(o=>[o.tile,o.at,o.staff])]:[])
+ const available=j=>{
+  if(j==null||Z(j)!==Z(i)||j===hub||blocked.has(j)||s.space95?.[j]!=null||s.orders[j]||s.piles[j]||waterDepth(j)>=15||!open(j))return false
+  if(r)return r.mask70[j]===letter&&!r.stairs[j]&&!r.furniture[j]&&!r.cover91?.[j]
+  return '.,'.includes(s.map[j])&&!roomAt(j)&&!urbanReserved(j)&&!roadAt(j)&&!fieldAt(j)&&!fireRing91(j)&&!prisonAt(j)&&!parcelAt(j)&&!s.drive?.parts[j]&&!s.hydro?.plants[j]&&!atTrail88(j)&&
+    !s.orders[j-N]?.publicLink&&s.orders[j-N]?.k!==8&&s.orders[j-2*N]?.k!==13
+ }
+ if(!available(i))return
+ const actors=[...s.folk,...childrenOf(),...s.enemies]
+ let result
+ const valid=cells=>{
+  if(cells.some(j=>!available(j)||around(j).some(t=>'HJUS'.includes(s.map[t]))||
+   actors.some(d=>d.i===j||d.destination===j||d.sleepAt===j||d.mealSeat===j||d.visit70?.goal===j||d.path?.includes(j))||
+   s.items.some(a=>a.i===j||a.to===j)))return false
+  const points=[...new Set(cells.flatMap(around))].filter(j=>!cells.includes(j)&&available(j)&&!s.items.some(a=>a.i===j)&&!actors.some(a=>a.visit70?.goal===j))
+  if(points.length<(spec.service?2:1))return false
+  const at=points[0],staff=spec.service?(points.find(j=>j!==at&&Math.abs(X(j)-X(at))+Math.abs(Y(j)-Y(at))>=2)??points[1]):null
+  const walls=cells.filter(j=>j!==i||furnishing70(spec.k)!=='bed')
+  if(!preview&&(!safeEnclosure([...Object.keys(s.yardPart91||{}).map(Number),...walls],at)||staff!=null&&!route(hub,staff)))return false
+  result={i,r,at,staff,span:span91(cells),letter};return true
+ }
+ if(length91(spec.k)>1)choices91(i,spec.k,/^(bed|cot)$/.test(spec.k),valid)
+ else valid([i])
+ return result
+}
+function install95(i,spec,from=null){
+ const old=from==null?null:placed95(from)
+ if(from!=null&&!old)return 'Select a placed fixture first'
+ if(old)spec=old.o
+ const fit=fit95(i,spec)
+ if(!fit)return 'Needs clear connected ground or a finished room, with space for '+(spec?.service?'guest and staff':'access')
+ const {at,staff,span,letter}=fit,cost=price95(spec.k)
+ if(!old&&!afford(cost))return 'Needs '+buildPrice86(cost)
+ const culture=old?.o.culture95??(s.finishChoice>=0?s.finishChoice:fit.r?.culture??s.polity.people)
+ if(old){
+  const issue=remove95(from)
+  if(issue)return issue
+ }else pay(cost)
+ const room=fit.r||{i,anchor:i,ever70:spec.plan95,yard95:true,built:true,type:4,culture,cells70:span.cells,mask70:{},stations70:[],furniture:{},yaw70:{},stairs:{}}
+ if(!fit.r)(s.yards95??={})[i]=room
+ const o={...spec,id:'placed-'+i,tile:i,at,staff,room:letter?letter.charCodeAt(0)-65:0,culture95:culture,
+  floor95:letter,base95:span.cells.map(j=>s.map[j]),cells95:span.cells}
+ delete o.store82
+ room.stations70.push(o);floorJobs90.delete(room)
+ room.furniture[i]=furnishing70(o.k);room.yaw70[i]=Math.atan2(X(at)-X(i),Y(at)-Y(i))
+ ;(room.skins??={})[i]=culture
+ for(const j of [...span.cells,at,staff])if(j!=null)(s.space95??={})[j]=i
+ if(span.cells.length>1)bind91(room,i,span)
+ room.mask70[i]='*'
+ for(const j of span.cells)s.map[j]=structuralTile(room,j)
+ if(o.accepts)enablePile82(room,o)
+ s.living70=true
+ return ''
+}
+function remove95(i){
+ const target=placed95(i)
+ if(!target)return 'Select a fixture placed through Build'
+ const {o,r,n}=target
+ if(s.sealed&&Z(i)!==1||s.orders[r.anchor]?.work72)return 'Site unavailable'
+ if(s.folk.some(d=>d.visit70?.site===r.i&&(d.visit70.n===n||d.visit70.post90===n)))return 'Fixture in use'
+ if(o.accepts){
+  for(const d of s.folk)if(d.load?.to===o.at)dropLoad(d)
+  for(const a of s.items)if(a.i===o.at&&a.stored){a.stored=false;s.stock[a.k]--}
+  delete s.piles[o.at];delete r.capacity70[o.at];r.piles70=r.piles70.filter(j=>j!==o.at)
+ }
+ if(s.map[o.tile]==='B')vacateBed(o.tile)
+ for(const j of [...o.cells95,o.at,o.staff])if(j!=null)delete s.space95[j]
+ unbind91(r,o.tile);r.mask70[o.tile]=o.floor95
+ delete r.furniture[o.tile];delete r.skins[o.tile];delete r.yaw70[o.tile]
+ o.cells95.forEach((j,index)=>s.map[j]=o.base95[index])
+ r.stations70.splice(n,1);floorJobs90.delete(r)
+ for(const d of s.folk)if(d.visit70?.site===r.i){
+  if(d.visit70.n>n)d.visit70.n--
+  if(d.visit70.post90>n)d.visit70.post90--
+ }
+ if(r.yard95){delete s.yards95[r.i];s.living70=floors95().some(v=>v.ever70&&inService82(v))}
+ return ''
+}
+
+
+let choice95,fort95
+function fixturesPanel95(){
+ const cat=catalog95(),groups=Object.entries(fixtureGroups95)
+ const card=k=>{
+  const list=cat[k],len=length91(k)
+  return '<div data-key95="'+k+'"><button type="button" data-fixture95="'+k+'" aria-label="Place '+k+'"><canvas width="48" height="48"></canvas><b>'+k+'</b><small>'+(len===3?'2–3 tiles':len===2?'2 tiles':'1 tile')+' · '+buildPrice86(price95(k))+'</small></button>'+
+   (list.length>1?'<select aria-label="'+k+' activity">'+list.map(o=>'<option>'+sheetText(o.label95)+'</option>').join('')+'</select>':'<strong>'+sheetText(list[0].label95)+'</strong>')+'<small></small></div>'
+ }
+ modal('Blueprint fixtures','<style>'+
+ '#finder95{position:sticky;top:0;display:flex;flex-wrap:wrap;gap:6px;padding:8px 0;background:#14212b;z-index:2}#finder95 :is(input,select){flex:1 1 155px;min-width:0;width:100%;min-height:40px}'+
+ '#catalog95 summary{cursor:pointer;padding:12px 4px;color:#ffdb97;font-weight:700}#catalog95 details{border-bottom:1px solid #49605c}#catalog95 details>div{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,166px),1fr));gap:8px;padding:0 0 10px}'+
+ '#catalog95 [data-key95]{min-width:0;border-radius:8px;background:#192e35;padding:6px;display:flex;flex-direction:column;gap:6px}#catalog95 [data-fixture95]{display:grid;width:100%;margin:0;grid-template-columns:48px 1fr;text-align:left;align-items:center;gap:0 5px;min-height:62px;padding:4px;text-transform:none}#catalog95 canvas{grid-row:span 2;width:48px;height:48px}#catalog95 b{text-transform:capitalize}'+
+ '#catalog95 small{color:#a8d3ce;font-size:12px;line-height:1.35}#catalog95 strong{color:#ffdeaa;font-size:13px;padding:4px}#catalog95 select{width:100%;min-width:0;min-height:38px;font-size:13px}</style>'+
+ '<div id="finder95"><input type="search" id="find95" placeholder="Search fixtures" aria-label="Find a fixture or activity"><select id="group95" aria-label="Fixture category"><option value="">All categories · '+Object.keys(cat).length+'</option>'+groups.map(([name])=>'<option>'+sheetText(name)+'</option>').join('')+'</select></div>'+
+ '<p>Choose an activity, then tap a fixture to place it on open ground or a finished room floor. Blue squares stay clear for access.</p>'+
+ '<div id="catalog95">'+groups.map(([name,str])=>'<details open><summary>'+sheetText(name)+' · <span>'+str.split('|').length+'</span></summary><div>'+str.split('|').map(card).join('')+'</div></details>').join('')+'</div><p id="empty95" hidden>No matching fixtures.</p>')
+ $('panel').scrollTop=0
+ const sections=[...$('catalog95').querySelectorAll('details')]
+ for(const el of $('catalog95').querySelectorAll('[data-key95]')){
+  const k=el.dataset.key95,list=cat[k],sel=el.querySelector('select')
+  const picked=()=>list[sel?.selectedIndex||0]
+  const refresh=()=>{
+   const o=picked()
+   el.lastElementChild.textContent=hint95(o)+(o.service?' · Staffed':'')
+   const g=el.querySelector('canvas').getContext('2d');g.clearRect(0,0,48,48)
+   roomArt(g,3,12,0,0,48,false,furnishing70(k),s.finishChoice>=0?s.finishChoice:s.polity.people,12,{stations70:[{...o,tile:12}]})
+  }
+  if(sel)sel.onchange=refresh
+  el.firstElementChild.onclick=()=>choose95(picked())
+  refresh()
+ }
+ const filter=()=>{
+  const q=$('find95').value.trim().toLowerCase(),index=$('group95').selectedIndex
+  let total=0
+  sections.forEach((section,n)=>{
+   let count=0
+   for(const el of section.querySelectorAll('[data-key95]')){
+    const k=el.dataset.key95,list=cat[k],sel=el.querySelector('select')
+    const byName=k.includes(q)||groups[n][0].toLowerCase().includes(q)
+    const hit=byName?0:list.findIndex(o=>(o.label95+' '+hint95(o)).toLowerCase().includes(q))
+    const show=(!index||index===n+1)&&hit>=0
+    if(show){count++;if(sel&&!byName){sel.selectedIndex=hit;sel.onchange()}}
+    el.style.display=show?'':'none'
+   }
+   section.style.display=count?'':'none';section.open=!!count
+   section.querySelector('summary span').textContent=count;total+=count
+  })
+  $('empty95').hidden=total>0
+ }
+ $('find95').oninput=filter;$('group95').onchange=filter
+}
+function choose95(o,from=null){
+ $('panel').close();select(decorTool)
+ decorChoice='fixture95';moveFrom=from;choice95=o;fort95=s
+ $('commandName').textContent=(from==null?'Place ':'Move ')+o.k
+ $('tip').textContent=o.label95+' · '+hint95(o)
+ tell(o.k+' · '+(from==null?buildPrice86(price95(o.k)):'Move')+' · Choose clear ground or a finished floor')
+}
+function preview95(i){
+ if(fort95!==s)return
+ const fit=fit95(i,choice95,true)
+ ctx.save();ctx.globalAlpha=.78
+ if(!fit){ctx.fillStyle='#ec534a';ctx.fillRect(ox+X(i)*size,oy+Y(i)*size,size,size)}
+ else{
+  const {span,at,staff}=fit,x=ox+span.x*size,y=oy+span.y*size
+  paintSpan91(ctx,span,x,y,size,furnishing70(choice95.k),{type:4,stations70:[{...choice95,tile:i}],culture:s.finishChoice>=0?s.finishChoice:fit.r?.culture??s.polity.people},i)
+  ctx.strokeStyle='#75ffbc';ctx.strokeRect(x,y,span.w*size,span.h*size)
+  ctx.fillStyle='#68ccff99'
+  for(const j of [at,staff])if(j!=null)ctx.fillRect(ox+X(j)*size+2,oy+Y(j)*size+2,size-4,size-4)
+ }
+ ctx.restore()
+}
+function place95(i){
+ if(fort95!==s){select(0);return}
+ const issue=install95(i,choice95,moveFrom)
+ if(issue)return tell(issue)
+ tell(choice95.k+(moveFrom==null?' placed':' moved'))
+ if(moveFrom!=null){moveFrom=null;select(0)}
+}
+function inspect95(i,message=''){
+ const target=placed95(i)
+ if(!target){$('panel').close();return}
+ const {r,o,n}=target
+ const info=o.accepts?s.piles[o.at]+' stockpile · '+(pileCapacity82(o.at)-room(o.at))+' / '+pileCapacity82(o.at)+' stored or incoming':
+  (o.visits||0)+' completed · '+(o.pin90==='off'?'Closed':!ready70(stationPlan95(r,o),o.effect95)?'Missing supplies':s.folk.some(d=>d.visit70?.site===r.i&&d.visit70.n===n)?'In use':'Available')
+ modal(sheetText(o.k),'<div id="fixtureInfo95"><b>'+sheetText(o.label95)+'</b><p>'+sheetText(hint95(o))+' · '+sheetText(info)+'</p>'+
+  '<p>'+sheetText(o.note71||o.last95||'')+'</p><strong role="status">'+sheetText(message)+'</strong><div>'+
+  (o.accepts?'':'<button id="use95">Request use</button>')+' <button id="move95">Move</button> <button id="remove95">Remove</button></div>'+
+  '<small>Removal returns no materials.'+(o.accepts?' Moving or removing releases goods for hauling.':'')+'</small>'+rota90(r,n)+'</div>')
+ if($('use95'))$('use95').onclick=()=>inspect95(i,book70(r,n)||'Resident on the way')
+ $('move95').onclick=()=>choose95(o,i)
+ $('remove95').onclick=()=>{const issue=remove95(i);if(issue)return inspect95(i,issue);$('panel').close();draw();tell('Fixture removed')}
+ wireRota90(r,i)
 }
 
 </script><script>
@@ -12317,7 +12604,7 @@ function close70(r){
   for(const o of s.items)if(o.stored&&o.i===i){o.stored=false;s.stock[o.k]--}
  }
  for(const d of s.folk)if(d.visit70?.site===r.i)cancel70(d);
- s.living70=s.rooms.some(v=>v!==r&&inService82(v)&&v.ever70)
+ s.living70=floors95().some(v=>v!==r&&inService82(v)&&v.ever70)
 }
 // Commission a real city job. Prefer nearby, lightly wooded plots and leave a perimeter.
 function surveyLand79(floor){
@@ -12329,7 +12616,7 @@ function surveyLand79(floor){
  const stride=W+1,ban=new Int32Array(stride*(H+1)),trees=new Int32Array(ban.length);
  for(let y=0;y<H;y++)for(let x=0;x<W;x++){
   const j=at(x,y,floor),u=(y+1)*stride+x+1;
-  const blocked=fireRing91(j)||s.yardPart91?.[j]!=null||!'.,T#og'.includes(s.map[j])||reserved.has(j)||s.orders[j]||s.piles[j]||s.city.network73?.reserved[j]||s.city.roads[j]||fieldAt(j)||s.drive?.parts[j]||s.hydro?.plants[j]||s.finishes?.[j]||parcelAt(j)||prisonAt(j);
+  const blocked=fireRing91(j)||s.space95?.[j]!=null||s.yardPart91?.[j]!=null||!'.,T#og'.includes(s.map[j])||reserved.has(j)||s.orders[j]||s.piles[j]||s.city.network73?.reserved[j]||s.city.roads[j]||fieldAt(j)||s.drive?.parts[j]||s.hydro?.plants[j]||s.finishes?.[j]||parcelAt(j)||prisonAt(j);
   ban[u]=ban[u-1]+ban[u-stride]-ban[u-stride-1]+Number(!!blocked);
   trees[u]=trees[u-1]+trees[u-stride]-trees[u-stride-1]+(open(j)?0:s.map[j]==='T'?1:5)
  }
@@ -12515,8 +12802,12 @@ function available70(d){
 }
 const workbench70={blacksmith:'anvil',weaponsmith:'anvil',armorsmith:'rivet bench',toolsmith:'precision bench',carpenter:'saw',tailor:'press',tannery:'vat',bowyer:'bow bench',fletcher:'fletching bench',cooper:'barrel bench',wheelwright:'wheel stand',cabinetmaker:'finishing bench',leatherworker:'cutting table',saddler:'saddle stand',cobbler:'last',weaver:'loom',dyer:'dye vat',embroiderer:'frame',clothier:'form',sawmill:'saw',stoneworks:'bench',smelter:'furnace',charcoalKiln:'kiln',jeweler:'bench',potter:'wheel',glassblower:'furnace',sculptor:'plinth',stonemason:'dressing bench',stonecutter:'stone saw',engraver:'engraving table'};
 function effect70(r,o){
+ if(o.effect95)return o.effect95;
  const p=planFor71(r);
  if(p.production&&o===(r.stations70.find(a=>a.k===workbench70[p.key])||r.stations70.find(a=>!a.service)))return 'Make';
+ return baseEffect95(p,o)
+}
+function baseEffect95(p,o){
  const custom=special71(p,o);if(custom)return custom;
  if(/^(eat|dine|order food|taste|have a meal)/i.test(o.action))return 'Eat';
  if(/^(drink|order drinks|draw ale|order ale)/i.test(o.action))return 'Drink';
@@ -12541,8 +12832,8 @@ function ready70(p,e){
  return e!=='Drink'||s.stock.Ale>0
 }
 function book70(r,n,who){
- const o=r.stations70[n],p=planFor71(r),effect=effect70(r,o);
- if(!s.rooms.includes(r)||!stationOpen82(r,o))return 'Finish the fixture and connect its work spots to an entrance';
+ const o=r.stations70[n],p=stationPlan95(r,o),effect=effect70(r,o);
+ if(site95(r.i)!==r||!stationOpen82(r,o))return 'Finish the fixture and connect its work spots to an entrance';
  if(!ready70(p,effect))return 'Missing supplies';
  if(r.piles70?.includes(o.at)&&o.accepts)return 'Haulers use this stockpile automatically · '+s.piles[o.at]+' · '+room(o.at)+' free';
  if(o.pin90==='off')return 'Station closed';
@@ -12552,7 +12843,7 @@ function book70(r,n,who){
  if(!host&&typeof o.pin90==='number')return 'Waiting for assigned worker';
  if(host&&(host.i!==o.staff||host.visit70.peer!=null||!host.visit70.staff))return 'Staff busy';
  if(s.folk.some(d=>d!==host&&d.visit70&&(points.includes(d.visit70.goal)||d.visit70.site===r.i&&(d.visit70.n===n||d.visit70.post90===n))))return 'In use';
- const free=s.folk.filter(available70),candidates=who?[who]:free.filter(a=>r.type||homeFor(a)?.i===r.anchor).sort((a,b)=>distance(a.i,o.at)-distance(b.i,o.at));
+ const free=s.folk.filter(available70),candidates=who?[who]:free.filter(a=>o.plan95||r.type||homeFor(a)?.i===r.anchor).sort((a,b)=>distance(a.i,o.at)-distance(b.i,o.at));
  const pick=(list,j,role)=>{for(const a of list.slice(0,6)){
   const path=route(a.i,j);if(!path||path.some(q=>waterDepth(q)>=40))continue;
   const appetite=effect==='Eat'?a.hunger:effect==='Drink'?a.thirst:effect==='Rest'?a.fatigue:a.lonely;
@@ -12571,7 +12862,7 @@ function book70(r,n,who){
  return ''
 }
 function complete70(r,o,d,peer){
- const p=planFor71(r),e=effect70(r,o);
+ const p=stationPlan95(r,o),e=effect70(r,o);
  if(!ready70(p,e)||!finish71(r,o,d,peer,e)){r.last70=o.action+' · missing supplies, target or payment';return false}
  if(e==='Make'){
   const goods=s.crafts70??={};
@@ -12593,7 +12884,7 @@ function complete70(r,o,d,peer){
  }
  remember(d,o.action+' · '+p.name,e==='Pray'?5:2);
  if(!o.visits)episode(d,'Venue',o.action+' at '+p.name,'Joy',7,peer||undefined,p.name);
- o.visits=(o.visits||0)+1;r.last70=d.name+' · '+o.action+' · day '+day();return true
+ o.visits=(o.visits||0)+1;r.last70=d.name+' · '+o.action+' · day '+day();if(o.plan95)o.last95=r.last70;return true
 }
 function step70(d){
  if(d.visit70?.post90!=null)return dutyStep90(d);
@@ -12601,10 +12892,11 @@ function step70(d){
   if(!s.autonomy ||s.t%16!==d.id%16||s.t<(d.next70||0)||!available70(d))return false;
   const block=activityAt(d),opts=[];
   if(block==='Work'&&d.resumeJob!=null&&s.orders[d.resumeJob])return false;
-  for(const r of s.rooms||[])if(r.ever70&&inService82(r)&&(r.type||homeFor(d)?.i===r.anchor)&&range71(d.i,r.i)<65){
-   const p=planFor71(r);
+  for(const r of floors95())if(r.ever70&&inService82(r)&&range71(d.i,r.i)<65){
+   const household=r.type||homeFor(d)?.i===r.anchor;
    r.stations70.forEach((o,n)=>{
-    if(!stationOpen82(r,o)||o.pin90==='off')return;
+    if(!household&&!o.plan95||!stationOpen82(r,o)||o.pin90==='off')return;
+    const p=stationPlan95(r,o);
     const e=effect70(r,o);if(!ready70(p,e))return;
     const score=activityScore71(d,r,o,e,block);
     if(score>15)opts.push({r,n,score:score-range71(d.i,o.at)*.7-(o.visits||0)%5})
@@ -12613,7 +12905,7 @@ function step70(d){
   for(const a of opts.sort((a,b)=>b.score-a.score).slice(0,2))if(!book70(a.r,a.n,d))break;
   if(!d.visit70)return false
  }
- const v=d.visit70,r=roomAt(v.site),o=r?.stations70?.[v.n],peer=v.peer!=null&&resident(v.peer);
+ const v=d.visit70,r=site95(v.site),o=r?.stations70?.[v.n],peer=v.peer!=null&&resident(v.peer);
  if(!o||!stationOpen82(r,o)||s.t>v.expires||d.plan||dutyActive(d)||s.recall||d.hunger>105||d.thirst>105||activityAt(d)==='Sleep'||v.peer!=null&&(peer?.visit70?.peer!==d.id||peer.hp<=0||confined(peer))){cancel70(d);return false}
  d.action=v.staff?o.service:o.action;
  if(d.i!==v.goal){
@@ -12722,12 +13014,21 @@ function inspect70(r,i,msg=''){
  (p.production?'<p>'+sheetText(p.production.inputs.join(' + ')+' → '+p.production.output+' · '+(s.stock[({tools:'Tools',...materials70})[p.production.output]]??s.crafts70?.[p.production.output]??0)+' in craft stores')+'</p>':'')+
  p.rooms.map((roomName,j)=>'<details class="room84" data-room84="'+j+'" '+(selected===j?'open':'')+'><summary>'+sheetText(roomName.replace(/-(\d+)$/,(_,k)=>+k?' '+(+k+1):''))+'<small>'+roomStatus82(r,j)+' · '+guests[j].length+' here</small></summary>'+guests[j].map(d=>'<button data-guest84="'+d.id+'">'+sheetText(d.name)+'</button>').join(' ')+r.stations70.map((o,k)=>{
   if(o.room!==j)return '';
-  const effect=effect70(r,o),hint=o.note71||tasks71[effect]?.[4];
+  const effect=effect70(r,o),hint=o.note71||(o.plan95?hint95(o):tasks71[effect]?.[4]);
   const actors=s.folk.filter(a=>a.visit70?.site===r.i&&a.visit70.n===k);
   const busy=actors.some(d=>d.visit70.post90==null||!d.visit70.staff||d.i!==o.staff||d.visit70.peer!=null);
-  return '<div class="row split"><span>'+sheetText(o.k+(hint?' · '+hint:'')+' · '+(o.accepts&&r.capacity70?.[o.at]?room(o.at)+' / '+r.capacity70[o.at]+' free':(o.visits||0)+' uses')+(o.service?' · '+o.service:'')+(actors.length?' · '+actors.map(a=>a.name).join(' & '):''))+'</span><button data-use70="'+k+'" '+(!stationOpen82(r,o)||o.pin90==='off'||busy?'disabled':'')+'>'+sheetText(!stationOpen82(r,o)?(r.laid80?.[o.tile]===2?'Needs access':'Unfinished'):effect70(r,o)==='Make'?'Make '+p.production.output:o.action)+'</button></div>'
+  return '<div class="row split"><span>'+sheetText(o.k+(hint?' · '+hint:'')+' · '+(o.accepts&&r.capacity70?.[o.at]?room(o.at)+' / '+r.capacity70[o.at]+' free':(o.visits||0)+' uses')+(o.service?' · '+o.service:'')+(actors.length?' · '+actors.map(a=>a.name).join(' & '):''))+'</span><button data-use70="'+k+'" '+(!stationOpen82(r,o)||o.pin90==='off'||busy?'disabled':'')+'>'+sheetText(!stationOpen82(r,o)?(r.laid80?.[o.tile]===2?'Needs access':'Unfinished'):effect70(r,o)==='Make'?'Make '+stationPlan95(r,o).production.output:o.action)+'</button></div>'
  }).join('')+'</details>').join(''));
- drawing70(p,n,r.levels71,r.floor71,r);wire72(r,i);wireRota90(r,i);
+ // Overlay placed stations without changing the reusable source plan.
+ const local95=j=>p.entry+X(j)-X(r.i)+(Y(j)-Y(r.i))*p.w;
+ const added=r.stations70.filter(o=>o.plan95);
+ if(added.length){
+  const grid=Array.from(p.g);
+  for(const o of added)for(const j of o.cells95)grid[local95(j)]='*';
+  const places=added.map(o=>[local95(o.tile),o.id,o.k,null,local95(o.at),o.action,o.staff==null?null:local95(o.staff),o.service,o.room]);
+  drawing70({...p,g:grid.join(''),places:p.places.concat(places)},n,r.levels71,r.floor71,r)
+ }else drawing70(p,n,r.levels71,r.floor71,r);
+ wire72(r,i);wireRota90(r,i);
  const map=$('map70'),g=map.getContext('2d'),unit=Math.min((map.width-26)/p.w,(map.height-26)/p.h);
  g.save();
  function point(j){
@@ -12796,23 +13097,26 @@ function duty70(d){
 const floorJobs90=new WeakMap();
 function posts90(r){
  // A household stove is for its residents and must never recruit a town cook.
- if(!r?.ever70||!r.type||r.floor71)return [];
+ if(!r?.ever70)return [];
  const cached=floorJobs90.get(r);
  if(cached&&cached.stations===r.stations70)return cached.posts;
- const p=planFor71(r),stations=r.stations70,posts=[];
+ const p=planFor71(r),stations=r.stations70,posts=posts95(r);
+ if(!r.type||r.floor71||r.yard95){
+  floorJobs90.set(r,{stations,posts});return posts
+ }
  function add(title,trade,main,actions=[],service=false){
   if(main<0)return;
-  const stops=[...new Set(actions.map(k=>stations.findIndex(o=>o.action===k)).filter(n=>n>=0&&n!==main).concat(main))];
+  const stops=[...new Set(actions.map(k=>stations.findIndex(o=>!o.plan95&&o.action===k)).filter(n=>n>=0&&n!==main).concat(main))];
   posts.push({title,trade,main,stops,service})
  }
- const find=action=>stations.findIndex(o=>o.action===action);
+ const find=action=>stations.findIndex(o=>!o.plan95&&o.action===action);
  for(const [n,o] of stations.entries()){
-  if(o.staff==null||!o.service)continue;
+  if(o.plan95||o.staff==null||!o.service)continue;
   const title={'Pour drinks':'Barkeep','Manage reception':'Innkeeper','Sell bread':'Bread seller','Serve customer':'Shopkeeper','Plate the meal':'Server','Attend patient':'Nurse','Receive patient':'Receptionist','Dispense order':'Apothecary','Check tickets':'Usher','Deal cards':'Dealer'}[o.service];
   if(title&&!posts.some(v=>v.title===title))add(title,profiles71[p.family]?.[4]||'Hauler',n,[],true)
  }
  if(p.production){
-  const n=stations.findIndex(o=>effect70(r,o)==='Make');
+  const n=stations.findIndex(o=>!o.plan95&&effect70(r,o)==='Make');
   const route=({blacksmith:['Heat iron'],weaponsmith:['Heat iron'],armorsmith:['Heat iron'],toolsmith:['Heat iron'],carpenter:['Stack timber'],sawmill:['Stack timber'],cabinetmaker:['Assemble joinery'],weaver:['Spin yarn'],tailor:['Cut patterns','Stitch garments']})[p.key];
   add(p.name,p.key==='carpenter'||p.key==='cabinetmaker'?'Builder':'Smith',n,route)
  }else{
@@ -12834,7 +13138,7 @@ function shift90(d,post){
 }
 function supply90(r,job){
  const o=r.stations70[job.main],e=effect70(r,o);
- if(!ready70(planFor71(r),e))return false;
+ if(!ready70(stationPlan95(r,o),e))return false;
  // Keep food and fuel available for other jobs instead of chaining endlessly.
  if(e==='Cook')return s.items.filter(item=>item.k==='Meal').length<s.folk.length*2;
  return true
@@ -12843,7 +13147,7 @@ function available90(d){
  return available70(d)&&!inParty89(d)&&s.trails88?.scout!==d.id&&d.requestedJob==null&&!d.carrying&&d.hunger<88&&d.thirst<88&&d.fatigue<94
 }
 function appoint90(r,job,id){
- for(const a of s.rooms)if(a.ever70)for(const p of posts90(a)){
+ for(const a of floors95())if(a.ever70)for(const p of posts90(a)){
   const o=a.stations70[p.main];
   if(!(a===r&&p===job)&&!(typeof id==='number'&&o.pin90===id))continue;
   const d=worker90(a,p.main);if(d)cancel70(d);
@@ -12856,7 +13160,7 @@ function roster90(){
  const suspended=s.enemies.length||s.recall||s.front;
  for(const d of s.folk)if(d.visit70?.post90!=null&&(suspended||d.hp<=0||confined(d)||inParty89(d)||s.trails88?.scout===d.id))cancel70(d);
  if(suspended)return;
- const floors=s.rooms.filter(r=>r.ever70&&!r.floor71&&inService82(r)&&(!s.sealed||Z(r.i)===1));
+ const floors=floors95().filter(r=>r.ever70&&inService82(r)&&(!s.sealed||Z(r.i)===1));
  const queues=[],pinned=new Set();
  for(const r of floors)for(const job of posts90(r)){
   const o=r.stations70[job.main];
@@ -12886,7 +13190,7 @@ function roster90(){
  }
 }
 function dutyStep90(d){
- const v=d.visit70,r=roomAt(v.site),job=posts90(r).find(p=>p.main===v.post90),o=r?.stations70?.[v.n],main=r?.stations70?.[v.post90];
+ const v=d.visit70,r=site95(v.site),job=posts90(r).find(p=>p.main===v.post90),o=r?.stations70?.[v.n],main=r?.stations70?.[v.post90];
  const lunch=activityAt(d)==='Lunch'&&!job?.service;
  if(!job||!o||!stationOpen82(r,o)||!stationOpen82(r,main)||!lunch&&!shift90(d,job)||main.pin90==='off'||(main.pin90==null&&!s.autonomy)||s.recall||s.front||s.enemies.length||d.plan||dutyActive(d)||confined(d)||s.t>=v.expires||d.hunger>=94||d.thirst>=94||d.fatigue>=98||s.sealed&&Z(r.i)!==1){
   cancel70(d);return false
@@ -12924,12 +13228,12 @@ function dutyStep90(d){
 }
 
 
-function rota90(r){
- const jobs=posts90(r);
+function rota90(r,only=null){
+ const jobs=posts90(r).filter(job=>only==null||job.main===only);
  if(!jobs.length)return '';
  const options=(o)=>'<option value="auto">Auto</option><option value="off" '+(o.pin90==='off'?'selected':'')+'>Closed</option>'+s.folk.filter(d=>d.hp>0).map(d=>'<option value="'+d.id+'" '+(o.pin90===d.id?'selected':'')+'>'+sheetText(d.name+' · '+d.role)+'</option>').join('');
  return '<section class="roster90"><header><strong>Staff & shifts</strong><small>'+clockText()+'</small></header>'+jobs.map(job=>{
-  const o=r.stations70[job.main],d=worker90(r,job.main),p=planFor71(r),e=effect70(r,o);
+  const o=r.stations70[job.main],d=worker90(r,job.main),p=stationPlan95(r,o),e=effect70(r,o);
   const outcome=e==='Make'?p.production.output:({Cook:'Meal',Bake:'Bread',Brew:'Ale',Mill:'Flour'})[e];
   const summary=!stationOpen82(r,o)?'Needs access':o.pin90==='off'?'Closed':d?d.name+' · '+(d.i!==d.visit70.goal?'On the way':job.service?(d.visit70.peer!=null?o.service:'On duty'):r.stations70[d.visit70.n].action):!job.service&&!supply90(r,job)?(!ready70(p,e)?'Needs supplies':'Pantry full'):o.pin90==null&&!s.autonomy?'Auto paused':'Awaiting shift';
   return '<div><div><b>'+sheetText(job.title)+'</b><small>'+sheetText(summary)+'</small><small>'+sheetText(job.stops.map(i=>r.stations70[i].k).join(' → ')+(outcome?' → '+outcome:'')+' · '+(o.visits||0)+' completed')+'</small></div><select aria-label="'+sheetText(job.title+' shift')+'" data-post90="'+job.main+'">'+options(o)+'</select></div>'
@@ -12938,9 +13242,9 @@ function rota90(r){
 function wireRota90(r,i){
  for(const el of $('panel').querySelectorAll('[data-post90]'))el.onchange=()=>{
   const job=posts90(r).find(p=>p.main===+el.dataset.post90);
-  if(!job||!s.rooms.includes(r))return;
+  if(!job||site95(r.i)!==r)return;
   const val=el.value==='auto'?null:el.value==='off'?'off':+el.value;
-  appoint90(r,job,val);roster90();inspect70(r,i,'Shift assignment updated.')
+  appoint90(r,job,val);roster90();if($('fixtureInfo95'))inspect95(i,'Shift assignment updated.');else inspect70(r,i,'Shift assignment updated.')
  }
 }
 
@@ -13104,7 +13408,7 @@ function special71(p,o){
 }
 const work71=new Set(['Make','Cook','Learn','Bake','Brew','Mill','Butcher','Dairy','Water','Seed','Animal','Records','Dispatch','Design','Watch','Drill','Repair','Survey','Assay','Hunt','Timber','Catch','Pantry']);
 function activityScore71(d,r,o,e,block){
- const p=planFor71(r),role=tasks71[e]?.[2]||profiles71[p.family][4];
+ const p=stationPlan95(r,o),role=tasks71[e]?.[2]||profiles71[p.family][4];
  if(r.piles70?.includes(o.at)&&o.accepts)return 0;
  if(block==='Sleep'||(block==='Work'?!work71.has(e)&&!['Lesson','Council','Trade','Care'].includes(e):work71.has(e)))return 0;
  if(['Trade','Games'].includes(e)&&balance(account(d))<1)return 0;
@@ -13121,7 +13425,7 @@ function nearby71(j,chars){
 }
 function finish71(r,o,d,peer,e){
  const task=tasks71[e];if(!task) return true;
- const p=planFor71(r),[input,output,role]=task;
+ const p=stationPlan95(r,o),[input,output,role]=task;
  if(e==='Hunt'||e==='Timber'||e==='Catch'){
   const j=nearby71(o.at,e==='Hunt'?p.key==='mine'?'o':'#':e==='Timber'?'T':'~');
   if(j==null||e!=='Catch'&&!order(j,e==='Hunt'?1:2))return false
@@ -13151,7 +13455,7 @@ function finish71(r,o,d,peer,e){
   o.note71=e==='Survey'?amount<0?'No exposed deposits':'Deposit at '+X(amount)+', '+Y(amount):k+' · '+amount
  }
  if(e==='Music'||e==='Council'||e==='Kin'){
-  const nearby=s.folk.filter(f=>f!==d&&(e==='Kin'?homeFor(f)?.i===r.anchor:roomAt(f.i)===r)&&range71(d.i,f.i)<10);
+  const nearby=s.folk.filter(f=>f!==d&&(e==='Kin'?homeFor(f)?.i===r.anchor:r.yard95||roomAt(f.i)===r)&&range71(d.i,f.i)<10);
   for(const f of [d,...nearby.slice(0,6)]){
    f.lonely=Math.max(0,(f.lonely||0)-12);f.mood=Math.min(100,f.mood+3);
    if(e==='Council')f.grief=Math.max(0,(f.grief||0)-2)
@@ -13164,7 +13468,7 @@ function finish71(r,o,d,peer,e){
 }
 function pose71(d){
  const v=d.visit70;if(!v||v.goal!==d.i)return;
- const r=roomAt(v.site),o=r?.stations70?.[v.n];if(!o)return;
+ const r=site95(v.site),o=r?.stations70?.[v.n];if(!o)return;
  if(v.post90!=null){
   if(activityAt(d)==='Lunch')return;
   const kind=v.staff?(v.peer!=null?'Talk':'Vigil'):/forge|anvil|saw|bench|press|loom|millstone/.test(o.k)?'Build':'Harvest';
@@ -13354,6 +13658,7 @@ function change72(base,level,add,d,why){
  const link=project73();if(link&&[link.a,link.b].some(i=>roomAt(i)?.anchor===base.i))return 'City connection underway';
  const parts=buildingParts(base),old=parts.find(r=>Z(r.i)===level),id=base.ever70;
  if(!d||!base.built||s.orders[base.i]||parts.some(r=>!r.built)||!s.rooms.includes(base)||s.sealed)return 'Building unavailable';
+ if(!add&&old?.stations70.some(o=>o.plan95))return 'Move individual fixtures before remodeling this floor';
  if(add&&(old||Z(base.i)!==0||level!==(parts.length===1?2:1))||!add&&!old)return 'Floor unavailable';
  const cost=price72(base,add);
  if(!afford(cost))return 'Needs '+cost.Stone+' stone and '+cost.Wood+' wood';
@@ -13371,7 +13676,7 @@ function change72(base,level,add,d,why){
   Object.assign(target,{stairs:extra.stairs,annex:extra.annex,levels71:parts.length+1});
   if(reserved72(target))return 'Floor blocked, reserved or flooded';
   const j=+Object.keys(target.stairs)[0]%N;
-  if(!open(j)||base.furniture[j]||s.orders[j]||s.piles[j])return 'Keep the stair landing clear'
+  if(!open(j)||s.space95?.[j]!=null||base.furniture[j]||s.orders[j]||s.piles[j])return 'Keep the stair landing clear'
  }else target.stairs={...old.stairs};
  delete base.reviewNote72;
  const o={urban:true,site70:id,k:designTool,cost,left:Math.ceil(target.cells70.length*(add ? .39 : .18)),crates:[],started:day(),work72:{level,add,why,designer:d.id,rev}};
@@ -16496,7 +16801,7 @@ function enablePile82(r,a){
  r.piles70??=[];r.capacity70??={};
  if(a.store82)return;
  a.store82=true;
- const filter=({food:'Food',grain:'Grain',seed:'Grain',tools:'Tools',arms:'Steel',timber:'Wood',stone:'Stone'})[a.accepts[0]]||'All';
+ const filter=a.plan95?filter95(a):({food:'Food',grain:'Grain',seed:'Grain',tools:'Tools',arms:'Steel',timber:'Wood',stone:'Stone'})[a.accepts[0]]||'All';
  if(!r.piles70.includes(a.at))r.piles70.push(a.at);
  s.piles[a.at]=s.piles[a.at]&&s.piles[a.at]!==filter?'All':filter;
  r.capacity70[a.at]=(r.capacity70[a.at]||0)+(a.capacity||120)
@@ -16593,7 +16898,7 @@ function cityState(){
 function cityRunning(){
  return s.autonomy&&!s.city?.paused&&!s.recall&&!s.front&&!s.enemies.length&&s.folk.length&&!s.over
 }
-function urbanReserved(i){return s.yardPart91?.[i]!=null||s.city?.network73?.reserved[i]||i===s.ecology?.herd?.i||s.finishes?.[i]||fieldAt(i)||s.city?.plans.some(p=>p.cells.includes(i))}
+function urbanReserved(i){return s.space95?.[i]!=null||s.yardPart91?.[i]!=null||s.city?.network73?.reserved[i]||i===s.ecology?.herd?.i||s.finishes?.[i]||fieldAt(i)||s.city?.plans.some(p=>p.cells.includes(i))}
 function roadAt(i){return s.city?.roads[i]&&'.,='.includes(s.map[i])&&!roomAt(i)}
 function cityRecord(d,what,i,ward,receipt){
  const c=cityState();
@@ -25155,7 +25460,7 @@ function collectLights(){
  for(const [key,v] of Object.entries(s.finishes||{})){
   if(v==='Lantern'||v==='Brazier')sources.set(+key,v==='Brazier'?5:4)
  }
- for(const r of s.rooms||[])if(r.built||r.laid80)for(const i of roomTiles(r)){
+ for(const r of floors95())if(r.built||r.laid80)for(const i of roomTiles(r)){
   if(!r.built&&r.laid80[i]!==2)continue;
   if(window55(r,i))sources.set(i,1.85);
   const f=furnitureAt(r,i);
@@ -26100,6 +26405,7 @@ function dockMenu(name,index=null){
  group();
  if(name==='Build'){
   item('Blueprints','W',freeBuild86()?'Free construction':'Crews gather supplies',()=>library70()).className='primary82';
+  item('Blueprint fixtures','K','159 · by category',fixturesPanel95);
   item('Generator','W','Procedural buildings',()=>generatorPanel85());
   item('Zones','F','Plan districts',()=>zones78());
   if(constructionTest86){
@@ -26392,7 +26698,7 @@ function removeYard91(i){
  f.cells.forEach((j,n)=>{if(j!==i){if(s.map[j]==='q')s.map[j]=f.base[n];delete s.yardPart91[j]}});
  delete s.yard91[i]
 }
-function anchor91(i){return s.yardPart91?.[i]??roomAt(i)?.cover91?.[i]??i}
+function anchor91(i){return s.yards95?.[s.space95?.[i]]?.cover91?.[i]??s.yardPart91?.[i]??roomAt(i)?.cover91?.[i]??i}
 function installed91(r,i){
  const f=r?.spans91?.[i]||s.yard91?.[i];
  if(!f||!r&&s.orders[i]||r&&!r.built&&!f.cells.every(j=>r.laid80?.[j]===2))return;
@@ -28791,6 +29097,11 @@ if(s.piles[i]){ctx.fillStyle='#51bcb035';ctx.fillRect(x,y,size,size);ctx.strokeS
 if(s.orders[i])drawOrder(i,x,y);
 }
 }
+if(!clayView)for(const r of Object.values(s.yards95||{})){
+ const i=r.i;if(Z(i)!==z)continue;
+ const span=r.spans91?.[i]||span91([i]);
+ paintSpan91(ctx,span,ox+span.x*size,oy+span.y*size,size,r.furniture[i],r,i)
+}
 if(!clayView)for(const [key,span] of Object.entries(s.yard91||{})){
  const a=+key;if(Z(a)!==z||s.orders[a])continue;
  paintSpan91(ctx,span,ox+span.x*size,oy+span.y*size,size,s.map[a]==='B'?'bed':s.map[a]==='A'?'brewing vat':'smith hearth',null,a)
@@ -29167,7 +29478,9 @@ window.commandHUD=(()=>{
   show(i,name+' · '+X(i)+', '+Y(i),floorTitles[z]+(o?' · Pending '+(tools[o.k]?.[0]||'work'):'')+
    (s.piles[i]?' · '+s.piles[i]+' stockpile':'')+fieldLabel(i)+waterLabel(i)+driveLabel(i)+finishLabel(i));
   function go(label,fn){button(label,()=>{dismiss();fn();draw()})}
-  const span=r?.spans91?.[i]||s.yard91?.[i];
+  const fixture=placed95(i);
+  if(fixture)go(fixture.o.k+' · '+fixture.o.label95,()=>inspect95(fixture.o.tile));
+  const span=fixture?.r.spans91?.[i]||r?.spans91?.[i]||s.yard91?.[i];
   if(span)$('tileDetail').textContent+=' · '+span.w+' × '+span.h+' tiles';
   if(!o&&!r&&'!BAKD'.includes(tile))go('Dismantle',()=>{select(9);action(i,i)});
   const vault=vaultAt89(i);
@@ -31257,6 +31570,7 @@ window.ClayGame=(()=>{
      else put(f==='Gate'?'reinforced':'door',yaw,scale,.024,c==='J'?.72:1,doors.get(i)||0)
      stage.shadow(x,y,1.23)
     }else{
+     const r=lookup.get(i)||s.yards95?.[i];
      const fire=c==='!',wide=installed91(r,i);
      let piece=fire?'work-campfire':({B:'bed',A:'brew',K:'forge',D:'pillar',C:'cook',S:'stairs',U:'stairs'})[c]
      let furniture=r?.built||placed?furnitureAt(r,i):null
@@ -31278,7 +31592,7 @@ window.ClayGame=(()=>{
      if(r?.deck55?.includes(i))piece='fence'
      if(piece){
       if(!stage.models.entries[piece])piece='crate'
-      if(['forge','hearth','torch','lantern','candle','candles'].includes(piece)&&(roof==='Cut'||!r||r===cut))glows.push([x,y,piece])
+      if(['forge','hearth','torch','lantern','candle','candles'].includes(piece)&&(roof==='Cut'||!r||r.yard95||r===cut))glows.push([x,y,piece])
       if(fire){
        glows.push([x,y,'lantern']);
        stage.put('work-embers',x,y,.385,0,[1.12,1.1+.25*Math.sin(motionTime*.009),1.12])
@@ -32589,7 +32903,7 @@ window.avatar56=(()=>{
   if(lead)chosen=null;
   if(chosen!==eye.focus)eye.since58=motionTime;
   eye.focus=chosen;
-  const room=roomAt(index());
+  const room=placed95(index())?.r||roomAt(index());
   eye.interior70=inService82(room)&&room.ever70?room:null;
   inspect.hidden=!chosen&&!eye.interior70&&!lead;
   if(lead){const label='F · '+goal88(lead);if(inspect.textContent!==label)inspect.textContent=label;return}
@@ -32606,7 +32920,7 @@ window.avatar56=(()=>{
    if(inspect.textContent!==label)inspect.textContent=label
   }
  }
- inspect.onclick=()=>{if(eye?.lead88){reset();trailsPanel88(eye.lead88.id)}else if(eye?.focus&&s.folk.includes(eye.focus)){reset();citizen(eye.focus)}else if(eye?.interior70){reset();const r=eye.interior70;inspect70(r,r.stations70.find(v=>v.at===index()||v.staff===index())?.tile??index())}else if(eye?.vault89){reset();vaultPanel89(eye.vault89.id)}};
+ inspect.onclick=()=>{if(eye?.lead88){reset();trailsPanel88(eye.lead88.id)}else if(eye?.focus&&s.folk.includes(eye.focus)){reset();citizen(eye.focus)}else if(eye?.interior70&&placed95(index())){reset();inspect95(index())}else if(eye?.interior70){reset();const r=eye.interior70;inspect70(r,r.stations70.find(v=>v.at===index()||v.staff===index())?.tile??index())}else if(eye?.vault89){reset();vaultPanel89(eye.vault89.id)}};
  quiet.onclick=()=>{
   const on=document.body.classList.toggle('quiet58');
   quiet.setAttribute('aria-pressed',String(on));
