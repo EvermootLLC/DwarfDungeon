@@ -4814,7 +4814,10 @@ function wardrobeControls(host,group,d,refresh,founding){
  body.append(selectBody);
  if(!founding&&$('model84')){$('model84').append(portrait);host.append(kit,culture,body,build,pack)}
  else host.append(body,portrait,build,kit,culture,pack)
- host.append(shaders)
+ const race=document.createElement('button')
+ race.type='button';race.id='wear-race';race.textContent='Race Editor'
+ race.onclick=()=>RaceEditor.open(group,d,previewBody)
+ host.append(race,shaders)
  for(const [field,text] of [['hair3D','3D headwear'],['extras3D','3D accessories']]){
   const label=document.createElement('label'),check=document.createElement('input')
   check.type='checkbox';check.id='wear-'+field;check.checked=d.attire?.[field]!==false
@@ -26842,6 +26845,7 @@ function mainMenu(page='home'){
  <nav>${running?'<button id="livingWorld" onclick="livingPanel()">Living world</button><button id="continueGame">'+(s.over?'Inspect ruins · ':'Continue · ')+escapeTitle(s.title)+'</button>':''}
  <button id="beginDungeon">Create character <span>New game</span></button>
  <button id="stag90" title="Start a new playable settlement with a staffed inn">Wandering Stag Inn <span>Play</span></button>
+ <button id="raceMenu">Race Editor <span>Body ranges</span></button>
  <button id="shaderMenu">Character Shader Studio <span>Customize</span></button>
  <button data-page="game">Dungeons <span>${records('game').length}</span></button>
  </nav>
@@ -26852,6 +26856,7 @@ function mainMenu(page='home'){
  $('vaultMessage').textContent=vaultNotice;
  const pane=$('courtPane');
  $('beginDungeon').onclick=()=>creator101();
+ $('raceMenu').onclick=()=>RaceEditor.open();
  $('shaderMenu').onclick=()=>CharacterShader.open();
  $('stag90').onclick=()=>creator101(async player=>{
   try{await openStag90(player)}catch(err){console.error(err);if($('vaultMessage'))$('vaultMessage').textContent=err.message;else tell(err.message)}
@@ -33430,7 +33435,7 @@ const Fantasy83=(()=>{
     }
     const tint=cloth&&v[i+9]<213?4:v[i+14]
     data[p+9]=v[i+12]+32*tint+.5*(1-v[i+13]/255)
-    if(morph)morph[base*7+6]=eye||v[i+15]
+    if(morph)morph[base*7+6]=slot.startsWith('Ears')?-1:eye||v[i+15]
    }
   }
   if(tool){
@@ -34086,6 +34091,9 @@ layout(location=9) in float layer;
 layout(location=10) in vec4 boneIDs;
 layout(location=11) in vec4 weights;
 layout(location=12) in float kuMask;
+layout(location=13) in vec4 raceA;
+layout(location=14) in vec4 raceB;
+layout(location=15) in vec4 raceC;
 flat out int kuRegion;
 uniform vec4 kuDye[8],kuHSV[8];
 uniform bool kuColored;
@@ -34162,6 +34170,73 @@ vec3 relief57(vec2 q){
  float ridge=smoothstep(.46,.86,rock+wrinkle*rock*(1.-rock)*2.);
  return vec3(rock,coast,ridge*ridge57(world)-.092*smoothstep(.23,.53,coast));
 }
+// A signed pair of percentage offsets fits losslessly into one instance float.
+vec2 racePair(float code){
+ int k=int(code);
+ return vec2(ivec2((k+128)&255,((k>>8)+128)&255)-128)*.01;
+}
+// Shared rest-space shape fields deform body, clothing and fitted accessories together.
+void raceShape(inout vec3 v,inout vec3 n,int j,float weight){
+ float side=sign(pos.x),hip=joint.z,shoulder=joint.y;
+ float trunk=(pos.y-hip)/(shoulder-hip);
+ bool head=j==1||j==2||(j>=16&&j<=18);
+ bool limb=j>=3&&j<=6;
+ if(head){
+  vec2 face=racePair(raceB.y);
+  float jaw=(1.-smoothstep(.02,.155,pos.y-joint.x))*smoothstep(-.19,-.05,pos.y-joint.x);
+  v.x*=1.+.22*jaw*face.x;
+  float tip=layer<0.?max(0.,abs(pos.x)-.168):rigScale.z>=0.?max(0.,abs(pos.x)-.121):0.;
+  v.x+=side*tip*.78*face.y;
+  return;
+ }
+ if(j>=7&&j<=12)return;
+ float upper=smoothstep(.48,1.,trunk),lower=1.-smoothstep(.05,.53,trunk);
+ vec2 torso=1.+.24*(upper*racePair(raceA.x)+lower*racePair(raceA.z)+(1.-upper-lower)*racePair(raceA.y));
+ float core=smoothstep(-.57,-.03,trunk)*(1.-smoothstep(1.,1.36,trunk));
+ vec2 target=v.xz*mix(vec2(1.),torso,core);
+ vec2 dilation=mix(vec2(1.),torso,core);
+ if(limb){
+  bool arm=j<5;
+  float t=arm?(shoulder-pos.y)/(.56*rigScale.y):1.-pos.y/hip;
+  vec2 size=arm?racePair(raceA.w):racePair(raceB.x);
+  float amount=mix(size.x,size.y,smoothstep(.37,.63,t))*.26*smoothstep(-.16,.15,t)*(1.-smoothstep(.75,1.,t));
+  float offset=arm?(rigScale.z<0.?mix(.207,.151,raceC.z):.20*rigScale.x):mix(.105,.077,raceC.z);
+  target=mix(target,v.xz+(v.xz-vec2(side*offset,0.))*amount,weight);
+  dilation=mix(dilation,vec2(1.+amount),weight);
+ }
+ v.xz=target;n.xz/=dilation;n=normalize(n);
+}
+// Add joint offsets after clip skinning. Length changes translate downstream
+// pivots without multiplying the size of every child, helmet or held tool.
+void racePose(inout vec3 v,int j,float weight){
+ vec2 head=racePair(raceB.z),trunk=racePair(raceB.w);
+ vec2 arm=racePair(raceC.x),leg=racePair(raceC.y);
+ float hip=joint.z,shoulder=joint.y,side=sign(pos.x);
+ float u=clamp((pos.y-hip)/(shoulder-hip),0.,1.);
+ bool skull=j==1||j==2||(j>=16&&j<=18);
+ bool hand=j==3||j==4||(j>=7&&j<=11);
+ float lift=hip*leg.x*clamp(pos.y/hip,0.,1.);
+ float spine=(shoulder-hip)*trunk.y;
+ if(skull){
+  vec3 pivot=vec3(0.,joint.x,0.);
+  v+=(v-pivot)*head.x*weight;v.x*=1.+head.y*weight;
+  lift=hip*leg.x+spine+(joint.x-shoulder)*trunk.x;
+ }else if(hand){
+  float span=rigScale.z<0.?mix(.19,.15,raceC.z):.18*rigScale.x;
+  vec3 pivot=vec3(side*span,shoulder,0.);
+  v+=(v-pivot)*arm.y*weight;
+  v.x+=side*span*arm.x*weight;
+  lift=mix(lift+u*spine,hip*leg.x+spine,weight);
+ }else{
+  lift+=u*spine;
+  if(j==5||j==6)v.x+=side*.102*leg.y*weight;
+  else {
+   v.x*=1.+mix(leg.y,arm.x,u)*.72;
+   lift+=trunk.x*clamp(pos.y-shoulder,0.,joint.x-shoulder);
+  }
+ }
+ v.y+=lift;
+}
 void main(){
  if(style==-1){
   vec2 xy=vec2(gl_VertexID==1?3.:-1.,gl_VertexID==2?3.:-1.);
@@ -34182,6 +34257,7 @@ void main(){
   float figure=float((packedKit>>10)-100)*.01;
   v+=fuller*max(figure,0.)+leaner*max(-figure,0.);
   if(i==2&&(kit&64)!=0)v.y=joint.x*1.08+(v.y-joint.x*1.08)*.59;
+  if(raceC.w>0.)raceShape(v,n,i,influence);
   vec3 rest=v;
   if((layer==1.&&(kit&128)!=0)||(layer==3.&&(kit&256)!=0)||(layer==2.&&(kit&512)!=0)){gl_Position=vec4(2.,2.,2.,1.);return;}
 
@@ -34306,6 +34382,7 @@ void main(){
 
   if(state==10){v.yz=rot(1.5708)*(v.yz-vec2(.74*rigScale.y,0.));v.x*=.81;v.z*=.63/rigScale.y;n.yz=rot(1.5708)*n.yz;}
   }
+  if(raceC.w>0.&&state!=10)racePose(v,i,influence);
   // Per-instance pose accents, applied after the imported clip.
   int mood=accent&7;
   bool seated=(accent&8)!=0,limp=(accent&16)!=0,hug=(accent&32)!=0;
@@ -34958,7 +35035,9 @@ class Stage{
    for(let i=0;i<2;i++){g.enableVertexAttribArray(10+i);g.vertexAttribPointer(10+i,4,g.UNSIGNED_BYTE,i===1,8,i*4)}
   }
   let buffer=bind(g.ARRAY_BUFFER)
-  for(let i=0;i<4;i++)attr(i+3,4,64,i*16,1)
+  const stride=entry?.category==='Characters'?28:16
+  for(let i=0;i<4;i++)attr(i+3,4,stride*4,i*16,1)
+  if(stride===28)for(let i=0;i<3;i++)attr(13+i,4,stride*4,64+i*16,1)
   const j=entry?.joints
   const style=custom?Terrain57.materials[id]:id==='grid'?5:id==='shadow'?4:entry.category==='Characters'?3:entry.states.includes('flow')?1:entry.category==='Terrain'?2:0
   let regions=0
@@ -34968,7 +35047,7 @@ class Stage{
    g.enableVertexAttribArray(12);g.vertexAttribPointer(12,1,g.UNSIGNED_BYTE,false,1,0)
    for(let i=0;i<mask.length;i++)if(!(morph&&asset?.character&&morph[i*7+6]>=5)&&((data[i*10+9]|0)%32<7||(data[i*10+9]|0)%32>12))regions|=1<<mask[i]
   }
-  batch={regions,figure:entry?.figure,dynamic,vao,buffer,n:idx.length,style,instances:new Float32Array(16*8),count:0,anchors:[j?.head?.[1]||0,j?.armL?.[1]||0,j?.legR?.[1]||0,j?.hinge?.[2]||0]}
+  batch={regions,figure:entry?.figure,dynamic,vao,buffer,n:idx.length,style,stride,instances:new Float32Array(stride*8),count:0,anchors:[j?.head?.[1]||0,j?.armL?.[1]||0,j?.legR?.[1]||0,j?.hinge?.[2]||0]}
   if(skin)batch.rigScale=[j.armR[0]/.18,j.armR[1]/1.065,entry.body==='Female'?this.models.motion.width/2:0]
   if(asset?.character){
    batch.rigScale=[1,.76,-1]
@@ -35010,12 +35089,17 @@ class Stage{
  }
  instance(b,x,z,y,yaw,scale,tone,action,phase,tool,opacity,outfit){
   if(!b.count)this.batches.push(b)
-  const i=b.count++*16
+  const i=b.count++*b.stride
   if(i===b.instances.length){let a=new Float32Array(i*2);a.set(b.instances);b.instances=a}
   const v=b.instances
+  if(b.stride===28){
+   if(outfit?.race)v.set(outfit.race.packed,i+16)
+   else v.fill(0,i+16,i+28)
+  }
   v[i]=x;v[i+1]=y;v[i+2]=z;v[i+3]=yaw
   if(typeof scale==='number')v[i+4]=v[i+5]=v[i+6]=scale
   else{v[i+4]=scale[0];v[i+5]=scale[1];v[i+6]=scale[2]}
+  if(outfit?.race&&action!==10)v[i+5]*=outfit.race.height
   v[i+7]=tone;v[i+8]=action+32*(outfit?.[7]||0);v[i+9]=phase;v[i+10]=tool;v[i+11]=b.style===3?opacity+1024*(100+(outfit?.[4]??b.figure??0)):opacity
   v[i+12]=outfit?.[0]||0;v[i+13]=outfit?.[1]||0;v[i+14]=outfit?.[2]||0;v[i+15]=outfit?.[3]||0
   if(b.rigScale?.[2]<0){
@@ -35056,7 +35140,7 @@ class Stage{
   let dirty=this.lastKey!==this.cameraKey||this.lastStill?.length!==still.length
   // Include every transform, height, orientation, tint and door state. No gameplay dirty flags.
   for(let i=0;i<still.length;i++){
-   const b=still[i],count=b.count*16
+   const b=still[i],count=b.count*b.stride
    if(!dirty&&(this.lastStill[i]!==b||b.saved?.length!==count))dirty=true
    if(!dirty)for(let j=0;j<count;j++)if(b.saved[j]!==b.instances[j]){dirty=true;break}
    if(dirty)b.saved=b.instances.slice(0,count)
@@ -35094,7 +35178,7 @@ class Stage{
    const figures=!depth&&this.translucent?batches.filter(b=>b.style===3):null
    const drawBatch=(b,prepass=false,reuse=false)=>{
     g.bindVertexArray(b.vao);g.bindBuffer(g.ARRAY_BUFFER,b.buffer)
-    if(!reuse&&(!staticPass||depth||!shadows||[1,4,5].includes(b.style)))g.bufferData(g.ARRAY_BUFFER,b.instances,g.DYNAMIC_DRAW,0,b.count*16)
+    if(!reuse&&(!staticPass||depth||!shadows||[1,4,5].includes(b.style)))g.bufferData(g.ARRAY_BUFFER,b.instances,g.DYNAMIC_DRAW,0,b.count*b.stride)
     if(b.style===3)g.uniform3fv(this.rigScale,b.rigScale||[0,0,0])
     g.uniform1i(this.style,b.style);g.uniform4fv(this.joint,b.anchors)
     g.drawElementsInstanced(g.TRIANGLES,b.n,g.UNSIGNED_INT,0,b.count)
@@ -35173,6 +35257,7 @@ window.ClayGame=(()=>{
   }else if(typeof FANTASY_DATA!=='undefined'&&Fantasy83.dress(d,form,female,suit,colors,group)){
    if(!d.minor&&d.attire?.beard==null)kit&=~66
   }
+  if(typeof RaceEditor!=='undefined')RaceEditor.apply(colors,form,female,d)
   return {id,colors,kit:kit|(suit.pack3D===false?128:0)|(suit.hair3D===false&&!colors.layers?256:0)|(suit.extras3D===false?512:0)}
  }
  let loading59
@@ -35283,7 +35368,7 @@ window.ClayGame=(()=>{
   const head=fantasy?.904:stage.models.entries[id]?.joints.head[1]||1
   const [width,tall]=stature(id)
   // Keep the full tap target and breathing room for speech over short residents' helmets.
-  const height=state===10?.81:(colors[5]?.startsWith('dd-dawn')?1.55:fantasy?1.43:1.22*head)*scale*Math.max(1,tall)+.08-(seat?.31:0)
+  const height=state===10?.81:(colors[5]?.startsWith('dd-dawn')?1.55:fantasy?1.43:1.22*head)*scale*Math.max(1,tall)*(colors.race?.rise||1)+.08-(seat?.31:0)
   const breadth=stage.first||state===10?1:1.17
   actorHeights.set(d,height*ClayRender.mapRise)
   hits.push({x,y:y-height*.48*ClayRender.mapRise,i:d.i,scale:scale*breadth,height:height*ClayRender.mapRise})
@@ -35296,14 +35381,14 @@ window.ClayGame=(()=>{
   stage.put(stage.models.entries[id]?id:'folk-stone',x,y,state===10?(bed?.539:.177):base,state===10?angle:yaw,[scale*width*breadth,scale*tall,scale*breadth],d.enemy?.79:1,state,d.id*.863||0,toolsFor[state]||0,state===10?kit|128:kit,colors)
   if(state===18&&stage.models.entries.mug){
    const lift=.72+.057*Math.sin(4*(motionTime*.001+d.id*.863))
-   stage.put('mug',x+Math.sin(yaw)*.43*breadth,y+Math.cos(yaw)*.43*breadth,base+lift,yaw,.48,1,0,0,0,1,{held:true})
+   stage.put('mug',x+Math.sin(yaw)*.43*breadth,y+Math.cos(yaw)*.43*breadth,base+lift*(colors.race?.rise||1),yaw,.48,1,0,0,0,1,{held:true})
   }
   if(state===11||state===9&&d.load?.k){
    const meal=state===11,drink=pose?.kind==='Drink'
    const item=meal?(drink?'mug':'food-pile-1'):({Wood:'wood',Stone:'stone',Steel:'steel',Ore:'iron',Gold:'gold',Food:'food',Ale:'ale',Fiber:'crops'})[d.load.k]+'-pile-1'
    const lift=meal?.81*head-.073*Math.sin((motionTime*.001+d.id*.863)*4):fantasy?.64:.91*head
-   const reach=(fantasy?.315:meal?.39:.43)*scale*breadth
-   if(stage.models.entries[item])stage.put(item,x+Math.sin(yaw)*reach,y+Math.cos(yaw)*reach,base+lift*scale*tall-(seat?.34:0),yaw,(drink?.58:.37)*scale,1,0,0,0,1,{held:true})
+   const reach=(fantasy?.315:meal?.39:.43)*scale*breadth*(colors.race?.reach||1)
+   if(stage.models.entries[item])stage.put(item,x+Math.sin(yaw)*reach,y+Math.cos(yaw)*reach,base+lift*scale*tall*(colors.race?.rise||1)-(seat?.34:0),yaw,(drink?.58:.37)*scale,1,0,0,0,1,{held:true})
   }
  }
  function refreshRooms(){
@@ -36071,6 +36156,362 @@ window.CharacterShader=(()=>{
 })()
 
 </script><script>
+"use strict";
+// Appearance-only presets. Sampling never advances the simulation's random stream.
+const RaceEditor=(()=>{
+ const storage='dd.raceRanges.1'
+ // Pairs 0–9 correspond to the ten packed pairs on character instances in render.js.
+ const definitions=[
+  ['chestWidth','Chest width'],['chestDepth','Chest depth'],
+  ['waistWidth','Waist width'],['waistDepth','Waist depth'],
+  ['hipWidth','Hip width'],['hipDepth','Hip depth'],
+  ['upperArm','Upper arms'],['forearm','Forearms'],
+  ['thigh','Thighs'],['calf','Calves'],
+  ['jaw','Jaw width'],['ears','Ear length'],
+  ['head','Head size',80,125],['skull','Head width',85,115],
+  ['neck','Neck length',70,140],['spine','Spine length',80,120],
+  ['shoulders','Shoulder span',82,122],['arms','Arm length',85,118],
+  ['legs','Leg length',80,122],['pelvis','Hip joint span',85,118],
+  ['height','Overall height',80,125],['build','Body build']
+ ].map(([key,name,min=-100,max=100])=>({key,name,min,max,base:min>0?100:0}))
+ const byKey=Object.fromEntries(definitions.map(o=>[o.key,o]))
+ const tabs=[['Blendshapes',[['Torso',['build','chestWidth','chestDepth','waistWidth','waistDepth','hipWidth','hipDepth']],['Face',['jaw','ears']],['Limbs',['upperArm','forearm','thigh','calf']]]],
+  ['Bones',[['Frame',['height','spine','neck','head','skull']],['Paired joints',['shoulders','arms','pelvis','legs']]]]]
+ function validate(raw){
+  if(raw?.version!==1||!raw.races||typeof raw.races!=='object'||Array.isArray(raw.races))throw Error('Choose a Race Editor preset.')
+  const races={}
+  for(const [form,bodies] of Object.entries(raw.races)){
+   if(!kinForms.includes(form)||!Array.isArray(bodies)||bodies.length!==2)throw Error('Unknown race or body.')
+   races[form]=bodies.map(body=>{
+    if(!body||typeof body!=='object'||Array.isArray(body))throw Error('Invalid body.')
+    const clean={}
+    for(const [key,v] of Object.entries(body)){
+     const def=Object.hasOwn(byKey,key)&&byKey[key]
+     if(!def||!Array.isArray(v)||v.length!==2||!v.every(Number.isInteger)||v[0]<def.min||v[1]>def.max||v[0]>v[1])throw Error('Invalid range in preset.')
+     clean[key]=v.slice()
+    }
+    return clean
+   })
+  }
+  return races
+ }
+ let saved={},stage,dialog
+ try{saved=validate(JSON.parse(localStorage.getItem(storage)))}catch{}
+ const cache=new WeakMap()
+ function sample(body,seed,sex,mode='sample',manual){
+  const values=definitions.map(({key,base},i)=>{
+   if(!body[key])return base
+   const [lo,hi]=body[key]
+   let h=Math.imul(seed^Math.imul(i+1,0x9e3779b1),0x85ebca6b)
+   h=Math.imul(h^(h>>>16),0xc2b2ae35);h^=h>>>16
+   const t=mode==='min'?0:mode==='max'?1:mode==='mid'?.5:
+    key==='build'&&Number.isFinite(manual)?Math.min(1,Math.max(0,sex?manual/100:(manual+100)/200)):(h>>>0)/4294967296
+   return lo+Math.round(t*(hi-lo))
+  })
+  const packed=new Float32Array(12)
+  for(let j=0;j<20;j++){
+   const delta=values[j]-definitions[j].base
+   packed[j>>1]+=(delta&255)<<(8*(j%2))
+  }
+  packed[10]=sex;packed[11]=1
+  const height=values[20]/100
+  return {values,packed,height,build:body.build?values[21]:null,
+   rise:height*(1+.4*(values[18]/100-1)+.26*(values[15]/100-1)+.24*(values[12]/100-1)+.045*(values[14]/100-1)),
+   reach:1+(values[17]-100)*.006+(values[16]-100)*.004}
+ }
+ function apply(colors,form,sex,d){
+  const body=saved[form]?.[sex]
+  if(!body||d.enemy)return
+  const seed=kinLook(d),manual=d.attire?.[sex?'figureF':'figureM']
+  let hit=cache.get(d)
+  if(hit?.body!==body||hit.seed!==seed||hit.manual!==manual){
+   hit={body,seed,manual,result:Object.keys(body).length?sample(body,seed,sex,'sample',manual):null}
+   cache.set(d,hit)
+  }
+  if(!hit.result)return
+  colors.race=hit.result
+  if(hit.result.build!=null)colors[4]=hit.result.build
+ }
+ const css=`
+ #raceLab{--gold:#ffcd82;--cool:#99e5d8;--line:#38414c;color:#f6ebd8;background:#101720;border:1px solid #9f7944;width:min(996px,96vw);height:min(788px,94dvh);max-width:100vw;max-height:100dvh;margin:auto;padding:0;overflow:hidden;border-radius:14px;box-shadow:0 18px 100px #000a;font:14px/1.35 system-ui;letter-spacing:0;color-scheme:dark}
+ #raceLab::backdrop{background:#03080dcc}
+ #raceLab[open]{display:grid;grid-template-rows:auto 1fr auto}
+ #raceLab *{box-sizing:border-box}
+ #raceLab :is(button,select,input){margin:0;min-width:0;min-height:0;text-transform:none;letter-spacing:0;font:600 13px system-ui;box-shadow:none;color:inherit;touch-action:manipulation}
+ #raceLab :is(button,select){height:38px;border:1px solid #42515e;background:#1c2933;border-radius:7px;padding:0 12px;cursor:pointer}
+ #raceLab button:hover{border-color:var(--gold);color:var(--gold)}
+ #raceLab [aria-pressed=true]{color:#ffdb92;border-color:#af8348;background:#493423}
+ #raceLab #rApply{color:#211606;background:linear-gradient(#ffda92,#e8a54d);border-color:#ffe1ab;padding-inline:22px}
+ #raceLab header,#raceLab footer,#raceLab .rLine{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+ #raceLab header,#raceLab footer{position:static;inset:auto;width:auto;height:auto;padding:12px 18px;background:#17212c;border:0}
+ #raceLab header{border-bottom:1px solid var(--line)}
+ #raceLab footer{border-top:1px solid var(--line)}
+ #raceLab strong{font:700 23px Georgia;color:var(--gold);margin-right:auto}
+ #raceLab .rMain{display:grid;grid-template-columns:41% 1fr;min-height:0}
+ #raceLab .rScene{position:relative;overflow:hidden;isolation:isolate;display:grid;grid-template-rows:auto 1fr auto;background:radial-gradient(ellipse at 50% 44%,#466063 0%,#21353c 42%,#0b141e 80%);border-right:1px solid var(--line)}
+ #raceLab .rScene::before{content:'';position:absolute;width:78%;aspect-ratio:1;left:11%;top:46%;transform:translateY(-50%) rotate(45deg);border:1px solid #ffe3a02c;outline:1px solid #ffe3a014;outline-offset:9px;border-radius:50%;background:repeating-conic-gradient(#ffdda644 0deg .6deg,transparent .6deg 6deg);mask:radial-gradient(closest-side,transparent 97%,black 97%);z-index:-1}
+ #raceLab .rStage{position:relative;min-height:0;display:grid;place-items:center}
+ #raceLab .rStage:before{content:'';position:absolute;bottom:6%;width:62%;height:9%;border-radius:100%;border:1px solid #d6b57777;background:radial-gradient(#070e14cc,#0d191f55 70%);box-shadow:0 4px 0 #08141c,0 6px 0 #93795661}
+ #raceLab canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;image-rendering:auto;cursor:grab}
+ #raceLab .rLine{padding:12px;justify-content:center}
+ #raceLab .rLine>*{flex:1;padding:0 6px;white-space:nowrap}
+ #raceLab .rPane{min-height:0;display:grid;grid-template-rows:auto auto 1fr auto}
+ #raceLab .rTabs{display:flex;padding:14px 18px 0;gap:8px}
+ #raceLab .rTabs button{flex:1}
+ #raceLab .rCaption{padding:10px 18px 4px;color:#a6bbc4;font-size:12px}
+ #raceLab #rControls{min-height:0;overflow:auto;padding:0 18px 12px;overscroll-behavior:contain;scrollbar-color:#607279 transparent;scrollbar-width:thin}
+ #raceLab .rRow,#raceLab .rGroup{display:grid;grid-template-columns:minmax(90px,1fr) 54px minmax(88px,1.45fr) 54px 30px;gap:8px;align-items:center}
+ #raceLab .rGroup{font:bold 11px system-ui;letter-spacing:1px;color:#adbdc7;text-transform:uppercase;padding:15px 0 6px;text-align:center}
+ #raceLab .rGroup b{color:var(--gold);text-align:left}
+ #raceLab .rRow{border-top:1px solid #ffffff12;min-height:53px;font-weight:600;font-size:13px}
+ #raceLab .rRow small{font:11px system-ui;display:block;color:var(--cool);text-transform:none}
+ #raceLab .rRow input[type=number]{width:100%;text-align:center;height:32px;background:#0c141c;border:1px solid #44545f;border-radius:5px;appearance:textfield;padding:0}
+ #raceLab input::-webkit-inner-spin-button{appearance:none}
+ #raceLab .rRow button{height:30px;padding:0;background:none;border-color:transparent;color:#a6bbc4;font-size:18px}
+ #raceLab .rTrack{height:34px;position:relative;display:flex;align-items:center}
+ #raceLab .rTrack:before{content:'';height:5px;width:calc(100% - 16px);margin:0 8px;border-radius:5px;background:linear-gradient(to right,#43525f var(--a),#91dbcf var(--a) var(--b),#43525f var(--b))}
+ #raceLab .rRow input[type=range]{appearance:none;background:transparent;width:100%;padding:0;position:absolute;height:32px;pointer-events:none;border:0;touch-action:none}
+ #raceLab .rRow input[type=range]::-webkit-slider-thumb{appearance:none;width:16px;height:21px;border:2px solid #14212c;border-radius:6px;background:var(--cool);cursor:ew-resize;pointer-events:auto}
+ #raceLab .rRow input[type=range]::-moz-range-thumb{width:14px;height:19px;border:2px solid #14212c;background:var(--cool);cursor:ew-resize;pointer-events:auto}
+ #raceLab .rRow input:focus-visible{outline:2px solid #ffce82}
+ #raceLab .rRow input:focus{z-index:2}
+ #raceLab #rStatus{flex:1;color:#bed3d9;font-size:12px}
+ #raceLab .rBottom{border-top:1px solid var(--line)}
+ #raceLab .rBottom button{height:33px;font-size:12px}
+ #raceLab #rLoading{color:#ffdda0;z-index:1;text-align:center}
+ @media(max-width:740px){
+ #raceLab{width:100vw;height:100dvh;border-radius:0}
+ #raceLab header,#raceLab footer{padding:8px;gap:5px}
+ #raceLab strong{font-size:18px}
+ #raceLab :is(button,select){padding:0 7px;height:36px;font-size:12px}
+ #raceLab .rMain{grid-template-columns:1fr;grid-template-rows:min(38dvh,340px) 1fr}
+ #raceLab .rScene{grid-template-rows:1fr auto;border-right:none;border-bottom:1px solid var(--line)}
+ #raceLab .rScene::before{width:47%;left:26.5%}
+ #raceLab .rScene .rTop{position:absolute;top:0;right:0;flex-direction:column;z-index:2;max-width:30%;align-items:stretch}
+ #raceLab .rScene .rTop>*{flex:none;max-width:100%;font-size:11px;height:32px}
+ #raceLab .rStage:before{width:36%}
+ #raceLab .rLine,#raceLab .rTabs{padding:6px;gap:5px}
+ #raceLab .rRow,#raceLab .rGroup{grid-template-columns:minmax(70px,1fr) 42px minmax(68px,1.4fr) 42px 26px;gap:4px;font-size:12px}
+ #raceLab #rControls{padding:0 9px 6px}
+ #raceLab .rCaption{padding:0 9px;font-size:11px}
+ #raceLab footer{display:grid;grid-template-columns:auto auto 1fr auto}
+ #raceLab #rStatus{grid-column:1/-1;grid-row:1}
+ #raceLab #rCancel{justify-self:end}
+ #raceLab #rApply{padding-inline:15px}
+ #raceLab #rApply{flex:1}
+ #raceLab .rGroup{padding-top:8px;font-size:10px}
+ #raceLab .rBottom button{height:31px}
+ }
+ @media(max-height:540px) and (orientation:landscape){
+ #raceLab{width:100vw;height:100dvh}
+ #raceLab .rMain{grid-template-columns:37% 1fr;grid-template-rows:1fr}
+ #raceLab header,#raceLab footer,#raceLab .rLine,#raceLab .rTabs{padding:4px}
+ #raceLab .rScene .rTop{position:static;flex-direction:row;max-width:100%}
+ #raceLab .rScene{grid-template-rows:auto 1fr auto}
+ #raceLab footer{display:flex}
+ #raceLab #rStatus{flex-basis:20%}
+ #raceLab .rLine>*{font-size:11px;padding:0 3px}
+ }`
+ function open(group,d,refresh){
+  if(dialog?.open)return
+  const el=dialog=document.createElement('dialog')
+  el.id='raceLab';el.setAttribute('aria-labelledby','rTitle')
+  const q=id=>el.querySelector('#r'+id)
+  el.innerHTML='<style>'+css+'</style>'+ `
+   <header><strong id="rTitle">Race Editor</strong>
+    <select id="rForm" aria-label="Race"></select><select id="rSex" aria-label="Body"><option>Male</option><option>Female</option></select>
+    <button id="rClose" aria-label="Cancel changes">✕</button></header>
+   <div class="rMain"><div class="rScene">
+    <div class="rLine rTop"><select id="rKit" aria-label="Outfit"><option value="">Everyday</option><option value="job:Warden">Warden</option><option value="classic">Classic</option><option value="dawnwatch">Dawnwatch</option></select>
+    <select id="rPose" aria-label="Pose"><option value="0">Idle</option><option value="1">Walk</option><option value="5">Mine</option><option value="3">Celebrate</option></select>
+    <button id="rTurn" title="Rotate 45 degrees">↻ Turn</button></div>
+    <div class="rStage"><span id="rLoading">Loading 3D preview…</span></div>
+    <div class="rLine"><button data-mode="min">Min</button><button data-mode="mid">Middle</button><button data-mode="max">Max</button><button data-mode="sample" title="Preview another resident">↻ Roll</button></div>
+   </div><div class="rPane">
+    <div class="rTabs"><button id="rShapes">Blendshapes</button><button id="rBones">Bones</button></div>
+    <div class="rCaption" id="rHelp"></div>
+    <div id="rControls"></div>
+    <div class="rLine rBottom"><button id="rCopy"></button><button id="rReset">Reset body</button><button id="rUndo">Undo</button></div>
+   </div></div>
+   <footer><button id="rLoad">Import</button><input id="rFile" hidden type="file" accept=".json,application/json"><button id="rSave">Export race</button>
+    <span role="status" id="rStatus">Applies to 3D residents in all worlds on this browser.</span>
+    <button id="rCancel">Cancel</button><button id="rApply">Apply</button></footer>`
+  const initial=d?ClayGame.appearance(group,d).id.split('-')[1]:kinForms[0]
+  kinForms.forEach((key,i)=>q('Form').add(new Option(cultureNames93[i],key)))
+  q('Form').value=initial;q('Sex').selectedIndex=d?bodyVariant(d):0
+  let draft=structuredClone(saved),page=0,mode='sample',seed=d?kinLook(d):137,angle=-.3,dirty=true,model,result,raf,last=0,elapsed=0
+  const oldSpeed=speed,history=[],reduced=matchMedia('(prefers-reduced-motion: reduce)').matches
+  speed=0
+  const race=()=>q('Form').value,sex=()=>q('Sex').selectedIndex
+  const bodies=()=>draft[race()]??=[{},{}],body=()=>bodies()[sex()]
+  const status=msg=>q('Status').textContent=msg
+  function checkpoint(){
+   history.push({draft:structuredClone(draft),race:race(),sex:sex(),page})
+   if(history.length>40)history.shift()
+   q('Undo').disabled=false
+  }
+  function preview(){
+   result=sample(body(),seed,sex(),mode)
+   for(const node of el.querySelectorAll('[data-current]')){
+    const def=byKey[node.dataset.current],v=result.values[definitions.indexOf(def)]
+    node.textContent=def.key==='build'&&!body().build?'Auto':(v>0&&!def.base?'+':'')+v+'%'
+   }
+   for(const b of el.querySelectorAll('[data-mode]'))b.setAttribute('aria-pressed',b.dataset.mode===mode)
+   if(model){model.colors.race=result;model.colors[4]=result.build??model.base}
+   dirty=true
+  }
+  function cast(){
+   if(typeof CLAY_DATA==='undefined')return
+   const form=race(),kit=q('Kit').value
+   const resident={role:'Civilian',age:30,look:137,attire:{body:sex(),kit3D:kit==='classic'?form:kit,cut:1,beard:0,hair3D:false,pack3D:false,skin:0}}
+   model=ClayGame.appearance({form,cultures:[kinForms.indexOf(form)]},resident)
+   model.base=kit==='dawnwatch'?0:figure3D(resident)
+   preview()
+  }
+  function controls(){
+   const controls=q('Controls')
+   q('Shapes').setAttribute('aria-pressed',!page);q('Bones').setAttribute('aria-pressed',!!page)
+   q('Help').textContent=page?'100% is the original length or scale. Paired joints move together.':'Drag the bounds or enter percentages. Equal bounds fix a trait. Reset build for automatic sizing.'
+   q('Copy').textContent='Copy to '+(sex()?'male':'female')
+   q('Undo').disabled=!history.length
+   controls.innerHTML=tabs[page][1].map(([heading,keys])=>'<div class="rGroup"><b>'+heading+'</b><span>Min</span><span>Range</span><span>Max</span></div>'+keys.map(key=>{
+    const {name,min,max}=byKey[key]
+    const input=(type,index)=>'<input type="'+type+'" min="'+min+'" max="'+max+'" step="1" aria-label="'+name+(index?' maximum':' minimum')+(type==='range'?' slider':'')+'">'
+    return '<div class="rRow" data-key="'+key+'"><span>'+name+'<small data-current="'+key+'"></small></span>'+input('number',0)+'<div class="rTrack">'+input('range',0)+input('range',1)+'</div>'+input('number',1)+'<button aria-label="Reset '+name+'">↺</button></div>'
+   }).join('')).join('')
+   for(const row of controls.querySelectorAll('.rRow')){
+    const key=row.dataset.key,{min,max,base}=byKey[key],track=row.querySelector('.rTrack')
+    const nums=row.querySelectorAll('[type=number]'),sliders=row.querySelectorAll('[type=range]')
+    const bounds=()=>body()[key]||[base,base]
+    function sync(){
+     bounds().forEach((v,j)=>{
+      sliders[j].value=v
+      nums[j].placeholder='Auto'
+      nums[j].value=key==='build'&&!body().build?'':v
+      track.style.setProperty(j?'--b':'--a',(v-min)/(max-min)*100+'%')
+     })
+    }
+    function edit(j,v){
+     const a=bounds().slice()
+     a[j]=Math.max(min,Math.min(max,Math.round(v)))
+     if(a[0]>a[1])a[1-j]=a[j]
+     body()[key]=a;sync();preview()
+    }
+    nums.forEach((input,j)=>{
+     input.onchange=()=>{if(input.value==='')return sync();checkpoint();edit(j,input.valueAsNumber)}
+     input.onkeydown=e=>{if(e.key==='Enter')input.blur()}
+     sliders[j].oninput=e=>edit(j,+e.target.value)
+     sliders[j].onkeydown=e=>{if(!e.repeat)checkpoint()}
+    })
+    // Pick the closest endpoint, including when both handles start in the same place.
+    track.style.touchAction='none'
+    track.onpointerdown=e=>{
+     if(e.button!==0)return
+     e.preventDefault();checkpoint();track.setPointerCapture(e.pointerId)
+     const r=track.getBoundingClientRect(),[lo,hi]=bounds(),center=(lo+hi)/2
+     let moving
+     const drag=ev=>{
+      if(!track.hasPointerCapture(ev.pointerId))return
+      const value=min+(ev.clientX-r.left-8)/(r.width-16)*(max-min)
+      if(moving==null&&lo===hi&&Math.abs(value-lo)<2)return
+      moving??=Number(value>center)
+      edit(moving,moving?Math.max(lo,value):Math.min(hi,value))
+     }
+     track.onpointermove=drag;drag(e)
+    }
+    row.querySelector('button').onclick=()=>{checkpoint();delete body()[key];sync();preview()}
+    sync()
+   }
+   controls.scrollTop=0;cast();preview()
+  }
+  q('Form').onchange=q('Sex').onchange=controls
+  q('Shapes').onclick=()=>{page=0;controls()}
+  q('Bones').onclick=()=>{page=1;controls()}
+  q('Kit').onchange=cast
+  q('Pose').onchange=()=>{dirty=true;elapsed=0}
+  q('Turn').onclick=()=>{angle+=Math.PI/4;dirty=true}
+  for(const b of el.querySelectorAll('[data-mode]'))b.onclick=()=>{
+   mode=b.dataset.mode
+   if(mode==='sample')seed=(Math.imul(seed,1664525)+1013904223)>>>0
+   preview()
+  }
+  q('Copy').onclick=()=>{checkpoint();bodies()[1-sex()]=structuredClone(body());status('Copied this body’s ranges. Apply to keep changes.')}
+  q('Reset').onclick=()=>{checkpoint();bodies()[sex()]={};controls()}
+  q('Undo').onclick=()=>{
+   const h=history.pop();if(!h)return
+   draft=h.draft;page=h.page;q('Form').value=h.race;q('Sex').selectedIndex=h.sex;controls();status('Last edit undone.')
+  }
+  q('Save').onclick=()=>{
+   const file=new Blob([JSON.stringify({version:1,races:{[race()]:bodies()}},null,2)],{type:'application/json'})
+   const a=document.createElement('a')
+   a.href=URL.createObjectURL(file);a.download='Degen-Dungeon-'+race()+'.json';a.click()
+   setTimeout(()=>URL.revokeObjectURL(a.href),1000)
+  }
+  q('Load').onclick=()=>q('File').click()
+  q('File').onchange=async e=>{
+   const file=e.target.files[0];if(!file)return
+   e.target.value=''
+   try{
+    if(file.size>64000)throw Error()
+    const imported=validate(JSON.parse(await file.text())),keys=Object.keys(imported)
+    if(keys.length!==1)throw Error()
+    checkpoint();draft[keys[0]]=imported[keys[0]];q('Form').value=keys[0];controls()
+    status('Imported both bodies. Apply to keep changes.')
+   }catch{status('Invalid preset. Choose a Race Editor JSON file.')}
+  }
+  q('Close').onclick=q('Cancel').onclick=()=>el.close()
+  q('Apply').onclick=()=>{
+   const next=validate({version:1,races:draft})
+   for(const key in next)if(!next[key].some(b=>Object.keys(b).length))delete next[key]
+   try{localStorage.setItem(storage,JSON.stringify({version:1,races:next}))}
+   catch{status('Storage unavailable. Export your preset to keep it.');return}
+   saved=next;el.close();refresh?.()
+  }
+  const observer=new ResizeObserver(()=>{dirty=true})
+  el.onclose=()=>{
+   cancelAnimationFrame(raf);observer.disconnect();el.remove()
+   if(dialog===el){dialog=null;speed=oldSpeed;if(s&&ClayGame.active)draw()}
+  }
+  function fail(){
+   q('Loading').textContent='3D preview unavailable. Ranges can still be edited.'
+   el.querySelector('canvas')?.remove();stage=null
+  }
+  function frame(now){
+   if(!el.open)return
+   try{
+    if(dirty||!reduced&&now-last>=33){
+     elapsed+=Math.min(.1,(now-last)/1000);last=now;dirty=false
+     const c=stage.canvas,dpr=Math.min(2,devicePixelRatio||1)
+     const w=Math.max(1,Math.round(c.clientWidth*dpr)),h=Math.max(1,Math.round(c.clientHeight*dpr))
+     const {id,kit,colors}=model,[width,tall]=ClayGame.stature(id)
+     const dawn=colors[5]?.startsWith('dd-dawn'),pitch=.2
+     const px=Math.min(w*.68,h*(dawn?.49:.54)/tall/Math.max(1,result.rise/1.09))
+     stage.begin(w,h,px,0,-.395*h/(px*pitch),elapsed,0,pitch)
+     const pose=+q('Pose').value
+     stage.put(id,0,0,0,angle,[width,tall,1],1,pose,0,pose===5?7:0,kit,colors)
+     stage.finish()
+    }
+    raf=requestAnimationFrame(frame)
+   }catch(e){console.error(e);fail()}
+  }
+  document.body.append(el);el.showModal();controls()
+  ClayGame.assets59().then(()=>{
+   if(!el.open)return
+   if(!stage||stage.lost)stage=new ClayRender.Stage(document.createElement('canvas'),false,true)
+   const canvas=stage.canvas
+   canvas.setAttribute('aria-label','3D race preview. Drag to rotate.')
+   q('Loading').before(canvas);q('Loading').textContent='';observer.observe(canvas)
+   let x=0
+   canvas.onpointerdown=e=>{canvas.setPointerCapture(e.pointerId);x=e.clientX}
+   canvas.onpointermove=e=>{if(canvas.hasPointerCapture(e.pointerId)){angle+=(e.clientX-x)*.016;x=e.clientX;dirty=true}}
+   cast();raf=requestAnimationFrame(frame)
+  }).catch(e=>{console.error(e);fail()})
+ }
+ return {open,apply,sample,validate,definitions}
+})()
+
+
+</script><script>
 // Standalone and in-game gallery share the same loader, shaders and animation conventions.
 function openClayGallery(standalone=false){
  const host=document.createElement('dialog')
@@ -36687,7 +37128,10 @@ window.hud56=(()=>{
  const shaderButton=document.createElement('button');
  shaderButton.id='shaderView';shaderButton.textContent='Character Shader Studio';
  shaderButton.onclick=()=>{hide();CharacterShader.open()};
- camera.append($('depth'),$('zoom'),$('miniToggle'),$('clayRoof'),shaderButton);
+ const raceButton=document.createElement('button');
+ raceButton.id='raceView';raceButton.textContent='Race Editor';
+ raceButton.onclick=()=>{hide();RaceEditor.open()};
+ camera.append($('depth'),$('zoom'),$('miniToggle'),$('clayRoof'),raceButton,shaderButton);
  $('depth').children[0].append(' Up');$('depth').children[1].append(' Down');
  const inventory=control(document.createElement('button'),'Economy','Supplies',stocks);
  inventory.id='inventory56';inventory.replaceChildren(...Array.from($('stocks').children).slice(0,2));
