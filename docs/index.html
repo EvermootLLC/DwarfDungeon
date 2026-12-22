@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Degen Dungeon 9.3 — Delegated Workforce</title>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Degen Dungeon 9.4 — Construction Petitions</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#101519;color:#eee2c4;font:14px "Segoe UI",sans-serif;overflow:hidden;--gold:#f5bf65;--line:#384044;--dark:#141b1f}button,select{font:inherit;color:inherit;background:#222b30;border:1px solid #424b4c;border-radius:5px;padding:7px 11px;cursor:pointer}button:hover,button.active{background:#443827;border-color:#db9d4c;color:#ffcf78}button:disabled{opacity:.45;cursor:default}header,footer,.row,#stocks,.group{display:flex;align-items:center;gap:8px}header,footer{height:72px;padding:0 20px;background:#151b1e;border-bottom:1px solid #554630;justify-content:space-between}h1,h2,h3,p{margin:0}h1,h2{font: bold 24px Georgia;color:#ffcf7c}h1{font-size:21px;letter-spacing:1px}small,h3{display:block;font:bold 10px "Segoe UI";letter-spacing:1.5px;text-transform:uppercase;color:#a9ada6}h3{color:#d8b477;font-size:11px;margin-bottom:12px}#stocks{gap:clamp(8px,2vw,38px)}#stocks b{font: bold 17px Georgia}canvas{image-rendering:pixelated}main{display:grid;grid-template-columns:1fr 302px;height:calc(100vh - 158px)}#field{position:relative;overflow:hidden}#map{display:block;width:100%;height:100%;cursor:crosshair;touch-action:none}aside{background:#161d21;overflow:auto;border-left:1px solid #554630;scrollbar-width:thin;scrollbar-color:#504a3f transparent}section{padding:17px 18px;border-bottom:1px solid var(--line)}p{line-height:1.5;color:#c1c7c3;margin-top:6px}.split{justify-content:space-between}.person{display:flex;width:100%;align-items:center;text-align:left;padding:4px;background:none;border:1px solid transparent;gap:9px}.person span{flex:1}.person em{font:12px "Segoe UI";color:#acbdbd}.meter{height:5px;background:#343c40;margin:10px 0 0}.meter div{background:#88b586;height:100%}.person i{width:7px;height:7px;background:#9ac581;border-radius:50%}#history p{font-size:13px}#history b{color:#cea66c;margin-right:7px}.float{position:absolute;background:#10171bee;padding:8px;box-shadow:0 4px 14px #0006;border:1px solid #635439;border-radius:6px}#depth{top:16px;left:16px}#where{bottom:12px;left:16px;color:#e2d7ba;pointer-events:none}#zoom{right:16px;top:16px}footer{height:86px;border-top:1px solid #554630;padding:0 16px}#bar{display:flex;gap:6px;flex:1}#bar button{position:relative;width:90px;padding:4px;font-size:12px}#bar canvas{display:block;margin:auto}kbd{position:absolute;top:4px;left:6px;color:#aaa;font-size:10px}#tip{width:24%;font-size:13px;color:#bfcbc7}dialog{color:inherit;background:#182025;border:1px solid #ba9054;border-radius:8px;width:min(500px,95vw);padding:24px}dialog::backdrop{background:#060a10aa}dialog button{margin-top:12px}dialog h3{margin-top:20px}#notice{position:absolute;bottom:52px;left:50%;transform:translateX(-50%);background:#101519ee;color:#ffd593;padding:9px;pointer-events:none}#notice:empty{display:none}strong{color:var(--gold)}@media(max-width:1150px){#tip,#brand small,#stocks small{display:none}main{grid-template-columns:1fr 250px}#bar button{flex:1}header{padding:0 8px}#stocks{gap:7px}h1{font-size:16px}}@media(max-width:800px){aside,#brand,#stocks canvas{display:none}main{grid-template-columns:1fr}button{padding:5px}footer{overflow:auto}#bar button{min-width:60px}#stocks small{display:block;font-size:8px}}
 dialog:has(#atlas){width:min(700px,96vw)}#atlas{display:block;width:100%;margin-top:14px;background:#102331}input{background:#0d151a;color:#ffcf7c;padding:9px;width:130px;border:1px solid #635439}.scroll{max-height:220px;overflow:auto}.warn{color:#ff9579}#raid{top:70px;left:16px;color:#ffba92}#raid[hidden]{display:none}@media(max-width:800px){aside{display:block;position:absolute;right:0;top:128px;max-height:42vh;width:210px}}#bar{min-width:0}#bar button{flex:1;max-width:90px}#bar{overflow-x:auto}#bar button{min-width:60px}#tip{padding-left:8px}@media(max-width:1080px){aside section button{padding:6px}} dialog:has(#blueprints){width:min(670px,96vw)}.bluecard{border-top:1px solid var(--line);margin:14px 0;padding:0 0 10px}.blueprint{display:grid;gap:2px;line-height:21px;font-family:monospace;text-align:center}.planbody{display:flex;gap:20px;flex-wrap:wrap;align-items:center;margin:15px 0}
@@ -1401,6 +1401,32 @@ body.walking56:has(#panel[open]) #walk56 button{visibility:hidden}
 #council92 #directive93{width:auto}
 #council92 .agenda93 summary{cursor:pointer;color:#deb575;font-size:13px;margin-top:5px}
 #council92 em.assignment93,#sheet36 .assignment93{color:#8ed6be;font-size:12px}
+#petitionsLink94,#review94{width:100%;color:#ffd88b;text-align:left}
+#petitions94{padding-top:10px;overflow-wrap:anywhere}
+#petitions94 :is(.mode94,.bar94,.actions94,.floors94,.letter94){display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+#petitions94 .bar94{border-top:1px solid #475858;margin-top:10px;padding-top:6px;justify-content:space-between}
+#petitions94 .mode94 label{flex:1 1 225px;color:#c1d1cc}
+#petitions94 :is(.mode94,.bar94) select{color:#ffe0a6;max-width:100%}
+#petitions94 .letter94,#petitions94 .empty94{margin:9px 0;background:#14242b;border-left:3px solid #bd9249;padding:12px;gap:12px}
+#petitions94 .letter94 div{flex:1;min-width:0}
+#petitions94 .letter94 img{margin:0!important}
+#petitions94 b{font:bold 18px Georgia;color:#ffda93}
+#petitions94 small{color:#b6c8c5;margin:4px 0}
+#petitions94 .letter94 p{font:16px/1.35 Georgia;color:#efe3ca}
+#petitions94 .request94{display:grid;grid-template-columns:43% 1fr;align-items:center;gap:14px;margin:12px 0}
+#petitions94 #map70{width:100%;display:block;max-height:28dvh;object-fit:contain;background:#101f29;border:1px solid #405963}
+#petitions94 .floors94{justify-content:center}
+#petitions94 .actions94 button{flex:1;min-height:44px}
+#petitions94 [data-rule94=approve]{color:#adf2d6;background:#193f38;border-color:#68ae98}
+#petitions94 [role=status]{color:#9fdcc9}
+#petitions94 summary{cursor:pointer;color:#edc481;padding:10px 0}
+@media(max-width:560px){
+ #petitions94 .request94{grid-template-columns:1fr;gap:8px}
+ #petitions94 #map70{max-height:21dvh}
+ #petitions94 .actions94{position:sticky;bottom:0;background:#182025;padding:4px 0}
+ #petitions94 .actions94 button{padding:4px;min-height:48px;font-size:13px}
+ #petitions94 .letter94 img{display:none}
+}
 @media(max-width:550px){
  #council92 .totals92{grid-template-columns:repeat(2,1fr);row-gap:10px}
  #council92 .totals92 span:nth-child(3){border:0}
@@ -9601,7 +9627,7 @@ function officePanel62(){
   '<details><summary>How influence works</summary><p>Each dawn brings 1–5 influence from public trust. Keep a promise for +4, miss it for −3, or mediate a truce for +3. Popular decrees that change behavior earn 4. Widespread defiance costs 5.</p>'+
   '<p>Open a portrait to offer food or time off. Residents can refuse. The paperwork is binding only on you.</p>'+
   o.ledger.slice(0,6).map(e=>'<small>Day '+e.day+' · '+esc(e.reason)+' '+(e.n>0?'+':'')+e.n+'</small>').join('')+'</details>'+
-  row('Dynasty Council · Personnel','council92')+warningCard67()+court68()+
+  row('Dynasty Council · Personnel','council92')+row(petitionLabel94(),'petitions94')+warningCard67()+court68()+
   (requests.length?'<h3>On your desk</h3>'+requests.join(''):'');
  if(!allowed)body+='<p>The settlement is governing itself. Your services have been politely dispensed with.</p>';
  else if(law){
@@ -10378,10 +10404,10 @@ const agendas93={
  Commerce:['Hauler','Brewer','Smith','Farmer'],
  Defense:['Fortify','Smith','Miner','Builder']
 };
-function agenda93(h){
+function agenda93(h,construction=false){
  const head=resident(h.head);
  if(!h.seat92||h.pending||!grown61(head))return {why:'Waiting for an available Head'};
- if(h.directive93==='Pause')return {why:'Delegation paused by the Overseer'};
+ if(h.directive93==='Pause'&&!construction)return {why:'Delegation paused by the Overseer'};
  if(!s.autonomy||!s.civic.enabled)return {why:'Settlement autonomy is off'};
  if(s.recall||s.enemies.length||s.front||s.over)return {why:'Mobilization or emergency'};
  if(agendas93[h.directive93])return {head,goal:h.directive93,why:'Overseer directive'};
@@ -10497,6 +10523,193 @@ function postWeight93(d,job){
 
 </script><script>
 "use strict";
+// A petition is a survey, never a city plan. The city holds no goods, land
+// or labor for it. All state lives with the settlement, including cooldowns.
+const modes94={all:'Review every project',public:'Let homes proceed',auto:'Let all projects proceed'};
+function pending94(c=s.city){return c?.petitions94||[]}
+function due94(){return pending94().filter(p=>!(p.until>s.t))}
+function review94(c,family){
+ return !selfRule50()&&c.reviewMode94!=='auto'&&!(c.reviewMode94==='public'&&family==='House')
+}
+function setReview94(mode){
+ if(!authority62()||!Object.hasOwn(modes94,mode))return false;
+ const c=cityState();c.reviewMode94=mode;c.review79=0;return true
+}
+function record94(c,p,result){
+ const q=properties78().find(v=>v.id===p.zone);
+ if(q)delete q.review79;
+ c.petitions94=c.petitions94.filter(v=>v!==p);
+ const log=c.rulings94??=[];
+ log.unshift({day:day(),result,name:catalog70[p.blueprint]?.name||p.family,zone:p.zone,house:p.house});
+ log.length=Math.min(12,log.length);c.review79=0
+}
+function sweep94(c){
+ for(const p of pending94(c)){
+  const h=s.civic.lines66?.[p.line],q=properties78().find(v=>v.id===p.zone);
+  if(!q||p.bounds!==JSON.stringify([q.areas,q.uses])||!catalog70[p.blueprint])record94(c,p,'Zone changed');
+  else if(!h?.seat92||h.head!==p.head||h.pending||!resident(p.head))record94(c,p,'Sponsor changed');
+  else if(p.family==='House'&&(!resident(p.owner)||homeFor(resident(p.owner))))record94(c,p,'Housing need resolved');
+  else if(selfRule50())record94(c,p,'Local self-rule')
+ }
+}
+function sponsors94(c){
+ foundCouncil92();
+ const busy=new Set(pending94(c).map(p=>p.line));
+ const heads=[];
+ for(const h of Object.values(s.civic.lines66||{})){
+  if(!h.seat92||busy.has(h.key))continue;
+  const a=agenda93(h,true);
+  if(a.goal)heads.push({...a,h})
+ }
+ return heads.sort((a,b)=>(a.h.last94??-1)-(b.h.last94??-1))
+}
+function sponsor94(heads,family){
+ return heads.find(a=>projects93[a.goal].includes(family))||heads[0]
+}
+function need94(family,why){
+ const residents=s.folk.length,stock=s.stock;
+ const facts={
+  Farm:stock.Food+' food for '+residents+' residents',
+  'Food Production':stock.Food+' food and '+stock.Ale+' ale for '+residents+' residents',
+  'Resource Gathering':stock.Wood+' wood and '+stock.Stone+' stone in store',
+  'Resource Processing':stock.Ore+' ore in store',
+  Workshop:stock.Tools+' tools for '+residents+' residents',
+  School:childrenOf().length+' children and '+residents+' adult residents',
+  Market:residents+' residents and '+s.economy.firms.filter(counterOpen).length+' trading businesses',
+  Tavern:s.folk.filter(d=>d.lonely>40||d.thirst>50).length+' lonely or thirsty residents out of '+residents,
+  Military:(s.battles||0)+' raids so far · '+s.folk.filter(d=>d.role==='Warden').length+' wardens',
+  Stockpile:loose().length+' goods awaiting storage'
+ };
+ return facts[family]||why
+}
+function petition94(c,sponsor,q,id,levels,owner,why,survey,receipt){
+ const site=site70(id,levels,Infinity,q,survey);if(!site)return false;
+ const {head,h,goal,why:motive}=sponsor,family=catalog70[id].family;
+ const p={id:c.serial94=(c.serial94||0)+1,line:h.key,house:h.name,head:head.id,owner:owner.id,
+  goal,motive,family,zone:q.id,bounds:JSON.stringify([q.areas,q.uses]),blueprint:id,levels,i:site.i,
+  why:need94(family,why),day:day(),receipt};
+ (c.petitions94??=[]).push(p);h.last94=p.id;c.review79=s.t+10;
+ delete q.review79;
+ return true
+}
+function decide94(id,action){
+ const c=cityState();
+ if(!authority62())return 'The Overseer has no authority here.';
+ sweep94(c);
+ const p=pending94(c).find(v=>v.id===id);
+ if(!p)return 'This petition is no longer active.';
+ if(action==='defer'){
+  p.until=s.t+120;return 'Deferred for one day. You can still decide earlier.'
+ }
+ if(action==='deny'){
+  record94(c,p,'Declined');
+  (c.denied94??={})[p.family]=s.t+600;
+  const q=properties78().find(q=>q.id===p.zone);
+  q.after94=s.t+120;
+  return p.family+' requests paused for five days. This zone can propose another use tomorrow.'
+ }
+ if(action!=='approve')return 'Unknown decision.';
+ const hold=planningHold79();if(hold)return hold;
+ const q=properties78().find(v=>v.id===p.zone),blue=catalog70[p.blueprint];
+ const h=s.civic.lines66[p.line],head=resident(p.head),load=workload80(c);
+ if(!grown61(head))return 'The sponsoring Head is unavailable.';
+ if(load.occupied.has(q.id)||load.active>=load.limit)return 'Waiting for an open site and a free crew.';
+ if(!canFund80(load,blue,p.levels))return 'Existing projects need the remaining supplies. Try again when stocks recover.';
+ const owner=p.family==='House'?resident(p.owner):
+  load.workers.find(d=>d.id===p.owner&&!load.owners.has(d.id))||load.workers.find(d=>!load.owners.has(d.id));
+ if(!owner||confined(owner)||p.family==='House'&&(load.housing.has(owner.id)||load.housing.has(owner.partner)))return 'The project needs an available resident.';
+ if(p.family!=='House'){
+  const sites=[...(s.rooms||[]).filter(r=>r.i===r.anchor&&r.ever70),...load.pending];
+  if(sites.filter(r=>catalog70[r.ever70]?.family===p.family).length>=Math.ceil(s.folk.length/14)){
+   record94(c,p,'Need already met');return 'The settlement already has enough projects of this type.'
+  }
+ }
+ const why='Zone #'+q.id+' · '+h.name+' · '+p.goal+' · '+p.why;
+ const job=commission70(p.blueprint,owner,why,p.levels,Infinity,q,{exact94:p.i});
+ if(!job){
+  const other=site70(p.blueprint,p.levels,Infinity,q);
+  if(!other)return 'The surveyed site is no longer usable. Clear the obstruction or decline the request.';
+  p.i=other.i;
+  return 'The original site is no longer usable. A new site was found in the same zone. Review it before approving.'
+ }
+ job.receipt=p.receipt;job.sponsor94={line:h.key,head:head.id,petition:p.id};
+ record94(c,p,'Approved');
+ return 'Approved · '+blue.name+' in Zone #'+q.id+' has joined city construction.'
+}
+function petitionLabel94(){
+ const n=due94().length;
+ return 'Construction petitions'+(n?' · '+n+' waiting':'')
+}
+function appeal94(p){
+ const arguments94={
+  House:'A family still needs a roof over its head.',
+  Medical:'Give our healers a place to treat the injured.',
+  Farm:'We need a more dependable harvest.',
+  Workshop:'Our workers need somewhere to make and repair tools.',
+  Tavern:'Give our workers a place to share a meal after their shift.',
+  Market:'Let our merchants bring their goods to a common market.',
+  Military:'Our wardens need a place to prepare for the next raid.',
+  School:'We should teach the next generation our trades.',
+  Stockpile:'Our haulers need somewhere to put the goods they collect.'
+ };
+ const reasons={Provisions:'It will help us provide for our people.',Industry:'It will help our workshops stay productive.',
+  Commerce:'It will bring more trade to our district.',Expansion:'It will give the settlement room to grow.',Defense:'It will strengthen our defenses.'};
+ return '“Overseer, may we build in Zone #'+p.zone+'? '+
+  (arguments94[p.family]||(projects93[p.goal].includes(p.family)?reasons[p.goal]:'The settlement needs this more than my own projects.'))+'”'
+}
+function petitions94(id,note='',floor=0){
+ const c=cityState(),home=s,esc=sheetText,allow=authority62();
+ sweep94(c);
+ const all=pending94(c),due=due94(),p=all.find(v=>v.id===id)||due[0]||all[0];
+ const hold=planningHold79(),history=c.rulings94||[];
+ const mode='<div class="mode94"><label>New zoned projects <select id="policy94" '+(!allow?'disabled':'')+'>'+
+  Object.entries(modes94).map(([k,v])=>'<option value="'+k+'" '+((c.reviewMode94||'all')===k?'selected':'')+'>'+v+'</option>').join('')+
+  '</select></label><button id="zones94">Zones</button><button id="council94">Dynasties</button></div>';
+ let body=mode+'<p role="status">'+esc(note||hold||(!allow?'You have no authority here.':crewSummary80()))+'</p>';
+ if(p){
+  const blue=catalog70[p.blueprint],q=properties78().find(v=>v.id===p.zone);
+  const head=resident(p.head),name=s.civic.lines66[p.line].name;
+  const wait=p.until>s.t;
+  const stories=[0,2,1].slice(0,p.levels);
+  if(!stories.includes(floor))floor=0;
+  body+='<div class="bar94"><small>'+due.length+' awaiting review · '+(all.length-due.length)+' deferred</small>'+
+   (all.length>1?'<select id="queue94" aria-label="Choose petition">'+all.map(v=>'<option value="'+v.id+'" '+(v===p?'selected':'')+'>#'+v.zone+' · '+esc(catalog70[v.blueprint].name)+(v.until>s.t?' (deferred)':'')+'</option>').join('')+'</select>':'')+'</div>'+
+   '<div class="letter94">'+expressiveBadge(peopleOf(head),head,52)+'<div><b>'+esc(head.name)+' · '+esc(name)+'</b><small>Filed day '+p.day+(wait?' · Returns day '+(Math.floor(p.until/120)+1):'')+'</small>'+
+   '<p>'+esc(appeal94(p))+'</p></div></div>'+
+   '<div class="request94"><div><canvas id="map70" width="480" height="320" aria-label="Blueprint preview"></canvas>'+
+   (p.levels>1?'<div class="floors94">'+stories.map(n=>'<button data-floor94="'+n+'" class="'+(floor===n?'active':'')+'">'+floorTitles[n]+'</button>').join('')+'</div>':'')+
+   '</div><div><b>'+esc(blue.name)+'</b><p>Zone #'+q.id+' · '+esc(useNames78(q.uses))+' · '+floorTitles[q.areas[0].f]+'<br>'+
+   blue.w+' × '+blue.h+' tiles · '+p.levels+(p.levels===1?' floor':' floors')+' · '+(freeBuild86()?'Free build':buildPrice86(cost71(blue,p.levels)))+'</p>'+
+   '<p><strong>Need at filing</strong> · '+esc(p.why)+'</p><p><strong>'+esc(p.goal)+'</strong> · '+esc(p.motive)+'</p>'+
+   '<button id="locate94">Locate site · '+X(p.i)+', '+Y(p.i)+'</button></div></div>'+
+   '<div class="actions94"><button data-rule94="approve" '+(!allow||hold?'disabled':'')+'>Approve build</button>'+
+   '<button data-rule94="defer" '+(!allow||wait?'disabled':'')+'>Defer 1 day</button>'+
+   '<button data-rule94="deny" '+(!allow?'disabled':'')+'>Decline</button></div>'+
+   '<p>Approval sends this plan to the city crew. Declining pauses requests for '+esc(p.family)+' buildings for five days.</p>'
+ }else{
+  body+='<div class="empty94"><b>No petitions waiting</b><p>'+(!properties78().length?'Draw an Evermoot Zone to invite proposals.':
+   c.reviewMode94==='auto'?'Crews can begin zoned projects without approval.':'Heads propose suitable blueprints when a zone, an unmet need and a crew are available. Check Zones for survey results.')+'</p></div>'
+ }
+ if(history.length)body+='<details><summary>Recent decisions · '+history.length+'</summary>'+history.map(r=>'<p>Day '+r.day+' · '+esc(r.result)+' · '+esc(r.house)+' · '+esc(r.name)+' · Zone #'+r.zone+'</p>').join('')+'</details>';
+ modal('Construction petitions','<div id="petitions94">'+body+'</div>');$('panel').scrollTop=0;
+ if(p)drawing70(layout72(p.blueprint,floor),null,p.levels,floor);
+ $('zones94').onclick=()=>zones78();$('council94').onclick=()=>council92();
+ $('policy94').onchange=e=>{
+  if(s===home&&setReview94(e.target.value))petitions94(p?.id,'Policy updated. Pending petitions still need your decision.')
+ };
+ if(!p)return;
+ if($('queue94'))$('queue94').onchange=e=>petitions94(+e.target.value);
+ $('locate94').onclick=()=>{locate70(p.i);tell('Zone #'+p.zone+' · Return through Overseer → Construction petitions')};
+ for(const b of $('petitions94').querySelectorAll('[data-floor94]'))b.onclick=()=>petitions94(p.id,'',+b.dataset.floor94);
+ for(const b of $('petitions94').querySelectorAll('[data-rule94]'))b.onclick=()=>{
+  if(home!==s||!b.isConnected)return;
+  const action=b.dataset.rule94,result=decide94(p.id,action);
+  update();petitions94(action==='defer'?null:p.id,result)
+ }
+}
+
+</script><script>
+"use strict";
 function workforcePanel93(h,allow){
  const {goal,why}=agenda93(h),esc=sheetText;
  const options=['Auto',...Object.keys(agendas93),'Pause'].map(k=>
@@ -10545,6 +10758,7 @@ function council92(focus){
    box.innerHTML='<div class="bar92"><small>'+esc(s.title)+' · Overseer</small>'+
     (style?'<select id="style92" aria-label="Dynasty title" '+(!allow?'disabled':'')+'>'+['House','Clan'].map(k=>'<option '+(style===k?'selected':'')+'>'+k+'</option>').join('')+'</select>':'')+'</div>'+
     '<div class="totals92">'+[[seats.length,'Dynasties'],[byId.size-staff-independent.length,'Family'],[staff,'Personnel'],[independent.length,'Independent']].map(([n,label])=>'<span><b>'+n+'</b>'+label+'</span>').join('')+'</div>'+info+
+    '<button id="petitionsLink94">'+petitionLabel94()+' ›</button>'+
     '<div class="roll92">'+seats.map(({h,family,staff})=>{
      const head=resident(h.head),trusted=staff.filter(r=>r.d.service92.retainer).length;
      return '<button data-seat="'+h.key+'">'+symbol(h)+'<span><b>'+esc(h.name)+'</b><em>'+esc(head?.name||(h.pending?'Contested succession':'Vacant seat'))+' · '+h.standing+' standing</em><em class="assignment93">'+esc(agenda93(h).goal||'On hold')+'</em></span>'+
@@ -10618,6 +10832,7 @@ function council92(focus){
  box.onclick=e=>{
   const b=e.target.closest('button');
   if(!b||home!==s)return;
+  if(b.id==='petitionsLink94')return petitions94();
   const {seat,go,view}=b.dataset;
   if(view!=null){const d=resident(+view);if(d)citizen(d);return}
   message='';
@@ -11452,6 +11667,7 @@ function assign78(area,uses,old){
  q.areas=[area];q.uses=uses.slice();
  delete q.review79;c.review79=0;
  if(!old)list.push(q);
+ else {delete q.after94;sweep94(c)}
  return q
 }
 function fitsZone79(p,q){
@@ -11533,6 +11749,7 @@ function planZones79(c,free,sites,households,needs,zones,load){
  if(tools)needs.Workshop+=42;
  const planners=load.workers.filter(d=>!load.owners.has(d.id));
  const lead=planners.find(d=>d.role==='Builder')||planners[0]||load.workers[0],bids=[],survey={};
+ const heads=review94(c,'Civic')?sponsors94(c):[];
  for(const q of zones){
   const fits=new Map(),funded=new Set();
   for(const id of designs70){
@@ -11545,12 +11762,17 @@ function planZones79(c,free,sites,households,needs,zones,load){
   for(const [family,demand] of fits){
    const count=counts[family]||0;
    if(!needs[family]||family!=='House'&&count>=Math.ceil(n/14))continue;
+   if(family!=='House'&&pending94(c).some(p=>p.family===family))continue;
+   const review=review94(c,family),sponsor=review&&sponsor94(heads,family);
+   if(review&&c.denied94?.[family]>s.t){q.review79='Recently declined · Waiting for a new review';continue}
+   if(review&&!sponsor){q.review79='Waiting for an available Dynasty Head';continue}
    if(!funded.has(family)){
     q.review79='Waiting for spare wood or stone';c.review79=s.t+20;
     continue
    }
-   const score=Math.round(demand/(count+1));
-   bids.push({q,family,score});
+   const aligned=sponsor&&projects93[sponsor.goal].includes(family);
+   const score=Math.round(demand/(count+1))+(aligned?32:0);
+   bids.push({q,family,score,sponsor});
    q.review79='Awaiting a crew'
   }
  }
@@ -11558,20 +11780,26 @@ function planZones79(c,free,sites,households,needs,zones,load){
  // terrain surveys for this review only, before any materials are committed.
  bids.sort((a,b)=>b.score-a.score||a.q.id-b.q.id);
  while(bids.length){
-  const weights={};
-  for(const bid of bids)if(!weights[bid.family]&&Object.keys(weights).length<6)weights[bid.family]=bid.score;
-  const kind=civicChoice(lead,'urban',weights,{residents:n,unhoused:households.length,food:s.stock.Food,injured:hurt,zones:zones.length},k=>k+' · Zoned construction');
+  const weights={},sponsor=bids[0].sponsor,actor=sponsor?sponsor.head:lead;
+  for(const bid of bids)if(bid.sponsor===sponsor&&!weights[bid.family]&&Object.keys(weights).length<6)weights[bid.family]=bid.score;
+  const kind=civicChoice(actor,'urban',weights,{residents:n,unhoused:households.length,food:s.stock.Food,injured:hurt,zones:zones.length,agenda:sponsor?.goal},k=>k+(sponsor?' · Construction petition':' · Zoned construction'));
   const index=bids.findIndex(b=>b.family===kind);if(index<0)return false;
   const {q,score}=bids.splice(index,1)[0],floor=q.areas[0].f;
   const owner=kind==='House'?households[0]:planners.find(d=>d.role===districts73[kind][2])||lead;
-  const receipt=lead.publicChoice?.receipt;
+  const receipt=actor.publicChoice?.receipt;
   const why=kind==='House'?households.length+' unhoused':kind==='Medical'&&hurt?hurt+' injured':
    kind==='Farm'&&lowFood?'Low food':kind==='Workshop'&&tools?'Tool shortage':
    kind==='Resource Gathering'&&shortage?'Building materials needed':kind+' demand '+Math.round(needs[kind]);
-  const options=options75(kind,owner,score,sites,q).filter(({p})=>canFund80(load,p,floor===2?2:1));
+  const designer=sponsor&&kind!=='House'?actor:owner;
+  const options=options75(kind,designer,score,sites,q).filter(({p})=>canFund80(load,p,floor===2?2:1));
   if(!options.length){q.review79='Waiting for spare wood or stone';c.review79=s.t+20;continue}
-  const levels=floor===2?2:floor===1?1:chooseHeight71(owner,options[0].id,score);
+  const levels=floor===2?2:floor===1?1:chooseHeight71(designer,options[0].id,score);
   for(const {id,p} of options){
+   if(sponsor){
+    if(canFund80(load,p,levels)&&petition94(c,sponsor,q,id,levels,owner,why,survey,receipt)||
+       !floor&&levels>1&&petition94(c,sponsor,q,id,1,owner,why,survey,receipt))return true;
+    continue
+   }
    const reason='Zone #'+q.id+' · '+why;
    const job=canFund80(load,p,levels)&&commission70(id,owner,reason,levels,Infinity,q,survey)||
     (!floor&&levels>1&&commission70(id,owner,reason,1,Infinity,q,survey));
@@ -11586,6 +11814,9 @@ function planZones79(c,free,sites,households,needs,zones,load){
  return false
 }
 function zoneStatus79(q){
+ const petition=pending94().find(p=>p.zone===q.id);
+ if(petition)return (petition.until>s.t?'Deferred':'Awaiting Overseer')+' · '+catalog70[petition.blueprint].name+' · '+petition.house;
+ if(q.after94>s.t)return 'Declined · New survey tomorrow';
  const job=s.city.plans.find(v=>v.zone79===q.id);
  const buildings=(s.rooms||[]).filter(r=>r.zone79===q.id);
  const current=buildings.find(r=>!r.built),built=buildings.filter(r=>r.built);
@@ -11601,7 +11832,7 @@ function planningHold79(){
  if(s.sealed||!cityRunning())return 'Sheltering · Planning on hold';
  return ''
 }
-function planningStatus79(){return planningHold79()||'Automatic construction active'}
+function planningStatus79(){return planningHold79()||(review94(cityState(),'Civic')?'Dynasty surveys active':'Automatic construction active')}
 // A blueprint must fit inside a single compatible property on each zoned floor.
 // Unzoned sites stay legal. Match against the original plan, including its secondary uses.
 function zoneRank78(p,levels,base=0){
@@ -11652,10 +11883,12 @@ function zones78(old=null,initial=old?.uses||['RES']){
   '<div class="buttons78"><button id="draw78">'+(old?'Save changes':'Draw zone')+'</button>'+
   (old?'<button id="redraw78">Redraw</button><button id="remove78">Remove</button><button id="back78">Back</button>':'<button id="map78">View zones</button>')+'</div>'+
   '<p><strong>'+planningStatus79()+'</strong> · <button id="city79">City</button><br><b id="crews80">'+crewSummary80()+'</b><br>Crews can build in different zones at once. '+(freeBuild86()?'Testing · Only crew capacity limits simultaneous projects on suitable sites.':'Each additional project needs a free crew and enough stored wood and stone.')+' You can still build on unzoned land.</p>'+
+  '<button id="review94">'+petitionLabel94()+' ›</button>'+
   '<details><summary id="count78"></summary><div id="plans78"></div></details>'+
   '<div class="sub78">Fortress zones · '+list.length+'</div><div id="list78"></div></div>');
  $('panel').scrollTop=0;
  $('city79').onclick=()=>communityPanel('City');
+ $('review94').onclick=()=>petitions94();
  function refresh(){
   for(const b of $('uses78').children)b.setAttribute('aria-pressed',uses.includes(b.dataset.use));
   $('chosen78').textContent=landUses78[uses[0]][0]+(uses.length>1?' (primary) + '+useNames78(uses.slice(1)):'');
@@ -11686,7 +11919,7 @@ function zones78(old=null,initial=old?.uses||['RES']){
    const b=$('remove78');
    b.textContent='Confirm removal';
    b.onclick=()=>{
-    const i=list.indexOf(old);if(i>=0)list.splice(i,1);cityState().review79=0;
+    const i=list.indexOf(old);if(i>=0)list.splice(i,1);cityState().review79=0;sweep94(cityState());
     zones78();draw();save()
    }
   }
@@ -11868,6 +12101,7 @@ function site70(id,levels=1,budget=Infinity,zone=null,survey={}){
  for(let y=Math.max(1,top);y+p.h<=Math.min(top+height,H-1);y++)for(let x=Math.max(1,left);x+w<=Math.min(left+width,W-1);x++){
   const u=y*stride+x;if(sum(ban,u)||sum(trees,u)>budget)continue;
   const i=at(x+p.entry%w,y+Math.floor(p.entry/w),floor);
+  if(survey.exact94!=null&&survey.exact94!==i)continue;
   const match=rank?rank(x,y):0;if(match<0)continue;
   opts.push([i,distance(i,hub)*2+sum(trees,u)*2-bias(i),match])
  }
@@ -11956,11 +12190,17 @@ function auto70(c,free){
   return propose80(c,free)
  }
  if(s.t<(c.review79||0))return false;
+ sweep94(c);
  const before=c.plans.length;
  // A successful commission immediately changes stock, available land and demand.
  // Recompute all three before considering the next crew.
  for(let n=0;n<zones.length;n++){
-  const load=workload80(c),openZones=zones.filter(q=>!load.occupied.has(q.id));
+  const load=workload80(c);
+  for(const p of pending94(c)){
+   load.occupied.add(p.zone);
+   if(p.family==='House')load.housing.add(p.owner)
+  }
+  const openZones=zones.filter(q=>!load.occupied.has(q.id)&&!(q.after94>s.t));
   if(load.active>=load.limit||!openZones.length){
    for(const q of openZones)q.review79='Waiting for a free crew';
    c.review79=s.t+10;break
@@ -16329,6 +16569,7 @@ function advancePlan(p){
  const r=roomAt(p.i);
  Object.assign(r,{approach:p.approach,ward:p.ward,designer:d.id,reason:p.reason,cityManaged:true,trade:d.role});
  if(p.zone79)r.zone79=p.zone79;
+ if(p.sponsor94)r.sponsor94=p.sponsor94;
  if(!r.type)r.host=d.id;
  r.designReceipt=p.designReceipt||p.receipt;
  for(const part of buildingParts(r).slice(1))Object.assign(part,{designer:d.id,reason:p.reason,ward:p.ward});
@@ -16376,6 +16617,7 @@ function furnishCityRoom(r,d){
  if(i!=null)return cityJob(i,fitTool,{Wood:1},6,{piece:key,client:d.name,stylist:d.people,ward:r.ward,receipt:d.publicChoice.receipt})
 }
 function cityTick(){
+ if(s.t%10===8&&s.city?.petitions94?.length)sweep94(s.city);
  supplyTick80();
  if(s.t%4===0&&s.city?.plans.length)for(const p of [...s.city.plans])if(p.manual76)advancePlan(p);
  if(s.frontier?.opening91&&!s.city?.properties78?.length)return;
@@ -23265,7 +23507,7 @@ function mainMenu(page='home'){
  panel.innerHTML=`<div id="expedition"><div id="court">
  <canvas id="dusk" width="640" height="360" aria-hidden="true"></canvas>
  <div id="courtLayout"><div id="courtNav">
- <small>9.3 &nbsp; ◆ &nbsp; Delegated Workforce</small>
+ <small>9.4 &nbsp; ◆ &nbsp; Construction Petitions</small>
  <h1>Degen<br>Dungeon</h1>
  <nav>${running?'<button id="livingWorld" onclick="livingPanel()">Living world</button><button id="continueGame">'+(s.over?'Inspect ruins · ':'Continue · ')+escapeTitle(s.title)+'</button>':''}
  <button id="beginDungeon">New Dungeon</button>
@@ -31455,7 +31697,7 @@ window.hud56=(()=>{
   People:{'Living Stories':()=>stories60(),'Resident stories':()=>circlesPanel61(),Residents:null,Wardrobe:()=>wardrobe84(),Schedule:()=>showSchedule(),Community:()=>communityPanel(),life:'Jobs|Families|Tree|Lineages|Education|Routines|Conversations|Activities|Estates|Memorials'},
   Settlement:{Generator:()=>generatorPanel85(),Construction:()=>sitesPanel82(),Zones:()=>zones78(),Stockpiles:()=>stores(),Hold:()=>holdPanel(),Projects:()=>council(),life:'City|Rooms|Blueprints|Furniture|Venues|Water|Power|Industry|Resources|Library|Culture & Knowledge'},
   Economy:{Trade:()=>trade(),econ:'Dashboard|Market|Bank|Loans|Property|Land|Businesses|Contracts|Guilds|Ledger'},
-  Council:{Overseer:()=>officePanel62(),'Dynasty Council':()=>council92(),Militia:()=>forces(),econ:'Government|Constitution|Campaigns|Politics|Draft|Court|Prison|Appeals|Crime'},
+  Council:{Overseer:()=>officePanel62(),'Dynasty Council':()=>council92(),'Construction petitions':()=>petitions94(),Militia:()=>forces(),econ:'Government|Constitution|Campaigns|Politics|Draft|Court|Prison|Appeals|Crime'},
   World:{Atlas:()=>atlas(),'Lost Places':()=>trailsPanel88(),Dungeons:()=>vaultPanel89(),Realm:()=>realmPanel(),realm:'Households|Professions|Settlements|Foreign affairs|Peoples|Civilization|Nations|Campaigns|Forum',archive:'Relief|Plans|Timeline|Terms','Switch fortress':()=>fortressPanel(),Seasons:()=>naturePanel(),Herds:()=>stockPanel45(),AMP:()=>intelligence(),Gateway:()=>receipts(),life:'Calendar|Quests|Chronicles'}
  };
  fort.innerHTML='<input type="search" placeholder="Find a report, tool or resident…" aria-label="Find a report"><div id="links56"></div>';
@@ -31519,6 +31761,8 @@ window.hud56=(()=>{
   const request=s.stories60?.pending;
   if(request)issue('Decisions',request.name+' · '+request.title,'story60-'+request.id,stories60);
   if(s.bench48?.pending)issue('Decisions','Overseer ruling due','ruling',()=>counsel48());
+  const requests94=due94();
+  if(requests94.length)issue('Decisions',petitionLabel94(),'construction94-'+requests94.map(p=>p.id).join('-'),()=>petitions94());
   if(s.assembly50?.active&&!s.assembly50.active.war)issue('Decisions',$('overseer48').textContent,'assembly',()=>factions50());
   for(const k of ['Food','Ale'])if(s.stock[k]<s.folk.length)issue('Warnings',k+' low · '+s.stock[k]+' left',k,()=>economicPanel('Market'));
   for(const p of sites)if(p.short.length)issue('Warnings',p.name+' · Needs '+p.short.join(' · '),'supply-'+p.i,()=>sitesPanel82());
@@ -31653,8 +31897,9 @@ window.hud56=(()=>{
   desk.hidden=!!s.over;
   crown.lastChild.textContent=s.office62?.points??30;
   const issue=!!(movement68()&&!movement68().peace||warning67()||s.bench48?.pending||s.assembly50?.active||s.circle61?.case&&!s.circle61.case.response);
-  crown.classList.toggle('waiting62',issue);
-  crown.title='Overseer · '+crown.lastChild.textContent+' influence'+(issue?' · Decisions waiting':'');
+  const waiting=due94().length;
+  crown.classList.toggle('waiting62',issue||waiting>0);
+  crown.title='Overseer · '+crown.lastChild.textContent+' influence'+(waiting?' · '+petitionLabel94():issue?' · Decisions waiting':'');
   crown.setAttribute('aria-label',crown.title);
   story.classList.toggle('due60',!!q);
   story.lastChild.textContent=q?q.name+' · '+q.title:b?.flash>s.t?'◆ '+b.marks.at(-1).name:a?goals60[a.k][1]:'Living Stories';
