@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Degen Dungeon 10.0 — Shipbuilding &amp; Piracy</title>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Degen Dungeon 10.1 — The First Human</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#101519;color:#eee2c4;font:14px "Segoe UI",sans-serif;overflow:hidden;--gold:#f5bf65;--line:#384044;--dark:#141b1f}button,select{font:inherit;color:inherit;background:#222b30;border:1px solid #424b4c;border-radius:5px;padding:7px 11px;cursor:pointer}button:hover,button.active{background:#443827;border-color:#db9d4c;color:#ffcf78}button:disabled{opacity:.45;cursor:default}header,footer,.row,#stocks,.group{display:flex;align-items:center;gap:8px}header,footer{height:72px;padding:0 20px;background:#151b1e;border-bottom:1px solid #554630;justify-content:space-between}h1,h2,h3,p{margin:0}h1,h2{font: bold 24px Georgia;color:#ffcf7c}h1{font-size:21px;letter-spacing:1px}small,h3{display:block;font:bold 10px "Segoe UI";letter-spacing:1.5px;text-transform:uppercase;color:#a9ada6}h3{color:#d8b477;font-size:11px;margin-bottom:12px}#stocks{gap:clamp(8px,2vw,38px)}#stocks b{font: bold 17px Georgia}canvas{image-rendering:pixelated}main{display:grid;grid-template-columns:1fr 302px;height:calc(100vh - 158px)}#field{position:relative;overflow:hidden}#map{display:block;width:100%;height:100%;cursor:crosshair;touch-action:none}aside{background:#161d21;overflow:auto;border-left:1px solid #554630;scrollbar-width:thin;scrollbar-color:#504a3f transparent}section{padding:17px 18px;border-bottom:1px solid var(--line)}p{line-height:1.5;color:#c1c7c3;margin-top:6px}.split{justify-content:space-between}.person{display:flex;width:100%;align-items:center;text-align:left;padding:4px;background:none;border:1px solid transparent;gap:9px}.person span{flex:1}.person em{font:12px "Segoe UI";color:#acbdbd}.meter{height:5px;background:#343c40;margin:10px 0 0}.meter div{background:#88b586;height:100%}.person i{width:7px;height:7px;background:#9ac581;border-radius:50%}#history p{font-size:13px}#history b{color:#cea66c;margin-right:7px}.float{position:absolute;background:#10171bee;padding:8px;box-shadow:0 4px 14px #0006;border:1px solid #635439;border-radius:6px}#depth{top:16px;left:16px}#where{bottom:12px;left:16px;color:#e2d7ba;pointer-events:none}#zoom{right:16px;top:16px}footer{height:86px;border-top:1px solid #554630;padding:0 16px}#bar{display:flex;gap:6px;flex:1}#bar button{position:relative;width:90px;padding:4px;font-size:12px}#bar canvas{display:block;margin:auto}kbd{position:absolute;top:4px;left:6px;color:#aaa;font-size:10px}#tip{width:24%;font-size:13px;color:#bfcbc7}dialog{color:inherit;background:#182025;border:1px solid #ba9054;border-radius:8px;width:min(500px,95vw);padding:24px}dialog::backdrop{background:#060a10aa}dialog button{margin-top:12px}dialog h3{margin-top:20px}#notice{position:absolute;bottom:52px;left:50%;transform:translateX(-50%);background:#101519ee;color:#ffd593;padding:9px;pointer-events:none}#notice:empty{display:none}strong{color:var(--gold)}@media(max-width:1150px){#tip,#brand small,#stocks small{display:none}main{grid-template-columns:1fr 250px}#bar button{flex:1}header{padding:0 8px}#stocks{gap:7px}h1{font-size:16px}}@media(max-width:800px){aside,#brand,#stocks canvas{display:none}main{grid-template-columns:1fr}button{padding:5px}footer{overflow:auto}#bar button{min-width:60px}#stocks small{display:block;font-size:8px}}
 dialog:has(#atlas){width:min(700px,96vw)}#atlas{display:block;width:100%;margin-top:14px;background:#102331}input{background:#0d151a;color:#ffcf7c;padding:9px;width:130px;border:1px solid #635439}.scroll{max-height:220px;overflow:auto}.warn{color:#ff9579}#raid{top:70px;left:16px;color:#ffba92}#raid[hidden]{display:none}@media(max-width:800px){aside{display:block;position:absolute;right:0;top:128px;max-height:42vh;width:210px}}#bar{min-width:0}#bar button{flex:1;max-width:90px}#bar{overflow-x:auto}#bar button{min-width:60px}#tip{padding-left:8px}@media(max-width:1080px){aside section button{padding:6px}} dialog:has(#blueprints){width:min(670px,96vw)}.bluecard{border-top:1px solid var(--line);margin:14px 0;padding:0 0 10px}.blueprint{display:grid;gap:2px;line-height:21px;font-family:monospace;text-align:center}.planbody{display:flex;gap:20px;flex-wrap:wrap;align-items:center;margin:15px 0}
@@ -1604,6 +1604,89 @@ body.walking56:has(#panel[open]) #walk56 button{visibility:hidden}
  #council92 #people92{max-height:28dvh}
  #council92 #free92 span{max-width:46%}
 }
+</style><style>#creator101,#arrival101{--pale:#f8e6c1;--gold:#edc582;--muted:#b4c9c9;--line:#435455;color:var(--pale);font:15px/1.45 "Segoe UI",sans-serif;box-sizing:border-box}
+#creator101{min-height:100dvh;background:radial-gradient(ellipse at 30% 48%,#1a474e 0%,transparent 58%),linear-gradient(115deg,#091924,#101a23 65%,#0b131d);padding:0 5vw 32px;display:flex;flex-direction:column}
+#creator101 *,#arrival101 *{box-sizing:border-box}
+#creator101 .head101{display:flex;align-items:center;justify-content:space-between;padding:16px 0;border-bottom:1px solid #c99f584d;margin:0 auto 18px;width:min(1100px,100%)}
+#creator101 .head101 button{background:none;border:0;color:var(--pale);padding:4px 0}
+#creator101 .head101 small{letter-spacing:3px}
+#creator101 .folio101{display:grid;align-items:center;grid-template-columns:minmax(260px,405px) minmax(395px,460px);gap:clamp(32px,6vw,88px);width:min(960px,100%);margin:auto}
+#creator101 .frame101{background:#0b161e;box-shadow:0 20px 55px #0007,0 0 0 5px #0e1e29,0 0 0 6px #bc9759;border:1px solid var(--gold);position:relative;border-radius:50% 50% 4px 4px / 34% 34% 4px 4px;overflow:hidden}
+.likeness101{display:block;width:100%;height:auto}
+#creator101 .plate101{padding:15px 10px;text-align:center;border-top:1px solid #a7844d;background:linear-gradient(120deg,#142a31,#0f1b24)}
+#creator101 .plate101 strong{display:block;font:normal 28px/1.2 Georgia;overflow-wrap:anywhere;margin-top:4px}
+#creator101 h1{font-size:clamp(34px,4vw,50px);margin:0}
+#creator101 p{margin:10px 0 18px;color:var(--muted);line-height:1.55}
+#creator101 label,#creator101 legend{font:600 13px/1.5 "Segoe UI",sans-serif;color:var(--gold)}
+#creation101 input,#creation101 select{display:block;width:100%;min-width:0;margin:6px 0 0;background:#0a151e;color:var(--pale);border:1px solid #526161;border-radius:4px;font:16px/1.25 "Segoe UI",sans-serif;padding:8px 10px;height:42px}
+.naming101,.features101{display:grid;gap:12px;margin:12px 0;grid-template-columns:1.3fr 1fr}
+.features101{grid-template-columns:repeat(3,minmax(0,1fr))}
+.palette101{border-top:1px solid var(--line);border-bottom:1px solid var(--line);margin:20px 0;padding:10px 0}
+#creator101 fieldset{border:none;padding:0;margin:0;display:flex;align-items:center;justify-content:space-between;min-width:0}
+#creator101 legend{float:left;margin:auto 0}
+#creator101 fieldset>div{display:flex;gap:6px}
+#creator101 button[data-swatch]{min-height:40px;display:grid;place-items:center;width:40px;background:none;border:none;padding:0}
+#creator101 button[data-swatch]:before{content:"";width:28px;height:28px;background:var(--dye);border-radius:50%;border:1px solid #ffffff44}
+#creator101 button[data-swatch][aria-pressed=true]:before{box-shadow:0 0 0 2px #13252a,0 0 0 4px #ffdb87}
+#creator101 button[data-swatch]:hover:before{border-color:white}
+#creation101>button,#arrival101 button{width:100%;margin:0;min-height:44px}
+#creation101 .gold101,#arrival101 .gold101{background:linear-gradient(#ffe199,#e6af5b);color:#281a11;border:1px solid #ffdf89;font:bold 18px/1.25 Georgia;padding:12px 6px}
+#creation101 .gold101:hover,#arrival101 .gold101:hover{filter:brightness(1.1)}
+#creator101 .note101{font-size:13px;text-align:center;color:var(--muted);margin:6px auto 12px}
+#creator101 #custom101{background:none;border-color:#847353;color:var(--gold)}
+#creator101 .head101 button:hover,#creator101 #custom101:hover{color:#ffde8d;text-decoration:underline}
+#panel:has(#arrival101){width:min(620px,95vw);padding:0;max-height:94dvh;background:#101e26;border:1px solid #ad8b56}
+#arrival101{padding:24px}
+#arrival101 header,.profile101{display:flex;align-items:center;gap:18px}
+#arrival101 header{border-bottom:1px solid #94784b;padding-bottom:14px}
+#arrival101 svg,.profile101 svg{width:84px;flex:none;border:1px solid #cbab68;border-radius:50% 50% 4px 4px / 32% 32% 4px 4px}
+#arrival101 small,#arrival101 h3{font:600 12px "Segoe UI",sans-serif;letter-spacing:2px;text-transform:uppercase;color:var(--gold)}
+#arrival101 h2{font:normal 31px Georgia;letter-spacing:0;margin:4px 0;text-transform:none;overflow-wrap:anywhere}
+#arrival101 h3{margin:18px 0 10px}
+#arrival101 header span,#arrival101 cite,.tips101{font:14px/1.45 "Segoe UI",sans-serif;color:var(--muted)}
+#seven101{display:flex;align-items:end;justify-content:center;gap:4px;flex-wrap:wrap}
+#arrival101 #seven101>*{width:13%;text-align:center;font-size:12px;overflow-wrap:anywhere;padding:3px 0}
+#arrival101 p{color:var(--muted);font-size:14px}
+#court nav button:first-child span{color:#593619}
+#seven101 canvas{display:block;image-rendering:pixelated;margin:auto;max-width:100%;height:auto}
+#arrival101 blockquote{font:italic 18px/1.42 Georgia;margin:16px 0;padding:12px 16px;background:#1c343c;border-left:2px solid #f6c36b}
+#arrival101 cite{display:block;margin-top:6px}
+.tips101,.orders101{display:grid;grid-template-columns:1fr 1fr;gap:10px 18px}
+.tips101 b{color:var(--pale);display:block}
+#arrival101 #free101{margin:10px 0 0;background:none;border:none;color:var(--gold)}
+#arrival101 #issue101{color:#ffc395}
+#panel .profile101{width:100%;padding:10px;text-align:left;margin:0 0 12px;color:#bed9d6}
+#panel .profile101 svg{width:54px;height:auto}
+#panel .profile101 strong{display:block;color:#ffdf9e;font:20px Georgia;overflow-wrap:anywhere}
+#panel .profile101 span{flex:1}
+@media(max-width:820px){
+ #creator101{padding:0 5vw 28px}
+ #creator101 .folio101{width:min(470px,100%);grid-template-columns:minmax(0,1fr);gap:20px}
+ #creator101 .frame101{width:185px;margin:auto}
+ #creator101 .plate101{padding:6px}
+ #creator101 .plate101 strong{font-size:18px}
+ #creator101 .plate101 small{font-size:9px}
+ #creator101 h1{text-align:center}
+ #creator101 .head101{padding:6px 0}
+ #creator101 .head101 small{font-size:9px;letter-spacing:1px}
+ #creator101 .head101 button{font-size:13px}
+ #creator101 p{font-size:14px;margin:6px 0}
+ #creator101 fieldset>div{gap:0}
+ #creator101 button[data-swatch]{width:clamp(32px,10.65vw,40px)}
+ #creator101 button[data-swatch]:before{width:24px;height:24px}
+ #creation101 select{padding:6px;font-size:14px}
+ .features101,.naming101{gap:6px}
+ .palette101{margin:12px 0;padding:6px 0}
+ #arrival101{padding:16px}
+ #arrival101 header{gap:12px}
+ #arrival101 h2{font-size:22px}
+ #arrival101 svg{width:62px}
+ #arrival101 blockquote{font-size:16px}
+ .tips101{font-size:13px;gap:8px}
+ #arrival101 #seven101>*{width:23%}
+ #arrival101 button.gold101{font-size:16px}
+}
+@media(max-width:365px){#creator101 .head101 small{display:none}}
 </style></head><body>
 <header><div class="row" id="brand"><span id="logo"></span><div><h1>DEGEN DUNGEON</h1><small>Fortress chronicles</small></div></div><div id="stocks"></div><div class="group" id="speed"></div><div id="hudActions"><button id="sideToggle" aria-controls="fortPanel">Fortress</button><button id="more" aria-controls="extras">More</button><div id="extras"><button id="mainMenu" onclick="visitMenu()">Menu</button> <button id="newDungeon" onclick="save();worldOpening()">New Dungeon</button> <button onclick="save(true)">Save</button> <button onclick="guide()">Guide</button></div></div></header>
 <main><div id="field"><canvas id="map"></canvas><canvas id="actors" aria-hidden="true" style="position:absolute;inset:0;width:100%;height:100%;pointer-events:none"></canvas>
@@ -1616,6 +1699,192 @@ body.walking56:has(#panel[open]) #walk56 button{visibility:hidden}
 <footer><div id="commands" hidden></div><div id="bar"></div><strong id="commandName"></strong><div id="tip"></div></footer>
 <dialog id="panel"></dialog>
 <script>
+"use strict";
+// The player lives on the world record. A new settlement in the same
+// world has the same Overseer and doesn't create a second human.
+const options101={
+ title:['Godking','Godqueen','God'],
+ face:['Angular','Soft','Broad'],
+ style:['Swept','Flowing','Braids','Shaved'],
+ beard:['Trimmed','Full','None'],
+ skin:['#f9c899','#e8a573','#c17c53','#965139','#6c3e31','#462b29'],
+ hair:['#261c24','#593127','#933f28','#d59746','#eae0cd','#778092'],
+ cloak:['#20857f','#aa3541','#395d9b','#86549b','#cb802d','#485064']
+};
+function portrait101(p){
+ const {skin,hair,cloak}=options101;
+ const color=(list,i)=>list[p[i]]||list[0];
+ const S=color(skin,'skin'),H=color(hair,'hair'),C=color(cloak,'cloak');
+ const soft=p.face===1,broad=p.face===2;
+ const mirror=part=>part+'<g transform="translate(360 0) scale(-1 1)">'+part+'</g>';
+ const star=(x,y,r)=>'<path transform="translate('+x+' '+y+') scale('+r+')" d="M0 -1L.2 -.2 1 0 .2 .2 0 1 -.2 .2 -1 0 -.2 -.2Z"/>';
+ const gold='#ffdb82',ink='#161829';
+ const gem=(y,h)=>`<g transform="translate(180 ${y}) scale(${h})"><path d="M0 -19L15 0 0 20 -15 0Z" fill="#aa642d" stroke="${gold}" stroke-width="3"/><path d="M0 -14L11 0 0 15 -11 0Z" fill="${C}"/><path d="M0 -14L-11 0 0 3Z" fill="white" opacity=".65"/><path d="M11 0L0 3 0 15Z" fill="${ink}" opacity=".6"/></g>`;
+ return `<svg class="likeness101" viewBox="0 0 360 390" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+ <defs>
+ <linearGradient id="sky101" x2="0" y2="1"><stop stop-color="#091727"/><stop offset=".49" stop-color="#236069"/><stop offset=".79" stop-color="#efa969"/><stop offset="1" stop-color="#582f3f"/></linearGradient>
+ <linearGradient id="gold101" x2=".8" y2="1"><stop stop-color="#fff2b9"/><stop offset=".53" stop-color="#efb44d"/><stop offset="1" stop-color="#9d5128"/></linearGradient>
+ <linearGradient id="shade101" x2=".86" y2=".27"><stop stop-color="#fffada" stop-opacity=".27"/><stop offset=".6" stop-color="#290d26" stop-opacity=".06"/><stop offset="1" stop-color="#270f24" stop-opacity=".45"/></linearGradient>
+ </defs>
+ <path fill="url(#sky101)" d="M0 0h360v390H0Z"/>
+ <g fill="#ffe5a2">${Array.from({length:68},(_,i)=>star((i*131+37)%355,(i*i*17+5)%245,i%10===0?5:1.3)).join('')}</g>
+ <g transform="translate(180 172)" stroke="#ffdc8e">
+ <circle r="140" fill="#e1ae541c"/><circle r="134" fill="none" stroke-opacity=".5"/>
+ <circle r="118" stroke-width="4" fill="#f7bb4a37"/><circle r="111" fill="#e8983555"/>
+ ${Array.from({length:48},(_,i)=>'<path transform="rotate('+i*7.5+')" d="M0 -122L0 -'+(i%6===0?167:i%2?131:142)+'" stroke-width="'+(i%6===0?2:1)+'"/>').join('')}</g>
+ <path fill="#425163" d="M0 215L18 189 48 229 69 201 154 283 253 248 307 183 325 207 360 165V390H0Z"/>
+ <path fill="#ecb77c" d="M0 215L18 189 48 229 18 205 13 213 17 199ZM269 233L307 183 325 207 305 195 311 218 298 203ZM325 207L360 165 346 198 349 185Z"/>
+ <path fill="#1f3645" d="M0 243L50 263 102 243 179 300 296 242 325 248 360 226V390H0Z"/>
+ ${mirror('<path fill="#0a202c" d="M0 222L17 301 22 256 28 277 40 236 47 304 64 273 88 390H0Z"/>')}
+ ${p.style===1||p.style===2?`<path fill="${H}" stroke="${ink}" stroke-width="4" d="M107 124Q77 171 85 217Q83 273 55 303L129 334H260L301 299Q263 281 271 209Q279 137 242 117Z"/>`:''}
+ <path fill="${S}" stroke="${ink}" stroke-width="4" d="M144 207H216L222 261 260 279 180 332 100 279 137 261Z"/>
+ <path fill="#411524" opacity=".46" d="M144 207H216L222 261 180 299 139 252Z"/>
+ <path fill="${ink}" d="M0 390L18 336 94 288H266L342 336 360 390Z"/>
+ ${mirror(`<path fill="${C}" stroke="${ink}" stroke-width="4" d="M-4 390L10 335Q17 308 79 289L84 259 137 251Q138 278 180 302V390Z"/>
+ <path fill="url(#shade101)" d="M6 363L21 326 85 294 154 326 83 316 15 357 91 327 162 352 78 341 10 387Z"/>
+ <path fill="#10182c" opacity=".66" d="M83 263L180 309V390L150 390 136 344 77 289Z"/>
+ <path d="M87 259L180 304 164 322 78 285Z" fill="${C}" stroke="${gold}" stroke-width="3"/>
+ <path d="M80 296L157 331 174 390" stroke="#cc8e48" stroke-width="4" fill="none"/>
+ <path d="M0 371L67 325 99 337 83 352 95 363 124 353 150 390" stroke="${gold}" stroke-width="2" fill="none"/>`)}
+ ${gem(317,1.42)}
+ <g transform="translate(180 0) scale(${broad?1.11:soft?.94:1} 1) translate(-180 0)">
+ ${mirror(`<path fill="${S}" stroke="${ink}" stroke-width="3" d="M119 157Q90 137 101 178L112 197 127 196Z"/><path d="M103 163L116 171 114 185Z" fill="#692e2c" opacity=".6"/>`)}
+ ${['fill="'+S+'"','fill="url(#shade101)"'].map((fill,i)=>`<path ${fill} stroke="${i?'none':ink}" stroke-width="4" d="M114 160Q99 75 180 73Q261 75 246 160L239 201${soft?'Q229 245 180 257Q131 245 121 201':broad?'L231 231 199 253H161L129 231 121 201':'L230 224 195 255H165L130 224 121 201'}Z"/>`).join('')}
+ <path d="M181 110L238 121 238 157 192 154 179 190 196 202 180 212 180 250 214 236 237 202 213 208 193 191 207 178 240 176 250 118Z" fill="#592333" opacity=".18"/>
+ ${mirror(`<path fill="#622e31" opacity=".25" d="M121 147L168 157 164 175 134 178Z"/>
+ <path fill="${H}" d="M125 151L139 142 168 151 169 ${soft?155:160} 138 150Z"/>
+ <path fill="#fff1cb" stroke="${ink}" stroke-width="${soft?2.4:1.5}" d="M132 166Q145 ${soft?151:156} 162 167Q146 176 132 166Z"/>
+ <circle cx="148" cy="166" r="${soft?6:5}" fill="${ink}"/><circle cx="146" cy="164" r="1.9" fill="white"/>
+ <path fill="#ffd7a8" opacity=".34" d="M130 179L159 177 139 185Z"/>`)}
+ <path fill="#642432" opacity=".4" d="M181 163L168 198 180 204 193 198 178 196Z"/>
+ <path d="M164 217L179 214 196 217 181 224Z" fill="#9d4040" opacity=".7"/>
+ <path d="M162 215Q181 221 198 215" stroke="#481e26" stroke-width="2.4" fill="none"/>
+ ${p.beard===2?'':`<path fill="${H}" d="M116 165L132 196 150 215 165 231H196L210 215 228 196 244 165 237 221 ${p.beard===1?'219 254 197 273 182 287 150 266 128 240':'193 257 166 257 126 222'} 121 210Z"/>
+ ${mirror(`<path fill="${H}" d="M180 205Q162 202 146 222L136 218Q154 236 180 211Z"/><path d="M134 214L164 247 147 238Z" fill="white" opacity=".13"/>`)}`}
+ ${p.style===3?'':mirror(`<path fill="${H}" d="M107 166Q94 93 133 77L184 81 182 100Q139 144 126 136L118 183Z"/>`)}
+ ${p.style===0?`<path d="M106 129Q89 88 141 68L221 72 245 115 218 104Q172 145 119 144L151 128Q132 132 106 129" fill="${H}"/><path d="M115 130L192 90 210 106Q174 130 134 137L171 117Z" fill="white" opacity=".16"/>`:''}
+ ${p.style===2?mirror(Array.from({length:7},(_,i)=>`<path transform="translate(${110-i*3} ${191+16*i})" fill="${i===6?gold:H}" stroke="${ink}" stroke-width="2" d="M0 -9L13 5 0 17 -10 6Z"/>`).join('')):''}
+ <path fill="url(#gold101)" stroke="#753f25" stroke-width="3" d="M109 113L96 62 132 87 135 57 162 84 180 33 198 84 225 57 228 87 264 62 251 113 180 126Z"/>
+ <path d="M109 108L180 120 251 108" fill="none" stroke="#fff1ba" stroke-width="4"/>
+ ${mirror('<path d="M110 80L121 101 156 108 141 94 143 76 161 97 174 116 112 104Z" fill="#974823"/>')}
+ ${gem(101,1.05)}<g fill="#fff6b9">${star(180,33,12)}${star(97,62,6)}${star(263,62,6)}</g></g></svg>`
+}
+function creator101(next,initial,action='Continue to world map'){
+ speed=0;
+ const panel=$('panel'),p={name:'Aren',title:'Godking',face:0,style:0,beard:0,skin:1,hair:1,cloak:0,...initial};
+ const colors={skin:'Ivory,Amber,Bronze,Copper,Umber,Espresso',hair:'Raven,Chestnut,Auburn,Gold,Silver,Slate',cloak:'Jade,Crimson,Sapphire,Amethyst,Ochre,Iron'};
+ const swatches=(key,label)=>`<fieldset><legend>${label}</legend><div>${options101[key].map((c,i)=>`<button type="button" data-swatch="${key}" value="${i}" style="--dye:${c}" aria-label="${label} · ${colors[key].split(',')[i]}" title="${colors[key].split(',')[i]}"></button>`).join('')}</div></fieldset>`;
+ const select=(key,label)=>`<label>${label}<select id="choose-${key}">${options101[key].map((v,i)=>'<option value="'+i+'">'+v+'</option>').join('')}</select></label>`;
+ panel.innerHTML=`<div id="expedition"><section id="creator101" aria-label="Character creator">
+ <div class="head101"><button type="button" id="back101">‹ &nbsp; Main menu</button><small>Character creator</small><button type="button" id="shuffle101">↻ &nbsp; Randomize</button></div>
+ <div class="folio101">
+ <div class="frame101"><div id="art101"></div><div class="plate101"><small>✦ &nbsp; Human &nbsp; ✦</small><strong id="legend101"></strong></div></div>
+ <form id="creation101">
+ <h1>The first human</h1>
+ <p>You stepped through a rift that closed behind you. You’re the only human here. Seven strangers saw you arrive, called you divine, and chose to follow you.</p>
+ <div class="naming101"><label>Your name<input id="name101" maxlength="24" required autocomplete="off" spellcheck="false"></label>
+ <label>They call you<select id="title101">${options101.title.map(t=>'<option>'+t+'</option>').join('')}</select></label></div>
+ <div class="features101">${select('face','Face')}${select('style','Hair')}${select('beard','Beard')}</div>
+ <div class="palette101">${swatches('skin','Skin tone')}${swatches('hair','Hair color')}${swatches('cloak','Mantle')}</div>
+ <button class="gold101" id="lead101">${next?action:'Lead the seven'} &nbsp; →</button>
+ ${next?'':'<div class="note101">Quick start · Make camp with seven dwarves</div><button type="button" id="custom101">Choose world &amp; followers</button>'}
+ </form></div></section></div>`;
+ if(!panel.open)panel.showModal();
+ panel.scrollTop=0;
+ $('back101').onclick=()=>mainMenu();
+ panel.oncancel=e=>{e.preventDefault();mainMenu()};
+ const name=$('name101'),form=$('creation101');
+ function label(){
+  p.name=name.value.trim();p.title=$('title101').value;
+  name.setCustomValidity(/^[\p{L}\p{M}][\p{L}\p{M} .’'\-0-9]{0,23}$/u.test(p.name)?'':'Start with a letter. Use letters, numbers, spaces, apostrophes, periods or hyphens.');
+  $('legend101').textContent=p.title+' '+p.name
+ }
+ function preview(){
+  for(const k of ['face','style','beard'])$('choose-'+k).value=p[k];
+  for(const b of form.querySelectorAll('[data-swatch]'))b.setAttribute('aria-pressed',String(p[b.dataset.swatch]===+b.value));
+  $('art101').innerHTML=portrait101(p)
+ }
+ name.value=p.name;$('title101').value=p.title;label();preview();
+ name.oninput=$('title101').onchange=label;
+ for(const k of ['face','style','beard'])$('choose-'+k).onchange=e=>{p[k]=+e.target.value;preview()};
+ for(const b of form.querySelectorAll('[data-swatch]'))b.onclick=()=>{p[b.dataset.swatch]=+b.value;preview()};
+ $('shuffle101').onclick=()=>{
+  for(const [k,v] of Object.entries(options101))if(k!=='title')p[k]=Math.floor(Math.random()*v.length);
+  preview()
+ };
+ async function submit(custom){
+  label();if(!form.reportValidity())return;
+  for(const btn of panel.querySelectorAll('button'))btn.disabled=true;
+  try{
+   if(next)return await next(p);
+   const w=dedicate101(expeditionWorld(),p);
+   if(custom)return worldOpening(w,null,0);
+   const site=w.sites.find(v=>v.risk===0&&v.type===6)||w.sites.find(v=>v.type===6)||w.sites[0];
+   w.mapWidth=90;
+   const party=newParty(w,site,0);
+   party.title=site.name;party.banner=standard();
+   closeExpedition();saveBlocked=false;activeSlot=null;
+   start(w,w.sites.indexOf(site),[0],false,party);landParty101()
+  }finally{for(const btn of $('creator101')?.querySelectorAll('button')||[])btn.disabled=false}
+ }
+ form.onsubmit=e=>{e.preventDefault();submit(false)};
+ if(!next)$('custom101').onclick=()=>submit(true)
+}
+function landParty101(){
+ speed=s.world.player101?0:1;z=0;hover=-1;pan=drag=null;select(0);$('people').replaceChildren();
+ home();update();
+ if(s.world.player101)arrival101();
+ save()
+}
+function profile101(){
+ return `<button class="profile101" onclick="arrival101(true)">${portrait101(s.world.player101)}<span><strong>${escapeTitle(regnal101(s.world))}</strong>Human · First followers &amp; controls</span>›</button>`
+}
+function arrival101(review=false){
+ const panel=$('panel'),w=s.world,p=w.player101,was=speed;
+ speed=0;update();
+ const group=p.followers.map(f=>s.folk.find(d=>d.firstFollower101&&d.id===f.id));
+ const speaker=group.find(d=>d?.role==='Farmer')||group.find(Boolean);
+ const name=escapeTitle(regnal101(w));
+ panel.innerHTML=`<section id="arrival101">
+ <header>${portrait101(p)}<div><small>Human &nbsp; ✦ &nbsp; Overseer</small><h2>${name}</h2><span>${escapeTitle(s.title)} · Day ${day()} · Paused</span></div></header>
+ <h3>The first seven</h3>${review?'<p>Select a local follower to find them on the map.</p>':''}
+ <div id="seven101"></div>
+ ${review?'':`<blockquote>“${name}, I saw the sky split open. I was the first to put down my pack and kneel. Now there are seven of us. What would you have us do?”<cite>— ${escapeTitle(speaker.name)}, ${escapeTitle(speaker.role)}</cite></blockquote>`}
+ <div class="tips101"><div><b>Look around</b>Swipe or use WASD to pan. Pinch or scroll to zoom.</div><div><b>Meet a follower</b>Tap someone on the map to inspect or follow them.</div><div><b>Control time</b>Use the clock controls or press Space to pause and resume.</div><div><b>Give orders</b>Use Build for projects. Open the crown for decrees and this guide.</div></div>
+ ${review?'':'<h3>Your first order</h3><div class="orders101"><button data-first="Forage" class="gold101">Forage for food</button><button data-first="Farm">Plant a field</button></div><div id="issue101" role="status"></div>'}
+ <button id="free101">${review?'Return to the Overseer':'Explore while paused'}</button></section>`;
+ for(const [j,d] of group.entries()){
+  const tile=document.createElement(review&&d?'button':'div');
+  if(review&&d)tile.onclick=()=>{
+   panel.oncancel=null;speed=was;commandHUD.person(d,true);update()
+  };
+  if(d)tile.append(kinIcon(peopleOf(d),d,46));
+  const n=document.createElement('span');n.textContent=p.followers[j].name;tile.append(n);
+  tile.title=d?peopleOf(d).name+' · '+d.role:'Founding follower';
+  $('seven101').append(tile)
+ }
+ if(!panel.open)panel.showModal();
+ panel.scrollTop=0;
+ const leave=()=>{
+  panel.oncancel=null;
+  if(review){speed=was;officePanel62();update()}
+  else{panel.close();update();draw();tell('Paused · Use Play or Space when you’re ready.')}
+ };
+ panel.oncancel=e=>{e.preventDefault();leave()};$('free101').onclick=leave;
+ for(const b of panel.querySelectorAll('[data-first]'))b.onclick=()=>{
+  const kind=b.dataset.first;
+  if(!queueFood95(kind,true)){
+   $('issue101').textContent=kind==='Farm'?'No suitable field or seeds. Try foraging.':'No reachable food patches. Try planting a field.';return
+  }
+  const i=+Object.keys(s.orders).find(i=>s.orders[i].food95===kind);
+  s.orders[i].firstOrder101=true;
+  panel.oncancel=null;locate(i);speed=1;update();draw();
+  const message=regnal101(w)+(kind==='Farm'?' ordered the first field planted.':' sent the first foragers out.');
+  log(message);tell(message);save()
+ }
+}
+
+</script><script>
 "use strict";
 // Habitat is a layer over the saved atlas. ID 5 still carries river geometry.
 function bank98(w,i){
@@ -2904,7 +3173,10 @@ function traditionFor(group){
  return {...a,seat:group.name.split(' ')[0]+' Haven',nation:group.name+' Union',faith:blend('faith'),language:blend('language'),
   words:a.words.map((w,i)=>i%2?b.words[i]:w),rite:b.rite,gift:b.gift,period:b.period,feast:b.feast,style:blend('style'),tech:[a.tech[0],b.tech[1]]}
 }
-function civSpec(f=s){return traditionFor(f.world.peoples[f.polity?.people??0])}
+function civSpec(f=s){
+ const tradition=traditionFor(f.world.peoples[f.polity?.people??0]);
+ return f.polity?.faith101?{...tradition,faith:f.polity.faith101}:tradition
+}
 function hasDiscovery(title){return !!s.polity?.known.includes(title)}
 function initPolity(f,people=0,chosen=false){
  const p=f.polity??={people,chosen,known:[],progress:0,auto:true,services:[],observance:true,encounters:[],turn:0};
@@ -3118,8 +3390,9 @@ const newKindreds=[
  ['Goblins','Hauler','goblin','#d6e55b','River','Small, wide-eared scavengers with brass goggles and bright scarves','Grix','salvage fairs'],
  ['Orcs','Warden','orc','#ff997b','Highlands','Broad, tusked sentinels with braided topknots and iron pauldrons','Urok','shield dances']
 ];
-function extendKindreds(list){
+function extendKindreds(list,soleHuman=false){
  for(const [name,trade,form,color,terrain,description,origin,custom] of newKindreds){
+  if(soleHuman&&form==='human')continue;
   if(list.some(p=>p.form===form&&p.roots.length===1))continue;
   const id=list.length;
   list.push({id,name,trade,form,color,terrain,description,origin,custom,roots:[id],born:0})
@@ -3127,6 +3400,33 @@ function extendKindreds(list){
  for(const p of list)p.cultures??=p.roots.map(i=>kinForms.indexOf(list[i].form));
 }
 function basePeoples(list){return list.filter(p=>p.roots.length===1)}
+function mixedKin101(list,n){
+ const pool=basePeoples(list);
+ return pool[1+n%(pool.length-1)].id
+}
+// Only re-seed the population of an unplayed map. Culture numbers stay
+// stable through kinForms even when the local people IDs shift.
+function dedicate101(w,player){
+ if(!w.player101){
+  delete w.peoples;
+  for(const t of w.towns)delete t.people
+ }
+ w.player101={...player};
+ populatePeoples(w);
+ return w
+}
+function regnal101(w){return w.player101.title+' '+w.player101.name}
+function firstFollowers101(){
+ const name=regnal101(s.world);
+ s.polity.faith101=name;
+ s.world.player101.followers=s.folk.map(d=>({id:d.id,name:d.name}));
+ for(const d of s.folk){
+  d.faith=name;
+  d.firstFollower101=true;
+  remember(d,'I chose to follow '+name+' into the wilds.',8)
+ }
+ landmark('Faith','Seven followers hailed '+name+', the only human in this world.',s.folk)
+}
 function populatePeoples(world){
  if(!world.peoples){
   const rng=randomStream(world.seed^0x7917),pick=a=>a[Math.floor(rng()*a.length)];
@@ -3144,11 +3444,11 @@ function populatePeoples(world){
   }))
  }
  const list=world.peoples;
- if(!list[0]?.cultures)extendKindreds(list);
+ if(!list[0]?.cultures)extendKindreds(list,!!world.player101);
  for(const t of world.towns){
   if(t.people!=null)continue;
-  const matches=basePeoples(list).filter(p=>p.terrain===biomes[world.land[t.i]]),local=matches[(world.seed+t.i)%matches.length];
-  t.people??=t.colony?0:local?.id??basePeoples(list)[(world.seed+t.i)%9].id
+  const pool=basePeoples(list),matches=pool.filter(p=>p.terrain===biomes[world.land[t.i]]),local=matches[(world.seed+t.i)%matches.length];
+  t.people??=t.colony?0:local?.id??pool[(world.seed+t.i)%pool.length].id
  }
  return list
 }
@@ -3158,7 +3458,7 @@ function ancestry(d){
  if(d.people==null){
   const town=s.world.towns.find(t=>t.slot===s.slot&&t.colony);
   const n=d.id%10000;
-  d.people=s.polity?.chosen&&n<7?s.polity.people:n<3?(town?.people??0):basePeoples(list)[1+((s.world.seed+n+s.slot)%8)].id
+  d.people=s.polity?.chosen&&n<7?s.polity.people:n<3?(town?.people??0):mixedKin101(list,s.world.seed+n+s.slot)
  }
  d.heritage??=[...list[d.people].roots];return d
 }
@@ -4113,7 +4413,9 @@ world.site=site;
  }
  upgrade();
  for(let j=0;j<7;j++)recruit(undefined,party?.crew[j]);
- if(party)formParty(party);sample43();foundCouncil92(true);initRegional98();
+ if(party)formParty(party);
+ if(world.player101)firstFollowers101();
+ sample43();foundCouncil92(true);initRegional98();
  if(!scenario&&s.frontier&&!s.rooms?.length)s.frontier.opening91={};
  landmark('Foundation','Seven settlers founded '+s.title+'.',s.folk);log('Seven settlers founded '+s.title+'.');if(league&&roots?.length===1)foundCapitals();log('The expedition has landed. Residents will choose their own worksites.');
 }
@@ -4328,6 +4630,11 @@ if(d.toolUse>0)d.toolUse--;
 if(!o.food95)practice(d,(['','Miner','Forester'][o.k]||'Builder'));
 else if(o.k===3)practice(d,'Farmer');
 if(o.district)creditCrew(d,o);
+if(o.firstOrder101){
+ const result=o.food95==='Farm'?'the first field is ready.':'we found food for camp.';
+ s.report101=d.name+' · “'+regnal101(s.world)+', '+result+'”';
+ log(s.report101);landmark('First order',s.report101,[d])
+}
 recordJob(d,j,o);if(d.requestedJob===j)delete d.requestedJob;confirmWork(d,'work',(o.food95||tools[o.k][0])+' finished');d.xp++;delete s.orders[j];delete d.job
 }
 function count(c){return s.map.reduce((n,x)=>n+(x==c),0)}
@@ -10709,7 +11016,7 @@ function officePanel62(){
  if(o.dispatches.length)body+='<h3>Word around town</h3><p>'+esc(o.dispatches[0].text)+'</p>';
  body+='<details><summary>Records &amp; council</summary>'+row('Living Stories','stories60')+row('Disputes & factions','circlesPanel61')+row('Council rulings','counsel48')+row('Your reputation','dashboard49')+
   o.dispatches.slice(1).map(e=>'<p>Day '+e.day+' · '+esc(e.text)+'</p>').join('')+'</details>';
- modal('Overseer','<section id="living60" class="office62">'+body+'</section>');
+ modal('Overseer','<section id="living60" class="office62">'+(s.world.player101?profile101():'')+body+'</section>');
  $('panel').scrollTop=0;
  for(const button of $('living60').querySelectorAll('[data-law62]'))button.onclick=()=>{
   if(decree62(button.dataset.law62)){update();officePanel62()}
@@ -11900,6 +12207,9 @@ function queueFood95(kind,manual=false){
  if(manual&&!authority62())return false;
  const f=pantry95();
  if(Object.values(s.orders).some(o=>o.food95===kind))return false;
+ // The arrival screen accepts a food order before the first tick. Reserve
+ // the campfire and walking lanes before choosing a patch or field.
+ if(manual&&s.t===0&&s.frontier?.opening91&&s.frontier.opening91.fire==null)founding91();
  const i=kind==='Farm'?foodFarm95():wildFood95(kind);
  if(i==null)return false;
  const o=s.orders[i];o.food95=kind;o.posted95=s.t;f.last[kind]=day();
@@ -24599,9 +24909,13 @@ function atlas(world=s.world,index=world.site,choice=-1,league=false){
   const group=world.peoples[+$('nation').value];
   const fresh=generate(world.seed,!!world.geography);
   if(world.geography){fresh.geography=world.geography;fresh.sites=world.sites.map(v=>({...v}))}
-  const heritage=group?.roots.length>1?fresh.peoples.length:group?.cultures[0]??-1;
-  if(group?.roots.length>1)fresh.peoples.push({...group,roots:group.cultures.slice(),id:heritage});
-  speed=0;preparation(fresh,fresh.sites[index],heritage,$('league').checked)
+  const league=$('league').checked;
+  creator101(player=>{
+   dedicate101(fresh,player);
+   const roots=group?.cultures.map(c=>fresh.peoples.findIndex(p=>p.form===kinForms[c])).filter(id=>id>=0)||[];
+   const heritage=roots.length?chooseHeritage(fresh,roots):-1;
+   preparation(fresh,fresh.sites[index],heritage,league&&roots.length===1)
+  },world.player101,'Prepare followers')
  }
 }
 
@@ -24630,7 +24944,7 @@ function newParty(w,v,heritage){
  const crew=Array.from({length:7},(_,j)=>{
   const trait=traitsList[(w.seed+j)%5],actor={trait};
   identity(actor,w.seed+j*881);
-  const people=heritage>=0?heritage:j<3?0:basePeoples(w.peoples)[1+(w.seed+j)%8].id;
+  const people=heritage>=0?heritage:j<3?0:mixedKin101(w.peoples,w.seed+j);
   return {seed:(w.seed^Math.imul(v.i+1,12347)^Math.imul(j+1,881))>>>0,name:kinName(w.peoples[people],j),role:roles[j],age:20+Math.floor(rng()*27),trait,
    people,
    facets:signals.map(k=>actor.profile.values[k]),ideal:Object.keys(ideals)[(j+v.i)%6],
@@ -24691,7 +25005,7 @@ function preparation(w,site,heritage,league,previous,journey=null){
  plan.heritageForm=w.peoples[heritage]?.form;
  plan.title??=site.name;plan.banner??=standard();
  for(const p of plan.crew){
-  if(previous&&p.forms&&plan.heritage===heritage)p.people=w.peoples.find(g=>g.cultures.map(i=>kinForms[i]).join()===p.forms.join())?.id??p.people;
+  if(previous&&p.forms&&plan.heritage===heritage)p.people=w.peoples.find(g=>g.cultures.map(i=>kinForms[i]).join()===p.forms.join())?.id??(heritage<0?0:heritage);
   if(!w.peoples[p.people])p.people=heritage<0?0:heritage
  }
  const panel=$('panel'),saved=!!(s&&capital&&!saveBlocked);
@@ -24705,7 +25019,7 @@ function preparation(w,site,heritage,league,previous,journey=null){
  <div class="voyageBody"><div class="voyageHeading"><div><small>Expedition preparation &nbsp; / &nbsp; ${landName98(w,site)}</small><h1>Bound for ${escapeTitle(site.name)}</h1></div>
  <div class="risk${site.risk}">${['Low','Moderate','High'][site.risk]} raid risk · ${biomeAdvice[site.type]}</div></div>
  <div class="prepStrip"><div id="crestSetup" class="crestEdit"></div><div id="presetBar"></div></div><div class="partyGrid">
- <section class="partyBox"><small>Founders · 7</small><div id="crewButtons"></div><p id="coverage"></p></section>
+ <section class="partyBox"><small>${w.player101&&!journey?'First followers':'Founders'} · 7</small><div id="crewButtons"></div><p id="coverage"></p></section>
  <section class="partyBox" id="profileEdit"></section>
  <section class="partyBox" id="provisions"><small>Shared supplies</small><p>Unit costs come from the same budget as skills and gear.</p>
  <div class="cargoGrid">${Object.entries(cargoCosts).map(([k,c])=>'<label>'+k+' <span>× '+c+'</span><input type="number" min="0" max="99" aria-label="'+k+'" data-cargo="'+k+'" value="'+plan.cargo[k]+'"></label>').join('')}</div>
@@ -24802,7 +25116,7 @@ function preparation(w,site,heritage,league,previous,journey=null){
   if(roots?.length>1&&w.peoples.at(-1).id===heritage)w.peoples.pop();
   closeExpedition();saveBlocked=false;activeSlot=null;
   start(w,w.sites.indexOf(site),roots,league,plan);
-  speed=1;z=0;hover=-1;pan=drag=null;select(0);$('people').replaceChildren();home();update();save()
+  landParty101()
  };
  editor();
  heraldEditor($('crestSetup'),plan,()=>{
@@ -24918,6 +25232,15 @@ function closeExpedition(){
  const p=$('panel');p.oncancel=null;p.close();p.replaceChildren();if(s&&!s.over){speed=1;update()}
 }
 function worldOpening(w=expeditionWorld(),location,heritage=-1,league=false,plan=null,journey=null){
+ if(!journey&&!w.player101){
+  const form=w.peoples?.[heritage]?.form;
+  return creator101(player=>{
+   dedicate101(w,player);
+   const id=w.peoples.findIndex(p=>p.form===form);
+   if(plan)plan.heritage=id;
+   worldOpening(w,location,id,id>=0&&league,plan)
+  })
+ }
  speed=0;restoreAtlas74(w);populatePeoples(w);
  if(!journey&&w!==capital?.world)w.mapWidth??=160;
  const panel=$('panel'),saved=s&&capital&&!saveBlocked;
@@ -24937,7 +25260,7 @@ function worldOpening(w=expeditionWorld(),location,heritage=-1,league=false,plan
  <details><summary>Chronicle &nbsp; · &nbsp; 100 years of history</summary>${w.history.map(([y,h])=>'<p>Year '+y+' &nbsp; '+h+'</p>').join('')}</details></div>
  <section class="sitePanel"><label for="scale52">Fortress map · each level</label>
  <select id="scale52"><option value="160">Vast · 160 × 120</option><option value="120">Expansive · 120 × 80</option><option value="90">Large · 90 × 60</option><option value="60">Classic · 60 × 40</option></select><div id="siteReport" aria-live="polite"></div>
- <label for="founders">Founding people</label>
+ <label for="founders">${journey?'Founding people':'Your first followers'}</label>
  <select id="founders"><option value="-1">Mixed expedition</option>${w.peoples.map(p=>'<option value="'+p.id+'">'+p.name+'</option>').join('')}</select>
  <div id="kinGallery" aria-label="Founding races"></div><div id="foundingCustom"></div>
  <label id="capitalsOption"><input type="checkbox" id="capitals"> Five independent capitals</label>
@@ -25001,12 +25324,16 @@ function worldOpening(w=expeditionWorld(),location,heritage=-1,league=false,plan
  };
  for(const el of panel.querySelectorAll('[data-scout]'))el.onclick=()=>scout(+el.dataset.scout);
  independent.onchange=people.onchange=display;
- const remake=seed=>worldOpening(expeditionWorld(seed),null,+people.value,independent.checked,plan);
+ const remake=seed=>worldOpening(dedicate101(expeditionWorld(seed),w.player101),null,+people.value,independent.checked,plan);
  $('seedBox').onsubmit=e=>{e.preventDefault();remake($('newSeed').valueAsNumber)};
  $('rerollWorld').onclick=()=>remake();
  $('keepMap').onclick=()=>archiveWorld(w,selected);
  $('embark').onclick=()=>preparation(w,selected,+people.value,independent.checked,plan,journey);
  if(journey){$('seedBox').remove();$('surveyMenu').textContent="← Living world";$('surveyMenu').onclick=()=>livingPanel()}
+ else{
+  $('surveyMenu').textContent='← '+regnal101(w);
+  $('surveyMenu').onclick=()=>creator101(player=>worldOpening(dedicate101(w,player),selected.i,+people.value,independent.checked,plan),w.player101,'Return to world map')
+ }
  display()
 }
 
@@ -25480,10 +25807,10 @@ function mainMenu(page='home'){
  panel.innerHTML=`<div id="expedition"><div id="court">
  <canvas id="dusk" width="640" height="360" aria-hidden="true"></canvas>
  <div id="courtLayout"><div id="courtNav">
- <small>10.0 &nbsp; ◆ &nbsp; Shipbuilding &amp; Piracy</small>
+ <small>10.1 &nbsp; ◆ &nbsp; The First Human</small>
  <h1>Degen<br>Dungeon</h1>
  <nav>${running?'<button id="livingWorld" onclick="livingPanel()">Living world</button><button id="continueGame">'+(s.over?'Inspect ruins · ':'Continue · ')+escapeTitle(s.title)+'</button>':''}
- <button id="beginDungeon">New Dungeon</button>
+ <button id="beginDungeon">Create character <span>New game</span></button>
  <button id="stag90" title="Start a new playable settlement with a staffed inn">Wandering Stag Inn <span>Play</span></button>
  <button id="shaderMenu">Character Shader <span>Customize</span></button>
  <button data-page="game">Dungeons <span>${records('game').length}</span></button>
@@ -25494,12 +25821,11 @@ function mainMenu(page='home'){
  panel.scrollTop=0;paintDusk($('dusk'),s?.banner);
  $('vaultMessage').textContent=vaultNotice;
  const pane=$('courtPane');
- $('beginDungeon').onclick=()=>worldOpening();
+ $('beginDungeon').onclick=()=>creator101();
  $('shaderMenu').onclick=()=>CharacterShader.open();
- $('stag90').onclick=async e=>{
-  e.currentTarget.disabled=true;
-  try{await openStag90()}catch(err){console.error(err);if($('vaultMessage'))$('vaultMessage').textContent=err.message;else tell(err.message)}
- };
+ $('stag90').onclick=()=>creator101(async player=>{
+  try{await openStag90(player)}catch(err){console.error(err);if($('vaultMessage'))$('vaultMessage').textContent=err.message;else tell(err.message)}
+ },null,'Open the inn');
  if(running)$('continueGame').onclick=closeExpedition;
  for(const b of panel.querySelectorAll('[data-page]')){
   b.setAttribute('aria-pressed',String(page===b.dataset.page));
@@ -25507,7 +25833,7 @@ function mainMenu(page='home'){
  }
  if(page==='home'){
   pane.hidden=!running;
-  if(running)pane.innerHTML=`<div class="resumeArt">${bannerArt(s.banner||standard(s.slot))}<div><small>Current dungeon &nbsp; · &nbsp; Day ${day()}</small><h2>${escapeTitle(s.title)}</h2><div>${escapeTitle(s.world.name)} · ${forts().length} fortress${forts().length===1?'':'es'} · ${s.folk.length} adults here</div><p>Autosave &nbsp; ${escapeTitle(meta?.label||s.title)}</p></div></div>`;
+  if(running)pane.innerHTML=`<div class="resumeArt">${bannerArt(s.banner||standard(s.slot))}<div><small>Current dungeon &nbsp; · &nbsp; Day ${day()}</small><h2>${escapeTitle(s.title)}</h2>${s.world.player101?escapeTitle(regnal101(s.world))+' · Human':''}<div>${escapeTitle(s.world.name)} · ${forts().length} fortress${forts().length===1?'':'es'} · ${s.folk.length} adults here</div><p>Autosave &nbsp; ${escapeTitle(meta?.label||s.title)}</p></div></div>`;
   return
  }
  if(page==='crest')return renameFort();
@@ -25532,7 +25858,7 @@ function mainMenu(page='home'){
   });
   else button(page==='world'?'Scout':'Use party',async()=>{
    const data=await fetchSlot(item.id);if(!data)return alert('Entry unavailable.');
-   if(page==='world')worldOpening(data,item.location);
+   if(page==='world')creator101(player=>worldOpening(dedicate101(data,player),item.location));
    else {
     const heritage=data.heritageForm?kinForms.indexOf(data.heritageForm):data.heritage<5?data.heritage:-1;
     worldOpening(expeditionWorld(),null,heritage,heritage>=0&&!!data.league,{...data,heritage})
@@ -30640,7 +30966,7 @@ function guide(){modal('Field guide',`
 <h3>Land and industry</h3><p>Open Fortress → Settlement → Resources to plant trees, sow grain and sink mines. Supply harvesters and drills through Power. Place belts beside plots and connect elevators to move goods between levels. Use Industry to choose recipes.</p><h3>Keep the hearth burning</h3><p>Choose New Dungeon to pick a site. Each dungeon has its own autosave. Work lets you mark rock, trees, fishing banks and seasonal crops. Build opens the furniture workshop, Evermoot Blueprints and the procedural building generator. In Generator, choose a building and seed, then select rooms to see walking routes. Save a design for reuse or place it by its entrance. Structure places floors, walls, doors and lights. Yellow marks are orders. Structure → Remove cancels an order and refunds its cost, or dismantles a finished building.</p>
 <h3>Every 24 seconds at 1×</h3><p>Each dwarf needs one food and one ale daily. Farms yield food by crop and season. Sown plots grow to maturity for a separate harvest. Stills use surplus food. Missing provisions or beds can drain health. Spare beds and food attract settlers every fourth day. Click a citizen to change their specialty.</p>
 <h3>Prepare for day seven</h3><p>Mine copper-colored iron veins and build a forge. Place guard posts before the weekly raid. Posts hit raiders within 12 tiles. Open Militia to mobilize civilians, or assign wardens from citizen profiles. Two steel buys personal armor. Wounded arms slow work and attacks, legs slow travel and head injuries reduce accuracy. Sleep in beds to heal. Trade spare stone or steel for gold to buy supplies.</p>
-<h3>Realm</h3><p>See the elected steward, families, trades, colonies and treaties. Close foreign spending there to reserve supplies. Click the fortress name to switch maps. All holds advance together while the clock runs.</p><h3>Citizens and construction</h3><p>Hold lists workshop recipes, recent output and discovered caves. Use Upstairs on Main and extend the landing with Deck on Above. Projects coordinates up to three crews. They sink stair galleries, mine veins and carve rooms. Dashed outlines show plans. Use Show on map to visit each level. Disable it to reserve construction choices for yourself. ${freeBuild86()?'Free construction is on for testing. Toggle it under Build → Free build.':'Wall (Q) costs one stone. Door (E) costs one wood.'} Use Inspect to toggle public access. Citizens can pass either way. Use Remove to dismantle.</p><h3>Supplies and travel</h3><p>Only stored goods are spendable. Paint stockpiles near farms and mines. Haulers can carry twelve units per trip. AMP shows what each citizen knows and lets you favor building or supply trips. You guide the realm as an unseen overseer. Open Overseer to hear petitions. Compare residents’ advice, choose a ruling and give your reason. Your precedent shapes later advice.</p><h3>Restore the runes</h3><p>Build stairs on open floor, then use ▼. Dig to the turquoise rune on Underground at ${[1,2,3].map(j=>"("+(39+(W-60)*.6+j*2)+","+(H/2-2+j)+")").join(", ")}. The upper stair connects Main to Above. All orders need a reachable approach.</p>
+<h3>Realm</h3><p>See the elected steward, families, trades, colonies and treaties. Close foreign spending there to reserve supplies. Click the fortress name to switch maps. All holds advance together while the clock runs.</p><h3>Citizens and construction</h3><p>Hold lists workshop recipes, recent output and discovered caves. Use Upstairs on Main and extend the landing with Deck on Above. Projects coordinates up to three crews. They sink stair galleries, mine veins and carve rooms. Dashed outlines show plans. Use Show on map to visit each level. Disable it to reserve construction choices for yourself. ${freeBuild86()?'Free construction is on for testing. Toggle it under Build → Free build.':'Wall (Q) costs one stone. Door (E) costs one wood.'} Use Inspect to toggle public access. Citizens can pass either way. Use Remove to dismantle.</p><h3>Supplies and travel</h3><p>Only stored goods are spendable. Paint stockpiles near farms and mines. Haulers can carry twelve units per trip. AMP shows what each citizen knows and lets you favor building or supply trips. You guide the realm as its Overseer. Open Overseer to hear petitions. Compare residents’ advice, choose a ruling and give your reason. Your precedent shapes later advice.</p><h3>Restore the runes</h3><p>Build stairs on open floor, then use ▼. Dig to the turquoise rune on Underground at ${[1,2,3].map(j=>"("+(39+(W-60)*.6+j*2)+","+(H/2-2+j)+")").join(", ")}. The upper stair connects Main to Above. All orders need a reachable approach.</p>
 <h3>Dungeons</h3><p>Inspect a skull marker or open Manage → World → Dungeons. Request a party, choose a strategy and let time run. Two or three residents descend, make camp, fight and check traps. Recall the party to bring survivors home. Cleared rooms stay open. Relics reach the Quest hall only after the party returns.</p><h3>Exploration · Lost Places</h3><p>Inspect gold markers or open Manage → World → Lost Places. Request one scout at a time, or follow the markers in Avatar. Press F or tap the action near each clue. Take the stairs down into caves. Preserving a find lowers the risk of future expeditions. Selling it pays more gold.</p><h3>Avatar · first person</h3><p>Choose Avatar to walk near the center of the map. Drag to look. Walk with WASD or the touch stick. Hold Shift to move faster. You can explore while paused.</p><p>Stand on a stairway, mountain trail or powered elevator and press E or tap the destination. Exit Avatar or press Esc to return to your map. To visit another settlement, switch fortresses on the map first.</p><h3>Controls and saves</h3><p>Inspect a tile for local actions. Choose Follow to track a resident. M toggles the map. Undo or Ctrl/⌘ Z cancels your last unfinished orders in this fortress. Demolition and finished work are permanent.</p><p>On touchscreens, swipe to pan and pinch to zoom. Tap a tile to inspect or use the selected tool. Hold a tile with a work or construction tool, then drag to mark an area. Tap Inspect to stop placing orders.</p><p>Space pauses. Number keys choose tools. Right-drag or WASD pans, the wheel zooms, and [ ] changes depth. Esc selects Inspect. This browser saves locally every 15 seconds and when you leave. </p>
 <button onclick="atlas()">Choose a new world</button>`)}
 function point(e){let r=map.getBoundingClientRect(),a=Math.floor((e.clientX-r.left-ox)/size),b=Math.floor((e.clientY-r.top-oy)/size);return trailHit88(e.clientX-r.left,e.clientY-r.top)??window.ClayGame?.pickActor((e.clientX-r.left-ox)/size,(e.clientY-r.top-oy)/size)??(a>=0&&a<W&&b>=0&&b<H?at(a,b,z):-1)}
@@ -31380,10 +31706,10 @@ const Joinery90=(()=>{
 
 // The inn is a normal, separately saved settlement, staffed through the same
 // reservations and work schedule as a player-built Silver Hart.
-async function openStag90(){
+async function openStag90(player){
  if(window.performance59?.busy)await performance59.done;
  if(activeSlot&&s&&!saveBlocked&&!await save(false,'',true)){tell('Save the current settlement before opening the inn.');return}
- const world=expeditionWorld(6);world.mapWidth=90;populatePeoples(world);
+ const world=expeditionWorld(6);world.mapWidth=90;if(player)dedicate101(world,player);populatePeoples(world);
  const party=newParty(world,world.sites[0],0);
  party.title='Wandering Stag Inn';
  Object.assign(party.cargo,{Wood:55,Stone:72,Food:45,Ale:28,Grain:10});
@@ -31438,7 +31764,7 @@ async function openStag90(){
  speed=1;z=0;hover=-1;pan=drag=null;select(0);$('people').replaceChildren();
  window.commandHUD?.detach();window.commandHUD?.toggle(false);
  cx=X(tile(innerWidth<600?9:11,14))+.5;cy=Y(tile(11,14))-.5;size=Math.max(28,Math.min(78,Math.floor(Math.min(map.clientWidth/(innerWidth<600?9:18),map.clientHeight/11))));
- update();ClayGame.setMode(true);await save()
+ update();ClayGame.setMode(true);if(player)arrival101();await save()
 }
 
 
@@ -34350,11 +34676,12 @@ window.hud56=(()=>{
   sites=dashboard();
   const b=s.stories60,q=b?.pending,a=b?.active;
   desk.hidden=!!s.over;
+  if(s.report101){tell(s.report101);delete s.report101}
   crown.lastChild.textContent=s.office62?.points??30;
   const issue=!!(movement68()&&!movement68().peace||warning67()||s.bench48?.pending||s.assembly50?.active||s.circle61?.case&&!s.circle61.case.response);
   const waiting=due94().length;
   crown.classList.toggle('waiting62',issue||waiting>0);
-  crown.title='Overseer · '+crown.lastChild.textContent+' influence'+(waiting?' · '+petitionLabel94():issue?' · Decisions waiting':'');
+  crown.title=(s.world.player101?regnal101(s.world):'Overseer')+' · '+crown.lastChild.textContent+' influence'+(waiting?' · '+petitionLabel94():issue?' · Decisions waiting':'');
   crown.setAttribute('aria-label',crown.title);
   story.classList.toggle('due60',!!q);
   story.lastChild.textContent=q?q.name+' · '+q.title:b?.flash>s.t?'◆ '+b.marks.at(-1).name:a?goals60[a.k][1]:'Living Stories';
