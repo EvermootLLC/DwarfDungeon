@@ -2835,6 +2835,9 @@ function wardrobeControls(host,group,d,refresh,founding){
  const portrait=document.createElement('div')
  portrait.style.cssText='display:flex;align-items:center;justify-content:center'
  const previewBody=()=>window.ClayGame?.portrait(portrait,group,d)
+ const shaders=document.createElement('button')
+ shaders.type='button';shaders.id='wear-shader';shaders.textContent='Character Shader'
+ shaders.onclick=()=>CharacterShader.open(group,d,previewBody)
  selectBody.onchange=()=>{(d.attire??={}).body=Number(selectBody.value);refresh();previewBody()}
  const build=document.createElement('label'),slider=document.createElement('input'),value=document.createElement('output')
  build.textContent='3D build'
@@ -2888,6 +2891,7 @@ function wardrobeControls(host,group,d,refresh,founding){
  body.append(selectBody);
  if(!founding&&$('model84')){$('model84').append(portrait);host.append(kit,culture,body,build,pack)}
  else host.append(body,portrait,build,kit,culture,pack)
+ host.append(shaders)
  for(const [field,text] of [['hair3D','3D headwear'],['extras3D','3D accessories']]){
   const label=document.createElement('label'),check=document.createElement('input')
   check.type='checkbox';check.id='wear-'+field;check.checked=d.attire?.[field]!==false
@@ -23512,6 +23516,7 @@ function mainMenu(page='home'){
  <nav>${running?'<button id="livingWorld" onclick="livingPanel()">Living world</button><button id="continueGame">'+(s.over?'Inspect ruins · ':'Continue · ')+escapeTitle(s.title)+'</button>':''}
  <button id="beginDungeon">New Dungeon</button>
  <button id="stag90" title="Start a new playable settlement with a staffed inn">Wandering Stag Inn <span>Play</span></button>
+ <button id="shaderMenu">Character Shader <span>Customize</span></button>
  <button data-page="game">Dungeons <span>${records('game').length}</span></button>
  </nav>
  <p class="warn" id="vaultMessage"></p></div><section id="courtPane"></section></div></div></div>`;
@@ -23521,6 +23526,7 @@ function mainMenu(page='home'){
  $('vaultMessage').textContent=vaultNotice;
  const pane=$('courtPane');
  $('beginDungeon').onclick=()=>worldOpening();
+ $('shaderMenu').onclick=()=>CharacterShader.open();
  $('stag90').onclick=async e=>{
   e.currentTarget.disabled=true;
   try{await openStag90()}catch(err){console.error(err);if($('vaultMessage'))$('vaultMessage').textContent=err.message;else tell(err.message)}
@@ -30238,6 +30244,9 @@ in vec3 sunUV;
 uniform highp sampler2DShadow depthMap;
 uniform bool depthOnly;
 uniform float softness;
+// Exposure, contrast, saturation and cel shading. The second pair encodes
+// the two light colors with their respective strengths in alpha.
+uniform vec4 figureGrade,figureShade,figureRim;
 in vec3 col,normal,p;
 in vec2 uv;
 flat in float alpha;
@@ -30430,6 +30439,19 @@ void main(){
  float lum=dot(paint,vec3(.27,.6,.13));
  paint=mix(vec3(lum),paint,1.095);
  paint=paint*vec3(.962,.92,.91)+vec3(.055,.024,.079)*(1.-lum);
+ if(style==3){
+  vec3 view=eyeView.x>0.?normalize(vec3(cam.x,eyeView.x,cam.y)-p):normalize(vec3(sin(cam.z),screen.w/.86,cos(cam.z)));
+  float facing=clamp(dot(n,view),0.,1.);
+  float light=sun*shadow;
+  float band=smoothstep(.20,.24,light)*.27+smoothstep(.60,.64,light)*.27+.71;
+  paint*=mix(1.,band/(.76+.45*light),figureGrade.w);
+  paint*=mix(vec3(1.),figureShade.rgb*1.25,figureShade.w*(1.-light));
+  float luma=dot(paint,vec3(.2126,.7152,.0722));
+  paint=mix(vec3(luma),paint,figureGrade.z);
+  paint=((paint-.35)*figureGrade.y+.35)*exp2(figureGrade.x);
+  float rim=pow(1.-facing,2.)*(.7+.3*n.y);
+  paint+=figureRim.rgb*figureRim.w*rim;
+ }
  if(eyeView.x>0.){
   vec3 haze=horizon();
   float dist=length(p.xz-cam.xy);
@@ -30447,10 +30469,11 @@ void main(){
 // Square-edged ground meets its neighbors exactly, even at eye level.
 const seamlessGround=new Set(['grass','snow','sand','stone','dirt','mud','moss','forest'])
 class Stage{
- constructor(canvas,cacheScenery=false){
+ constructor(canvas,cacheScenery=false,transparent=false){
+  this.transparent=transparent
   this.cacheScenery=cacheScenery
   this.canvas=canvas
-  const g=this.g=canvas.getContext('webgl2',{alpha:false,antialias:!cacheScenery,preserveDrawingBuffer:false})
+  const g=this.g=canvas.getContext('webgl2',{alpha:transparent,antialias:!cacheScenery,preserveDrawingBuffer:false})
   if(!g)throw Error('WebGL 2 is unavailable')
   let program=g.createProgram()
   for(const [src,type] of [[vertex,g.VERTEX_SHADER],[fragment,g.FRAGMENT_SHADER]]){
@@ -30461,7 +30484,7 @@ class Stage{
   g.linkProgram(program)
   if(!g.getProgramParameter(program,g.LINK_STATUS))throw Error(g.getProgramInfoLog(program))
   g.useProgram(program)
-  for(let name of ['eyeView','cam','screen','joint','style','depthOnly','extent','softness','rigScale','idleLoop'])this[name]=g.getUniformLocation(program,name)
+  for(let name of ['eyeView','cam','screen','joint','style','depthOnly','extent','softness','rigScale','idleLoop','figureGrade','figureRim','figureShade'])this[name]=g.getUniformLocation(program,name)
   g.enable(g.DEPTH_TEST);g.depthFunc(g.LEQUAL);g.blendFunc(g.SRC_ALPHA,g.ONE_MINUS_SRC_ALPHA)
   this.sun=g.createTexture();g.bindTexture(g.TEXTURE_2D,this.sun)
   this.res=matchMedia('(pointer: coarse)').matches?768:1536
@@ -30524,7 +30547,11 @@ class Stage{
   this.first=!!eye;this.eye59=eye;
   const l=eye?.light??0
   g.uniform4f(this.eyeView,eye?.height??0,eye?.pitch??0,l,eye?.sun??0)
-  g.viewport(0,0,width,height);if(eye)g.clearColor(.075+.535*l,.085+.685*l,.13+.73*l,1);else g.clearColor(.103,.137,.16,1);g.clear(g.COLOR_BUFFER_BIT|g.DEPTH_BUFFER_BIT)
+  const look=this.previewLook??window.CharacterShader?.current
+  g.uniform4fv(this.figureGrade,look?.grade||[0,1,1,0])
+  g.uniform4fv(this.figureShade,look?.shade||[1,1,1,0])
+  g.uniform4fv(this.figureRim,look?.rim||[1,1,1,0])
+  g.viewport(0,0,width,height);if(this.transparent)g.clearColor(0,0,0,0);else if(eye)g.clearColor(.075+.535*l,.085+.685*l,.13+.73*l,1);else g.clearColor(.103,.137,.16,1);g.clear(g.COLOR_BUFFER_BIT|g.DEPTH_BUFFER_BIT)
   g.uniform4f(this.screen,width,height,px,aspect);g.uniform4f(this.cam,cx,cy,yaw,time)
   this.cameraKey=[width,height,px,cx,cy,yaw,aspect,eye?.height,eye?.pitch,eye?.light,eye?.sun].join();this.px=px;this.time=time;this.batches=[];this.triangles=0
  }
@@ -31053,6 +31080,276 @@ window.ClayGame=(()=>{
  return {appearance,stature,assets59,paint,setMode,pickActor,portrait,height:d=>actorHeights.get(d)||1,get active(){return active},get stats(){return {reused:stage?.reused,triangles:stage?.triangles,batches:stage?.batches.length,chunks:chunks.size}}}
 })()
 
+
+</script><script>
+// Drafts render on a separate WebGL stage. Only Apply changes the game.
+window.CharacterShader=(()=>{
+ const storage='dd.characterShader.1'
+ const defaults={exposure:0,contrast:100,saturation:100,cel:0,shadow:0,rim:0,shadowColor:'#72508a',rimColor:'#ffce80'}
+ const presets=[
+  ['Original',defaults,'#dbac73','#694752'],
+  ['Ember',{exposure:12,contrast:114,saturation:123,cel:33,shadow:42,rim:76,shadowColor:'#aa4260',rimColor:'#ffb34f'},'#ffb149','#a12831'],
+  ['Moonlit',{exposure:7,contrast:108,saturation:84,cel:12,shadow:62,rim:92,shadowColor:'#5665d6',rimColor:'#73dfff'},'#86e3ff','#433993'],
+  ['Verdant',{exposure:20,contrast:107,saturation:109,cel:30,shadow:56,rim:64,shadowColor:'#317966',rimColor:'#d3ff92'},'#c9ef8c','#1f7562'],
+  ['Ink',{exposure:4,contrast:145,saturation:24,cel:100,shadow:52,rim:91,shadowColor:'#564275',rimColor:'#ffe4ca'},'#f7e4c8','#352944']
+ ]
+ const controls=[
+  ['exposure','Exposure',-100,100],['contrast','Contrast',50,160],['saturation','Saturation',0,200],
+  ['cel','Cel shading',0,100],['shadow','Shadow tint',0,100],['rim','Rim light',0,150]
+ ]
+ function read(){
+  const v={...defaults}
+  try{
+   const raw=JSON.parse(localStorage.getItem(storage))
+   for(const [k,,min,max] of controls)if(Number.isFinite(raw?.[k]))v[k]=Math.min(max,Math.max(min,Math.round(raw[k])))
+   for(const k of ['shadowColor','rimColor'])if(/^#[a-f0-9]{6}$/i.test(raw?.[k]))v[k]=raw[k]
+  }catch{}
+  return v
+ }
+ function uniforms(v){
+  const color=k=>[...v[k+'Color'].slice(1).match(/../g).map(n=>parseInt(n,16)/255),v[k]/100]
+  return {grade:[v.exposure/100,v.contrast/100,v.saturation/100,v.cel/100],shade:color('shadow'),rim:color('rim')}
+ }
+ const equal=(a,b)=>Object.keys(defaults).every(k=>a[k]===b[k])
+ let saved=read(),current=uniforms(saved),stage,dialog
+ const icon=path=>'<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="'+path+'"/></svg>'
+ const cross=icon('M5 5l14 14M5 19 19 5'),undo=icon('M4 10a8 8 0 1 1 1 7M4 4v6h6')
+ const zoom=icon('M17 10a7 7 0 1 1-14 0 7 7 0 0 1 14 0ZM15 15l6 6M7 10h6M10 7v6')
+ const compare=icon('M12 2v20M9 5H3v14h6M15 5h6v14h-6M15 9l4-4M15 14l6-6M15 19l6-6')
+ const turn=icon('M6 8C0 10 0 15 9 16m-3-4 3 4-4 3M18 16c6-2 6-7-3-8m3 4-3-4 4-3')
+ function jewel(a,b){
+  return '<svg viewBox="0 0 60 56" aria-hidden="true"><g fill="'+a+'"><path d="M30 2 54 16 54 41 30 54 6 41 6 16Z"/><path d="M6 16 30 2 25 20Z" fill="white" opacity=".56"/><path d="M6 16 25 20 14 36Z" fill="white" opacity=".23"/><g fill="'+b+'"><path d="M30 2 54 16 25 20Z" opacity=".38"/><path d="M25 20 54 16 38 36 14 36Z" opacity=".6"/><path d="M6 16 14 36 30 54 6 41Z" opacity=".62"/><path d="M54 16 54 41 30 54 14 36 38 36Z"/></g><path d="M38 36 54 41 30 54Z" fill="#111122" opacity=".45"/></g></svg>'
+ }
+ const css=`
+ #shadeLab{color-scheme:dark;position:fixed;inset:0;margin:auto;padding:0;width:min(990px,96vw);height:min(712px,95dvh);max-width:none;max-height:none;border:1px solid #8d7450;border-radius:14px;overflow:hidden;background:#131e26;color:#f5ebd9;box-shadow:0 30px 120px #000c;font:14px/1.35 "Segoe UI",sans-serif;--gold:#ffd28a;--edge:#3a494f}
+ #shadeLab[open]{display:grid;grid-template-rows:auto minmax(0,1fr) auto}
+ #shadeLab::backdrop{background:#030910d9;backdrop-filter:blur(5px)}
+ #shadeLab *{box-sizing:border-box;letter-spacing:normal;text-transform:none}
+ #shadeLab :is(button,select,input){margin:0;min-width:0;min-height:0;font:inherit;box-shadow:none;color:inherit;cursor:pointer}
+ #shadeLab :is(button,select){height:38px;padding:0 13px;border:1px solid #40545e;border-radius:6px;background:#203039;font-weight:600;display:inline-flex;align-items:center;justify-content:center;gap:7px;white-space:nowrap}
+ #shadeLab :is(button,select):hover{border-color:#f1c882;background:#293c45}
+ #shadeLab button[aria-pressed=true]{color:var(--gold);border-color:#eab56e;background:#443323}
+ #shadeLab button:disabled{opacity:.4;cursor:default}
+ #shadeLab :focus-visible{outline:2px solid #87e2e6;outline-offset:2px}
+ #shadeLab .slBar{display:flex;align-items:center;gap:10px;padding:15px 22px;background:#18262f}
+ #shadeLab .slBar:first-of-type{border-bottom:1px solid var(--edge)}
+ #shadeLab .slBar:last-of-type{border-top:1px solid var(--edge)}
+ #shadeLab .slBar strong{font:bold 24px Georgia,serif;color:#ffe1ac;flex:1}
+ #shadeLab .slBar>svg{height:31px;width:33px}
+ #shadeLab #slStatus{color:#adc1c7;margin-right:auto;font-size:13px}
+ #shadeLab #slApply{background:linear-gradient(#ffda91,#e0a354);color:#2e2013;border-color:#ffe4ae;padding-inline:21px}
+ #shadeLab #slApply:hover{filter:brightness(1.09)}
+ #shadeLab .slSquare{padding:0;width:38px}
+ #shadeLab .slMain{display:grid;grid-template-columns:47% 53%;min-height:0}
+ #shadeLab .slView{position:relative;isolation:isolate;overflow:hidden;border-right:1px solid var(--edge);background:radial-gradient(ellipse at 50% 42%,#38616e,#172e3b 50%,#0c171f 86%)}
+ #shadeLab .slOrbit{position:absolute;top:49%;left:50%;transform:translate(-50%,-50%);width:85%;aspect-ratio:1;border-radius:50%;border:1px solid #ffe1a02a;box-shadow:0 0 0 10px #15273155,0 0 0 11px #ffe1a024,inset 0 0 60px #afc9ab12}
+ #shadeLab .slOrbit:before{content:"";position:absolute;inset:-8px;border-radius:50%;background:repeating-conic-gradient(#eaca8477 0deg .45deg,transparent .45deg 5deg);mask:radial-gradient(closest-side,transparent 97%,black 98%)}
+ #shadeLab .slOrbit:after{content:"";position:absolute;inset:14%;transform:rotate(45deg);border:1px solid #ffde941e}
+ #shadeLab .slPlinth{position:absolute;left:18%;width:64%;height:8%;bottom:12%;background:radial-gradient(ellipse,#070c11 9%,#182830aa 49%,#49616877 96%);border-radius:50%;border:1px solid #cba66e8c;box-shadow:0 4px 0 #071015,0 5px 0 #77624d,0 15px 24px #0007}
+ #shadeLab canvas{position:absolute;inset:0;display:block;width:100%;height:100%;touch-action:none;cursor:grab;image-rendering:auto}
+ #shadeLab canvas:active{cursor:grabbing}
+ #shadeLab .slFloat{display:flex;align-items:center;justify-content:center;gap:7px;position:absolute;inset:auto 14px 13px}
+ #shadeLab .slFloat :is(button,select){background:#0e1a22e6;font-size:13px}
+ #shadeLab .slTop{inset:14px 14px auto}
+ #shadeLab #slModel{flex:1;max-width:100%;text-overflow:ellipsis}
+ #shadeLab #slLoading{position:absolute;top:46%;width:100%;text-align:center;padding:0 20px;color:#ffe2ab;pointer-events:none}
+ #shadeLab .slSettings{overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;padding:20px 26px}
+ #shadeLab .slHead{display:flex;align-items:center;justify-content:space-between;font:bold 18px Georgia,serif;color:#ffe1ad}
+ #shadeLab #slReset{border:0;background:none;padding:0;color:#b6c9cc;font:600 13px "Segoe UI",sans-serif;height:30px}
+ #shadeLab #slReset:hover{color:var(--gold)}
+ #shadeLab .slPresets{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin:10px 0 20px}
+ #shadeLab .slPresets button{flex-direction:column;gap:5px;height:82px;padding:0;font-size:12px;background:#1b2a33}
+ #shadeLab .slPresets button[aria-pressed=true]{background:linear-gradient(#52412c,#302a22)}
+ #shadeLab .slPresets svg{width:42px;filter:drop-shadow(0 4px 4px #0006)}
+ #shadeLab .slGroup{display:flex;align-items:center;gap:12px;margin:10px 0 3px;font-size:11px;letter-spacing:2px;text-transform:uppercase;font-weight:700;color:#88c3c6}
+ #shadeLab .slGroup:after{content:"";flex:1;height:1px;background:#35464f}
+ #shadeLab .slRow{display:grid;align-items:center;grid-template-columns:92px minmax(60px,1fr) 55px;gap:10px;min-height:49px}
+ #shadeLab .slRow label{display:block;color:#ebdfcb;font-size:14px}
+ #shadeLab .slRow output{text-align:right;font:600 13px "Segoe UI",sans-serif;font-variant-numeric:tabular-nums;color:#ffcf86}
+ #shadeLab .slTrack{display:flex;align-items:center;gap:10px}
+ #shadeLab input[type=range]{appearance:none;width:100%;height:32px;padding:0;border:0;background:linear-gradient(to right,#e9b767 var(--pct),#3d515a var(--pct)) center / 100% 4px no-repeat}
+ #shadeLab input[type=range]::-webkit-slider-thumb{appearance:none;width:15px;height:15px;background:#ffdc99;border:2px solid #493824;border-radius:50%;box-shadow:0 0 0 1px #e0b269}
+ #shadeLab input[type=range]::-moz-range-thumb{background:#ffdc99;border-color:#493824}
+ #shadeLab input[type=color]{flex:none;width:32px;height:32px;background:#0e1b20;border:1px solid #768684;border-radius:6px;padding:3px}
+ #shadeLab input[type=color]::-webkit-color-swatch-wrapper{padding:0}
+ #shadeLab input[type=color]::-webkit-color-swatch{border:0;border-radius:3px}
+
+
+ @media(max-width:760px){
+  #shadeLab{width:100vw;height:100dvh;border:0;border-radius:0}
+  #shadeLab .slMain{grid-template-columns:100%;grid-template-rows:min(42dvh,405px) minmax(0,1fr)}
+  #shadeLab .slView{border:0;border-bottom:1px solid var(--edge)}
+  #shadeLab .slOrbit{width:min(64vw,29dvh)}
+  #shadeLab .slSettings{padding-bottom:22px}
+  #shadeLab .slPlinth{width:42%;left:29%;bottom:16%}
+  #shadeLab .slBar{padding:9px 12px;gap:7px}
+  #shadeLab .slBar strong{font-size:clamp(16px,4.6vw,21px)}
+  #shadeLab .slBar>svg{display:none}
+  #shadeLab #slStatus{font-size:11px}
+  #shadeLab #slApply{padding:0 13px}
+  #shadeLab .slSettings{padding:10px 15px 22px}
+  #shadeLab .slPresets{gap:5px;margin:6px 0 12px}
+  #shadeLab .slPresets button{height:62px;font-size:11px}
+  #shadeLab .slPresets svg{width:30px}
+  #shadeLab .slRow{grid-template-columns:82px 1fr 47px;min-height:43px;gap:7px}
+  #shadeLab .slRow label{font-size:13px}
+  #shadeLab .slFloat{inset:auto 8px 7px;gap:5px}
+  #shadeLab .slTop{inset:7px 8px auto}
+  #shadeLab .slFloat :is(button,select){height:34px;padding:0 9px;font-size:12px}
+ }
+ @media(max-height:530px) and (orientation:landscape){
+  #shadeLab{height:100dvh;width:100vw;border-radius:0}
+  #shadeLab .slMain{grid-template-columns:45% 55%;grid-template-rows:100%}
+  #shadeLab .slBar{padding:5px 12px}
+  #shadeLab .slFloat{gap:3px}
+  #shadeLab .slFloat :is(button,select){height:32px;padding:0 5px}
+  #shadeLab .slSquare{width:32px}
+ }
+ `
+ function row([k,label,min,max]){
+  const tint=k==='rim'||k==='shadow'?'<input type="color" id="sl-'+k+'Color" aria-label="'+label+' color">':''
+  return '<div class="slRow"><label for="sl-'+k+'">'+label+'</label><div class="slTrack"><input id="sl-'+k+'" type="range" min="'+min+'" max="'+max+'">'+tint+'</div><output id="sl-'+k+'Value" for="sl-'+k+'"></output></div>'
+ }
+ function open(group,person,refresh){
+  if(dialog?.open)return
+  const el=dialog=document.createElement('dialog')
+  el.id='shadeLab';el.setAttribute('aria-labelledby','slTitle')
+  el.innerHTML='<style>'+css+'</style><div class="slBar">'+jewel('#ffda93','#a45328')+`
+   <strong id="slTitle">Character Shader Customizer</strong>
+   <button id="slClose" class="slSquare" aria-label="Close without applying">`+cross+`</button>
+  </div>
+  <div class="slMain">
+   <div class="slView">
+    <div class="slOrbit"></div><div class="slPlinth"></div>
+    <div id="slLoading" role="status">Loading 3D characters…</div>
+    <div class="slFloat slTop">
+     <select id="slModel" aria-label="Preview character"></select>
+     <button id="slCompare" aria-pressed="false" title="Compare with your applied settings">`+compare+` Compare</button>
+    </div>
+    <div class="slFloat">
+     <select id="slPose" aria-label="Preview pose"><option value="0">Idle</option><option value="1">Walk</option><option value="15">Run</option><option value="2">Talk</option><option value="3">Cheer</option></select>
+     <button id="slPause" class="slSquare"></button>
+     <button id="slTurn" title="Rotate 45 degrees or drag the character">`+turn+` Rotate</button>
+     <button id="slZoom" class="slSquare" title="Close-up" aria-label="Close-up" aria-pressed="false">`+zoom+`</button>
+    </div>
+   </div>
+   <div class="slSettings">
+    <div class="slHead">Presets<button id="slReset">`+undo+` Reset</button></div>
+    <div class="slPresets">`+presets.map(([name,,a,b],i)=>'<button data-look="'+i+'">'+jewel(a,b)+name+'</button>').join('')+`</div>
+    <div class="slGroup">Color</div>`+controls.slice(0,3).map(row).join('')+`
+    <div class="slGroup">Lighting</div>`+controls.slice(3).map(row).join('')+`
+   </div>
+  </div>
+  <div class="slBar"><span id="slStatus" role="status"></span><button id="slCancel">Cancel</button><button id="slApply" disabled>Apply shader</button></div>`
+  const q=id=>el.querySelector('#sl'+id)
+  const oldSpeed=speed
+  speed=0
+  el.addEventListener('keydown',e=>e.stopPropagation())
+  let draft={...saved},look=current,comparing=false,paused=matchMedia('(prefers-reduced-motion: reduce)').matches
+  let angle=-.34,closeUp=false,raf,elapsed=0,last=0,dirty=true,model
+  const cast=[]
+  function add(label,g,d){
+   cast.push([g,d]);q('Model').add(new Option(label,cast.length-1))
+  }
+  if(person)add(person.name||'Selected character',group,person)
+  for(const d of s?.folk||[])if(d!==person)add(d.name+' · '+d.role,peopleOf(d),d)
+  for(const [name,i,body,role,cut] of [['Dwarf smith',0,0,'Smith',1],['Elven warden',6,1,'Warden',2],['Human brewer',5,1,'Brewer',3],['Orc guard',8,0,'Guard',0],['Goblin scout',7,1,'Forester',1]]){
+   add(name,{cultures:[i],form:kinForms[i]},{role,age:30,look:i*8,attire:{body,cut,hair3D:false,hair:0}})
+  }
+  function sync(){
+   look=uniforms(draft);dirty=true
+   for(const [k,,min,max] of controls){
+    const v=draft[k],input=q('-'+k)
+    input.value=v;input.style.setProperty('--pct',(v-min)*100/(max-min)+'%')
+    const label=k==='exposure'?(v>0?'+':'')+(v/100).toFixed(2):v+'%'
+    input.setAttribute('aria-valuetext',label);q('-'+k+'Value').textContent=label
+   }
+   for(const k of ['shadowColor','rimColor'])q('-'+k).value=draft[k]
+   el.querySelectorAll('[data-look]').forEach(b=>b.setAttribute('aria-pressed',equal(draft,presets[b.dataset.look][1])))
+   q('Compare').setAttribute('aria-pressed',comparing)
+   q('Compare').innerHTML=compare+(comparing?' Back to edit':' Compare')
+   q('Apply').disabled=comparing||!el.querySelector('canvas')
+   q('Status').textContent=comparing?'Showing applied shader':'Applies to all 3D characters in this browser'
+  }
+  el.querySelectorAll('input').forEach(input=>input.oninput=()=>{
+   const k=input.id.slice(3)
+   draft[k]=input.type==='range'?input.valueAsNumber:input.value
+   if(input.type==='color'&&!draft[k.slice(0,-5)])draft[k.slice(0,-5)]=50
+   comparing=false;sync()
+  })
+  el.querySelectorAll('[data-look]').forEach(b=>b.onclick=()=>{draft={...presets[b.dataset.look][1]};comparing=false;sync()})
+  q('Reset').onclick=()=>{draft={...defaults};comparing=false;sync()}
+  q('Compare').onclick=()=>{comparing=!comparing;sync()}
+  q('Turn').onclick=()=>{angle+=Math.PI/4;dirty=true}
+  q('Zoom').onclick=()=>{
+   closeUp=!closeUp;q('Zoom').setAttribute('aria-pressed',closeUp)
+   el.querySelector('.slPlinth').hidden=closeUp;dirty=true
+  }
+  function playback(){
+   q('Pause').innerHTML=icon(paused?'M7 4l12 8-12 8Z':'M8 4v16M16 4v16')
+   q('Pause').setAttribute('aria-label',paused?'Play animation':'Pause animation')
+  }
+  q('Pause').onclick=()=>{paused=!paused;playback()}
+  q('Pose').onchange=()=>{elapsed=0;dirty=true}
+  q('Close').onclick=q('Cancel').onclick=()=>el.close()
+  q('Apply').onclick=()=>{
+   saved={...draft};current=uniforms(saved)
+   try{localStorage.setItem(storage,JSON.stringify(saved))}catch{
+    q('Status').textContent='Storage unavailable. Applied until reload.'
+    q('Cancel').textContent='Close';refresh?.();return
+   }
+   el.close();refresh?.()
+  }
+  const observer=new ResizeObserver(()=>{dirty=true})
+  el.onclose=()=>{
+   cancelAnimationFrame(raf);observer.disconnect();el.remove()
+   if(dialog===el){dialog=null;speed=oldSpeed;if(s&&ClayGame.active)draw()}
+  }
+  function fail(e){
+   q('Apply').disabled=true
+   q('Loading').textContent='Preview unavailable. '+e.message
+   el.querySelector('canvas')?.remove();stage=null
+  }
+  function frame(now){
+   if(!el.open)return
+   try{
+    if(dirty||!paused&&now-last>=33){
+     if(!paused)elapsed+=Math.min(.1,(now-last)/1000)
+     dirty=false;last=now
+     const c=stage.canvas,ratio=Math.min(1.75,devicePixelRatio||1)
+     const w=Math.max(1,Math.round(c.clientWidth*ratio)),h=Math.max(1,Math.round(c.clientHeight*ratio))
+     const {id,kit,colors}=model,[width,tall]=ClayGame.stature(id)
+     const scale=Math.min(.56,Math.max(.33,(h-110*ratio)/h*.71))
+     const px=Math.min(w*.79,h*scale)*(closeUp?1.59:1)/tall
+     const pitch=.32
+     stage.previewLook=comparing?current:look
+     stage.begin(w,h,px,0,-(closeUp ? .89 : .63)*tall/pitch,elapsed,0,pitch)
+     stage.put(id,0,0,0,angle,[width,tall,1],1,+q('Pose').value,0,0,kit,colors)
+     stage.finish()
+    }
+    raf=requestAnimationFrame(frame)
+   }catch(e){fail(e)}
+  }
+  sync();playback();document.body.append(el);el.showModal()
+  ClayGame.assets59().then(()=>{
+   if(!el.open)return
+   if(!stage||stage.lost)stage=new ClayRender.Stage(document.createElement('canvas'),false,true)
+   const canvas=stage.canvas
+   canvas.setAttribute('aria-label','3D shader preview. Drag to rotate.')
+   q('Loading').before(canvas);q('Loading').textContent=''
+   observer.observe(canvas)
+   let start=0
+   canvas.onpointerdown=e=>{canvas.setPointerCapture(e.pointerId);start=e.clientX}
+   canvas.onpointermove=e=>{
+    if(canvas.hasPointerCapture(e.pointerId)){angle+=(e.clientX-start)*.016;start=e.clientX;dirty=true}
+   }
+   q('Model').onchange=()=>{model=ClayGame.appearance(...cast[q('Model').selectedIndex]);dirty=true}
+   q('Model').onchange();sync()
+   raf=requestAnimationFrame(frame)
+  }).catch(fail)
+ }
+ return {open,get current(){return current}}
+})()
 
 </script><script>
 // Standalone and in-game gallery share the same loader, shaders and animation conventions.
@@ -31649,7 +31946,10 @@ window.hud56=(()=>{
  control($('more'),'menu','Menu',$('extras'));
  const view=control(document.createElement('button'),'view','View',camera,'Map controls');
  view.id='view56';field.append(view,$('clayToggle'));view.append($('floor'));
- camera.append($('depth'),$('zoom'),$('miniToggle'),$('clayRoof'));
+ const shaderButton=document.createElement('button');
+ shaderButton.id='shaderView';shaderButton.textContent='Character Shader';
+ shaderButton.onclick=()=>{hide();CharacterShader.open()};
+ camera.append($('depth'),$('zoom'),$('miniToggle'),$('clayRoof'),shaderButton);
  $('depth').children[0].append(' Up');$('depth').children[1].append(' Down');
  const inventory=control(document.createElement('button'),'Economy','Supplies',stocks);
  inventory.id='inventory56';inventory.replaceChildren(...Array.from($('stocks').children).slice(0,2));
