@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Degen Dungeon 10.1 — The First Human</title>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Degen Dungeon 10.2 — Walk Among Them</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#101519;color:#eee2c4;font:14px "Segoe UI",sans-serif;overflow:hidden;--gold:#f5bf65;--line:#384044;--dark:#141b1f}button,select{font:inherit;color:inherit;background:#222b30;border:1px solid #424b4c;border-radius:5px;padding:7px 11px;cursor:pointer}button:hover,button.active{background:#443827;border-color:#db9d4c;color:#ffcf78}button:disabled{opacity:.45;cursor:default}header,footer,.row,#stocks,.group{display:flex;align-items:center;gap:8px}header,footer{height:72px;padding:0 20px;background:#151b1e;border-bottom:1px solid #554630;justify-content:space-between}h1,h2,h3,p{margin:0}h1,h2{font: bold 24px Georgia;color:#ffcf7c}h1{font-size:21px;letter-spacing:1px}small,h3{display:block;font:bold 10px "Segoe UI";letter-spacing:1.5px;text-transform:uppercase;color:#a9ada6}h3{color:#d8b477;font-size:11px;margin-bottom:12px}#stocks{gap:clamp(8px,2vw,38px)}#stocks b{font: bold 17px Georgia}canvas{image-rendering:pixelated}main{display:grid;grid-template-columns:1fr 302px;height:calc(100vh - 158px)}#field{position:relative;overflow:hidden}#map{display:block;width:100%;height:100%;cursor:crosshair;touch-action:none}aside{background:#161d21;overflow:auto;border-left:1px solid #554630;scrollbar-width:thin;scrollbar-color:#504a3f transparent}section{padding:17px 18px;border-bottom:1px solid var(--line)}p{line-height:1.5;color:#c1c7c3;margin-top:6px}.split{justify-content:space-between}.person{display:flex;width:100%;align-items:center;text-align:left;padding:4px;background:none;border:1px solid transparent;gap:9px}.person span{flex:1}.person em{font:12px "Segoe UI";color:#acbdbd}.meter{height:5px;background:#343c40;margin:10px 0 0}.meter div{background:#88b586;height:100%}.person i{width:7px;height:7px;background:#9ac581;border-radius:50%}#history p{font-size:13px}#history b{color:#cea66c;margin-right:7px}.float{position:absolute;background:#10171bee;padding:8px;box-shadow:0 4px 14px #0006;border:1px solid #635439;border-radius:6px}#depth{top:16px;left:16px}#where{bottom:12px;left:16px;color:#e2d7ba;pointer-events:none}#zoom{right:16px;top:16px}footer{height:86px;border-top:1px solid #554630;padding:0 16px}#bar{display:flex;gap:6px;flex:1}#bar button{position:relative;width:90px;padding:4px;font-size:12px}#bar canvas{display:block;margin:auto}kbd{position:absolute;top:4px;left:6px;color:#aaa;font-size:10px}#tip{width:24%;font-size:13px;color:#bfcbc7}dialog{color:inherit;background:#182025;border:1px solid #ba9054;border-radius:8px;width:min(500px,95vw);padding:24px}dialog::backdrop{background:#060a10aa}dialog button{margin-top:12px}dialog h3{margin-top:20px}#notice{position:absolute;bottom:52px;left:50%;transform:translateX(-50%);background:#101519ee;color:#ffd593;padding:9px;pointer-events:none}#notice:empty{display:none}strong{color:var(--gold)}@media(max-width:1150px){#tip,#brand small,#stocks small{display:none}main{grid-template-columns:1fr 250px}#bar button{flex:1}header{padding:0 8px}#stocks{gap:7px}h1{font-size:16px}}@media(max-width:800px){aside,#brand,#stocks canvas{display:none}main{grid-template-columns:1fr}button{padding:5px}footer{overflow:auto}#bar button{min-width:60px}#stocks small{display:block;font-size:8px}}
 dialog:has(#atlas){width:min(700px,96vw)}#atlas{display:block;width:100%;margin-top:14px;background:#102331}input{background:#0d151a;color:#ffcf7c;padding:9px;width:130px;border:1px solid #635439}.scroll{max-height:220px;overflow:auto}.warn{color:#ff9579}#raid{top:70px;left:16px;color:#ffba92}#raid[hidden]{display:none}@media(max-width:800px){aside{display:block;position:absolute;right:0;top:128px;max-height:42vh;width:210px}}#bar{min-width:0}#bar button{flex:1;max-width:90px}#bar{overflow-x:auto}#bar button{min-width:60px}#tip{padding-left:8px}@media(max-width:1080px){aside section button{padding:6px}} dialog:has(#blueprints){width:min(670px,96vw)}.bluecard{border-top:1px solid var(--line);margin:14px 0;padding:0 0 10px}.blueprint{display:grid;gap:2px;line-height:21px;font-family:monospace;text-align:center}.planbody{display:flex;gap:20px;flex-wrap:wrap;align-items:center;margin:15px 0}
@@ -926,7 +926,7 @@ body #fortPanel.revealed{display:block;position:absolute;z-index:10;right:0;top:
 #walk56,#look56{position:absolute;inset:0;touch-action:none;user-select:none;z-index:6}
 #look56{z-index:0;cursor:grab;outline:none}
 #look56:active{cursor:grabbing}
-#walk56 [hidden],#walk56[hidden],.walking56 #field :is(#actors,#enterAvatar,#clayToggle,#view56,#navigator,#miniBox,#tileCard),body.walking56>footer{display:none!important}
+#walk56 [hidden],#walk56[hidden],.walking56:not(.overhead102) #field #actors,.walking56 #field :is(#enterAvatar,#clayToggle,#view56,#navigator,#miniBox,#tileCard),body.walking56>footer{display:none!important}
 body.walking56{grid-template-rows:auto minmax(0,1fr)}
 #exitAvatar{top:10px;left:10px}
 #bearing56{top:10px;right:10px;pointer-events:none;color:#bfe8ff;font-variant-numeric:tabular-nums}
@@ -939,6 +939,13 @@ body.walking56{grid-template-rows:auto minmax(0,1fr)}
 @media(max-width:380px){#enterAvatar{padding:0 6px;font-size:13px}#enterAvatar svg{display:none}#walk56 button,#bearing56{font-size:12px;padding:0 7px}#view56{padding:3px;gap:2px}}
 @media(max-height:450px){#stick56{bottom:12px}#hint56{right:8px;left:auto;transform:none}}
 #quiet58{top:60px;right:10px}
+#perspective102{left:10px;top:60px}
+body.overhead102 #aim56{display:none}
+body.overhead102 #look56{cursor:default}
+body.walking56 #bearing56{max-width:calc(100% - 150px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block;line-height:42px}
+body.walking56 #inspect58{background:#153e39f5;border-color:#a3d7bd;color:#fff1c8!important}
+body.walking56 #hint56{white-space:normal}
+@media(max-width:600px){body.walking56 #hint56{font-size:11px;padding:4px 6px}}
 #inspect58{bottom:110px;right:12px;max-width:calc(100% - 145px);color:#bdeaff!important;overflow-wrap:anywhere}
 body.walking56.quiet58{grid-template-rows:0 minmax(0,1fr)}
 body.quiet58>header,body.quiet58 :is(#hint56,#bearing56,#aim56){visibility:hidden}
@@ -1655,6 +1662,25 @@ body.walking56:has(#panel[open]) #walk56 button{visibility:hidden}
 .tips101 b{color:var(--pale);display:block}
 #arrival101 #free101{margin:10px 0 0;background:none;border:none;color:var(--gold)}
 #arrival101 #issue101{color:#ffc395}
+#arrival101 #walk102{margin:10px 0 0;background:#194341;color:#ffedc8;border:1px solid #7ec4ac;overflow-wrap:anywhere}
+#panel:has(#talk102){width:min(494px,95vw);max-height:94dvh;padding:0;background:#101e26;border:1px solid #b79a60}
+#talk102{padding:20px;color:#d1e4df;font:14px/1.5 "Segoe UI",sans-serif}
+#talk102 header,#talk102 footer{display:flex;align-items:center;gap:12px;position:static;padding:0;background:none;border:0;height:auto}
+#talk102 #face102{background:#26454a;border:1px solid #8e825f;border-radius:50%;overflow:hidden;flex:none}
+#face102 canvas{display:block}
+#talk102 h2{font:normal 28px/1.2 Georgia;color:#ffe5ae;margin:4px 0;overflow-wrap:anywhere;text-transform:none}
+#talk102 small{font:600 11px/1.5 "Segoe UI",sans-serif;text-transform:uppercase;letter-spacing:1.5px;color:#e8bf7e}
+#talk102 blockquote{padding:16px;background:#1c343c;border-left:2px solid #efc379;color:#ffeccd;font:italic 20px/1.42 Georgia;overflow-wrap:anywhere;margin:16px 0 10px}
+#reaction102{color:#9de2c5;margin:0 0 12px}
+#talk102 button{min-height:44px;margin:0;white-space:normal;line-height:1.3}
+#talk102 #close102{margin-left:auto;align-self:start;font-size:22px;flex:none}
+#talk102 .asks102{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:8px 0}
+#talk102 button span{display:block;font-size:12px;color:#b7c5c9;margin-top:4px}
+#help102,#others102{border-top:1px solid #485658;padding-top:14px;margin-top:14px;font-size:13px;color:#afc6c5}
+#others102{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+#talk102 footer{margin:18px 0 0;justify-content:space-between}
+#talk102 #finish102{background:#eec37c;color:#241b10;border-color:#ffdc98;font-weight:bold}
+@media(max-width:460px){#talk102{padding:14px}#talk102 h2{font-size:22px}#talk102 header{gap:8px}#talk102 button{padding:6px 8px;font-size:13px}#face102 canvas{max-width:54px;max-height:54px}#talk102 blockquote{font-size:17px}}
 #panel .profile101{width:100%;padding:10px;text-align:left;margin:0 0 12px;color:#bed9d6}
 #panel .profile101 svg{width:54px;height:auto}
 #panel .profile101 strong{display:block;color:#ffdf9e;font:20px Georgia;overflow-wrap:anywhere}
@@ -1850,8 +1876,9 @@ function arrival101(review=false){
  <h3>The first seven</h3>${review?'<p>Select a local follower to find them on the map.</p>':''}
  <div id="seven101"></div>
  ${review?'':`<blockquote>“${name}, I saw the sky split open. I was the first to put down my pack and kneel. Now there are seven of us. What would you have us do?”<cite>— ${escapeTitle(speaker.name)}, ${escapeTitle(speaker.role)}</cite></blockquote>`}
- <div class="tips101"><div><b>Look around</b>Swipe or use WASD to pan. Pinch or scroll to zoom.</div><div><b>Meet a follower</b>Tap someone on the map to inspect or follow them.</div><div><b>Control time</b>Use the clock controls or press Space to pause and resume.</div><div><b>Give orders</b>Use Build for projects. Open the crown for decrees and this guide.</div></div>
+ <div class="tips101"><div><b>Look around</b>Swipe or use WASD to pan. Pinch or scroll to zoom.</div><div><b>Walk among them</b>Choose Walk, then move with WASD or the stick. Tap a follower or press F to talk.</div><div><b>Control time</b>Use the clock controls or press Space to pause and resume.</div><div><b>Give orders</b>Use Build for projects. Open the crown for decrees and this guide.</div></div>
  ${review?'':'<h3>Your first order</h3><div class="orders101"><button data-first="Forage" class="gold101">Forage for food</button><button data-first="Farm">Plant a field</button></div><div id="issue101" role="status"></div>'}
+ <button id="walk102">${human102()?'Walk as ':'Visit as '}${name}</button>
  <button id="free101">${review?'Return to the Overseer':'Explore while paused'}</button></section>`;
  for(const [j,d] of group.entries()){
   const tile=document.createElement(review&&d?'button':'div');
@@ -1871,6 +1898,7 @@ function arrival101(review=false){
   else{panel.close();update();draw();tell('Paused · Use Play or Space when you’re ready.')}
  };
  panel.oncancel=e=>{e.preventDefault();leave()};$('free101').onclick=leave;
+ $('walk102').onclick=()=>{panel.oncancel=null;panel.close();speed=was;avatar56.enter();update()};
  for(const b of panel.querySelectorAll('[data-first]'))b.onclick=()=>{
   const kind=b.dataset.first;
   if(!queueFood95(kind,true)){
@@ -1882,6 +1910,153 @@ function arrival101(review=false){
   const message=regnal101(w)+(kind==='Farm'?' ordered the first field planted.':' sent the first foragers out.');
   log(message);tell(message);save()
  }
+}
+
+</script><script>
+"use strict";
+// One human belongs to the world. Coordinates are tile centres plus the
+// fractional movement between them, in the same space as the 3D camera.
+function human102(){
+ const place=s.world.player101?.place;
+ return place?.slot===s.slot?place:null
+}
+function humanTile102(place){
+ return at(Math.floor(place.x),Math.floor(place.y),place.level)
+}
+function visibleHuman102(){
+ const place=human102();
+ return place?.level===z&&!s.over?place:null
+}
+function speakingRange102(d,place=human102()){
+ if(!place||s.over||place.slot!==s.slot||!s.folk.includes(d)||d.hp<=0||d.sailing100||inParty89(d)||s.trails88?.scout===d.id||Z(d.i)!==place.level)return false;
+ const dx=X(d.i)+.5-place.x,dy=Y(d.i)+.5-place.y,r=Math.hypot(dx,dy);
+ if(r>2.55)return false;
+ // Sample the intervening tiles, including both sides of a corner.
+ const n=Math.ceil(r*12);
+ for(let j=0;j<=n;j++){
+  const t=j/(n||1),x=place.x+dx*t,y=place.y+dy*t;
+  for(const k of [-.025,.025]){
+   const i=at(Math.floor(x-dy*k),Math.floor(y+dx*k),place.level);
+   if(concealed(i)||(!open(i)&&i!==d.i)||'#ogrWT'.includes(s.map[i]))return false
+  }
+ }
+ return true
+}
+function listen102(d){
+ if(!speakingRange102(d)||d.listened102===day())return false;
+ d.listened102=day();
+ const text=regnal101(s.world)+' stopped to listen to '+d.name+'.';
+ const id=dispatch62(text,[d],'Conversation');
+ react49(d,2,text,id);
+ d.lonely=Math.max(0,d.lonely-22);
+ remember(d,regnal101(s.world)+' made time for me.',5);
+ return true
+}
+function concern102(d){
+ if(d.hp<60)return 'These wounds still hurt. I could use a healer.';
+ if(d.thirst>65)return 'My throat is parched. Is there anything to drink?';
+ if(d.hunger>60)return 'I’ve been trying to ignore my stomach. Could you spare a ration?';
+ if(d.fatigue>60)return 'My feet are aching. A few hours off would help.';
+ if(d.lonely>52)return 'It gets lonely here, even with everyone around.';
+ if(s.enemies.length)return 'I’m worried about the fighting. Keep everyone close.';
+ if(foodCount95()<mouths95()*2)return 'The pantry is running low. Could we send someone to forage?';
+ if(d.mood<42)return 'It’s been a rough day. Thank you for asking.';
+ return d.firstFollower101?'I still remember the light when you stepped through. I’m glad I came with you.':'I’m settling in. I never thought I’d meet a human here.'
+}
+function talk102(d){
+ if(!speakingRange102(d))return;
+ const panel=$('panel'),esc=escapeTitle;
+ const neighbors=s.folk.filter(a=>speakingRange102(a));
+ const name=regnal101(s.world);
+ const greeting=d.listened102===day()?'Good to see you again, '+name+'.':
+  trust49(d)<35?'I’ll hear you out, '+name+'.':d.firstFollower101?'You came to see me, '+name+'?':'So you’re the human everyone talks about.';
+ panel.innerHTML=`<section id="talk102">
+ <header><div id="face102"></div><div><small>${d.firstFollower101?'First follower':esc(peopleOf(d).name)} · ${esc(d.role)}</small><h2>${esc(d.name)}</h2><div id="status102"></div></div>
+ <button id="close102" aria-label="End conversation">×</button></header>
+ <blockquote aria-live="polite" id="reply102"></blockquote>
+ <div id="reaction102" role="status"></div>
+ <div class="asks102"><button id="needs102">How are you?</button><button id="work102">What are you doing?</button></div>
+ <div id="help102"></div>
+ ${neighbors.length>1?'<div id="others102"><small>Also nearby</small></div>':''}
+ <footer><button id="details102">View profile</button><button id="finish102">Back to walking</button></footer></section>`;
+ $('face102').append(kinIcon(peopleOf(d),d,74));
+ const reply=text=>$('reply102').textContent='“'+text+'”';
+ function refresh(){
+  $('status102').textContent='Mood '+Math.round(d.mood)+' · Trust '+Math.round(trust49(d));
+  const o=office62();
+  if(d.visit62===day())$('help102').textContent=d.offer62;
+  else if(authority62()&&!confined(d)){
+   $('help102').innerHTML=`<small>Offer help · ${o.points} influence</small>
+   <div class="asks102"><button data-aid102="aid" ${o.points<5||!s.stock.Food?'disabled':''}>Share a ration<span>5 influence · 1 food</span></button>
+   <button data-aid102="leave" ${o.points<8?'disabled':''}>Give 3 hours off<span>8 influence</span></button></div>
+   <div>One offer per day. They can decline. You still spend influence.</div>`;
+   for(const b of panel.querySelectorAll('[data-aid102]'))b.onclick=()=>{
+    if(!speakingRange102(d)||!appealTo62(d.id,b.dataset.aid102))return;
+    $('reply102').textContent=d.offer62;
+    $('reaction102').textContent='';refresh();$('help102').textContent='You’ve offered help today.';update()
+   }
+  }
+ }
+ reply(greeting);refresh();
+ $('needs102').onclick=()=>{
+  reply(concern102(d));
+  if(listen102(d)){
+   $('reaction102').textContent=d.name+' feels heard. Trust and morale improved.';
+   refresh();update()
+  }
+ };
+ $('work102').onclick=()=>{
+  const task=taskLabel(d)||d.role;
+  reply(task===d.role?'My trade is '+d.role.toLowerCase()+'. I’m between jobs just now.':'Here’s what’s keeping me busy — '+task.toLowerCase()+'.')
+ };
+ for(const other of neighbors)if(other!==d){
+  const b=document.createElement('button');b.textContent=other.name;b.onclick=()=>talk102(other);$('others102').append(b)
+ }
+ $('details102').onclick=()=>citizen(d);
+ $('close102').onclick=$('finish102').onclick=()=>{panel.close();$('look56').focus({preventScroll:true})};
+ if(!panel.open)panel.showModal();
+ panel.scrollTop=0
+}
+// Pixel figure and badge shared by the settlement and walking views.
+function drawHuman102(g){
+ const place=visibleHuman102();if(!place||window.avatar56?.firstPerson)return;
+ const p=s.world.player101,x=ox+size*place.x,y=oy+size*place.y;
+ if(x<-size||y<-size||x>g.canvas.width+size||y>g.canvas.height+size*2)return;
+ const clay=window.ClayGame?.active,step=window.avatar56?.stride||0;
+ const ink='#201a2a',bright='#ffe38b',gold='#df9436';
+ const body=options101.skin[p.skin],hair=options101.hair[p.hair],cloak=options101.cloak[p.cloak];
+ g.save();g.translate(Math.round(x),Math.round(y));g.scale(size/24,size/24);
+ function box(a,b,w,h,c){g.fillStyle=c;g.fillRect(a,b,w,h)}
+ if(clay)g.translate(0,-.86*24*floor58(place.x,place.y));
+ g.beginPath();g.ellipse(0,clay?0:6,11,5,0,0,Math.PI*2);g.lineWidth=1.1;g.strokeStyle=bright;g.stroke();
+ if(!clay){
+  const back=Math.cos(place.yaw)>.7,side=Math.round(Math.sin(place.yaw)*1.5);
+  const lift=Math.round(Math.sin(step*2*Math.PI)*2);
+  box(-7,0,6,9-lift,ink);box(1,0,6,9+lift,ink);
+  box(-9,-6,18,11,ink);box(-8,-5,16,9,cloak);
+  box(-7,-4,14,2,gold);box(-2,-4,4,4,bright);
+  box(-9,-1,2,5,gold);box(7,-1,2,5,gold);
+  box(-7,-15,14,11,ink);box(-6,-14,12,9,body);
+  if(p.style!==3){box(-6,-14,12,back?9:2,hair);box(-6,-12,2,p.style?9:3,hair);box(4,-12,2,p.style?9:3,hair)}
+  if(!back){
+   box(-4+side,-10,2,2,ink);box(2+side,-10,2,2,ink);
+   if(p.beard!==2){box(-4+side,-7,8,p.beard?5:3,hair);box(-1+side,-6,2,1,body)}
+  }
+  if(p.style===2){box(-6,-6,2,5,hair);box(4,-6,2,5,hair)}
+ }else{g.translate(0,-29);g.scale(.76,.76)}
+ box(-7,-17,14,4,ink);box(-6,-17,12,3,gold);
+ box(-6,-19,2,4,bright);box(4,-19,2,4,bright);box(-1,-21,2,6,bright);
+ box(-1,-16,2,2,cloak);
+ g.restore()
+}
+function modelHuman102(stage,place){
+ const p=s.world.player101,{x,y,yaw}=place,pose=window.avatar56?.stride;
+ const colors=['skin','hair','cloak'].map(k=>parseInt(options101[k][p[k]].slice(1),16));
+ colors[3]=pose==null?-1:pose+1;
+ const kit=128+(p.beard===2?2:p.beard===0?64:0)+(p.style===3?256:p.style===2?16:p.style===1?8:0);
+ const base=floor58(x,y);
+ stage.shadow(x,y,1,base+.008);
+ stage.put('folk-human'+(p.face===1?'-female':''),x,y,base,Math.PI-yaw,[p.face===2?1.1:1,1.06,1],1,pose==null?0:1,0,0,kit,colors)
 }
 
 </script><script>
@@ -25642,7 +25817,7 @@ async function bootLibrary(){
  }catch{vaultNotice='Archive unavailable. Check browser storage before playing.';saveBlocked=true}
  finally{loadingRealm=false;mainMenu()}
 }
-function rememberCamera(){s.camera={cx,cy,z,size}}
+function rememberCamera(){s.camera={cx,cy,z,size:window.avatar56?.mapSize??size}}
 function restoreCamera(){({cx,cy,z,size}=s.camera||{cx:s.frontier?X(hub)+.5:30,cy:s.frontier?Y(hub)+.5:20.5,z:0,size:32})}
 async function save(manual=false,fork='',force=false){
  while(window.performance59?.busy)await performance59.done;
@@ -25807,7 +25982,7 @@ function mainMenu(page='home'){
  panel.innerHTML=`<div id="expedition"><div id="court">
  <canvas id="dusk" width="640" height="360" aria-hidden="true"></canvas>
  <div id="courtLayout"><div id="courtNav">
- <small>10.1 &nbsp; ◆ &nbsp; The First Human</small>
+ <small>10.2 &nbsp; ◆ &nbsp; Walk Among Them</small>
  <h1>Degen<br>Dungeon</h1>
  <nav>${running?'<button id="livingWorld" onclick="livingPanel()">Living world</button><button id="continueGame">'+(s.over?'Inspect ruins · ':'Continue · ')+escapeTitle(s.title)+'</button>':''}
  <button id="beginDungeon">Create character <span>New game</span></button>
@@ -26231,6 +26406,7 @@ function drawActors(){
   if(d.enemy||d.hp<100){g.fillStyle='#351719';g.fillRect(x,y,size,3);g.fillStyle=d.enemy?'#ff745e':'#91d08b';g.fillRect(x,y,size*d.hp/(d.enemy?(d.max89||(d.armor?55:36)):100),3)}
   if(d.flash>s.t){g.fillStyle='#ff685374';g.fillRect(x,y,size,size)}
  }
+ drawHuman102(g);
  paintDaylight(g);skyLayer(g);
  if(size>=29&&s.living70&&!window.avatar56?.eye&&typeof shiftLabels90==='function')shiftLabels90(g,anchors);
  drawWords(g,anchors);
@@ -30782,6 +30958,7 @@ function tell(msg){$('notice').textContent=msg;clearTimeout(toastTimer);toastTim
 let saveBlocked=false,loadingRealm=false;
 function switchFort(slot){
  const next=forts()[slot];if(!next)return;
+ window.avatar56?.leave(false);
  rememberCamera();$('panel').close();
  focusFort(next);restoreCamera();pan=drag=null;hover=-1;select(0);clamp();
  $('people').replaceChildren();update();draw();save()
@@ -30813,7 +30990,7 @@ ctx.imageSmoothingEnabled=false;ctx.fillStyle='#10151a';ctx.fillRect(0,0,w,h);
 ox=Math.round(w/2-cx*size);oy=Math.round(h/2-cy*size);
 function tile(t,x,y,n=0){ctx.drawImage(sprite(t,n),x,y,size,size)}
 const clayView=window.ClayGame?.paint(w,h);
-if(clayView&&window.avatar56?.eye)return;
+if(clayView&&window.avatar56?.firstPerson)return;
 if(!clayView){
 const atmosphere=weatherAt();
 const climateTints=({1:'#daa14c88',2:'#15553d55',3:'#85746366',4:'#daeffacc'});
@@ -30967,7 +31144,7 @@ function guide(){modal('Field guide',`
 <h3>Every 24 seconds at 1×</h3><p>Each dwarf needs one food and one ale daily. Farms yield food by crop and season. Sown plots grow to maturity for a separate harvest. Stills use surplus food. Missing provisions or beds can drain health. Spare beds and food attract settlers every fourth day. Click a citizen to change their specialty.</p>
 <h3>Prepare for day seven</h3><p>Mine copper-colored iron veins and build a forge. Place guard posts before the weekly raid. Posts hit raiders within 12 tiles. Open Militia to mobilize civilians, or assign wardens from citizen profiles. Two steel buys personal armor. Wounded arms slow work and attacks, legs slow travel and head injuries reduce accuracy. Sleep in beds to heal. Trade spare stone or steel for gold to buy supplies.</p>
 <h3>Realm</h3><p>See the elected steward, families, trades, colonies and treaties. Close foreign spending there to reserve supplies. Click the fortress name to switch maps. All holds advance together while the clock runs.</p><h3>Citizens and construction</h3><p>Hold lists workshop recipes, recent output and discovered caves. Use Upstairs on Main and extend the landing with Deck on Above. Projects coordinates up to three crews. They sink stair galleries, mine veins and carve rooms. Dashed outlines show plans. Use Show on map to visit each level. Disable it to reserve construction choices for yourself. ${freeBuild86()?'Free construction is on for testing. Toggle it under Build → Free build.':'Wall (Q) costs one stone. Door (E) costs one wood.'} Use Inspect to toggle public access. Citizens can pass either way. Use Remove to dismantle.</p><h3>Supplies and travel</h3><p>Only stored goods are spendable. Paint stockpiles near farms and mines. Haulers can carry twelve units per trip. AMP shows what each citizen knows and lets you favor building or supply trips. You guide the realm as its Overseer. Open Overseer to hear petitions. Compare residents’ advice, choose a ruling and give your reason. Your precedent shapes later advice.</p><h3>Restore the runes</h3><p>Build stairs on open floor, then use ▼. Dig to the turquoise rune on Underground at ${[1,2,3].map(j=>"("+(39+(W-60)*.6+j*2)+","+(H/2-2+j)+")").join(", ")}. The upper stair connects Main to Above. All orders need a reachable approach.</p>
-<h3>Dungeons</h3><p>Inspect a skull marker or open Manage → World → Dungeons. Request a party, choose a strategy and let time run. Two or three residents descend, make camp, fight and check traps. Recall the party to bring survivors home. Cleared rooms stay open. Relics reach the Quest hall only after the party returns.</p><h3>Exploration · Lost Places</h3><p>Inspect gold markers or open Manage → World → Lost Places. Request one scout at a time, or follow the markers in Avatar. Press F or tap the action near each clue. Take the stairs down into caves. Preserving a find lowers the risk of future expeditions. Selling it pays more gold.</p><h3>Avatar · first person</h3><p>Choose Avatar to walk near the center of the map. Drag to look. Walk with WASD or the touch stick. Hold Shift to move faster. You can explore while paused.</p><p>Stand on a stairway, mountain trail or powered elevator and press E or tap the destination. Exit Avatar or press Esc to return to your map. To visit another settlement, switch fortresses on the map first.</p><h3>Controls and saves</h3><p>Inspect a tile for local actions. Choose Follow to track a resident. M toggles the map. Undo or Ctrl/⌘ Z cancels your last unfinished orders in this fortress. Demolition and finished work are permanent.</p><p>On touchscreens, swipe to pan and pinch to zoom. Tap a tile to inspect or use the selected tool. Hold a tile with a work or construction tool, then drag to mark an area. Tap Inspect to stop placing orders.</p><p>Space pauses. Number keys choose tools. Right-drag or WASD pans, the wheel zooms, and [ ] changes depth. Esc selects Inspect. This browser saves locally every 15 seconds and when you leave. </p>
+<h3>Dungeons</h3><p>Inspect a skull marker or open Manage → World → Dungeons. Request a party, choose a strategy and let time run. Two or three residents descend, make camp, fight and check traps. Recall the party to bring survivors home. Cleared rooms stay open. Relics reach the Quest hall only after the party returns.</p><h3>Exploration · Lost Places</h3><p>Inspect gold markers or open Manage → World → Lost Places. Request one scout at a time, or follow the markers in Avatar. Press F or tap the action near each clue. Take the stairs down into caves. Preserving a find lowers the risk of future expeditions. Selling it pays more gold.</p><h3>Walking and first person</h3><p>Choose Walk to control your human. Use WASD or the stick to move. Approach a follower and press F or tap Talk to ask about their work or offer help. Choose First person or press V to change views. In older worlds, Avatar opens the free camera. Drag to look. Walk with WASD or the touch stick. Hold Shift to move faster. You can explore while paused.</p><p>Stand on a stairway, mountain trail or powered elevator and press E or tap the destination. Choose Overseer or press Esc to return to your map. To visit another settlement, switch fortresses on the map first.</p><h3>Controls and saves</h3><p>Inspect a tile for local actions. Choose Follow to track a resident. M toggles the map. Undo or Ctrl/⌘ Z cancels your last unfinished orders in this fortress. Demolition and finished work are permanent.</p><p>On touchscreens, swipe to pan and pinch to zoom. Tap a tile to inspect or use the selected tool. Hold a tile with a work or construction tool, then drag to mark an area. Tap Inspect to stop placing orders.</p><p>Space pauses. Number keys choose tools. Right-drag or WASD pans, the wheel zooms, and [ ] changes depth. Esc selects Inspect. This browser saves locally every 15 seconds and when you leave. </p>
 <button onclick="atlas()">Choose a new world</button>`)}
 function point(e){let r=map.getBoundingClientRect(),a=Math.floor((e.clientX-r.left-ox)/size),b=Math.floor((e.clientY-r.top-oy)/size);return trailHit88(e.clientX-r.left,e.clientY-r.top)??window.ClayGame?.pickActor((e.clientX-r.left-ox)/size,(e.clientY-r.top-oy)/size)??(a>=0&&a<W&&b>=0&&b<H?at(a,b,z):-1)}
 map.oncontextmenu=e=>e.preventDefault();
@@ -33309,7 +33486,7 @@ window.ClayGame=(()=>{
  }
  function paint(w,h){
   active=false
-  const eye=window.avatar56?.eye;
+  const eye=window.avatar56?.firstPerson;
   if((!enabled&&!eye)||!w||!h){surface.style.display='none';return false}
   if(typeof CLAY_DATA==='undefined'){
    if(!loading59)tell('Loading 3D assets…')
@@ -33337,6 +33514,11 @@ window.ClayGame=(()=>{
    const visible=i=>(!eye||inView59(X(i)+.5-eye.x,Y(i)+.5-eye.y))&&Z(i)===z&&X(i)>=left&&X(i)<right&&Y(i)>=top&&Y(i)<bottom
    const crowd=[...s.folk,...childrenOf(),...s.enemies,...guardians89()].filter(d=>!d.sailing100&&visible(d.i))
    const occupied=new Set(crowd.map(d=>d.i)),inside=new Set(crowd.map(d=>lookup.get(d.i)))
+   const human=visibleHuman102()
+   if(human){
+    const i=humanTile102(human)
+    occupied.add(i);inside.add(lookup.get(i))
+   }
    const doors=new Map(),seatYaw=new Map()
    function approach(x,y){
     for(const a of [Math.floor(x),Math.floor(x)-1,Math.floor(x)+1])for(const b of [Math.floor(y),Math.floor(y)-1,Math.floor(y)+1]){
@@ -33355,6 +33537,7 @@ window.ClayGame=(()=>{
     }
    }
    if(eye)approach(eye.x,eye.y)
+   else if(human)approach(human.x,human.y)
    const cut=lookup.get(hover),season=weatherAt().season,snow=season===3
    Wildlands87.begin(season)
    const overlay=[],glows=[];hits.length=0
@@ -33502,6 +33685,7 @@ window.ClayGame=(()=>{
     stage.put('wild-'+a.kind,x,y,flying?.32+Math.sin(motionTime*.007+a.id)*.1:.032+t*(1-t)*.32,dx||dy?Math.atan2(dx,dy):a.id*2.4,k)
    }
    for(let d of crowd)if(!eye||Math.hypot(X(d.i)+.5-eye.x,Y(d.i)+.5-eye.y)>.34)actor(d)
+   if(!eye&&human&&visible(humanTile102(human)))modelHuman102(stage,human)
    stage.finish();surface.style.display='block';ctx.clearRect(0,0,w,h)
    if(eye){active=true;return true}
    ctx.save()
@@ -34702,7 +34886,7 @@ window.hud56=(()=>{
 })();
 
 </script><script>
-// The Avatar is a session-only viewpoint. Explicit trail actions update the settlement.
+// Creator worlds have one persistent human. Older saves retain the free camera.
 const avatarPitch=-.15
 window.avatar56=(()=>{
  const field=$('field'),keys=new Set(),directions=['N','NE','E','SE','S','SW','W','NW'];
@@ -34711,6 +34895,7 @@ window.avatar56=(()=>{
   <div id="walk56" hidden>
    <div id="look56" tabindex="0" aria-label="First person. Walk with WASD, drag to look, press E to use stairs and Escape to exit."></div>
    <button id="exitAvatar">‹ Exit Avatar</button>
+   <button id="perspective102" hidden>First person</button>
    <output id="bearing56"></output>
    <span id="aim56"></span>
    <button id="quiet58" aria-pressed="false">Hide HUD</button><button id="inspect58" hidden></button>
@@ -34720,27 +34905,79 @@ window.avatar56=(()=>{
   </div>`)
  const layer=$('walk56'),look=$('look56'),stick=$('stick56'),cross=$('cross56');
  let eye=null,last=0,phase=0,dragLook=null,stickId=null,ax=0,ay=0,other;
+ let overhead=false,oldZoom,stride;
+ const toggle=$('perspective102'),enterButton=$('enterAvatar');
  const index=()=>at(Math.floor(eye.x),Math.floor(eye.y),z);
- function legal(x,y){
+ function legal(x,y,level=z){
   if(x<0||x>=W||y<0||y>=H)return false;
-  const i=at(Math.floor(x),Math.floor(y),z);
+  const i=at(Math.floor(x),Math.floor(y),level);
+  if(s.world.player101&&waterDepth(i)>=40)return false;
   if(['table','counter','feast','desk','bookshelf','altar'].includes(seatFixture(i)))return false;
   return (open(i)||s.map[i]==='R')&&!concealed(i)&&!['B','K','A','D','C'].includes(s.map[i])
  }
- function spawn(x,y,clear=false){
+ function spawn(x,y,clear=false,level=z){
   const nearby=clear?s.folk.filter(d=>Z(d.i)===z&&Math.hypot(X(d.i)+.5-x,Y(d.i)+.5-y)<7):[];
   let best,dist=Infinity;
   for(let b=0;b<H;b++)for(let a=0;a<W;a++){
    const cost=(a+.5-x)**2+(b+.5-y)**2;
-   if(cost<dist&&legal(a,b)&&!nearby.some(d=>Math.hypot(X(d.i)-a,Y(d.i)-b)<2.4)){best={x:a+.5,y:b+.5};dist=cost}
+   if(cost<dist&&legal(a,b,level)&&!nearby.some(d=>Math.hypot(X(d.i)-a,Y(d.i)-b)<2.4)){best={x:a+.5,y:b+.5};dist=cost}
   }
   return best
  }
+ function placeHuman(visit=false){
+  const p=s.world.player101;if(!p||s.over)return;
+  let place=human102();
+  if(!place){
+   if(!visit&&(p.place||s.slot))return;
+   const t=Array.from({length:14},(_,n)=>campSpawn(n)).find(i=>
+    legal(X(i),Y(i),Z(i))&&!s.folk.some(d=>d.i===i));
+   const pos=t==null?spawn(X(hub)+.5,Y(hub)+.5,false,0):{x:X(t)+.5,y:Y(t)+.5};
+   if(pos)place=p.place={...pos,level:0,slot:s.slot,yaw:Math.atan2(X(hub)+.5-pos.x,pos.y-Y(hub)-.5)}
+  }else if(!legal(place.x,place.y,place.level)){
+   const pos=spawn(place.x,place.y,false,place.level);
+   if(pos)Object.assign(place,pos);
+   else{
+    const home=spawn(X(hub)+.5,Y(hub)+.5,false,0);
+    if(home)Object.assign(place,home,{level:0})
+   }
+  }
+  return place
+ }
+ function sync(){
+  if(!eye?.human)return;
+  const place=human102();if(!place)return;
+  place.x=cx=eye.x;place.y=cy=eye.y;place.level=eye.level;place.yaw=eye.yaw
+ }
+ function perspective(){
+  document.body.classList.toggle('overhead102',overhead);
+  toggle.hidden=!eye.human;toggle.textContent=overhead?'First person':'Overhead';
+  $('exitAvatar').textContent=eye.human?'‹ Overseer':'‹ Exit Avatar';
+  const coarse=matchMedia('(pointer:coarse)').matches;
+  $('hint56').textContent=overhead?(coarse?'Left stick to walk · Tap a nearby follower':'WASD to walk · F to interact · V for first person · Esc to exit'):
+   (coarse?'Left stick to walk · Drag to look':'WASD to walk · Drag or arrows to look · Esc to exit');
+  look.setAttribute('aria-label',$('hint56').textContent);
+  reset();sync();status();look.focus({preventScroll:true});draw()
+ }
+ toggle.onclick=async()=>{
+  if(!eye?.human)return;
+  const current=eye;
+  if(overhead&&typeof CLAY_DATA==='undefined'){
+   tell('Loading 3D assets…');try{await ClayGame.assets59()}catch(e){tell(e.message);return}
+   if(eye!==current)return;
+   tell('')
+  }
+  if(overhead&&eye.focus&&speakingRange102(eye.focus)){
+   const i=eye.focus.i;eye.yaw=Math.atan2(X(i)+.5-eye.x,eye.y-Y(i)-.5)
+  }
+  overhead=!overhead;eye.pitch=avatarPitch;perspective()
+ };
  function reset(){
-  if(eye){eye.vx=0;eye.vy=0}keys.clear();dragLook=null;stickId=null;ax=ay=0;last=0;stick.firstChild.style.transform=''
+  if(eye){eye.vx=0;eye.vy=0}stride=undefined;keys.clear();dragLook=null;stickId=null;ax=ay=0;last=0;stick.firstChild.style.transform=''
  }
  function leave(redraw=true){
   if(!eye)return;
+  if(eye.human&&eye.world===s)size=oldZoom;
+  overhead=false;document.body.classList.remove('overhead102');
   reset();eye=null;layer.hidden=true;document.body.classList.remove('walking56','quiet58');quiet.textContent='Hide HUD';quiet.setAttribute('aria-pressed','false');
   if(redraw){update();draw()}
  }
@@ -34749,7 +34986,15 @@ window.avatar56=(()=>{
   let chosen=null,best=Infinity;
   const sin=Math.sin(eye.yaw),cos=Math.cos(eye.yaw);
   for(const d of s.folk){
+   if(d.sailing100||inParty89(d)||s.trails88?.scout===d.id||d.hp<=0)continue;
    if(Z(d.i)!==z||Math.abs(X(d.i)-eye.x)>5||Math.abs(Y(d.i)-eye.y)>5)continue;
+   if(overhead){
+    if(!speakingRange102(d))continue;
+    const dx=X(d.i)+.5-eye.x,dy=Y(d.i)+.5-eye.y;
+    const score=Math.hypot(dx,dy)-.36*(dx*sin-dy*cos);
+    if(score<best){best=score;chosen=d}
+    continue
+   }
    const p=walkerPose(d),dx=p.x+.5-eye.x,dy=p.y+.5-eye.y;
    const depth=dx*sin-dy*cos,side=Math.abs(dx*cos+dy*sin);
    if(depth<.36||depth>4.2||side>.29+depth*.115)continue;
@@ -34783,11 +35028,15 @@ window.avatar56=(()=>{
    if(inspect.textContent!==label)inspect.textContent=label
   }
   if(chosen){
-   const label='F · Inspect '+chosen.name;
+   const label='F · '+(eye.human&&speakingRange102(chosen)?'Talk to ':'Inspect ')+chosen.name;
    if(inspect.textContent!==label)inspect.textContent=label
   }
  }
- inspect.onclick=()=>{if(eye?.lead88){reset();trailsPanel88(eye.lead88.id)}else if(eye?.focus&&s.folk.includes(eye.focus)){reset();citizen(eye.focus)}else if(eye?.interior70&&placed95(index())){reset();inspect95(index())}else if(eye?.interior70){reset();const r=eye.interior70;inspect70(r,r.stations70.find(v=>v.at===index()||v.staff===index())?.tile??index())}else if(eye?.vault89){reset();vaultPanel89(eye.vault89.id)}};
+ function meet(d){
+  reset();
+  if(eye.human&&speakingRange102(d))talk102(d);else citizen(d)
+ }
+ inspect.onclick=()=>{if(eye?.lead88){reset();trailsPanel88(eye.lead88.id)}else if(eye?.focus&&s.folk.includes(eye.focus)){meet(eye.focus)}else if(eye?.interior70&&placed95(index())){reset();inspect95(index())}else if(eye?.interior70){reset();const r=eye.interior70;inspect70(r,r.stations70.find(v=>v.at===index()||v.staff===index())?.tile??index())}else if(eye?.vault89){reset();vaultPanel89(eye.vault89.id)}};
  quiet.onclick=()=>{
   const on=document.body.classList.toggle('quiet58');
   quiet.setAttribute('aria-pressed',String(on));
@@ -34800,37 +35049,46 @@ window.avatar56=(()=>{
   const text=dir+'  ·  '+floorTitles[z]+'  ·  '+(eye.interior70?label70(eye.interior70,i):X(i)+', '+Y(i));
   const bearing=text+compass88(i);
   if($('bearing56').textContent!==bearing)$('bearing56').textContent=bearing;
-  other=edges(i).find(j=>Z(j)!==z&&!concealed(j));
+  other=edges(i).find(j=>Z(j)!==z&&legal(X(j),Y(j),Z(j)));
   cross.hidden=other==null;
   if(other!=null)cross.textContent='E · Go to '+floorTitles[Z(other)]
  }
  function travel(){
   if(!eye)return;
   status();if(other==null)return;
-  z=Z(other);eye.x=X(other)+.5;eye.y=Y(other)+.5;eye.level=z;reset();faceLead88(eye);status();draw()
+  z=Z(other);eye.x=X(other)+.5;eye.y=Y(other)+.5;eye.level=z;reset();faceLead88(eye);sync();status();draw()
  }
  async function enter(){
-  if(typeof CLAY_DATA==="undefined"){tell("Loading 3D assets…");try{await ClayGame.assets59()}catch(e){tell(e.message);return}}
+  if(!s?.world.player101&&typeof CLAY_DATA==="undefined"){tell("Loading 3D assets…");try{await ClayGame.assets59()}catch(e){tell(e.message);return}}
   if(!s||s.over||eye||$('panel').open)return;
-  const pos=spawn(cx,cy,true)||spawn(cx,cy);
+  const human=!!s.world.player101;
+  const pos=human?placeHuman(true):spawn(cx,cy,true)||spawn(cx,cy);
   if(!pos){tell('No walkable ground here. Choose another level.');return}
   commandHUD.detach();commandHUD.dismiss();commandHUD.toggle(false);select(0);hover=-1;reset();
-  eye={...pos,world:s,level:z,yaw:0,pitch:avatarPitch,height:1.23,light:z===1?0:1,sun:0};
+  if(human){oldZoom=size;size=Math.max(size,innerWidth<600?50:62);z=pos.level;overhead=true}
+  eye={world:s,human,level:z,yaw:0,pitch:avatarPitch,height:1.23,light:z===1?0:1,sun:0,...pos};
+  document.body.classList.add('walking56');layer.hidden=false;
+  if(human){lighting();perspective();return}
   // Face nearby activity when entering a settlement.
   const people=s.folk.filter(d=>Z(d.i)===z).map(d=>({x:X(d.i)+.5-pos.x,y:Y(d.i)+.5-pos.y})).filter(v=>Math.hypot(v.x,v.y)>1.4&&Math.hypot(v.x,v.y)<10);
   if(people.length)eye.yaw=Math.atan2(people[0].x,-people[0].y);
   faceLead88(eye);
-  document.body.classList.add('walking56');layer.hidden=false;
-  $('hint56').textContent=matchMedia('(pointer:coarse)').matches?'Left stick to walk · Drag to look':'WASD to walk · Drag or arrows to look · Esc to exit';
-  lighting();status();look.focus({preventScroll:true});draw()
+  lighting();perspective()
  }
  function check(){
-  if(!eye)return;
+  if(!eye){
+   const human=s.world.player101;
+   if(human)placeHuman();
+   const label=!human?'Avatar':human102()?'Walk':'Visit';
+   if(enterButton.lastChild.textContent!==label)enterButton.lastChild.textContent=label;
+   enterButton.title=human?(human102()?'Walk as ':'Travel here as ')+regnal101(s.world):'Walk in first person';
+   return
+  }
   if(eye.world!==s||eye.level!==z||s.over||commandHUD.following()){leave(false);return}
   if(!legal(eye.x,eye.y)){
    const next=spawn(eye.x,eye.y);
    if(!next){leave(false);return}
-   Object.assign(eye,next)
+   Object.assign(eye,next);sync()
   }
  }
  function room(x,y){
@@ -34849,24 +35107,27 @@ window.avatar56=(()=>{
   check();if(!eye)return;
   const dt=last?Math.min(.06,(now-last)/1000):0;last=now;
   const key=k=>Number(keys.has(k));
-  const side=ax+key('d')-key('a'),ahead=ay+key('w')-key('s');
-  const stride=(key('shift')?4.1:2.45)/Math.max(1,Math.hypot(side,ahead));
-  turn((key('arrowright')-key('arrowleft'))*dt*2.25,(key('arrowup')-key('arrowdown'))*dt*1.5);
-  const sin=Math.sin(eye.yaw),cos=Math.cos(eye.yaw);
+  const side=ax+key('d')-key('a')+(overhead?key('arrowright')-key('arrowleft'):0),ahead=ay+key('w')-key('s')+(overhead?key('arrowup')-key('arrowdown'):0);
+  const pace=(key('shift')?4.1:2.45)/Math.max(1,Math.hypot(side,ahead));
+  if(!overhead)turn((key('arrowright')-key('arrowleft'))*dt*2.25,(key('arrowup')-key('arrowdown'))*dt*1.5);
+  const sin=overhead?0:Math.sin(eye.yaw),cos=overhead?1:Math.cos(eye.yaw);
   const mix=reduced.matches?1:1-Math.exp(-dt*(side||ahead?13:23));
-  eye.vx=(eye.vx||0)*(1-mix)+(ahead*sin+side*cos)*stride*mix;
-  eye.vy=(eye.vy||0)*(1-mix)+(-ahead*cos+side*sin)*stride*mix;
+  eye.vx=(eye.vx||0)*(1-mix)+(ahead*sin+side*cos)*pace*mix;
+  eye.vy=(eye.vy||0)*(1-mix)+(-ahead*cos+side*sin)*pace*mix;
   const dx=Math.abs(eye.vx)>.009?eye.vx*dt:0,dy=Math.abs(eye.vy)>.009?eye.vy*dt:0;
   const x=eye.x,y=eye.y;
   if(dx&&room(x+dx,y))eye.x+=dx;
   if(dy&&room(eye.x,y+dy))eye.y+=dy;
   const moved=Math.hypot(eye.x-x,eye.y-y);
+  if(overhead&&moved)eye.yaw=Math.atan2(eye.x-x,y-eye.y);
+  sync();
   phase+=moved*5;
+  stride=moved&&!reduced.matches?(phase/(2*Math.PI))%1:undefined;
   const aim=1.181+floor58(eye.x,eye.y)+(moved&&!reduced.matches?.017*Math.sin(phase):0);
   eye.height+=reduced.matches||Math.abs(aim-eye.height)<.001?aim-eye.height:(aim-eye.height)*(1-Math.exp(-dt*14));
   lighting();
   status();
-  if(!speed){const keyFrame=[eye.x,eye.y,eye.pitch,eye.yaw,eye.height,z,eye.focus?.id].join();if(eye.frame!==keyFrame){eye.frame=keyFrame;draw()}}
+  if(!speed||overhead&&!ClayGame.active){const keyFrame=[eye.x,eye.y,eye.pitch,eye.yaw,eye.height,z,eye.focus?.id,stride].join();if(eye.frame!==keyFrame){eye.frame=keyFrame;draw()}}
  }
  const reduced=matchMedia('(prefers-reduced-motion: reduce)');
  $('enterAvatar').onclick=enter;$('exitAvatar').onclick=()=>leave();cross.onclick=travel;
@@ -34876,6 +35137,7 @@ window.avatar56=(()=>{
   if(k===' '&&e.target.tagName==='BUTTON')return;
   if(k===' '){e.preventDefault();if(!e.repeat){speed=speed?0:1;update()}}
   else if(k==='escape')leave();
+  else if(k==='v'&&eye.human){if(!e.repeat)toggle.click()}
   else if(k==='f'){if(!e.repeat)inspect.click()}
   else if(k==='h'){if(!e.repeat)quiet.click()}
   else if(k==='e'){if(!e.repeat)travel()}
@@ -34887,6 +35149,11 @@ window.avatar56=(()=>{
  window.addEventListener('blur',reset);
  look.onpointerdown=e=>{
   if(dragLook||e.button!==0)return;
+  if(overhead){
+   const i=point(e),d=s.folk.find(a=>a.i===i&&!a.sailing100&&!inParty89(a));
+   if(d){if(speakingRange102(d))meet(d);else tell('Walk closer to '+d.name+' to talk.')}
+   return
+  }
   look.setPointerCapture(e.pointerId);dragLook={id:e.pointerId,x:e.clientX,y:e.clientY}
  };
  look.onpointermove=e=>{
@@ -34904,7 +35171,7 @@ window.avatar56=(()=>{
  stick.onpointerdown=e=>{if(stickId==null){stick.setPointerCapture(e.pointerId);stickId=e.pointerId;steer(e)}};
  stick.onpointermove=steer;
  stick.onlostpointercapture=()=>{ax=ay=0;stickId=null;stick.firstChild.style.transform=''};
- return {get eye(){return eye},leave,check,step}
+ return {get eye(){return eye},get firstPerson(){return overhead?null:eye},get stride(){return stride},get mapSize(){return eye?.human?oldZoom:size},enter,leave,check,step}
 })();
 
 </script></body></html>
