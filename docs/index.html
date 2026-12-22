@@ -6121,12 +6121,56 @@ function previewBuilding(i,survey=surveyBuilding76(i)){
  const b=planBounds(rooms);ctx.strokeRect(ox+b.left*size,oy+b.top*size,b.w*size,b.h*size);ctx.restore()
 }
 
+const furnitureGroups={
+ 'Beds & seating':'bed|chair|stool|bench|pew|throne',
+ 'Tables & counters':'table|feast table|counter|desk',
+ 'Storage & medicine':'chest|medicine chest|shelf|barrel|bottle shelf|bread rack',
+ 'Cooking & baking':'cutting board|mixing bench|flour mill|bread oven|cookstove',
+ 'Tavern & dining':'brewing vat|ale tap|mug|feast|guest ledger',
+ 'Crafts & smithing':'tool bench|sawhorse|loom|smith hearth|anvil block',
+ 'Lighting':'candle|candle stand|lamp',
+ 'Learning & music':'board|book|lute',
+ 'Worship & decoration':'altar|banner|flower|rug|star'
+}
+
 function furnitureView(){
- return '<h3>Furnish a finished floor</h3><p>Loose pieces decorate a room. For staffed workstations, place a blueprint and inspect the building to assign shifts.</p><p>Style · '+(s.finishChoice>=0?s.world.peoples[s.finishChoice].name:'Household')+' · Change in Build</p><p>'+buildPrice86({Wood:1})+' per piece · Choose a connected interior floor. Built-in fixtures and work spots stay clear.</p><details><summary>Moving and removing</summary><p>Pick a loose piece, then its new tile. Removal returns no wood.</p></details><p></p>'+
+ const groups=Object.entries(furnitureGroups).map(([label,list])=>[label,list.split('|').filter(k=>furnitureKeys.includes(k))]);
+ const known=new Set(groups.flatMap(([,keys])=>keys)),extra=furnitureKeys.filter(k=>!known.has(k));
+ if(extra.length)groups.push(['Other',extra]);
+ function piece(k){
+  const size=length91(k);
+  return '<button data-decor="'+k+'"><canvas width="64" height="64"></canvas>'+k+
+   '<small style="display:block;text-transform:none;color:#abd3cf">'+(size===3?'2–3 tiles':size===2?'2 tiles':'1 tile')+'</small></button>'
+ }
+ return '<h3>Furniture · '+furnitureKeys.length+' pieces</h3><p>Choose a finished interior floor. '+buildPrice86({Wood:1})+' per piece · '+(s.finishChoice>=0?s.world.peoples[s.finishChoice].name:'Household style')+'</p>'+
+ '<details><summary>Placement &amp; staffed workstations</summary><p>Change style in Build. Keep doors, stairs and work spots clear. Loose pieces decorate rooms. Use a blueprint for staffed stations.</p><p>To move a piece, select it and then its new tile. Removal returns no wood.</p></details>'+
  '<button data-decor="move">Move piece</button> <button data-decor="remove">Remove piece</button> <button data-life="Blueprints">Evermoot Blueprints</button>'+
- '<div id="pieces">'+furnitureKeys.map(k=>'<button data-decor="'+k+'"><canvas width="64" height="64"></canvas>'+k+(length91(k)>1?' · '+(length91(k)===3?'2–3':'2')+' tiles':'')+'</button>').join('')+'</div>'
+ '<div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:12px"><input id="findPiece" style="min-width:110px;flex:1" type="search" placeholder="Find furniture" aria-label="Find furniture">'+
+ '<select id="pieceGroup" aria-label="Furniture category"><option value="">All categories</option>'+groups.map(([label])=>'<option>'+label+'</option>').join('')+'</select></div>'+
+ '<div id="pieces" style="display:block">'+groups.map(([label,keys])=>'<details open data-category="'+label+'" style="margin-bottom:10px">'+
+ '<summary style="color:#ffda94;padding:8px 0;cursor:pointer">'+label+' · <span>'+keys.length+'</span></summary>'+
+ '<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(94px,1fr));gap:7px">'+keys.map(piece).join('')+'</div></details>').join('')+
+ '<div hidden id="noPieces" role="status">No matches. Try another name or category.</div></div>'
 }
 function wireDesigner(){
+ if($('findPiece')){
+  const filter=()=>{
+   const q=$('findPiece').value.trim().toLowerCase(),category=$('pieceGroup').value;
+   let total=0;
+   for(const group of $('pieces').querySelectorAll('details[data-category]')){
+    const name=group.dataset.category;
+    let count=0;
+    for(const piece of group.querySelectorAll('button')){
+     const match=(!category||category===name)&&(name.toLowerCase().includes(q)||piece.dataset.decor.includes(q));
+     piece.style.display=match?'':'none';if(match)count++
+    }
+    group.style.display=count?'':'none';group.open=!!count;
+    group.querySelector('summary span').textContent=count;total+=count
+   }
+   $('noPieces').hidden=total>0
+  };
+  $('findPiece').oninput=filter;$('pieceGroup').onchange=filter
+ }
  for(const el of $('lifeView').querySelectorAll('[data-decor] canvas'))roomArt(el.getContext('2d'),3,12,0,0,64,false,el.parentElement.dataset.decor,s.finishChoice>=0?s.finishChoice:s.polity.people);
 }
 function selectBuilding(){
@@ -30654,7 +30698,7 @@ window.ClayGame=(()=>{
     }else if('WHJ'.includes(c)){
      const m=mask(i,'WHJ'),side=(m&5)&&!(m&10),yaw=side?angle:0
      const style=f==='Palisade'?'plank':['plank','rough','finished','timber','rough'][r?.wall52]||'finished'
-     const scale=eye?[1,1.85,1]:occupied.has(i-W)||hover===i-W?[1,.34,1]:1
+     const scale=eye?[1,1.85,1]:1
      if(c==='W')put(r&&window55(r,i)?'window':style+'-'+m,r&&window55(r,i)?yaw:0,scale)
      else put(f==='Gate'?'reinforced':'door',yaw,scale,.024,c==='J'?.72:1,doors.get(i)||0)
      stage.shadow(x,y,1.23)
