@@ -2788,6 +2788,7 @@ function bodyVariant(d){
  if(d.attire?.body!=null)return Number(d.attire.body)===1?1:0
  return Math.imul(kinLook(d),0x9e3779b1)>>>31
 }
+const cultureNames93=['Dwarves','Reedlings','Skyhorns','Cinderkin','Frostwings','Humans','Elves','Goblins','Orcs']
 const kindredKits=['Copperdeep','Lotus Fen','High Grove','Glassforge','Aurora','Wayfarer','Linden Watch','Tinkertown','Red Mesa']
 function figure3D(d){
  const female=bodyVariant(d)
@@ -2824,18 +2825,38 @@ function wardrobeControls(host,group,d,refresh,founding){
  const kit=document.createElement('label'),wear=document.createElement('select')
  kit.textContent='3D outfit';wear.id='wear-kindred'
  wear.add(new Option('Automatic · role & kindred', ''))
- if(typeof Fantasy83!=='undefined')Fantasy83.options(wear)
- kinForms.forEach((k,i)=>wear.add(new Option(kindredKits[i],k)))
+ if(typeof Fantasy83!=='undefined')Fantasy83.wearOptions(wear)
+ const classic=document.createElement('optgroup')
+ classic.label='Classic full outfits'
+ kinForms.forEach((k,i)=>classic.append(new Option(kindredKits[i],k)))
+ wear.append(classic)
  wear.value=d.attire?.kit3D||''
- wear.onchange=()=>{(d.attire??={}).kit3D=wear.value;refresh();previewBody()}
- kit.append(wear)
+ const culture=document.createElement('label'),local=document.createElement('select')
+ culture.textContent='Cultural dress';local.id='wear-culture'
+ const native=group?.cultures?.[kinLook(d)%group.cultures.length]??kinForms.indexOf(form)
+ local.add(new Option('Heritage · '+kindredKits[native],''))
+ kinForms.forEach((k,i)=>local.add(new Option(kindredKits[i]+' · '+cultureNames93[i],k)))
+ local.value=d.attire?.culture3D||''
+ culture.append(local)
+ const sync=()=>{
+  const fixed=wear.value&&!wear.value.startsWith('job:')
+  culture.hidden=!!fixed
+  culture.style.display=fixed?'none':''
+  local.disabled=!!fixed
+  local.title=fixed?'Choose automatic or work clothes to change cultural dress':'Applies local dyes and accessories'
+  const job=typeof Fantasy83==='undefined'?d.role:Fantasy83.resolve(group,d,form,{...style,kit3D:''}).job
+  wear.options[0].text='Automatic · '+job
+ }
+ wear.onchange=()=>{(d.attire??={}).kit3D=wear.value;sync();refresh();previewBody()}
+ local.onchange=()=>{(d.attire??={}).culture3D=local.value;refresh();previewBody()}
+ sync();kit.append(wear)
  const pack=document.createElement('label'),box=document.createElement('input')
  box.type='checkbox';box.id='wear-pack';box.checked=d.attire?.pack3D!==false
  box.onchange=()=>{(d.attire??={}).pack3D=box.checked;refresh();previewBody()}
  pack.append(box,' 3D back gear')
  body.append(selectBody);
- if(!founding&&$('model84')){$('model84').append(portrait);host.append(kit,body,build,pack)}
- else host.append(body,portrait,build,kit,pack)
+ if(!founding&&$('model84')){$('model84').append(portrait);host.append(kit,culture,body,build,pack)}
+ else host.append(body,portrait,build,kit,culture,pack)
  for(const [field,text] of [['hair3D','3D headwear'],['extras3D','3D accessories']]){
   const label=document.createElement('label'),check=document.createElement('input')
   check.type='checkbox';check.id='wear-'+field;check.checked=d.attire?.[field]!==false
@@ -2897,7 +2918,7 @@ function citizenWardrobe(d){
   }
  };
  const refresh=()=>{
-  for(const key of ['body','cut','skin','hair','beard','dye','outfit','kit3D','figureM','figureF','pack3D','hair3D','extras3D'])if(draft.attire[key]!=null)(d.attire??={})[key]=draft.attire[key];
+  for(const key of ['body','cut','skin','hair','beard','dye','outfit','kit3D','culture3D','figureM','figureF','pack3D','hair3D','extras3D'])if(draft.attire[key]!=null)(d.attire??={})[key]=draft.attire[key];
   const preview={...draft,armor:true,warAxe:true,gear:null};
   $('dressPreview').replaceChildren(kinIcon(group,preview,104));
   $('citizenPortrait').innerHTML=expressiveBadge(group,d,96);
@@ -22323,7 +22344,7 @@ function preparation(w,site,heritage,league,previous,journey=null){
   }
   for(const [k,list] of Object.entries({role:roles,trait:traitsList,ideal:Object.keys(ideals),people:null,rank:null,combat:null})){
    $('prep-'+k).onchange=e=>{if(k==='people'&&p.name===kinName(w.peoples[p.people],current))$('founderName').value=p.name=kinName(w.peoples[+e.target.value],current);
-    p[k]=list?list[+e.target.value]:+e.target.value;if(k==='people')dress();totals();predict()}
+    p[k]=list?list[+e.target.value]:+e.target.value;if(k==='people'||k==='role')dress();totals();predict()}
   }
   for(const el of panel.querySelectorAll('[data-facet]'))el.oninput=()=>{p.facets[el.dataset.facet]=el.valueAsNumber;el.nextElementSibling.textContent=el.value;predict()};
   for(const el of panel.querySelectorAll('[data-gear]'))el.onchange=()=>{p[el.dataset.gear]=el.checked;dress();totals()};
@@ -28870,8 +28891,6 @@ function shiftLabels90(g,words){
 const Fantasy83=(()=>{
  const clothes=['Ironhold','Briar scout','Smith','High court','River trader','Sky guard','Moss courier','Tide scholar','Marigold','Night hunter','Frost pilgrim','Dune weaver','Sun regent','Pit guard','Storm knight','Moon sentinel','Ash raider','Drake warden']
  const monsters=['Scrap goblin','Iron orc','Cinder imp','Reef lurker','Moon bat','Fen troll','Frost wight','Briar faun','Night jackal','Basalt giant','Gorgon','Silk moth']
- const uniforms={Miner:1,Forester:2,Builder:3,Farmer:9,Smith:3,Brewer:5,Warden:15,Healer:8,Hauler:7}
- const families={goblin:19,orc:20,ember:21,reed:22,wing:25,horn:26}
  function options(wear){
   for(const [label,names,start] of [['Fantasy outfits',clothes,1],['Monster looks',monsters,19]]){
    const section=document.createElement('optgroup')
@@ -28880,14 +28899,114 @@ const Fantasy83=(()=>{
    wear.append(section)
   }
  }
- function dress(d,form,female,suit,colors){
-  const selected=Number(suit.kit3D?.replace?.(/^dd-/,''))
-  const n=Number.isInteger(selected)&&selected>=1&&selected<=30?selected:
-   d.enemy?[19,20,21,23,24,27,28,29,30][kinLook(d)%9]:
-   families[form]||(d.minor?7:d.armor?15:uniforms[d.role]||(form==='elf'?2:form==='human'?5:1))
-  colors[5]='dd-'+(female?'F':'M')+n
-  if(n>18)colors[0]=parseInt(FANTASY_DATA.skin[n-19],16)
-  return n>18
+ // Anatomy belongs to the wearer, independently of any job, borrowed dress or helmet.
+ const heritage={
+  stone:{ears:1, cuts:[27,8,1,32], beard:1},
+  reed:{ears:9, cuts:[34,2,1,5], beard:19},
+  horn:{ears:13,cuts:[27,2,1,5], beard:23},
+  ember:{ears:8,cuts:[33,8,31,32],beard:18},
+  wing:{ears:12,cuts:[37,2,1,5],beard:22},
+  human:{ears:1,cuts:[27,8,1,5],beard:6},
+  elf:{ears:3,cuts:[1,2,5,32],beard:11},
+  goblin:{ears:6,cuts:[31,8,1,2],beard:16},
+  orc:{ears:7,cuts:[32,8,1,2],beard:9}
+ }
+ // Each tradition has a characteristic weave, fastening, mantle and two local dyes.
+ const traditions={
+  stone:{Collar:1,Belt:6,Back:6,Shoulders:1,dyes:[0x448994,0xbf6935]},
+  reed:{Collar:2,Belt:4,Back:4,Shoulders:4,dyes:[0x287f82,0x48986e]},
+  horn:{Collar:5,Belt:1,Back:2,Shoulders:7,dyes:[0x80633a,0x617736]},
+  ember:{Collar:7,Belt:8,Back:1,Shoulders:8,dyes:[0x98332a,0x50394f]},
+  wing:{Collar:6,Belt:5,Back:3,Shoulders:4,dyes:[0x417baf,0x705799]},
+  human:{Collar:3,Belt:6,Back:1,Shoulders:2,dyes:[0x3578c7,0x5085bd]},
+  elf:{Collar:8,Belt:5,Back:4,Shoulders:7,dyes:[0x40a16a,0x81a039]},
+  goblin:{Collar:1,Belt:7,Back:5,Shoulders:9,dyes:[0xb07626,0xa34832]},
+  orc:{Collar:5,Belt:8,Back:2,Shoulders:6,dyes:[0xb1394d,0x854272]}
+ }
+ const uniforms={
+  Miner:   {base:1,Top:9,Headwear:11,Arms:2,Belt:7,Boots:2},
+  Forester:{base:2,Top:8,Arms:6,Overlayer:6,Back:2},
+  Builder: {base:3,Top:5,Headwear:6,Arms:1,Belt:7,Shoulders:9,Legs:4},
+  Farmer:  {base:9,Top:1,Headwear:8,Arms:3,Legs:5,Boots:1,Overlayer:1},
+  Smith:   {base:3,Top:2,Headwear:3,Arms:5,Boots:2,Shoulders:1},
+  Brewer:  {base:5,Top:4,Belt:4,Arms:3,Boots:3,Legs:2},
+  Warden:  {base:15,Top:13,Arms:2,Legs:4,Boots:5,Overlayer:9},
+  Healer:  {base:8,Top:6,Belt:4,Arms:3,Overlayer:4,Boots:7},
+  Hauler:  {base:7,Top:5,Belt:3,Arms:1,Back:5,Legs:3,Headwear:6},
+  Guard:   {base:6,Top:3,Arms:5,Legs:4,Boots:5,Overlayer:2,Headwear:2},
+  Servant: {base:12,Top:10,Arms:3,Legs:2,Overlayer:7,Boots:3},
+  Civilian:{base:2,Top:1,Arms:1,Legs:1,Boots:1}
+ }
+ const pieceNames=new Map(),layers=new Map()
+ function resolve(group,d,form,suit){
+  const selected=String(suit.kit3D||''),pinned=selected.startsWith('job:')?selected.slice(4):''
+  const job=d.minor?'Civilian':Object.hasOwn(uniforms,pinned)?pinned:
+   ['Guard','Servant'].includes(d.service92?.post)?d.service92.post:Object.hasOwn(uniforms,d.role)?d.role:'Civilian'
+  const roots=group?.cultures,local=roots?.length?kinForms[roots[kinLook(d)%roots.length]]:form
+  const culture=Object.hasOwn(traditions,suit.culture3D)?suit.culture3D:local||form
+  return {job,culture}
+ }
+ function wearOptions(wear){
+  const section=document.createElement('optgroup')
+  section.label='Work clothes'
+  for(const job of Object.keys(uniforms))section.append(new Option(job,'job:'+job))
+  wear.append(section)
+  options(wear)
+ }
+ function assemble(sex,form,culture,job,preset,cut,beard,outfit,armor,bare){
+  const key=[sex,form,culture,job,preset,cut,beard,outfit,+armor,+bare].join('/')
+  if(layers.has(key))return layers.get(key)
+  if(!pieceNames.size)for(const name in FANTASY_DATA.parts){
+   const m=name.match(/^([MF]) • (\w+) (\d+) • /)
+   if(m)pieceNames.set('dd-'+m[1]+':'+m[2]+Number(m[3]),name)
+  }
+  const kin=heritage[form],weave=traditions[culture],{base,...uniform}=uniforms[job]
+  const slots={}
+  if(preset){
+   for(const name of FANTASY_DATA.sets[sex+preset]){
+    const m=name.match(/ • (\w+) (\d+) • /)
+    if(m)slots[m[1]]=Number(m[2])
+   }
+   // A monster costume may supply a crest, never the monster's anatomy or skin.
+   if(preset>=19)delete slots.Hair
+  }else{
+   Object.assign(slots,{Legs:1,Boots:1,Collar:weave.Collar,Belt:weave.Belt},uniform)
+   if(job==='Warden'||job==='Guard'||armor)slots.Shoulders=weave.Shoulders
+   if(outfit===1&&!slots.Back)slots.Back=weave.Back
+   if(outfit===2&&!uniform.Belt)slots.Belt=5
+  }
+  if(bare)delete slots.Headwear
+  slots.Ears=kin.ears
+  if(!slots.Headwear||[3,4,5].includes(slots.Headwear))slots.Hair=kin.cuts[cut]||kin.cuts[0]
+  slots.Beard=beard===3?kin.beard:beard===2?1:beard===1?2:0
+  const parts=['dd-'+sex+':Body']
+  for(const [type,index] of Object.entries(slots)){
+   const id='dd-'+sex+':'+type+index
+   if(pieceNames.has(id))parts.push(id)
+  }
+  if(['horn','orc','wing','ember'].includes(form))parts.push('dd-'+sex+':'+form)
+  if(layers.size>=512)layers.clear()
+  layers.set(key,parts)
+  return parts
+ }
+ function dress(d,form,female,suit,colors,group){
+  const sex=female?'F':'M',n=Number(suit.kit3D?.replace?.(/^dd-/,'')),preset=Number.isInteger(n)&&n>=1&&n<=30?n:0
+  if(d.enemy){
+   const enemy=preset||[19,20,21,23,24,27,28,29,30][kinLook(d)%9]
+   colors[5]='dd-'+sex+enemy
+   if(enemy>18)colors[0]=parseInt(FANTASY_DATA.skin[enemy-19],16)
+   return enemy>18
+  }
+  const {job,culture}=resolve(group,d,form,suit)
+  colors[5]='dd-'+sex+(preset||uniforms[job].base)
+  const beard=d.minor||female&&d.attire?.beard==null?0:suit.beard
+  colors.layers=assemble(sex,form,culture,job,preset,suit.cut,beard,suit.outfit,!!d.armor,suit.hair3D===false)
+  if(!suit.dye&&!preset){
+   const tradition=group?.custom||''
+   const shade=(kinLook(d)>>>3)^tradition.length^(tradition.charCodeAt(0)||0)
+   colors[2]=traditions[culture].dyes[shade&1]
+  }
+  return false
  }
  const fixtures={
   cot:'bed',bar:'counter',keg:'barrel',vat:'barrel',tank:'barrel',boiler:'brew',kettle:'cook',
@@ -28929,12 +29048,47 @@ const Fantasy83=(()=>{
   for(let i=0;i<b.length;i++)a[i]=b.charCodeAt(i)
   return a
  }
+ // Small faceted attachments in rig rest space. Joint 1 follows the head, 0 the torso.
+ function feature(form,female){
+  const data=[],idx=[],dy=female?-.061:0
+  function tine(side,joint,color,...path){
+   let prev
+   for(const [x,y,z,r] of path){
+    const ring=[]
+    for(let j=0;j<6;j++){
+     const angle=j*Math.PI/3,c=Math.cos(angle),s=Math.sin(angle)
+     ring.push(data.length/10)
+     data.push(side*(x+c*r),y+(joint?dy:0),z+s*r,c*side,0,s,(color>>16)/255,((color>>8)&255)/255,(color&255)/255,joint)
+    }
+    if(prev)for(let j=0;j<6;j++){
+     const n=(j+1)%6
+     const tris=[prev[j],ring[j],ring[n],prev[j],ring[n],prev[n]]
+     idx.push(...(side>0?tris:tris.reverse()))
+    }
+    prev=ring
+   }
+  }
+  for(const side of [-1,1]){
+   if(form==='orc')tine(side,1,0xffedc2,[.075,.91,.165,.014],[.081,.936,.214,.027],[.09,.97,.226,.016],[.089,1,.228,0])
+   if(form==='horn'){
+    tine(side,1,0xdeaa67,[.16,1.18,-.036,.045],[.25,1.34,-.06,.036],[.32,1.41,-.069,.024],[.344,1.526,-.041,0])
+    tine(side,1,0xf1c387,[.25,1.335,-.06,.028],[.236,1.45,-.04,.016],[.21,1.502,-.02,0])
+   }
+   if(form==='ember')tine(side,1,0xff9439,[.208,1.094,.057,.044],[.263,1.185,.014,.032],[.27,1.293,-.068,0])
+   if(form==='wing')for(let j=0;j<3;j++)tine(side,0,[0x69b9ea,0x8ce6f3,0xc7faff][j],
+    [.11,.60,-.102,.048],[.32,.744-j*.046,-.21,.061],[.51-j*.028,.99-j*.135,-.26-j*.048,0])
+  }
+  return {data:new Float32Array(data),idx:new Uint32Array(idx),morph:new Float32Array(data.length/10*7),character:true,female}
+ }
  function mesh(id,wardrobe,models){
   const key=wardrobe?.startsWith('dd-')&&wardrobe.slice(3)
   const dataSource=id.startsWith('land87-')?LANDSCAPE87:FANTASY_DATA
-  const set=FANTASY_DATA.sets[key],prop=dataSource.props[id]
+  const slot=key&&key[1]===':'?key.slice(2):'',female=key&&key[0]==='F'
+  if(slot&&Object.hasOwn(heritage,slot))return feature(slot,female)
+  const set=slot==='Body'?FANTASY_DATA.sets[key[0]+'1'].slice(0,3):
+   slot?[pieceNames.get(wardrobe)]:FANTASY_DATA.sets[key],prop=dataSource.props[id]
   if(!set&&!prop)return
-  const tool=set&&handTools(models),female=key&&key[0]==='F'
+  const tool=set&&(!slot||slot==='Body')&&handTools(models)
   const parts=(set||[prop.part]).map(k=>dataSource.parts[k].map(bytes))
   const count=parts.reduce((s,[v])=>s+v.length/16,tool?tool.vertices.length/10:0)
   const data=new Float32Array(count*10),morph=set?new Float32Array(count*7):null
@@ -28943,6 +29097,8 @@ const Fantasy83=(()=>{
   for(const [part,[v,indices]] of parts.entries()){
    // Reserve the two rest-space eye masks for painted irises on the animated heads.
    const eye=set&&set[part].includes('_Eye')?(female?6:5):0
+   // Apply cloth tints only to fabric panels. Leave clasps, edging and buckles intact.
+   const cloth=/^(Overlayer(1|3|4|5|6|7|9|10)|Back[1-4]|Collar[1-5])$/.test(slot)
    const a=new DataView(v.buffer)
    for(let i=0;i<indices.length;i+=2)idx[t++]=base+indices[i]+256*indices[i+1]
    for(let i=0;i<v.length;i+=16,base++){
@@ -28952,7 +29108,13 @@ const Fantasy83=(()=>{
      data[p+3+j]=a.getInt8(i+6+j)/127
      data[p+6+j]=v[i+9+j]/255
     }
-    data[p+9]=v[i+12]+32*v[i+14]+.5*(1-v[i+13]/255)
+    if(slot==='Ears3'){
+     const tip=Math.max(0,Math.abs(data[p])-.238)
+     data[p]+=Math.sign(data[p])*tip*.37
+     data[p+1]+=tip*.21
+    }
+    const tint=cloth&&v[i+9]<213?4:v[i+14]
+    data[p+9]=v[i+12]+32*tint+.5*(1-v[i+13]/255)
     if(morph)morph[base*7+6]=eye||v[i+15]
    }
   }
@@ -28971,7 +29133,7 @@ const Fantasy83=(()=>{
   }
   return {data,idx,morph,character:!!set,female}
  }
- return {install,options,dress,mesh,station}
+ return {install,options,wearOptions,resolve,dress,mesh,station}
 })()
 
 </script><script>
@@ -29389,10 +29551,11 @@ void main(){
   vec3 rest=v;
   if((layer==1.&&(kit&128)!=0)||(layer==3.&&(kit&256)!=0)||(layer==2.&&(kit&512)!=0)){gl_Position=vec4(2.,2.,2.,1.);return;}
 
-  float paint=dye==1?outfit.x:dye==2?outfit.y:dye==3?outfit.z:0.;
+  float paint=dye==1?outfit.x:dye==2?outfit.y:(dye==3||dye==4)?outfit.z:0.;
   if(paint>0.){
    int rgb=int(paint);
-   col=vec3(rgb>>16,(rgb>>8)&255,rgb&255)/255.*stretch.w;
+   vec3 dyed=vec3(rgb>>16,(rgb>>8)&255,rgb&255)/255.*stretch.w;
+   col=dye==4?mix(col,dyed*(.6+max(max(mat.r,mat.g),mat.b)*.55),.75):dyed;
   }
   if(layer==2.&&(kit&1)!=0)col=mix(col,vec3(.53,.62,.69),.52);
   if(layer==4.&&(kit&32)!=0)col=mix(col,vec3(.87,.45,.14),.39);
@@ -29866,7 +30029,7 @@ class Stage{
   for(let i=0;i<4;i++)attr(i+3,4,64,i*16,1)
   const j=entry?.joints
   const style=custom?Terrain57.materials[id]:id==='grid'?5:id==='shadow'?4:entry.category==='Characters'?3:entry.states.includes('flow')?1:entry.category==='Terrain'?2:0
-  batch={dynamic,vao,buffer,n:idx.length,style,instances:new Float32Array(16*8),count:0,anchors:[j?.head?.[1]||0,j?.armL?.[1]||0,j?.legR?.[1]||0,j?.hinge?.[2]||0]}
+  batch={figure:entry?.figure,dynamic,vao,buffer,n:idx.length,style,instances:new Float32Array(16*8),count:0,anchors:[j?.head?.[1]||0,j?.armL?.[1]||0,j?.legR?.[1]||0,j?.hinge?.[2]||0]}
   if(skin)batch.rigScale=[j.armR[0]/.18,j.armR[1]/1.065,entry.body==='Female'?this.models.motion.width/2:0]
   if(asset?.character){
    batch.rigScale=[1,.76,-1]
@@ -29888,7 +30051,12 @@ class Stage{
  put(id,x,z,y=0,yaw=0,scale=1,tone=1,action=0,phase=0,tool=0,opacity=1,outfit=null){
   const distant=this.eye59&&((x-this.eye59.x)**2+(z-this.eye59.y)**2>20)
   const far=!!distant||seamlessGround.has(id)||this.px<35||this.cacheScenery&&this.px<64&&!!this.models.entries[id]?.body||this.px<64&&['Vegetation','Terrain'].includes(this.models.entries[id]?.category)&&!id.includes('vein')&&id!=='cliff'
-  const b=this.create(id,far,outfit?.[5],outfit?.held===true||id==='door'||id==='reinforced')
+  // Share each garment across wearers. Never bake a copy of the body per outfit.
+  if(outfit?.layers){
+   for(const layer of outfit.layers)this.instance(this.create(id,false,layer),x,z,y,yaw,scale,tone,action,phase,tool,opacity,outfit)
+  }else this.instance(this.create(id,far,outfit?.[5],outfit?.held===true||id==='door'||id==='reinforced'),x,z,y,yaw,scale,tone,action,phase,tool,opacity,outfit)
+ }
+ instance(b,x,z,y,yaw,scale,tone,action,phase,tool,opacity,outfit){
   if(!b.count)this.batches.push(b)
   const i=b.count++*16
   if(i===b.instances.length){let a=new Float32Array(i*2);a.set(b.instances);b.instances=a}
@@ -29896,7 +30064,7 @@ class Stage{
   v[i]=x;v[i+1]=y;v[i+2]=z;v[i+3]=yaw
   if(typeof scale==='number')v[i+4]=v[i+5]=v[i+6]=scale
   else{v[i+4]=scale[0];v[i+5]=scale[1];v[i+6]=scale[2]}
-  v[i+7]=tone;v[i+8]=action+32*(outfit?.[7]||0);v[i+9]=phase;v[i+10]=tool;v[i+11]=b.style===3?opacity+1024*(100+(outfit?.[4]??this.models.entries[id].figure??0)):opacity
+  v[i+7]=tone;v[i+8]=action+32*(outfit?.[7]||0);v[i+9]=phase;v[i+10]=tool;v[i+11]=b.style===3?opacity+1024*(100+(outfit?.[4]??b.figure??0)):opacity
   v[i+12]=outfit?.[0]||0;v[i+13]=outfit?.[1]||0;v[i+14]=outfit?.[2]||0;v[i+15]=outfit?.[3]||0
   if(b.rigScale?.[2]<0){
    if(action===1||action===15||action===17)v[i+10]=-(outfit?.[6]||0)
@@ -30004,20 +30172,22 @@ window.ClayGame=(()=>{
  const toolsFor={5:7,6:9,7:8,8:10,12:11,13:9}
  let portraitStage
  function appearance(group,d,state=0){
-  const form=d.enemy?'goblin':kinForm(group,d)||group?.form||'stone',female=bodyVariant(d)
+  // Single-heritage saves can carry stale lineage markers. Mixed lineages retain their inherited form.
+  const native=group?.cultures?.length===1&&kinForms.includes(group.form)?group.form:null
+  const form=d.enemy?'goblin':native||kinForm(group,d)||group?.form||'stone',female=bodyVariant(d)
   const id='folk-'+form+(female?'-female':'')
   const suit=costume(d,form),armor=d.enemy||d.armor,beard=d.minor||!suit.beard||(female&&d.attire?.beard==null)
   const choices=wardrobeChoices(group,d),colors=['skin','hair','dye'].map(key=>parseInt(choices[key][1][suit[key]]?.slice(1)||'0',16))
   if(!d.enemy&&(d.initialAge!=null||d.minor?kinAge(d)>=4:d.age>=60))colors[1]=0xddd0b8
   let kit=Number(!!armor)+(beard?2:0)+(form==='stone'&&(state===5||suit.cut===0)?4:0)+(suit.cut===3?8:suit.cut===2?16:0)+(suit.outfit===2?32:0)+(suit.beard===1?64:0)
   colors[4]=figure3D(d)
+  if(!suit.dye)colors[2]=0
   if(kinForms.includes(suit.kit3D)){
    if(form!==suit.kit3D)colors[5]='folk-'+suit.kit3D+(female?'-female':'')
-  }else if(typeof FANTASY_DATA!=='undefined'&&Fantasy83.dress(d,form,female,suit,colors)){
+  }else if(typeof FANTASY_DATA!=='undefined'&&Fantasy83.dress(d,form,female,suit,colors,group)){
    if(!d.minor&&d.attire?.beard==null)kit&=~66
   }
-  if(!suit.dye)colors[2]=0
-  return {id,colors,kit:kit|(suit.pack3D===false?128:0)|(suit.hair3D===false?256:0)|(suit.extras3D===false?512:0)}
+  return {id,colors,kit:kit|(suit.pack3D===false?128:0)|(suit.hair3D===false&&!colors.layers?256:0)|(suit.extras3D===false?512:0)}
  }
  let loading59
  function assets59(){
@@ -30030,6 +30200,9 @@ window.ClayGame=(()=>{
    document.head.append(script)
   }).catch(e=>{loading59=null;throw e})
  }
+ const shapes={stone:[1.08,.94],reed:[.96,.99],horn:[.98,1.035],ember:[1.04,.99],wing:[.95,.98],human:[1,1],elf:[.94,1.045],goblin:[.91,.88],orc:[1.13,1.055]}
+ function stature(id){return shapes[id.split('-')[1]]||shapes.human}
+ function formZoom(id){return id.startsWith('folk-horn')?136:142}
  function portrait(host,group,d){
   if(typeof CLAY_DATA==='undefined'){
    if(!host.dataset.requested59){
@@ -30045,14 +30218,29 @@ window.ClayGame=(()=>{
   try{
    if(!portraitStage||portraitStage.lost)portraitStage=new ClayRender.Stage(document.createElement('canvas'))
    const p=portraitStage,{id,kit,colors}=appearance(group,d)
-   if(colors[5]?.startsWith('dd-'))p.begin(208,240,139,0,-2.04,0,.18,.34)
-   else p.begin(208,240,140,0,-1.08,0,.20,.61)
-   p.put(id,0,0,0,0,1,1,0,0,0,kit,colors);p.finish()
+   const view=Number(host.dataset.facing93||0)
+   const facing=[-.18,-1.38,-2.98,1.38][view]
+   if(colors[5]?.startsWith('dd-'))p.begin(208,240,formZoom(id),0,-2.15,0,0,.34)
+   else p.begin(208,240,136,0,-1.08,0,0,.61)
+   const [width,tall]=stature(id)
+   p.put(id,0,0,0,facing,[width,tall,1],1,0,0,0,kit,colors);p.finish()
    const canvas=document.createElement('canvas')
-   canvas.width=208;canvas.height=240;canvas.style.cssText='width:94px;height:108px;border-radius:8px;image-rendering:auto'
+   canvas.width=208;canvas.height=240;canvas.style.cssText='display:block;width:100%;height:auto;border-radius:8px;image-rendering:auto'
    canvas.setAttribute('aria-label',p.models.entries[id].body+' 3D body preview')
    canvas.getContext('2d').drawImage(p.canvas,0,0)
-   host.replaceChildren(canvas)
+   const turn=document.createElement('button')
+   turn.type='button';turn.title='Rotate 3D preview'
+   turn.setAttribute('aria-label','Rotate 3D preview · '+['front','side','back','side'][view])
+   turn.style.cssText='position:relative;width:108px;max-width:100%;padding:0;display:block;min-width:0'
+   const arrow=document.createElement('span')
+   arrow.textContent='↻';arrow.style.cssText='position:absolute;bottom:3px;right:6px;font-size:18px;color:#ffe0a2'
+   turn.append(canvas,arrow)
+   turn.onclick=()=>{
+    const focused=document.activeElement===turn
+    host.dataset.facing93=(view+1)%4;portrait(host,group,d)
+    if(focused)host.querySelector('button')?.focus({preventScroll:true})
+   }
+   host.replaceChildren(turn)
   }catch(e){host.textContent='3D preview unavailable'}
  }
  const turns=new WeakMap()
@@ -30107,7 +30295,9 @@ window.ClayGame=(()=>{
    (state===2&&currentLine(d)?.speaking===false?128:0)|(Math.round(walk.progress*31)<<8)|((32+Math.round(glance/.021))<<13)
   const fantasy=colors[5]?.startsWith('dd-')
   const head=fantasy?.904:stage.models.entries[id]?.joints.head[1]||1
-  const height=state===10?.81:(fantasy?1.43:1.22*head)*scale+.08-(seat?.31:0)
+  const [width,tall]=stature(id)
+  // Keep the full tap target and breathing room for speech over short residents' helmets.
+  const height=state===10?.81:(fantasy?1.43:1.22*head)*scale*Math.max(1,tall)+.08-(seat?.31:0)
   actorHeights.set(d,height)
   hits.push({x,y:y-height*.49,i:d.i,scale,height})
   const base=floor58(x,y),bed=state===10&&(s.map[d.i]==='B'||seatFixture(d.i)==='bed')
@@ -30116,7 +30306,6 @@ window.ClayGame=(()=>{
   }else{
    stage.shadow(x,y,scale,base+.008);stage.shadow(x+.22*scale,y-.156*scale,scale*1.085,base+.008)
   }
-  const [width,tall]=({stone:[1.07,.97],elf:[.94,1.03],goblin:[.96,.97],orc:[1.09,1.02]})[id.split('-')[1]]||[1,1]
   stage.put(stage.models.entries[id]?id:'folk-stone',x,y,state===10?(bed?.539:.177):base,state===10?angle:yaw,[scale*width,scale*tall,scale],d.enemy?.79:1,state,d.id*.863||0,toolsFor[state]||0,state===10?kit|128:kit,colors)
   if(state===18&&stage.models.entries.mug){
    const lift=.72+.057*Math.sin(4*(motionTime*.001+d.id*.863))
@@ -30381,7 +30570,7 @@ window.ClayGame=(()=>{
  $('clayToggle').onclick=()=>{setMode(!enabled);try{localStorage.setItem('dd.clay.view',enabled?'3d':'2d')}catch{}}
  $('clayRoof').onclick=()=>{roof=({Cut:'On',On:'Fade',Fade:'Cut'})[roof];labels();draw()}
  labels()
- return {assets59,paint,setMode,pickActor,portrait,height:d=>actorHeights.get(d)||1,get active(){return active},get stats(){return {reused:stage?.reused,triangles:stage?.triangles,batches:stage?.batches.length,chunks:chunks.size}}}
+ return {appearance,stature,assets59,paint,setMode,pickActor,portrait,height:d=>actorHeights.get(d)||1,get active(){return active},get stats(){return {reused:stage?.reused,triangles:stage?.triangles,batches:stage?.batches.length,chunks:chunks.size}}}
 })()
 
 
