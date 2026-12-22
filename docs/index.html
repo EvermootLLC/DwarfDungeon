@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Degen Dungeon 10.4 — The First Seven</title>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Degen Dungeon 10.5 — Faith and Doubt</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#101519;color:#eee2c4;font:14px "Segoe UI",sans-serif;overflow:hidden;--gold:#f5bf65;--line:#384044;--dark:#141b1f}button,select{font:inherit;color:inherit;background:#222b30;border:1px solid #424b4c;border-radius:5px;padding:7px 11px;cursor:pointer}button:hover,button.active{background:#443827;border-color:#db9d4c;color:#ffcf78}button:disabled{opacity:.45;cursor:default}header,footer,.row,#stocks,.group{display:flex;align-items:center;gap:8px}header,footer{height:72px;padding:0 20px;background:#151b1e;border-bottom:1px solid #554630;justify-content:space-between}h1,h2,h3,p{margin:0}h1,h2{font: bold 24px Georgia;color:#ffcf7c}h1{font-size:21px;letter-spacing:1px}small,h3{display:block;font:bold 10px "Segoe UI";letter-spacing:1.5px;text-transform:uppercase;color:#a9ada6}h3{color:#d8b477;font-size:11px;margin-bottom:12px}#stocks{gap:clamp(8px,2vw,38px)}#stocks b{font: bold 17px Georgia}canvas{image-rendering:pixelated}main{display:grid;grid-template-columns:1fr 302px;height:calc(100vh - 158px)}#field{position:relative;overflow:hidden}#map{display:block;width:100%;height:100%;cursor:crosshair;touch-action:none}aside{background:#161d21;overflow:auto;border-left:1px solid #554630;scrollbar-width:thin;scrollbar-color:#504a3f transparent}section{padding:17px 18px;border-bottom:1px solid var(--line)}p{line-height:1.5;color:#c1c7c3;margin-top:6px}.split{justify-content:space-between}.person{display:flex;width:100%;align-items:center;text-align:left;padding:4px;background:none;border:1px solid transparent;gap:9px}.person span{flex:1}.person em{font:12px "Segoe UI";color:#acbdbd}.meter{height:5px;background:#343c40;margin:10px 0 0}.meter div{background:#88b586;height:100%}.person i{width:7px;height:7px;background:#9ac581;border-radius:50%}#history p{font-size:13px}#history b{color:#cea66c;margin-right:7px}.float{position:absolute;background:#10171bee;padding:8px;box-shadow:0 4px 14px #0006;border:1px solid #635439;border-radius:6px}#depth{top:16px;left:16px}#where{bottom:12px;left:16px;color:#e2d7ba;pointer-events:none}#zoom{right:16px;top:16px}footer{height:86px;border-top:1px solid #554630;padding:0 16px}#bar{display:flex;gap:6px;flex:1}#bar button{position:relative;width:90px;padding:4px;font-size:12px}#bar canvas{display:block;margin:auto}kbd{position:absolute;top:4px;left:6px;color:#aaa;font-size:10px}#tip{width:24%;font-size:13px;color:#bfcbc7}dialog{color:inherit;background:#182025;border:1px solid #ba9054;border-radius:8px;width:min(500px,95vw);padding:24px}dialog::backdrop{background:#060a10aa}dialog button{margin-top:12px}dialog h3{margin-top:20px}#notice{position:absolute;bottom:52px;left:50%;transform:translateX(-50%);background:#101519ee;color:#ffd593;padding:9px;pointer-events:none}#notice:empty{display:none}strong{color:var(--gold)}@media(max-width:1150px){#tip,#brand small,#stocks small{display:none}main{grid-template-columns:1fr 250px}#bar button{flex:1}header{padding:0 8px}#stocks{gap:7px}h1{font-size:16px}}@media(max-width:800px){aside,#brand,#stocks canvas{display:none}main{grid-template-columns:1fr}button{padding:5px}footer{overflow:auto}#bar button{min-width:60px}#stocks small{display:block;font-size:8px}}
 dialog:has(#atlas){width:min(700px,96vw)}#atlas{display:block;width:100%;margin-top:14px;background:#102331}input{background:#0d151a;color:#ffcf7c;padding:9px;width:130px;border:1px solid #635439}.scroll{max-height:220px;overflow:auto}.warn{color:#ff9579}#raid{top:70px;left:16px;color:#ffba92}#raid[hidden]{display:none}@media(max-width:800px){aside{display:block;position:absolute;right:0;top:128px;max-height:42vh;width:210px}}#bar{min-width:0}#bar button{flex:1;max-width:90px}#bar{overflow-x:auto}#bar button{min-width:60px}#tip{padding-left:8px}@media(max-width:1080px){aside section button{padding:6px}} dialog:has(#blueprints){width:min(670px,96vw)}.bluecard{border-top:1px solid var(--line);margin:14px 0;padding:0 0 10px}.blueprint{display:grid;gap:2px;line-height:21px;font-family:monospace;text-align:center}.planbody{display:flex;gap:20px;flex-wrap:wrap;align-items:center;margin:15px 0}
@@ -1747,6 +1747,19 @@ body.walking56:has(#panel[open]) #walk56 button{visibility:hidden}
 #tips104 summary{cursor:pointer;color:#edc582;padding:6px 0;font-size:14px}
 #talk102 .questions104{grid-template-columns:1fr 1fr 1fr}
 #talk102 .questions104 button{padding:6px 2px}
+#arrival101 #seven101 .badge105{font-size:11px;letter-spacing:0;color:#a3d8c9;text-transform:none}
+#arrival101 #seven101 .loss105,.faith105 .loss105{color:#ffae98}
+#talk102 #belief105,#talk102 #giveWord105{width:100%;border-color:#94784b;background:#263435;color:#ffde9e;margin-top:6px}
+.faith105{background:#152b34;padding:12px 14px;border:1px solid #40555a;border-radius:6px;margin:10px 0;overflow-wrap:anywhere;color:#e5ece5;font:14px/1.42 "Segoe UI",sans-serif}
+.faith105 .heading105{display:flex;justify-content:space-between;gap:4px;flex-wrap:wrap;color:#edc582;font-weight:600}
+.faith105 .meter105{height:4px;border-radius:3px;background:#0b1a21;margin:8px 0}
+.faith105 .meter105 div{height:100%;background:linear-gradient(90deg,#db9553,#ffde9e);border-radius:3px}
+.faith105 .voice105{font:italic 17px/1.35 Georgia;color:#ffedc8;margin-bottom:6px}
+.faith105 .expect105 b,.faith105 .gain105{color:#a3d8c9}
+.faith105 .word105{margin-top:8px;color:#ffde9e}
+.faith105 .change105,.faith105 details{margin-top:6px;color:#c4d3d5;font-size:13px}
+.faith105 .change105 span{font-weight:700;margin-right:4px}
+.faith105 summary{cursor:pointer;color:#edc582}
 @media(max-width:520px){
  #arrival101{padding:12px}
  #arrival101 header{padding-bottom:8px}
@@ -1905,7 +1918,8 @@ function landParty101(){
  save()
 }
 function profile101(){
- return `<button class="profile101" onclick="arrival101(true)">${portrait101(s.world.player101)}<span><strong>${escapeTitle(regnal101(s.world))}</strong>Human · First followers &amp; controls</span>›</button>`
+ const vows=s.folk.filter(d=>d.belief105?.vow).length;
+ return `<button class="profile101" onclick="arrival101(true)">${portrait101(s.world.player101)}<span><strong>${escapeTitle(regnal101(s.world))}</strong>The First Seven · Faith &amp; Doubt${vows?'<br>◆ Promises due · '+vows:''}</span>›</button>`
 }
 function arrival101(review=false){
  const panel=$('panel'),w=s.world,p=w.player101,was=speed;
@@ -1913,7 +1927,7 @@ function arrival101(review=false){
  const name=escapeTitle(regnal101(w));
  panel.innerHTML=`<section id="arrival101">
  <header>${portrait101(p)}<div><small>Human &nbsp; ✦ &nbsp; Overseer</small><h2>${name}</h2><span>${escapeTitle(s.title)} · Day ${day()} · Paused</span></div></header>
- <h3>The First Seven <span>Choose a portrait to hear their story</span></h3>
+ <h3>The First Seven <span>${review?'Choose a portrait · ◆ Your promise':'Choose a portrait to hear their story'}</span></h3>
  <div id="seven101" role="group" aria-label="Founding followers"></div>
  <div id="story104" aria-live="polite"></div>
  <details id="tips104"><summary>Controls &amp; getting started</summary>
@@ -1983,6 +1997,7 @@ function listen102(d){
  react49(d,2,text,id);
  d.lonely=Math.max(0,d.lonely-22);
  remember(d,regnal101(s.world)+' made time for me.',5);
+ notice105(d,'listen');
  return true
 }
 function concern102(d){
@@ -2008,14 +2023,22 @@ function talk102(d){
  <button id="close102" aria-label="End conversation">×</button></header>
  <blockquote aria-live="polite" id="reply102"></blockquote>
  <div id="reaction102" role="status"></div>
+ ${origin?'<button id="belief105"></button><div id="answer105" aria-live="polite"></div>':''}
  <div class="asks102"><button id="needs102">How are you?</button><button id="work102">What are you doing?</button></div>
  ${origin?'<div class="asks102 questions104"><button id="past104">Your past?</button><button id="wish104">Your hopes?</button><button id="why104">Why follow me?</button></div>':''}
  <div id="help102"></div>
  ${neighbors.length>1?'<div id="others102"><small>Also nearby</small></div>':''}
  <footer><button id="details102">View profile</button><button id="finish102">Back to walking</button></footer></section>`;
  $('face102').append(kinIcon(peopleOf(d),d,74));
- const reply=text=>$('reply102').textContent='“'+text+'”';
+ const reply=text=>{
+  if(origin)$('answer105').replaceChildren();
+  $('reply102').textContent='“'+text+'”'
+ };
  function refresh(){
+  if(origin){
+   $('belief105').textContent='Do you still believe? · '+faithLabel105(d.belief105);
+   $('belief105').onclick=()=>talkFaith105(d,reply)
+  }
   $('status102').textContent='Mood '+Math.round(d.mood)+' · Trust '+Math.round(trust49(d));
   const o=office62();
   if(d.visit62===day())$('help102').textContent=d.offer62;
@@ -2026,6 +2049,7 @@ function talk102(d){
    <div>One offer per day. They can decline. You still spend influence.</div>`;
    for(const b of panel.querySelectorAll('[data-aid102]'))b.onclick=()=>{
     if(!speakingRange102(d)||!appealTo62(d.id,b.dataset.aid102))return;
+    if(origin)$('answer105').replaceChildren();
     $('reply102').textContent=d.offer62;
     $('reaction102').textContent='';refresh();$('help102').textContent='You’ve offered help today.';update()
    }
@@ -2131,16 +2155,18 @@ function pile103(){
 function deliver103(drop=false){
  if(!s.pack103?.length||!human102())return '';
  const piles=pile103(),here=humanTile102(human102());
- let stored=0,left=0;
+ let stored=0,left=0,food=false;
  s.pack103=s.pack103.filter(item=>{
   const dest=piles.find(i=>matches(i,item.k)&&room(i)>0);
   if(dest==null&&!drop)return true;
   item.i=dest??here;
   if(dest!=null){
+   if(item.k==='Food'||item.k==='Meal')food=true;
    item.stored=true;s.stock[item.k]++;recordFlow(item.k,1);stored++
   }else left++;
   s.items.push(item);return false
  });
+ if(food)public105('food');
  return [stored&&stored+' stored',left&&left+' left for haulers'].filter(Boolean).join(' · ')
 }
 function packItems103(items){
@@ -2200,13 +2226,15 @@ function complete103(job){
  if(kind==='Build'||kind==='Craft'){
   const name=catalog70[o.site70].name,t=o.team80;
   o.crew.human=regnal101(s.world);
-  if(kind==='Craft'){o.craft77[a.craft]++;return name+' · '+o.craft77[a.craft]+' '+a.craft+' prepared'}
+  if(kind==='Craft'){o.craft77[a.craft]++;public105(kind);return name+' · '+o.craft77[a.craft]+' '+a.craft+' prepared'}
   installTile103(o,a.r,i,k);
   if(!o.left&&affordable80(o)&&!o.dig72?.left){
    if(!finishBuilding(o.i))return name+' · site became unsafe';
+   public105(kind);
    delete s.orders[o.i];log(regnal101(s.world)+' helped finish '+name+'.');
    return name+' completed'
   }
+  public105(kind);
   return name+' · '+t.done+' / '+t.total+' tiles'
  }
  if(kind==='Gather'){
@@ -2225,6 +2253,7 @@ function complete103(job){
   if(Z(i)===1)discover()
  }
  const goods=s.items.slice(end),n=packItems103(goods);
+ public105(kind);
  return '+'+packList103(goods)+(job.c==='r'?' · Rune recovered':'')+(n<goods.length?' · '+(goods.length-n)+' left for haulers':'')
 }
 
@@ -2365,7 +2394,7 @@ function origin104(d){
 }
 function firstSeven104(){
  const w=s.world,seven=w.player101?.followers;
- if(!seven?.length||seven.every(f=>f.origin104))return;
+ if(!seven?.length)return;
  const people=forts().flatMap(f=>f.folk).filter(d=>d.firstFollower101);
  const taken=new Set(seven.flatMap(f=>f.origin104?[f.origin104.past,f.origin104.reason,f.origin104.habit,f.origin104.goal]:[]));
  for(const f of seven){
@@ -2388,6 +2417,7 @@ function firstSeven104(){
    outlook:risk>15?'Bold':risk< -15?'Cautious':'Measured'};
   taken.add(past);taken.add(reason);taken.add(habit);taken.add(goal)
  }
+ for(const d of people)awaken105(d)
 }
 function story104(o,name,d){
  const esc=escapeTitle,g=d?.biography?.goal;
@@ -2404,7 +2434,7 @@ function story104(o,name,d){
 }
 function founderPanel104(d){
  const o=origin104(d);
- return o?`<details class="fold56" id="founder104"><summary>${residentIcon('Overview')}The First Seven · ${escapeTitle(o.title)}</summary>${story104(o,d.name,d)}</details>`:''
+ return o?`<details class="fold56" id="founder104"><summary>${residentIcon('Overview')}The First Seven · ${escapeTitle(o.title)}</summary>${faithPanel105(d)}${story104(o,d.name,d)}</details>`:''
 }
 function meetSeven104(review,was){
  const records=s.world.player101.followers;
@@ -2413,7 +2443,7 @@ function meetSeven104(review,was){
  function show(j){
   const d=group[j],f=records[j];
   for(const [i,b] of Array.from(list.children).entries())b.setAttribute('aria-pressed',String(i===j));
-  story.innerHTML=f.origin104?story104(f.origin104,f.name,d):'<p>No surviving account for '+escapeTitle(f.name)+'.</p>';
+  story.innerHTML=f.origin104?(review?faithPanel105(d):'')+story104(f.origin104,f.name,d):'<p>No surviving account for '+escapeTitle(f.name)+'.</p>';
   if(review&&d){
    const locate=document.createElement('button');
    locate.id='locate104';locate.textContent='Find '+d.name+' on the map';
@@ -2428,9 +2458,204 @@ function meetSeven104(review,was){
   else tile.append('✦');
   const n=document.createElement('span');n.textContent=records[j].name;tile.append(n);
   tile.title=records[j].name+(d?' · '+d.role:' · Away from this settlement');
+  if(d?.belief105){
+   const b=d.belief105,badge=document.createElement('span');
+   badge.className='badge105'+(b.score<45?' loss105':'');
+   badge.textContent=(b.vow?'◆ ':'')+'Faith '+b.score;
+   tile.title+=' · '+faithLabel105(b)+(b.vow?' · '+vowText105(b.vow):'');
+   tile.append(badge)
+  }
   list.append(tile)
  }
  show(Math.max(0,group.findIndex(d=>d?.role==='Farmer')))
+}
+
+</script><script>
+"use strict";
+// The seven judge their god separately from civic trust and customary worship.
+// A vow is voluntary. Its deadline is measured in local settlement days.
+const expectations105={
+ Fellowship:{line:'I look for a god who has time for ordinary people.',task:'Ask how I’m doing',acts:['listen']},
+ Security:{line:'I’ll believe in a provider when I see food coming in.',task:'Forage yourself or deliver food to storage',acts:['Forage','food']},
+ Mastery:{line:'I want to see what those hands can make.',task:'Chop a tree or help build or craft at a blueprint',acts:['Chop','Build','Craft']},
+ Discovery:{line:'Show me there’s more to discover in this world.',task:'Mine rock or ore yourself',acts:['Mine']},
+ Accord:{line:'A god should bring neighbors together.',task:'Issue the Good neighbors decree',acts:['kin']},
+ Independence:{line:'Even a living god should let us decide when to rest.',task:'Offer me time off or decree Tools down',acts:['leave','rest']}
+};
+const temper105={
+ Resolute:{start:5,broken:5},Sociable:{start:3,listen:3},Solitary:{start:-4,listen:-1},
+ Restless:{start:-2,work:2},Cheerful:{start:6,care:2}
+};
+const views105=[[0,'Disillusioned'],[25,'Doubting'],[45,'Hopeful'],[60,'Faithful'],[80,'Devout']];
+const voices105={
+ Resolute:[
+  'I gave you my word. I wish I’d waited to see what yours was worth.',
+  'I keep my vows. I’m beginning to wonder if you keep yours.',
+  'I still hope I was right to follow you. I’m watching what you do.',
+  'I would put my name to your word. I don’t do that lightly.',
+  'Ask me again in a hundred winters. My answer will still be yes.'],
+ Sociable:[
+  'I used to tell everyone about the day you came. Lately I change the subject.',
+  'When the others ask if I still believe, I ask them first.',
+  'I’ve told half the camp we were right to follow you. I hope we were.',
+  'When I say your name in prayer, I believe someone hears me.',
+  'I’ll teach every newcomer the song of the day we found you.'],
+ Solitary:[
+  'I saw the sky open. That alone doesn’t make you worthy of my prayers.',
+  'Some mornings I wonder if I mistook a stranger for a god.',
+  'I still whisper your name before I sleep. Just in case.',
+  'I pray when nobody can see me. That’s how I know I mean it.',
+  'Even alone in the dark, I know you’re there.'],
+ Restless:[
+  'I’ve started wondering where that other road would have taken me.',
+  'I followed a miracle. Now I keep looking back at the road.',
+  'I’m curious enough to keep following. Show me what comes next.',
+  'I’d cross another mountain on your word alone.',
+  'If the sky opened again tomorrow, I’d still choose you.'],
+ Cheerful:[
+  'I can find a bright side to most things. I’m still looking for one here.',
+  'I joke about praying to a stranger. It used to be a better joke.',
+  'A god who walks around with us? I still like our chances.',
+  'I caught myself thanking you for the sunrise. Did you have a hand in that?',
+  'The heavens sent us a god we can share supper with. How lucky are we?']
+};
+function beliefView105(b){return views105.findLast(v=>b.score>=v[0])}
+function opinion105(d){
+ const b=d.belief105,o=origin104(d);
+ return voices105[o.trait][views105.indexOf(beliefView105(b))]
+}
+function awaken105(d){
+ const o=origin104(d);
+ if(!o||d.belief105)return;
+ const score=Math.round(51+temper105[o.trait].start+((d.devotion??50)-50)*.24+(trust49(d)-50)*.25+
+  (o.outlook==='Cautious'?-3:o.outlook==='Bold'?2:0));
+ d.belief105={score:bound(score,25,75),history:[],seen:{}}
+}
+function conviction105(d){
+ // A close decision can swing either way. Need, duty and civic trust still matter.
+ return d.belief105?Math.round((d.belief105.score-50)*.3):0
+}
+function shift105(d,delta,reason){
+ const b=d.belief105,prior=b.score,old=beliefView105(b);
+ b.score=bound(prior+delta);
+ b.history.unshift({day:day(),delta:b.score-prior,reason,place:s.title});
+ b.history.length=Math.min(b.history.length,6);
+ const now=beliefView105(b);
+ if(old!==now)log(d.name+' · '+now[1]+' · '+reason)
+}
+function pledge105(d){
+ const b=d.belief105;
+ if(!b||b.vow||b.last>=day()||!speakingRange102(d))return false;
+ const value=origin104(d).value;
+ b.vow={value,until:day()+2};
+ log('Your word to '+d.name+' · '+expectations105[value].task+' by the end of day '+b.vow.until+'.');
+ return true
+}
+function settle105(d,kept){
+ const b=d.belief105,v=b.vow;
+ const reason=(kept?'You kept your word':'You broke your word')+' · '+expectations105[v.value].task;
+ delete b.vow;b.last=day();
+ shift105(d,kept?10:-14-(temper105[origin104(d).trait].broken||0),reason);
+ remember(d,reason,kept?5:-7);
+ log(d.name+' · '+reason)
+}
+function dawn105(){
+ if(!s.world.player101)return;
+ for(const d of s.folk){
+  const b=d.belief105;if(!b||d.hp<=0)continue;
+  if(b.vow&&day()>b.vow.until)settle105(d,false);
+  if(d.hunger>=85&&foodCount95()===0&&!d.sailing100&&!inParty89(d))
+   notice105(d,'hunger')
+ }
+}
+// Only called by completed actions or actual decisions, never by previews.
+// Repeating a chore can honor a new vow but only earns ordinary credit once a day.
+function notice105(d,event,detail=''){
+ const b=d.belief105;
+ if(!b||d.hp<=0)return;
+ const o=origin104(d),v=o.value,t=temper105[o.trait],e=expectations105[v];
+ if(b.vow&&day()>b.vow.until)settle105(d,false);
+ const kept=b.vow&&expectations105[b.vow.value].acts.includes(event);
+ if(b.seen[event]!==day()){
+  let delta,reason;
+  const care=v==='Fellowship',safe=v==='Security',free=v==='Independence',craft=v==='Mastery',peace=v==='Accord';
+  switch(event){
+   case 'listen':delta=(care?6:3)+(t.listen||0);reason='You stopped to listen to me.';break;
+   case 'aid':delta=(safe||care?7:4)+(t.care||0);reason='You shared a ration with me.';break;
+   case 'leave':delta=free?7:4;reason='You offered me time to rest.';break;
+   case 'first':delta=safe?6:2;reason='Your first order secured '+detail+'.';break;
+   case 'food':delta=safe?5:2;reason='You put food in our stores.';break;
+   case 'Forage':case 'Mine':case 'Chop':case 'Craft':case 'Build':{
+    const words={Forage:'foraged for food',Mine:'mined the rock',Chop:'cut timber',Craft:'prepared materials',Build:'helped build'};
+    delta=(e.acts.includes(event)?5:1)+(t.work||0);
+    reason='You '+words[event]+' yourself.';break
+   }
+   case 'kin':
+    delta=peace?7:care?5:free||o.trait==='Solitary'?-3:2;
+    reason=delta<0?'Good neighbors made company an obligation.':'Good neighbors gave us a reason to reach out.';break;
+   case 'rest':
+    delta=free||d.fatigue>65?6:craft?-4:2;
+    reason=delta<0?'Tools down interrupted our work.':'Tools down gave us time to ourselves.';break;
+   case 'watch':
+    delta=free?-5:d.fatigue>65?-4:safe?7:o.outlook==='Cautious'?4:1;
+    reason=free?'You ordered a watch without asking us.':delta<0?'You called a night watch while I was exhausted.':'You set a watch to keep us safe.';break;
+   case 'approve':case 'deny':{
+    const weight=detail.head===d.id?7:free||peace?4:2;
+    delta=event==='approve'?weight:-weight;
+    reason='You '+(delta>0?'approved':'denied')+' the petition for '+detail.name+'.';break
+   }
+   case 'kept':case 'broken':
+    delta=event==='kept'?5:-7-(t.broken||0);
+    reason=(delta>0?'You honored':'You failed to honor')+' a public commitment · '+detail;break;
+   case 'hunger':delta=safe?-6:care?-4:-2;reason='I went hungry while our stores stood empty.';break;
+   default:return
+  }
+  b.seen[event]=day();
+  shift105(d,delta,reason)
+ }
+ if(kept)settle105(d,true)
+}
+function public105(event,detail){
+ if(!s.world.player101)return;
+ for(const d of s.folk)if(d.belief105)notice105(d,event,detail)
+}
+function faithLabel105(b){
+ return beliefView105(b)[1]+' · '+b.score
+}
+function vowText105(v){
+ return expectations105[v.value].task+' by the end of day '+v.until+'.'
+}
+function faithPanel105(d,talk=false){
+ const b=d?.belief105;
+ if(!b)return '';
+ const esc=escapeTitle,v=origin104(d).value,e=expectations105[v],last=b.history[0];
+ const event=r=>`<div class="change105"><span class="${r.delta<0?'loss105':'gain105'}">${r.delta>0?'+':''}${r.delta}</span> Day ${r.day} · ${esc(r.reason)}</div>`;
+ const task=b.vow?`<div class="word105"><b>Your promise</b> ${vowText105(b.vow)}</div>`:
+  talk?b.last>=day()?'<div class="word105">You can make another promise tomorrow.</div>':
+  `<button id="giveWord105">Give your word<span>${e.task} by the end of day ${day()+2}.</span></button>`:'';
+ return `<section class="faith105">
+  <div class="heading105">Faith &amp; Doubt <strong>${faithLabel105(b)}/100</strong></div>
+  <div class="meter105"><div style="width:${b.score}%"></div></div>
+  ${talk?'':'<div class="voice105">“'+opinion105(d)+'”</div>'}
+  <div class="expect105"><b>${esc(v)}</b> · ${e.line}</div>
+  ${last?event(last):'<div class="change105">First impression · Temperament, devotion and trust</div>'}
+  ${task}
+  ${talk?'':`<details><summary>What shapes my faith</summary>
+  ${b.history.slice(1).map(event).join('')}
+  <div>Faith influences worship and willingness to follow decrees. Ask me in person to make a promise. Keeping it builds faith. Breaking it hurts morale and faith.</div></details>`}
+ </section>`
+}
+function talkFaith105(d,reply,pledged=false){
+ const b=d.belief105,box=$('answer105');
+ $('reaction102').textContent='';
+ reply(pledged?'I’ll remember what you promised me.':opinion105(d));
+ box.innerHTML=faithPanel105(d,true);
+ const give=$('giveWord105');
+ if(give)give.onclick=()=>{
+  if(!pledge105(d))return;
+  talkFaith105(d,reply,true);
+  update()
+ }
 }
 
 </script><script>
@@ -3973,7 +4198,7 @@ function serviceDay(){
  if(!p.observance||day()%c.period||s.stock[c.feast]<=s.folk.length||s.enemies.length)return;
  const worshippers=[];
  for(const d of s.folk.filter(d=>!confined(d)&&d.hp>0&&d.faith===c.faith)){
-  const action=civicChoice(d,'worship',{worship:30+d.devotion*.6+(100-d.mood)*.3,wait:47},
+  const action=civicChoice(d,'worship',{worship:30+d.devotion*.6+(100-d.mood)*.3+conviction105(d),wait:47},
    {faith:c.faith,rite:c.rite,devotion:d.devotion},k=>k+' · '+c.rite);
   if(action==='worship')worshippers.push(d)
  }
@@ -5373,6 +5598,7 @@ if(!o.food95)practice(d,(['','Miner','Forester'][o.k]||'Builder'));
 else if(o.k===3)practice(d,'Farmer');
 if(o.district)creditCrew(d,o);
 if(o.firstOrder101){
+ public105('first',o.food95==='Farm'?'our first field':'food for camp');
  const result=o.food95==='Farm'?'the first field is ready.':'we found food for camp.';
  s.report101=d.name+' · “'+regnal101(s.world)+', '+result+'”';
  log(s.report101);landmark('First order',s.report101,[d])
@@ -10689,6 +10915,7 @@ function audit49(a,permanent){
  }
  const text=(permanent?'Charter':'Trial')+' · '+(a.promise||a.name)+' · '+(aid?kept?'Food distributed':'Pantry empty':crew?kept?output==='Rest'?'Relief shift completed':'Produced '+yieldCount+' '+output:input==='Fatigue'?'Crew too tired':'Insufficient '+input:kept?'Reserve intact':'Reserve below one ration each');
  const e=landmark('Stewardship',text,[],{cause:a.last,root:a.root,kept});
+ public105(kept?'kept':'broken',a.promise||a.name||'Council agreement');
  for(const d of workers){
   const [duty,care,drive,fear]=traits(d);
   const emphasis=aid?care:crew?drive:fear;
@@ -11599,8 +11826,9 @@ function hear62(law,d){
   law.key==='kin'?care*24+d.lonely*.15+(value==='Fellowship'?12:0):
   fear*18+(d.role==='Warden'?22:0)+(s.enemies.length?20:0)-d.fatigue*.28;
  const past=precedent49(d,edicts62[law.key].why);
- const weights={comply:trust*.75+duty*23+need+past,protest:37+drive*25+Math.max(0,-need)-past,
-  rebel:58+drive*34-trust*.82-duty*14+(d.agitation61>=day()?18:0)};
+ const conviction=conviction105(d);
+ const weights={comply:trust*.75+duty*23+need+past+conviction,protest:37+drive*25+Math.max(0,-need)-past,
+  rebel:58+drive*34-trust*.82-duty*14+(d.agitation61>=day()?18:0)-conviction};
  const action=localChoice61(d,'decree',weights,{decree:law.key,trust,value,fatigue:Math.round(d.fatigue),need:Math.round(need),precedent:Math.round(past)});
  const quote=lines62(d,law.key,action),yes=action==='comply',defied=action==='rebel';
  d.response62={site:s.slot,id:law.id,action,quote};law[action]++;
@@ -11620,6 +11848,7 @@ function decree62(key){
  influence62(-e.cost,e.name);
  const record=dispatch62(e.name+' · '+e.line,[],'Decree');
  const law=o.law={id:++o.serial,key,record,until:s.t+120,ids,index:0,comply:0,protest:0,rebel:0,voices:{},acts:0};
+ public105(key==='leave'?'rest':key);
  hear62(law,resident(ids[law.index++]));
  return true
 }
@@ -11641,6 +11870,7 @@ function officeTick62(){
  const o=office62();
  if(o.day!==day()){
   o.day=day();
+  dawn105();
   if(!selfRule50())influence62(approval49()>=60?5:approval49()>=40?3:1,'Daily trust')
  }
  const law=o.law;if(!law)return;
@@ -11682,6 +11912,7 @@ function appealTo62(id,key){
  const text=d.name+(agree?' accepted ':' declined ')+(aid?'a ration':'a break')+' · “'+quote+'”';
  const id62=dispatch62(text,[d],'Intervention');
  react49(d,agree?5:1,text,id62);episode(d,'Overseer',text,'Trust',9,null,null,id62);
+ if(agree||!aid)notice105(d,key);
  d.offer62=text;return true
 }
 
@@ -12718,6 +12949,7 @@ function decide94(id,action){
  }
  if(action==='deny'){
   record94(c,p,'Declined');
+  public105('deny',{head:p.head,name:catalog70[p.blueprint].name});
   (c.denied94??={})[p.family]=s.t+600;
   const q=properties78().find(q=>q.id===p.zone);
   q.after94=s.t+120;
@@ -12749,6 +12981,7 @@ function decide94(id,action){
  }
  job.receipt=p.receipt;job.sponsor94={line:h.key,head:head.id,petition:p.id};
  record94(c,p,'Approved');
+ public105('approve',{head:p.head,name:blue.name});
  return 'Approved · '+blue.name+' in Zone #'+q.id+' has joined city construction.'
 }
 function petitionLabel94(){
@@ -26563,7 +26796,7 @@ function mainMenu(page='home'){
  panel.innerHTML=`<div id="expedition"><div id="court">
  <canvas id="dusk" width="640" height="360" aria-hidden="true"></canvas>
  <div id="courtLayout"><div id="courtNav">
- <small>10.4 &nbsp; ◆ &nbsp; The First Seven</small>
+ <small>10.5 &nbsp; ◆ &nbsp; Faith and Doubt</small>
  <h1>Degen<br>Dungeon</h1>
  <nav>${running?'<button id="livingWorld" onclick="livingPanel()">Living world</button><button id="continueGame">'+(s.over?'Inspect ruins · ':'Continue · ')+escapeTitle(s.title)+'</button>':''}
  <button id="beginDungeon">Create character <span>New game</span></button>
@@ -29448,6 +29681,7 @@ function* officeTick6259(){
  const o=office62();
  if(o.day!==day()){
   o.day=day();
+  dawn105();
   if(!selfRule50())influence62(approval49()>=60?5:approval49()>=40?3:1,'Daily trust')
  }
  const law=o.law;if(!law)return;
@@ -30460,7 +30694,7 @@ function* serviceDay59(){
  if(!p.observance||day()%c.period||s.stock[c.feast]<=s.folk.length||s.enemies.length)return;
  const worshippers=[];
  for(const d of s.folk.filter(d=>!confined(d)&&d.hp>0&&d.faith===c.faith)){yield null;
-  const action=(yield* civicChoice59(d,'worship',{worship:30+d.devotion*.6+(100-d.mood)*.3,wait:47},
+  const action=(yield* civicChoice59(d,'worship',{worship:30+d.devotion*.6+(100-d.mood)*.3+conviction105(d),wait:47},
    {faith:c.faith,rite:c.rite,devotion:d.devotion},k=>k+' · '+c.rite));
   if(action==='worship')worshippers.push(d)
  }
