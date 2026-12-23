@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Degen Dungeon 12.12 — The Awakening</title>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Degen Dungeon 12.13 — The Awakening</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#101519;color:#eee2c4;font:14px "Segoe UI",sans-serif;overflow:hidden;--gold:#f5bf65;--line:#384044;--dark:#141b1f}button,select{font:inherit;color:inherit;background:#222b30;border:1px solid #424b4c;border-radius:5px;padding:7px 11px;cursor:pointer}button:hover,button.active{background:#443827;border-color:#db9d4c;color:#ffcf78}button:disabled{opacity:.45;cursor:default}header,footer,.row,#stocks,.group{display:flex;align-items:center;gap:8px}header,footer{height:72px;padding:0 20px;background:#151b1e;border-bottom:1px solid #554630;justify-content:space-between}h1,h2,h3,p{margin:0}h1,h2{font: bold 24px Georgia;color:#ffcf7c}h1{font-size:21px;letter-spacing:1px}small,h3{display:block;font:bold 10px "Segoe UI";letter-spacing:1.5px;text-transform:uppercase;color:#a9ada6}h3{color:#d8b477;font-size:11px;margin-bottom:12px}#stocks{gap:clamp(8px,2vw,38px)}#stocks b{font: bold 17px Georgia}canvas{image-rendering:pixelated}main{display:grid;grid-template-columns:1fr 302px;height:calc(100vh - 158px)}#field{position:relative;overflow:hidden}#map{display:block;width:100%;height:100%;cursor:crosshair;touch-action:none}aside{background:#161d21;overflow:auto;border-left:1px solid #554630;scrollbar-width:thin;scrollbar-color:#504a3f transparent}section{padding:17px 18px;border-bottom:1px solid var(--line)}p{line-height:1.5;color:#c1c7c3;margin-top:6px}.split{justify-content:space-between}.person{display:flex;width:100%;align-items:center;text-align:left;padding:4px;background:none;border:1px solid transparent;gap:9px}.person span{flex:1}.person em{font:12px "Segoe UI";color:#acbdbd}.meter{height:5px;background:#343c40;margin:10px 0 0}.meter div{background:#88b586;height:100%}.person i{width:7px;height:7px;background:#9ac581;border-radius:50%}#history p{font-size:13px}#history b{color:#cea66c;margin-right:7px}.float{position:absolute;background:#10171bee;padding:8px;box-shadow:0 4px 14px #0006;border:1px solid #635439;border-radius:6px}#depth{top:16px;left:16px}#where{bottom:12px;left:16px;color:#e2d7ba;pointer-events:none}#zoom{right:16px;top:16px}footer{height:86px;border-top:1px solid #554630;padding:0 16px}#bar{display:flex;gap:6px;flex:1}#bar button{position:relative;width:90px;padding:4px;font-size:12px}#bar canvas{display:block;margin:auto}kbd{position:absolute;top:4px;left:6px;color:#aaa;font-size:10px}#tip{width:24%;font-size:13px;color:#bfcbc7}dialog{color:inherit;background:#182025;border:1px solid #ba9054;border-radius:8px;width:min(500px,95vw);padding:24px}dialog::backdrop{background:#060a10aa}dialog button{margin-top:12px}dialog h3{margin-top:20px}#notice{position:absolute;bottom:52px;left:50%;transform:translateX(-50%);background:#101519ee;color:#ffd593;padding:9px;pointer-events:none}#notice:empty{display:none}strong{color:var(--gold)}@media(max-width:1150px){#tip,#brand small,#stocks small{display:none}main{grid-template-columns:1fr 250px}#bar button{flex:1}header{padding:0 8px}#stocks{gap:7px}h1{font-size:16px}}@media(max-width:800px){aside,#brand,#stocks canvas{display:none}main{grid-template-columns:1fr}button{padding:5px}footer{overflow:auto}#bar button{min-width:60px}#stocks small{display:block;font-size:8px}}
 dialog:has(#atlas){width:min(700px,96vw)}#atlas{display:block;width:100%;margin-top:14px;background:#102331}input{background:#0d151a;color:#ffcf7c;padding:9px;width:130px;border:1px solid #635439}.scroll{max-height:220px;overflow:auto}.warn{color:#ff9579}#raid{top:70px;left:16px;color:#ffba92}#raid[hidden]{display:none}@media(max-width:800px){aside{display:block;position:absolute;right:0;top:128px;max-height:42vh;width:210px}}#bar{min-width:0}#bar button{flex:1;max-width:90px}#bar{overflow-x:auto}#bar button{min-width:60px}#tip{padding-left:8px}@media(max-width:1080px){aside section button{padding:6px}} dialog:has(#blueprints){width:min(670px,96vw)}.bluecard{border-top:1px solid var(--line);margin:14px 0;padding:0 0 10px}.blueprint{display:grid;gap:2px;line-height:21px;font-family:monospace;text-align:center}.planbody{display:flex;gap:20px;flex-wrap:wrap;align-items:center;margin:15px 0}
@@ -1556,6 +1556,12 @@ section#profile91{display:block}
 #road129 button span{display:block;font:13px system-ui;color:#c8e5e2}
 #road129 label{display:flex;gap:10px;align-items:center;background:#20383e;padding:10px}
 #road129 input{width:20px;height:20px;accent-color:#e8bd79}
+
+.mix1213{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin:10px 0}
+.mix1213 meter,.mix1213 select{display:block;width:100%;min-width:0;accent-color:#efbf74}
+.mix1213 select{box-sizing:border-box;padding:7px;background:#102329;color:#ffda91;border:1px solid #537070;border-radius:5px;margin-top:4px}
+#agenda1213 form{border-top:1px solid #54726d;padding:10px 0}
+#agenda1213 label{font:13px system-ui;color:#c8e5e2}
 </style><style>/* Evermoot drafting table */
 #panel:has(#studio85){width:min(1140px,96vw);max-height:94dvh;padding:14px 18px;box-sizing:border-box;background:#15252e}
 #panel:has(#studio85)>.row:first-child h2{margin:0;color:#ffe1ac;font:700 clamp(17px,2.2vw,25px) Georgia}
@@ -13663,6 +13669,7 @@ function directorPanel110(key,message=''){
    c.memories.unshift('Day '+day()+' · The Godking took time to listen.');c.memories.length=Math.min(4,c.memories.length)
    directorPanel110(key,({Trader:'A good trade brings me back. A fair town earns a mention at every stop.',Guest:'A warm welcome matters more than a fine bed.',Shopper:'My wagon takes a beating on these roads. I always need supplies.',Patron:'I follow the music. A good tavern is worth the journey.',Healer:'News of sickness travels fast. I come when I hear someone needs help.'})[p.role])
   },'Build trust without spending supplies.',!active)
+  if(p.interest1213)html+='<p>Interested in '+esc(p.interest1213)+' · ticket budget '+(4+p.seed%6)+' gold</p>'
   if(p.refuge)html+='<p>Low stores · '+foodCount95()+' rations for '+mouths95()+' residents. The supplier will trade six food for one wood.</p>'
   if(p.greeting)html+='<blockquote>'+esc(p.greeting)+'</blockquote>'
   for(const b of shopping1212(p)){
@@ -13670,7 +13677,7 @@ function directorPanel110(key,message=''){
   }
   for(const b of choices1211(p)){
    const label=({Room:'Rent room until dawn',Show:'Watch performance',Games:'Play games',Meal:'Order a meal',Ale:'Order ale'})[b.kind]
-   actions+=btn(label,()=>{if(reserve1211(p,b.kind)){$('panel').close();update();tell(p.name+' · '+label)}else finish(false)},b.name+' · '+rates1211[b.kind]+' gold on service'+(['Ale','Meal'].includes(b.kind)?' · uses 1 '+b.kind:''),!active,'choice110')
+   actions+=btn(label,()=>{if(reserve1211(p,b.kind,false,b.site,b.price1213)){$('panel').close();update();tell(p.name+' · '+label)}else finish(false)},b.name+' · '+(b.price1213??rates1211[b.kind])+' gold on service'+(['Ale','Meal'].includes(b.kind)?' · uses 1 '+b.kind:''),!active,'choice110')
   }
   for(const o of p.offers){
    const [cost,n,gain,qty]=o
@@ -13757,13 +13764,15 @@ function visitors129(){return s?.director110?.road129?.list||[]}
 function gate129(){
  return !!(s.frontier&&!s.sealed&&!s.recall&&!s.front&&!s.occupation&&!s.enemies.length&&!s.hydro?.alert)
 }
-function stop129(role){
+function stop129(role,interest1213){
  const used=new Set(visitors129().map(v=>v.goal))
  const effects={Patron:['Eat','Drink','Music','Games','Performance','Dance'],Shopper:['Trade'],Guest:['Lodging'],Trader:['Trade']}[role]
- for(const r of s.rooms||[]){
+ const rooms1213=[...(s.rooms||[])].sort((a,b)=>Number(category1213(b)===interest1213)-Number(category1213(a)===interest1213))
+ for(const r of rooms1213){
+  if(category1213(r)&&(!r.built||!program1213(r).demand||role==='Patron'&&interest1213!==category1213(r)))continue
   if(!r.built||!r.ever70||!r.stations70?.length||r.place54&&!open54(publicRoom54(r)))continue
   for(const o of r.stations70){
-   if(!effects.includes(effect70(r,o))||!stationOpen82(r,o))continue
+   if(!stationOpen82(r,o)||o.pin90==='off'||(!effects.includes(effect70(r,o))&&!(role==='Patron'&&category1213(r)&&audience1213(o))))continue
    const goal=around(o.at).find(i=>!used.has(i)&&open(i)&&route(hub,i))
    if(goal!=null)return {goal,site:r.i,place:planFor71(r).name||'Public hall'}
   }
@@ -13772,7 +13781,7 @@ function stop129(role){
  const goal=[...around(center),...around(hub),...around(center).flatMap(i=>around(i))].find(i=>!used.has(i)&&open(i)&&waterDepth(i)<12&&route(hub,i))
  return {goal:goal??hub,place:center===hub?'Camp':'Campfire'}
 }
-function arrive129(r){
+function arrive129(r,night1213=null){
  const n=r.count,low=foodCount95()<mouths95()*2,sick=s.folk.some(d=>d.care128)
  const roles=['Trader','Guest','Patron','Shopper']
  let role=roles[n%4]
@@ -13784,11 +13793,13 @@ function arrive129(r){
  const flexible=role!=='Healer'&&!r.referral
  if(flexible&&(a.taverns||a.shows||a.inns1211)&&n%3===1&&!(r.market&&r.policyDay===day()))role='Patron'
  const interest1212=draw1212(r,a)
- const merchant1212=flexible&&n>=4&&role!=='Guest'&&interest1212>0&&n%4!==0&&((n*7+day()*3+s.world.seed)>>>0)%20<interest1212&&!r.list.some(x=>x.merchant1212&&x.phase!=='Leaving')
+ const merchant1212=!night1213&&flexible&&n>=4&&role!=='Guest'&&interest1212>0&&n%4!==0&&((n*7+day()*3+s.world.seed)>>>0)%20<interest1212&&!r.list.some(x=>x.merchant1212&&x.phase!=='Leaving')
  if(merchant1212)role='Trader'
  else if(flexible&&a.shops1212&&n%4===3)role='Shopper'
- const returning=n%5===0&&flexible?null:Object.values(book).filter(c=>c.role===role&&c.last<day()&&c.trust>0&&!r.list.some(v=>v.id===c.id)).sort((x,y)=>x.last-y.last||y.trust-x.trust)[0]
- const target=stop129(role==='Healer'?'Guest':role)
+ if(night1213)role='Patron'
+ const returning=n%5===0&&flexible?null:Object.values(book).filter(c=>c.role===role&&(!night1213||c.interest1213===night1213)&&c.last<day()&&c.trust>0&&!r.list.some(v=>v.id===c.id)).sort((x,y)=>x.last-y.last||y.trust-x.trust)[0]
+ const interest1213=night1213||returning?.interest1213||preference1213(role,a,n)
+ const target=stop129(role==='Healer'?'Guest':role,interest1213)
  const near=new Set([hub])
  for(const i of near)if(distance(i,hub)<13)for(const j of edges(i))if(Z(j)===0)near.add(j)
  const edge=[...near].filter(i=>Z(i)===0&&distance(i,hub)>=8&&distance(i,hub)<=13&&s.map[i]==='.'&&waterDepth(i)<12)
@@ -13805,7 +13816,7 @@ function arrive129(r){
   c.visits++;c.last=day()
  }
  initPerson(v)
- contact1210(v)
+ v.interest1213=contact1210(v).interest1213=interest1213
  if(Object.keys(book).length>64){
   const oldest=Object.values(book).filter(c=>!r.list.some(x=>x.id===c.id)&&c.id!==v.id).sort((x,y)=>x.last-y.last||x.trust-y.trust)[0]
   if(oldest)delete book[oldest.id]
@@ -13921,9 +13932,11 @@ function roadTick129(){
    r.invite={day:day(),host:d.id,due:s.t+30,favorsMarket,title:d.name+' · '+(favorsMarket?'Market day':'A quieter camp'),body:view+' We have '+s.stock.Food+' raw food and '+s.stock.Ale+' ale.'}
   }
  }
- if(safe&&s.t>=r.next&&s.t%120<80&&r.list.length<8){
-  arrive129(r)
-  r.next=s.t+interval1210(r,attraction1210())
+ if(safe&&s.t>=r.next&&r.list.length<8){
+  const night1213=s.t%120>=80
+  const late1213=night1213&&venues1211().find(b=>b.category1213&&free1211(b)&&s.rooms.find(x=>x.i===b.site)?.program1213?.slot==='Night')
+  if(!night1213||late1213)arrive129(r,late1213?.category1213)
+  r.next=s.t+(night1213&&!late1213?Math.min(4,120-s.t%120):interval1210(r,attraction1210()))
  }
  for(const v of [...r.list]){
   if(v.sale1212&&safe){shopStep1212(v);continue}
@@ -13973,13 +13986,14 @@ function roadTick129(){
 function panel129(){
  const r=road129(),esc=sheetText
  modal('Visitors',`<section id="road129"><h3>${r.list.length} on the map · ${r.earned} gold earned</h3>
- ${summary1210(r)}${market1212(r)}${hospitality1211(r)}
- <p>Travelers arrive during daylight. Welcoming them attracts more visitors. Select a visitor to see their offer or locate them.</p>
+ ${summary1210(r)}${profile1213()}${market1212(r)}${hospitality1211(r)}
+ <p>Travelers arrive during daylight. Staffed Night programs also draw patrons after 22:00. Select a visitor to see their offer or locate them.</p>
  <label><input type="checkbox" id="auto129" ${r.auto?'checked':''} ${authority62()?'':'disabled'}> Sell surplus to patrons and shoppers</label>
  <p>Keep one meal and one ale per resident, and six units each of wood and stone.</p>
- ${r.list.map(v=>`<button data-visitor129="${v.id}">${esc(v.name)} · ${v.merchant1212?'Traveling merchant':v.role}<span>${v.petition1210?'Wants to join':v.phase} · Visit ${contact1210(v).visits} · ${esc(v.place)}</span></button>`).join('')||'<p>No travelers here yet.</p>'}
+ ${r.list.map(v=>`<button data-visitor129="${v.id}">${esc(v.name)} · ${v.merchant1212?'Traveling merchant':v.role}<span>${v.petition1210?'Wants to join':v.phase} · ${v.interest1213||v.role} · Visit ${contact1210(v).visits} · ${esc(v.place)}</span></button>`).join('')||'<p>No travelers here yet.</p>'}
  <h3>Road contacts · ${r.referrals1210||0} referrals</h3>${regulars1210()}
  <h3>Recent encounters</h3>${timeline110('road129')||'<p>No visits recorded yet.</p>'}</section>`)
+ $('schedule1213').onclick=()=>agenda1213()
  $('sell1212').onchange=e=>{if(authority62())r.auto1212=e.target.checked}
  $('host1211').onchange=e=>{if(authority62())r.manual1211=!e.target.checked}
  $('auto129').onchange=e=>{if(authority62())r.auto=e.target.checked}
@@ -14001,7 +14015,8 @@ function contact1210(v){
  return book[v.id]??={id:v.id,name:v.name,people:v.people,trait:v.trait,role:v.role,seed:v.seed,age:v.age,attire:v.attire,visits:1,last:day(),trust:0,memories:[],hosts:{}}
 }
 function attraction1210(){
- let taverns=0,shows=0,inns1211=0
+ const categories1213={Combat:0,Arts:0,Games:0,Festivals:0,Hospitality:0,Commerce:0}
+ let taverns=0,shows=0,inns1211=0,events1213=0
  for(const room of s.rooms||[]){
   if(!room.built||room.place54&&!open54(publicRoom54(room)))continue
   if(!room.ever70){
@@ -14012,6 +14027,11 @@ function attraction1210(){
    }
    continue
   }
+  const c=program1213(room)
+  if(c){
+   if(c.demand){categories1213[c.category]+=c.demand;events1213++;shows++}
+   continue
+  }
   const services=(room.stations70||[]).filter(o=>stationOpen82(room,o)).map(o=>effect70(room,o))
   const name=planFor71(room)?.name||''
   if(String(room.ever70).startsWith('Tavern/')&&room.stations70?.some(o=>o.k==='bed'&&o.pin90!=='off'&&stationOpen82(room,o)))inns1211++
@@ -14020,7 +14040,10 @@ function attraction1210(){
  }
  const buzz1211=(road129().buzzUntil1211||0)>s.t?1:0
  const shops1212=outlets1212().length
- return {taverns,shows,inns1211,buzz1211,shops1212,score:Math.min(8,2*taverns+3*shows+inns1211+buzz1211+Math.min(3,shops1212))}
+ categories1213.Hospitality=taverns*2+inns1211
+ categories1213.Commerce=Math.min(3,shops1212)
+ categories1213.Arts+=3*(shows-events1213)
+ return {taverns,shows,inns1211,buzz1211,shops1212,categories1213,score:Math.min(8,Object.values(categories1213).reduce((a,b)=>a+b,buzz1211))}
 }
 function interval1210(r,a){
  if(r.policyDay===day())return r.market?7:30
@@ -14032,7 +14055,7 @@ function experience1210(v,good,reason){
  v.recorded1210=true
  const host=resident(v.host)
  if(good&&v.booking1211?.paid)r.buzzUntil1211=s.t+120
- const delta=good?(v.refuge?4:3):reason.includes('unsafe')?-2:reason.includes('declined')?-1:0
+ const delta=good?(v.refuge||v.interest1213&&v.interest1213===v.booking1211?.category1213?4:3):reason.includes('unsafe')?-2:reason.includes('declined')?-1:0
  c.trust=bound(c.trust+delta,-10,20)
  if(host&&good)c.hosts[host.id]=(c.hosts[host.id]||0)+1
  c.memories.unshift('Day '+day()+' · '+reason+(host?' · greeted by '+host.name:''))
@@ -14096,6 +14119,8 @@ function venues1211(){
     out.push({site:r.i,n:-1,at:r.i,kind:'Room',name:'Inn'})
    continue
   }
+  const c=program1213(r)
+  if(c&&!c.active)continue
   const p=planFor71(r),tavern=p?.family==='Tavern'||String(r.ever70).startsWith('Tavern/')
   for(const [n,o] of (r.stations70||[]).entries()){
    if(o.pin90==='off'||!stationOpen82(r,o)||o.at==null)continue
@@ -14107,7 +14132,7 @@ function venues1211(){
    else if(e==='Games'||/join dice|card game|choose a number/i.test(o.action)){
     kind='Games';host=worker90(r,n)
     if(o.staff!=null&&(!host||host.i!==o.staff||host.visit70.peer!=null||host.visit70.ticket138))continue
-   }else if(/^Watch performance|^Watch from rear|^Watch match|^Cheer from/.test(o.action)){
+   }else if(audience1213(o)){
     kind='Show';host=PublicRooms136.leader(r,o)
     if(!host||host.i!==host.visit70.goal||host.visit70.closed136)continue
    }else continue
@@ -14116,12 +14141,13 @@ function venues1211(){
     if(host&&(host.i!==o.staff||host.visit70.peer!=null||host.visit70.ticket138))continue
    }
    if(host&&(host.hp<=0||confined(host)))continue
-   out.push({site:r.i,n,at:o.at,room:o.room,kind,name:p?.name||'Hall',host:host?.id})
+   out.push({site:r.i,n,at:o.at,room:o.room,kind,name:p?.name||'Hall',host:host?.id,category1213:c?.category,price1213:c?.price,cap1213:c?.cap})
   }
  }
  return out
 }
 function free1211(b,v){
+ if(b.cap1213!=null&&visitors129().filter(a=>a!==v&&a.booking1211?.site===b.site).length>=b.cap1213)return false
  if(visitors129().some(a=>a!==v&&a.booking1211&&(a.booking1211.at===b.at||
   b.kind==='Room'&&a.booking1211.kind==='Room'&&a.booking1211.site===b.site&&a.booking1211.room===b.room)))return false
  if(s.folk.some(d=>d.i===b.at||d.visit70?.goal===b.at||d.visit70?.site===b.site&&d.visit70.n===b.n&&d.id!==b.host))return false
@@ -14130,17 +14156,20 @@ function free1211(b,v){
 function choices1211(v,auto=false){
  if(v.visit70||v.booking1211||v.phase!=='Visiting'||v.refuge||!['Guest','Patron','Shopper'].includes(v.role))return []
  const opts=new Map()
- for(const b of venues1211()){
-  if(opts.has(b.kind)||b.kind==='Room'&&v.role!=='Guest'||!free1211(b,v))continue
+ const rank1213=b=>(b.category1213===v.interest1213?20:0)+(b.site===v.site?5:0)-(b.price1213||0)
+ for(const b of venues1211().sort((a,b)=>rank1213(b)-rank1213(a))){
+  if(auto&&b.category1213&&(b.price1213>4+v.seed%6||v.role==='Patron'&&v.interest1213&&v.interest1213!==b.category1213))continue
+  const key1213=b.category1213?b.site+'-'+b.kind:b.kind
+  if(opts.has(key1213)||b.kind==='Room'&&v.role!=='Guest'||!free1211(b,v))continue
   if(['Meal','Ale'].includes(b.kind)&&(s.stock[b.kind]||0)<1+(auto?mouths95():0))continue
   const path=route(v.i,b.at)
-  if(path&&!path.some(i=>waterDepth(i)>=40))opts.set(b.kind,{...b,path})
+  if(path&&!path.some(i=>waterDepth(i)>=40))opts.set(key1213,{...b,path})
  }
  return [...opts.values()]
 }
-function reserve1211(v,kind,auto=false){
+function reserve1211(v,kind,auto=false,site1213,price1213){
  if(!authority62()||!gate129()||!visitors129().includes(v))return false
- const b=choices1211(v,auto).find(x=>x.kind===kind)
+ const b=choices1211(v,auto).find(x=>x.kind===kind&&(site1213==null||site1213===x.site&&price1213===x.price1213))
  if(!b)return false
  v.path=b.path;delete b.path
  v.booking1211={...b,auto,left:kind==='Show'?6:4}
@@ -14167,7 +14196,12 @@ function service1211(v){
  if(--b.left>0)return
  b.paid=true
  if(stock)change(k,-1)
- const gold=rates1211[k]
+ const gold=b.price1213??rates1211[k]
+ if(b.category1213){
+  const hall=s.rooms.find(x=>x.i===b.site)
+  const tickets=hall.tickets1213??={count:0,gold:0}
+  tickets.count++;tickets.gold+=gold
+ }
  change('Gold',gold);r.earned+=gold
  const stats=r.service1211??={}
  stats[k]=(stats[k]||0)+1
@@ -14286,6 +14320,74 @@ function market1212(r){
  '<label><input id="sell1212" type="checkbox" '+(r.auto1212?'checked':'')+(authority62()?'':' disabled')+'> Automatically sell to visiting shoppers and merchants</label>'+
  '<p>Treasury balance · '+balance(treasury())+' marks. The treasury pays firms their listed price in marks or stallkeepers one mark per sale. Stalls keep six of each good. More open shops, Attraction and Reputation draw merchants with extra cargo.</p>'+
  (shops.map(b=>'<details><summary>'+sheetText(b.name+' · '+resident(b.host).name)+'</summary>'+ (lot1212(b).map(o=>o.qty+' '+sheetText(o.good)+' · '+o.gold+' gold / '+o.marks+' marks').join('<br>')||'No surplus or unreserved goods')+'</details>').join('')||'<p>Assign a Shopkeeper shift at a Market stall or General Store, or open a resident business.</p>')
+}
+
+// One day starts at 06:00. Program times are local clock hours.
+const groups1213={Combat:['arena','fightingPit','duelingGrounds','colosseum'],Games:['gamblingHall','cardRoom','diceHouse','casino'],Festivals:['banquetHall','townSquare','fairgrounds','festivalGrounds'],Arts:['theater','musicHall','operaHouse','amphitheater']}
+function category1213(r){
+ if(!String(r?.ever70).startsWith('Entertainment/'))return
+ const key=r.ever70.split('/')[1]
+ return Object.keys(groups1213).find(k=>groups1213[k].includes(key))||'Arts'
+}
+function audience1213(o){
+ return /^(Watch performance|Watch from rear|Watch match|Cheer from|Join the (first|second) table|Meet at the fountain)/i.test(o.action)
+}
+function program1213(r){
+ const category=category1213(r)
+ if(!category)return
+ const seats=(r.stations70||[]).filter(o=>audience1213(o)||effect70(r,o)==='Games')
+ const max=new Set(seats.map(o=>o.at)).size
+ const available=new Set(seats.filter(o=>o.pin90!=='off'&&stationOpen82(r,o)).map(o=>o.at)).size
+ const cfg={start:6,end:6,days:'Daily',slot:'All day',price:category==='Games'?2:3,limit:max,...r.program1213}
+ const h=(6+Math.floor(s.t%120/5))%24
+ const open=cfg.start===cfg.end||(cfg.start<cfg.end?h>=cfg.start&&h<cfg.end:h>=cfg.start||h<cfg.end)
+ const scheduled=cfg.days!=='Paused'&&(cfg.days==='Daily'||cfg.days===(day()%2?'Odd days':'Even days'))&&
+  (cfg.slot==='All day'||cfg.slot===(h>=6&&h<12?'Morning':h>=12&&h<17?'Afternoon':h>=17&&h<22?'Evening':'Night'))
+ const used=visitors129().filter(v=>v.booking1211?.site===r.i).length
+ const cap=Math.min(available,cfg.limit)
+ const active=open&&scheduled&&cap>0
+ const demand=active&&used<cap?Math.max(1,4-Math.floor(cfg.price/3)):0
+ return {...cfg,category,cap,max,used,active,demand,status:!open?'Closed':!scheduled?'Off program':!cap?'No seats':used>=cap?'Full':'Open'}
+}
+function preference1213(role,a,n){
+ if(role==='Guest')return 'Hospitality'
+ if(role==='Trader'||role==='Shopper')return 'Commerce'
+ if(role!=='Patron')return 'Care'
+ const pool=Object.entries(a.categories1213).filter(([k])=>k!=='Commerce').flatMap(([k,w])=>Array(w).fill(k))
+ return pool[((Math.imul(n+1,2654435761)+s.world.seed+day()*37)>>>8)%pool.length]||'Hospitality'
+}
+function profile1213(){
+ const a=attraction1210()
+ return '<h3>Visitor interests</h3><div class="mix1213">'+Object.entries(a.categories1213).map(([k,w])=>'<div>'+k+' <b>'+w+'</b><meter min="0" max="'+Math.max(8,...Object.values(a.categories1213))+'" value="'+w+'"></meter></div>').join('')+'</div><button id="schedule1213">Manage entertainment</button>'
+}
+function agenda1213(message=''){
+ const rooms=(s.rooms||[]).filter(r=>r.built&&category1213(r))
+ const live=venues1211()
+ function field(k,label,list,value){
+  return '<label>'+label+'<select name="'+k+'">'+list.map(x=>'<option value="'+x+'" '+(value===x?'selected':'')+'>'+(['start','end'].includes(k)?String(x).padStart(2,'0')+':00':x)+'</option>').join('')+'</select></label>'
+ }
+ const hours=Array.from({length:24},(_,i)=>i)
+ modal('Entertainment',`<section id="agenda1213"><button id="back1213">‹ Visitors</button> Day ${day()} · ${clockText()}
+ <p role="status">${sheetText(message)}</p><p>Matching hours mean 24 hours. Programs run during opening hours. Morning 06–12 · Afternoon 12–17 · Evening 17–22 · Night 22–06. Schedule staff to work during the program. Staffed Night programs draw late visitors. Lower prices attract more guests.</p>
+ ${rooms.map(r=>{
+  const c=program1213(r),stats=r.tickets1213||{}
+  const ready=live.some(b=>b.site===r.i&&free1211(b))
+  return '<form data-hall="'+r.i+'"><h3>'+sheetText(planFor71(r).name)+' · '+c.category+'</h3><p>'+c.status+(c.status==='Open'&&!ready?' · waiting for staff or seats':'')+' · '+c.used+'/'+c.cap+' visitor places · '+(stats.count||0)+' tickets · '+(stats.gold||0)+' gold</p><div class="mix1213">'+
+   field('start','Opens',hours,c.start)+field('end','Closes',hours,c.end)+field('days','Repeat',['Daily','Odd days','Even days','Paused'],c.days)+field('slot','Program',['All day','Morning','Afternoon','Evening','Night'],c.slot)+
+   field('limit','Visitor limit',Array.from({length:c.max},(_,i)=>i+1),c.limit)+field('price','Gold per ticket',hours.slice(0,10),c.price)+'</div><button type="submit" '+(authority62()&&c.max?'':'disabled')+'>Save program</button></form>'
+ }).join('')||'<p>Build an Entertainment blueprint such as a theater, arena, dice house or fairground to schedule events.</p>'}
+ <p>Existing tickets keep their price. Closing or pausing cancels unfinished bookings without payment.</p></section>`)
+ $('back1213').onclick=panel129
+ for(const f of $('agenda1213').querySelectorAll('form'))f.onsubmit=e=>{
+  e.preventDefault()
+  const r=rooms.find(a=>a.i===+f.dataset.hall)
+  if(!authority62()||!s.rooms.includes(r))return
+  const cfg=Object.fromEntries(new FormData(f))
+  for(const k of ['start','end','limit','price'])cfg[k]=Number(cfg[k])
+  if(cfg.limit<program1213(r).used){agenda1213('Keep enough places for current reservations.');return}
+  r.program1213=cfg
+  agenda1213(planFor71(r).name+' · Program saved.')
+ }
 }
 
 </script><script>
@@ -18011,6 +18113,7 @@ function book70(r,n,who,approaching=false){
  if(!ready70(p,effect))return 'Missing supplies';
  if(r.piles70?.includes(o.at)&&o.accepts)return 'Haulers use this stockpile automatically · '+s.piles[o.at]+' · '+room(o.at)+' free';
  if(reserved1211(r,n))return 'Reserved by a visitor';
+ if(category1213(r)&&!program1213(r).active)return 'Outside entertainment hours';
  if(o.pin90==='off')return 'Station closed';
  if(typeof visitors129==='function'&&visitors129().some(a=>a.visit70?.site===r.i&&a.visit70.n===n))return 'In use'
  const points=[o.at,o.staff].filter(j=>j!=null);
@@ -18380,6 +18483,7 @@ function roster90(){
   const o=r.stations70[job.main];
   if(typeof o.pin90==='number'&&!resident(o.pin90))delete o.pin90;
   if(o.pin90==='off'||worker90(r,job.main)||!stationOpen82(r,o))continue;
+  if(category1213(r)&&!program1213(r).active)continue
   const named=typeof o.pin90==='number';
   if(named)pinned.add(o.pin90);
   if(!named&&(!s.autonomy||s.t%4!==r.i%4&&!(job.service&&[0,1,30,31,55,56].includes(s.t%120))))continue;
@@ -18415,6 +18519,7 @@ function roster90(){
 function dutyStep90(d){
  const v=d.visit70,r=site95(v.site),job=posts90(r).find(p=>p.main===v.post90),o=r?.stations70?.[v.n],main=r?.stations70?.[v.post90];
  const lunch=activityAt(d)==='Lunch'&&!job?.service;
+ if(category1213(r)&&!program1213(r).active){cancel70(d);return false}
  if(!job||!o||!stationOpen82(r,o)||!stationOpen82(r,main)||!lunch&&!shift90(d,job)||main.pin90==='off'||(main.pin90==null&&!s.autonomy)||s.recall||s.front||s.enemies.length||d.plan||dutyActive(d)||confined(d)||s.t>=v.expires||d.hunger>=94||d.thirst>=94||d.fatigue>=98||s.sealed&&Z(r.i)!==1){
   cancel70(d);return false
  }
@@ -18469,6 +18574,12 @@ function rota90(r,only=null){
  }).join('')+'<p>Workers follow their schedules. Counter staff can stay through supper. Assigning a resident moves them from their previous post when free.</p></section>'
 }
 function wireRota90(r,i){
+ if(category1213(r)&&!$('manage1213')){
+  const b=document.createElement('button')
+  b.id='manage1213';b.textContent='Entertainment program · '+program1213(r).status
+  b.onclick=()=>agenda1213()
+  $('panel').querySelector('.roster90')?.prepend(b)
+ }
  for(const el of $('panel').querySelectorAll('[data-post90]'))el.onchange=()=>{
   const job=posts90(r).find(p=>p.main===+el.dataset.post90);
   if(!job||site95(r.i)!==r)return;
@@ -19877,7 +19988,7 @@ const Venue137=(()=>{
  function group(r,o){
   const a=o.action
   const choices=a==='Attend lesson'?['Teach']:/^Watch performance|^Watch from rear/.test(a)?['Play music','Address assembly']:
-   a==='Sit facing altar'?['Give sermon','Sing','Offer prayer']:/Watch match|Cheer from the rail/.test(a)?['Announce contest']:
+   a==='Sit facing altar'?['Give sermon','Sing','Offer prayer']:(/Watch match|Cheer from the rail/.test(a)||category1213(r)==='Festivals'&&a==='Meet at the fountain')?['Announce contest']:
    /^Join the (first|second) table/.test(a)?['Raise a toast']:/^Practice (footwork|strikes|aim)/.test(a)?['Join formation']:[]
   if(!choices.length||!r.type||r.floor71||o.plan95)return null
   return choices.find(k=>r.stations70.some(h=>!h.plan95&&h.action===k))
