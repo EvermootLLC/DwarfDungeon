@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Degen Dungeon 12.9 — The Awakening</title>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Degen Dungeon 12.10 — The Awakening</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#101519;color:#eee2c4;font:14px "Segoe UI",sans-serif;overflow:hidden;--gold:#f5bf65;--line:#384044;--dark:#141b1f}button,select{font:inherit;color:inherit;background:#222b30;border:1px solid #424b4c;border-radius:5px;padding:7px 11px;cursor:pointer}button:hover,button.active{background:#443827;border-color:#db9d4c;color:#ffcf78}button:disabled{opacity:.45;cursor:default}header,footer,.row,#stocks,.group{display:flex;align-items:center;gap:8px}header,footer{height:72px;padding:0 20px;background:#151b1e;border-bottom:1px solid #554630;justify-content:space-between}h1,h2,h3,p{margin:0}h1,h2{font: bold 24px Georgia;color:#ffcf7c}h1{font-size:21px;letter-spacing:1px}small,h3{display:block;font:bold 10px "Segoe UI";letter-spacing:1.5px;text-transform:uppercase;color:#a9ada6}h3{color:#d8b477;font-size:11px;margin-bottom:12px}#stocks{gap:clamp(8px,2vw,38px)}#stocks b{font: bold 17px Georgia}canvas{image-rendering:pixelated}main{display:grid;grid-template-columns:1fr 302px;height:calc(100vh - 158px)}#field{position:relative;overflow:hidden}#map{display:block;width:100%;height:100%;cursor:crosshair;touch-action:none}aside{background:#161d21;overflow:auto;border-left:1px solid #554630;scrollbar-width:thin;scrollbar-color:#504a3f transparent}section{padding:17px 18px;border-bottom:1px solid var(--line)}p{line-height:1.5;color:#c1c7c3;margin-top:6px}.split{justify-content:space-between}.person{display:flex;width:100%;align-items:center;text-align:left;padding:4px;background:none;border:1px solid transparent;gap:9px}.person span{flex:1}.person em{font:12px "Segoe UI";color:#acbdbd}.meter{height:5px;background:#343c40;margin:10px 0 0}.meter div{background:#88b586;height:100%}.person i{width:7px;height:7px;background:#9ac581;border-radius:50%}#history p{font-size:13px}#history b{color:#cea66c;margin-right:7px}.float{position:absolute;background:#10171bee;padding:8px;box-shadow:0 4px 14px #0006;border:1px solid #635439;border-radius:6px}#depth{top:16px;left:16px}#where{bottom:12px;left:16px;color:#e2d7ba;pointer-events:none}#zoom{right:16px;top:16px}footer{height:86px;border-top:1px solid #554630;padding:0 16px}#bar{display:flex;gap:6px;flex:1}#bar button{position:relative;width:90px;padding:4px;font-size:12px}#bar canvas{display:block;margin:auto}kbd{position:absolute;top:4px;left:6px;color:#aaa;font-size:10px}#tip{width:24%;font-size:13px;color:#bfcbc7}dialog{color:inherit;background:#182025;border:1px solid #ba9054;border-radius:8px;width:min(500px,95vw);padding:24px}dialog::backdrop{background:#060a10aa}dialog button{margin-top:12px}dialog h3{margin-top:20px}#notice{position:absolute;bottom:52px;left:50%;transform:translateX(-50%);background:#101519ee;color:#ffd593;padding:9px;pointer-events:none}#notice:empty{display:none}strong{color:var(--gold)}@media(max-width:1150px){#tip,#brand small,#stocks small{display:none}main{grid-template-columns:1fr 250px}#bar button{flex:1}header{padding:0 8px}#stocks{gap:7px}h1{font-size:16px}}@media(max-width:800px){aside,#brand,#stocks canvas{display:none}main{grid-template-columns:1fr}button{padding:5px}footer{overflow:auto}#bar button{min-width:60px}#stocks small{display:block;font-size:8px}}
 dialog:has(#atlas){width:min(700px,96vw)}#atlas{display:block;width:100%;margin-top:14px;background:#102331}input{background:#0d151a;color:#ffcf7c;padding:9px;width:130px;border:1px solid #635439}.scroll{max-height:220px;overflow:auto}.warn{color:#ff9579}#raid{top:70px;left:16px;color:#ffba92}#raid[hidden]{display:none}@media(max-width:800px){aside{display:block;position:absolute;right:0;top:128px;max-height:42vh;width:210px}}#bar{min-width:0}#bar button{flex:1;max-width:90px}#bar{overflow-x:auto}#bar button{min-width:60px}#tip{padding-left:8px}@media(max-width:1080px){aside section button{padding:6px}} dialog:has(#blueprints){width:min(670px,96vw)}.bluecard{border-top:1px solid var(--line);margin:14px 0;padding:0 0 10px}.blueprint{display:grid;gap:2px;line-height:21px;font-family:monospace;text-align:center}.planbody{display:flex;gap:20px;flex-wrap:wrap;align-items:center;margin:15px 0}
@@ -13451,6 +13451,7 @@ function events110(sites=[]){
   const muted=!critical&&!soon&&m?.until>s.t;
   list.push({kind,key,thread:key,title,body,score,critical,soon,favorite,muted,category:'Decisions',...extra})
  }
+ for(const v of visitors129())if(v.petition1210&&gate129())add('settle1210',v.id,68,v.name+' wants to settle','I’ve come back because this feels like home. Could I stay and work as a '+profession1210(v)+'?',{p:v,due:v.until,i:v.i,thread:'road129'})
  const invite=s.director110?.road129?.invite
  if(invite&&invite.due>s.t&&gate129()&&resident(invite.host))add('hospitality',invite.day,51,invite.title,invite.body,{p:invite,due:invite.due,actors:[invite.host],thread:'road129'})
  for(const v of visitors129())if(v.phase==='Visiting')add('visitor',v.id,v.role==='Healer'?72:v.role==='Trader'&&foodCount95()<mouths95()*2?62:26,v.role+' · '+v.name,v.say,{p:v,due:v.until,i:v.i,thread:'road129'})
@@ -13620,12 +13621,27 @@ function directorPanel110(key,message=''){
  if(message)html+='<p role="status">'+esc(message)+'</p>';
  const active=authority62();
  let expiry='',report,detail='',actions='';
- if(k==='hospitality'){
+ if(k==='settle1210'){
+  const c=contact1210(p)
+  html+='<p>'+esc(c.trait)+' · '+c.visits+' visits · Trust '+c.trust+' · '+foodCount95()+' rations for '+mouths95()+' residents</p><p>'+esc(c.memories.join(' / '))+'</p>'
+  actions+=btn('Welcome as a resident',()=>finish(decide1210(p,true)),'Joins your workforce and needs food and shelter.',!active,'choice110')
+  actions+=btn('Maybe later',()=>finish(decide1210(p,false)),'Wait at least two days before asking again.',!active)
+  expiry='They leave as a visitor if you wait.'
+ }else if(k==='hospitality'){
   actions+=btn('Hold a market',()=>finish(hostDay129(p,true)),'Spend 2 food and 1 ale. Attract extra shoppers and patrons until dusk.',!active||s.stock.Food<2||s.stock.Ale<1,'choice110')
   actions+=btn('Keep camp quiet',()=>finish(hostDay129(p,false)),'Space out arrivals until dusk. No supplies spent.',!active,'choice110')
   expiry='If you wait, travelers will arrive at the usual pace.'
  }else if(k==='visitor'){
   html+='<p>'+esc(p.place)+' · '+esc(peopleOf(p).name)+'</p>'
+  const c=contact1210(p)
+  html+='<p>Visit '+c.visits+' · Trust '+c.trust+' · '+esc(c.trait)+'</p>'
+  if(c.memories.length)html+='<blockquote>'+esc(c.memories[0])+'</blockquote>'
+  if(!p.chat1210)actions+=btn('Ask about the road',()=>{
+   if(!gate129()||!authority62()||p.chat1210||p.phase!=='Visiting')return
+   p.chat1210=true;c.trust=Math.min(20,c.trust+1)
+   c.memories.unshift('Day '+day()+' · The Godking took time to listen.');c.memories.length=Math.min(4,c.memories.length)
+   directorPanel110(key,({Trader:'A good trade brings me back. A fair town earns a mention at every stop.',Guest:'A warm welcome matters more than a fine bed.',Shopper:'My wagon takes a beating on these roads. I always need supplies.',Patron:'I follow the music. A good tavern is worth the journey.',Healer:'News of sickness travels fast. I come when I hear someone needs help.'})[p.role])
+  },'Build trust without spending supplies.',!active)
   if(p.refuge)html+='<p>Low stores · '+foodCount95()+' rations for '+mouths95()+' residents. The supplier will trade six food for one wood.</p>'
   if(p.greeting)html+='<blockquote>'+esc(p.greeting)+'</blockquote>'
   for(const o of p.offers){
@@ -13715,7 +13731,7 @@ function gate129(){
 }
 function stop129(role){
  const used=new Set(visitors129().map(v=>v.goal))
- const effects={Patron:['Eat','Drink','Music'],Shopper:['Trade'],Guest:['Lodging'],Trader:['Trade']}[role]
+ const effects={Patron:['Eat','Drink','Music','Games','Performance','Dance'],Shopper:['Trade'],Guest:['Lodging'],Trader:['Trade']}[role]
  for(const r of s.rooms||[]){
   if(!r.built||!r.ever70||!r.stations70?.length||r.place54&&!open54(publicRoom54(r)))continue
   for(const o of r.stations70){
@@ -13736,6 +13752,10 @@ function arrive129(r){
  else if(n>=4&&n%4===0&&r.giftDay===day()&&!low)role='Patron'
  if(r.policyDay===day()&&r.market&&role!=='Healer')role=n%2?'Shopper':'Patron'
  if(r.referral&&role!=='Healer')role='Trader'
+ const book=contacts1210(),a=attraction1210()
+ const flexible=role!=='Healer'&&!r.referral
+ if(flexible&&a.score&&n%3===1&&!(r.market&&r.policyDay===day()))role='Patron'
+ const returning=n%5===0&&flexible?null:Object.values(book).filter(c=>c.role===role&&c.last<day()&&c.trust>0&&!r.list.some(v=>v.id===c.id)).sort((x,y)=>x.last-y.last||y.trust-x.trust)[0]
  const target=stop129(role==='Healer'?'Guest':role)
  const near=new Set([hub])
  for(const i of near)if(distance(i,hub)<13)for(const j of edges(i))if(Z(j)===0)near.add(j)
@@ -13747,7 +13767,17 @@ function arrive129(r){
  const people=seed%Math.min(5,s.world.peoples.length)
  const name=kinName(s.world.peoples[people],(seed>>>5)%8)+' '+['Oakstep','Redcap','Reed','Ashfall','Cloudsong','Flint','Westwind','Thistle','Ember','Bracken','Farsight'][n%11]
  const v={...target,id:90000000+(++r.count),visitor129:true,role,name,people,seed,age:22+seed%37,hp:100,i:start,start,path,phase:'Arriving',until:s.t+path.length+45,attire:{outfit:1,dye:1+seed%5}}
+ if(returning){
+  const c=returning
+  Object.assign(v,{id:c.id,name:c.name,people:c.people,seed:c.seed,trait:c.trait,age:c.age,attire:c.attire})
+  c.visits++;c.last=day()
+ }
  initPerson(v)
+ contact1210(v)
+ if(Object.keys(book).length>64){
+  const oldest=Object.values(book).filter(c=>!r.list.some(x=>x.id===c.id)&&c.id!==v.id).sort((x,y)=>x.last-y.last||x.trust-y.trust)[0]
+  if(oldest)delete book[oldest.id]
+ }
  const stock=s.stock,wood=stock.Wood>=stock.Stone?'Wood':'Stone'
  if(role==='Trader'){
   const supply=low?'Food':stock.Ale<mouths95()*2?'Ale':stock.Wood<6?'Wood':'Stone'
@@ -13772,12 +13802,18 @@ function arrive129(r){
   v.say='I can help your sick and wounded. I’ll need supplies for my journey.'
   v.offers=[['Food',2,'Care',1],['Gold',1,'Care',1]]
  }
+ if(returning)v.say='Good to be back! '+v.say
+ else if(flexible&&r.tip1210){
+  v.say=r.tip1210+' recommended this place. '+v.say
+  r.referrals1210=(r.referrals1210||0)+1;delete r.tip1210
+ }
  r.list.push(v)
 }
 function can129(v,o){
  return v.phase==='Visiting'&&gate129()&&authority62()&&s.stock[o[0]]>=o[1]&&(o[2]!=='Care'||s.folk.some(d=>d.care128&&d.hp>0))
 }
 function close129(v,reason){
+ experience1210(v,false,reason)
  v.phase='Leaving';v.path=route(v.i,v.start)||[];v.until=s.t+v.path.length+12
  note110('visitor-'+v.id,v.role+' · '+v.name,reason,v.name,'road129')
 }
@@ -13809,6 +13845,7 @@ function serve129(v,o){
  if(v.role==='Guest'){
   v.phase='Staying';v.until=s.t+120-s.t%120
  }else{v.phase='Served';v.until=s.t+8}
+ experience1210(v,true,gain==='Care'?outcome:gain==='Referral'?outcome:'Traded '+qty+' '+gain+' for '+n+' '+cost)
  note110('visitor-'+v.id,v.role+' · '+v.name,outcome,v.name,'road129')
  log(v.name+' · '+outcome)
  return true
@@ -13845,10 +13882,11 @@ function roadTick129(){
  }
  if(safe&&s.t>=r.next&&s.t%120<80&&r.list.length<8){
   arrive129(r)
-  r.next=s.t+(r.policyDay===day()?(r.market?7:30):Math.max(10,18-r.welcome-(s.rooms?.some(a=>a.built&&a.ever70)?3:0)))
+  r.next=s.t+interval1210(r,attraction1210())
  }
  for(const v of [...r.list]){
   if(v.phase!=='Leaving'&&(!safe||s.t>=v.until)){
+   delete v.petition1210
    if(v.phase==='Visiting'||v.phase==='Arriving')close129(v,safe?'Left without a deal.':'Left because the road became unsafe.')
    else{v.phase='Leaving';v.path=route(v.i,v.start)||[];v.until=s.t+v.path.length+12}
   }
@@ -13881,10 +13919,12 @@ function roadTick129(){
 function panel129(){
  const r=road129(),esc=sheetText
  modal('Visitors',`<section id="road129"><h3>${r.list.length} on the map · ${r.earned} gold earned</h3>
+ ${summary1210(r)}
  <p>Travelers arrive during daylight. Welcoming them attracts more visitors. Select a visitor to see their offer or locate them.</p>
  <label><input type="checkbox" id="auto129" ${r.auto?'checked':''} ${authority62()?'':'disabled'}> Sell surplus to patrons and shoppers</label>
  <p>Keep one meal and one ale per resident, and six units each of wood and stone.</p>
- ${r.list.map(v=>`<button data-visitor129="${v.id}">${esc(v.name)} · ${v.role}<span>${v.phase} · ${esc(v.place)}</span></button>`).join('')||'<p>No travelers here yet.</p>'}
+ ${r.list.map(v=>`<button data-visitor129="${v.id}">${esc(v.name)} · ${v.role}<span>${v.petition1210?'Wants to join':v.phase} · Visit ${contact1210(v).visits} · ${esc(v.place)}</span></button>`).join('')||'<p>No travelers here yet.</p>'}
+ <h3>Road contacts · ${r.referrals1210||0} referrals</h3>${regulars1210()}
  <h3>Recent encounters</h3>${timeline110('road129')||'<p>No visits recorded yet.</p>'}</section>`)
  $('auto129').onchange=e=>{if(authority62())r.auto=e.target.checked}
  for(const b of $('road129').querySelectorAll('[data-visitor129]'))b.onclick=()=>{
@@ -13893,8 +13933,90 @@ function panel129(){
  }
 }
 function visit129(v){
- if(v.phase==='Visiting')directorPanel110('visitor-'+v.id)
+ if(v.petition1210)directorPanel110('settle1210-'+v.id)
+ else if(v.phase==='Visiting')directorPanel110('visitor-'+v.id)
  else locate70(v.i)
+}
+
+// Road contacts belong to this settlement. Active visits keep only the contact ID.
+function contacts1210(){return road129().contacts1210??={}}
+function contact1210(v){
+ const book=contacts1210()
+ return book[v.id]??={id:v.id,name:v.name,people:v.people,trait:v.trait,role:v.role,seed:v.seed,age:v.age,attire:v.attire,visits:1,last:day(),trust:0,memories:[],hosts:{}}
+}
+function attraction1210(){
+ let taverns=0,shows=0
+ for(const room of s.rooms||[]){
+  if(!room.built||room.place54&&!open54(publicRoom54(room)))continue
+  if(!room.ever70){
+   if(room.place54==='Tavern'){
+    if(room.space54==='Taproom')taverns++
+    if(room.space54==='Music room'&&station54(room)!=null)shows++
+   }
+   continue
+  }
+  const services=(room.stations70||[]).filter(o=>stationOpen82(room,o)).map(o=>effect70(room,o))
+  const name=planFor71(room)?.name||''
+  if(room.ever70.startsWith?.('Tavern/')||services.includes('Drink')||/tavern|alehouse|pub\b/i.test(name))taverns++
+  if(services.some(k=>['Music','Games','Performance','Dance'].includes(k))||/theat|music|arena|entertain|playhouse/i.test(name))shows++
+ }
+ return {taverns,shows,score:Math.min(8,2*taverns+3*shows)}
+}
+function interval1210(r,a){
+ if(r.policyDay===day())return r.market?7:30
+ return Math.max(6,18-(r.tip1210?2:0)-Math.trunc((r.reputation1210||0)/10)-a.score)
+}
+function experience1210(v,good,reason){
+ const r=road129(),c=contact1210(v)
+ if(v.recorded1210)return
+ v.recorded1210=true
+ const host=resident(v.host)
+ const delta=good?(v.refuge?4:3):reason.includes('unsafe')?-2:reason.includes('declined')?-1:0
+ c.trust=bound(c.trust+delta,-10,20)
+ if(host&&good)c.hosts[host.id]=(c.hosts[host.id]||0)+1
+ c.memories.unshift('Day '+day()+' · '+reason+(host?' · greeted by '+host.name:''))
+ c.memories.length=Math.min(4,c.memories.length)
+ r.reputation1210=bound((r.reputation1210||0)+delta,-50,50)
+ if(good){
+  if(!r.tip1210&&r.reputation1210>=3)r.tip1210=c.name
+  if(c.visits>=2&&c.trust>=(c.trait==='Solitary'?8:6)&&r.reputation1210>=5&&r.askDay1210!==day()&&day()>(c.waitUntil||0)){
+   v.petition1210=true;r.askDay1210=day();v.until=Math.max(v.until,s.t+40)
+   log(c.name+' wants to join the settlement.')
+  }
+ }
+ if(r.policyDay!==day())r.next=Math.min(r.next,s.t+interval1210(r,attraction1210()))
+}
+function profession1210(v){
+ return ({Healer:'Healer',Patron:'Brewer',Shopper:'Builder',Trader:'Hauler',Guest:'Farmer'})[v.role]
+}
+function decide1210(v,accept){
+ const r=road129()
+ if(!authority62()||!gate129()||!v.petition1210||!r.list.includes(v)||s.t>=v.until)return false
+ const c=contact1210(v)
+ if(accept){
+  const d={id:nextPerson(),name:c.name,people:c.people,initialAge:c.age,trait:c.trait,attire:c.attire,role:profession1210(v),i:v.i,hp:100,xp:0,path:[],visits1210:c.memories.slice()}
+  initPerson(d);identity(d,c.seed);adult(d)
+  s.folk.push(d);s.count++;registerCitizen(d);settle98(d)
+  for(const [id,n] of Object.entries(c.hosts)){
+   const f=resident(+id)
+   if(!f)continue
+   d.bonds[f.id]=f.bonds[d.id]=Math.min(30,6*n)
+   remember(f,'My guest '+d.name+' settled here',4,'arrival1210',18)
+  }
+  remember(d,'They welcomed me home',6,'arrival1210',24)
+  r.list.splice(r.list.indexOf(v),1);delete contacts1210()[v.id]
+ }else c.waitUntil=day()+2
+ delete v.petition1210
+ const text=accept?'Joined as a '+profession1210(v)+'.':'Will stay a visitor for now.'
+ note110('settle1210-'+v.id,v.name,text,v.name,'road129');log(v.name+' · '+text)
+ return true
+}
+function summary1210(r){
+ const a=attraction1210(),rep=r.reputation1210||0
+ return '<h3>Attraction '+a.score+'/8 · Reputation '+(rep>0?'+':'')+rep+'</h3><p>'+a.taverns+' open taverns or bars (+2 each) · '+a.shows+' entertainment venues (+3 each). About one arrival every '+interval1210(r,a)+' daylight ticks while safe.</p><p>Successful visits earn trust and referrals. Refusals and danger hurt reputation. Regulars may ask to settle.'+(r.tip1210?' Next recommendation from '+sheetText(r.tip1210)+'.':'')+'</p>'
+}
+function regulars1210(){
+ return Object.values(contacts1210()).filter(c=>c.memories.length).sort((a,b)=>b.last-a.last||b.trust-a.trust).slice(0,16).map(c=>'<details><summary>'+sheetText(c.name)+' · '+c.visits+' visits · Trust '+c.trust+'</summary>'+c.memories.map(m=>'<p>'+sheetText(m)+'</p>').join('')+'</details>').join('')
 }
 
 </script><script>
