@@ -44213,4 +44213,337 @@ function fitFortDD(q,engine){
  }
 })()
 
+</script><script>
+"use strict";
+;
+// DD-004 workplace roles
+;
+// DD-004. A job names a workplace, never a new permanent resident trade.
+// [display title, native trade affinity, final station action, optional approaches]
+// Staffed counters have no prep stops. Their guest triggers the effect.
+// Use action names rather than offsets so mirrored and G85 plans share routes.
+const jobsRecipesDD={
+ // Libraries and schools
+ library:['Librarian','Builder','Browse folios',['Shelve books']],
+ university:['Lecturer','Builder','Teach',['Keep records']],
+ village:['Teacher','Builder','Teach'],
+ parish:['Schoolmaster','Builder','Teach',['Shelve books']],
+ town:['Teacher','Builder','Teach',['Keep records']],
+ academy:['Tutor','Builder','Teach',['Shelve books']],
+ // Offices, audiences and exchanges
+ clerk:['Clerk','Hauler','Keep records',['File records']],
+ counting:['Accountant','Hauler','Keep records',['Draft letters']],
+ guild:['Guild clerk','Hauler','Draft letters',['Keep records']],
+ civic:['Registrar','Hauler','Keep records',['Draft letters']],
+ councilChamber:['Council clerk','Hauler','Keep records',['Draft letters']],
+ royalCourt:['Court herald','Warden','Receive the court',['Check duties']],
+ townHall:['Town clerk','Hauler','Keep records',['Read proclamations']],
+ courthouse:['Magistrate','Warden','Hear case'],
+ marketSquare:['Market inspector','Hauler','Read prices',['Inspect cloth']],
+ auctionHouse:['Auctioneer','Hauler','Register a bid'],
+ guildHall:['Guild steward','Hauler','Keep records',['Browse tools']],
+ tradeExchange:['Broker','Hauler','Compare prices',['Keep records']],
+ // Training, watch and custody
+ drillYard:['Drill instructor','Warden','Join formation',['Observe the session']],
+ sparringHall:['Trainer','Warden','Practice strikes',['Practice footwork']],
+ militaryAcademy:['Instructor','Warden','Teach',['Check duties']],
+ archeryRange:['Archery instructor','Warden','Take shooting position 1',['Collect arrows from target 1']],
+ joustingGrounds:['Tilt marshal','Warden','Inspect the tilt rail'],
+ racetrack:['Course marshal','Warden','Check course marker',['Check straight marker']],
+ stadium:['Reserve athlete','Warden','Wait for substitution'],
+ watchkeep:['Watch captain','Warden','Stand watch',['Raise portcullis']],
+ gatefort:['Gate guard','Warden','Stand watch',['Raise portcullis']],
+ guardhouse:['Guard','Warden','Stand watch',['Keep records']],
+ barracks:['Sergeant','Warden','Join formation',['Check duties']],
+ watchtower:['Lookout','Warden','Survey horizon',['Check stair hatch']],
+ trainingGrounds:['Drill instructor','Warden','Practice aim',['Join formation']],
+ gatehouse:['Gatekeeper','Warden','Stand watch',['Raise portcullis']],
+ jail:['Jailer','Warden','Stand watch',['Check duties']],
+ dungeon:['Dungeon warden','Warden','Stand watch',['Check duties']],
+ prison:['Prison guard','Warden','Stand watch',['Check duties']],
+ workCamp:['Camp overseer','Warden','Stand watch',['Check duties']],
+ // Ceremonial work keeps public prayer stations free.
+ shrine:['Bell keeper','Healer','Ring bell'],
+ temple:['Sacristan','Healer','Prepare for the rite',['Light candle']],
+ graveyard:['Groundskeeper','Healer','Read dedication'],
+ cemetery:['Sexton','Healer','Read dedication',['Keep records']],
+ mausoleum:['Memorial keeper','Healer','Read dedication'],
+ crypt:['Lamp keeper','Warden','Light passage lamp'],
+ parishChurch:['Parish clerk','Healer','Keep records'],
+ abbey:['Archivist','Builder','Shelve books',['Keep records']],
+ // Hospitality and recreation
+ teaHouse:['Tea host','Brewer','Choose a tea'],
+ socialClub:['Club secretary','Hauler','Record the results'],
+ bathhouse:['Bath attendant','Healer','Collect towel'],
+ amphitheater:['Musician','Brewer','Play music'],
+ // Sanitation and reclamation
+ refuseYard:['Collector','Hauler','Deposit refuse',['Record incoming load']],
+ compostYard:['Composter','Farmer','Tend compost',['Check compost']],
+ latrine:['Sanitation attendant','Hauler','Deposit waste',['Collect tools']],
+ wasteProcessing:['Reclaimer','Hauler','Bundle reclaimed goods',['Sort materials']],
+ // Building and logistics. No hauling pile is a staffed workbench.
+ buildersYard:['Framer','Builder','Assemble a wall frame',['Assemble joinery']],
+ constructionSite:['Surveyor','Builder','Check alignment',['Mark a building corner']],
+ materialYard:['Joiner','Builder','Build a panel kit',['Keep records']],
+ architectOffice:['Architect','Builder','Draft floor plan',['Build a scale model']],
+ warehouse:['Warehouse clerk','Hauler','Keep records',['Check delivery']],
+ depot:['Quartermaster','Hauler','Keep records',['Check delivery']],
+ stable:['Groom','Farmer','Groom horse',['Hitch horse']],
+ // Research
+ laboratory:['Analyst','Smith','Compare mineral weights',['Examine specimens']],
+ observatory:['Astronomer','Builder','Observe a star',['Read the sky dial']],
+ researchHall:['Researcher','Builder','Examine specimens',['Compare survey charts']],
+ scholarsStudy:['Scholar','Builder','Compare source texts',['Shelve books']]
+}
+
+;
+// DD-004. Keep stable handles for appoint90 and rebuild only after the
+// game replaces the fitted station list. Do not persist recipe objects.
+const jobsDD=(()=>{
+ const original=posts90,cache=new WeakMap()
+ posts90=function(r){
+  if(!r?.ever70||r.floor71||r.yard95||!r.type)return original(r)
+  const prior=cache.get(r)
+  if(prior?.stations===r.stations70&&prior.count===r.stations70.length&&prior.id===r.ever70&&floorJobs90.has(r))return prior.jobs
+  const jobs=original(r).slice(),stations=r.stations70,p=planFor71(r)
+  const spec=jobsRecipesDD[p.key]
+  if(spec&&!p.event){
+   const [title,trade,action,prep=[]]=spec
+   const find=a=>stations.findIndex(o=>!o.plan95&&!(o.accepts&&r.piles70?.includes(o.at))&&o.action===a)
+   const main=find(action)
+   if(main>=0){
+    const o=stations[main],service=!!(o.service&&o.staff!=null)
+    // One duty can cover repeated fixtures. Keep separate service queues,
+    // manually pinned legacy posts and any shift already in progress.
+    for(let i=jobs.length-1;i>=0;i--){
+     const j=jobs[i],other=stations[j.main]
+     if(j.main!==main&&!j.service&&!other.plan95&&other.action===action&&
+        other.pin90==null&&!worker90(r,j.main))jobs.splice(i,1)
+    }
+    const stops=service?[main]:[...new Set([...prep.map(find).filter(i=>i>=0&&i!==main&&!stations[i].service),main])]
+    const index=jobs.findIndex(j=>j.main===main)
+    const job={title,trade,main,service,stops,workplaceDD:true}
+    if(index<0)jobs.push(job)
+    else jobs[index]=job
+   }
+  }
+  cache.set(r,{jobs,stations,count:stations.length,id:r.ever70})
+  return jobs
+ }
+ // Do not fill the workday with repeated ceremonies or inventory checks.
+ // Manual visitors still have access to the public station between rounds.
+ const supply=supply90
+ const nativeRota=rota90
+ rota90=function(r,only=null){
+  const html=nativeRota(r,only)
+  if(!html.includes('Pantry full'))return html
+  return html.replace(/<small>Pantry full<\/small>(?=<small>[^<]*<\/small><\/div><select [^>]*data-post90="(\d+)")/g,(text,n)=>
+   posts90(r).some(j=>j.main===+n&&j.workplaceDD)?'<small>Between rounds</small>':text)
+ }
+ supply90=function(r,j){
+  const o=r.stations70[j.main]
+  if(j.workplaceDD&&!j.service&&o.lastBatch90!=null&&s.t-o.lastBatch90<30)return false
+  return supply(r,j)
+ }
+ // These tags describe local work. They never request an AMP action.
+ const effects={Make:'EIP.CRAFT',Drill:'DEV.TRAIN',Learn:'DEV.PRACTICE',Lesson:'DEV.TRAIN',Pray:'CUIP.WORSHIP',
+  Compost:'EIP.PRODUCE',RecoverGoods:'EIP.PRODUCE',Cook:'EIP.PRODUCE',Brew:'EIP.PRODUCE',Bake:'EIP.PRODUCE',Mill:'EIP.PRODUCE',Repair:'PIP.REPAIR'}
+ function describe(r,job){
+  const o=r.stations70[job.main],p=stationPlan95(r,o),effect=effect70(r,o)
+  const assigned=typeof o.pin90==='number'?resident(o.pin90):null
+  const worker=worker90(r,job.main)
+  const output=effect==='Make'?Object.entries(recipe70(p)).map(([k,n])=>n+' '+k).join(' + ')+' → '+p.production.output:
+   ({Learn:'Practice current trade',Trade:'Collect 1 mark per guest',Pray:'Ease grief',Lesson:'Practice a trade',Watch:'Report local threats',
+     Drill:'Practice guard skills',Council:'Lift spirits nearby',Music:'Lift spirits nearby',Records:'Audit wood stock',Assay:'Check ore stock',
+     Design:'Practice smithing',Dispatch:'Pick up available cargo',Rest:'Recover fatigue'})[effect]||tasks71[effect]?.[4]||hint95({...o,effect95:effect})
+  const stops=job.stops.map(n=>r.stations70[n].action)
+  const status=o.pin90==='off'?'Closed':!stationOpen82(r,o)?'Needs access':
+   s.recall||s.front||s.enemies.length?'Emergency':s.sealed&&Z(r.i)!==1?'Sealed':
+   worker?worker.i!==worker.visit70.goal?'On the way':job.service?worker.visit70.peer==null?'On duty':'Serving':'Working':
+   !ready70(p,effect)?'Needs supplies':occupied90(r,job.main)?'In use':
+   !job.service&&o.lastBatch90!=null&&s.t-o.lastBatch90<(job.workplaceDD?30:6)?'Between rounds':
+   !job.service&&!supply90(r,job)?'Pantry full':
+   assigned?!shift90(assigned,job)?'Off shift':!available90(assigned)?'Busy':'Assigned':
+   !s.autonomy?'Auto paused':'Open'
+  const required={Compost:2,RecoverGoods:3}[effect]
+  const reason=status==='Needs supplies'?required?'Needs '+required+' waste · '+(s.crafts70?.wasteDD||0)+' available':
+   effect==='CollectWaste'?'Waste full · compost or reclaim it':effect==='Make'?'Missing '+Object.entries(recipe70(p)).filter(([k,n])=>(s.stock[k]??s.crafts70?.[k]??0)<n).map(([k])=>k).join(', '):
+   'Check '+(tasks71[effect]?.[0]||'stock'):status==='Off shift'?activityAt(assigned):status==='Busy'?assigned.action||'Other duty':
+   status==='Between rounds'?'Next round in '+Math.ceil((job.workplaceDD?30:6)-s.t+o.lastBatch90)+' ticks':''
+  const mechanic=effect==='Pray'&&p.family==='Burial & Memorial'?'CUIP.COMMEMORATE':effects[effect]||'EIP.WORK'
+  return {r,job,o,worker,assigned,status,reason,output,stops,building:r.sign90||(r.yard95?p:planFor71(r)).name,
+   mechanic,completed:o.visits||0}
+ }
+ function rows(){
+  const list=floors95().filter(r=>r.ever70).flatMap(r=>posts90(r).map(j=>describe(r,j)))
+  const pinned=new Set(list.map(row=>row.o.pin90))
+  const free=s.folk.filter(d=>!pinned.has(d.id)&&available90(d)&&d.resumeJob==null)
+  const suggested=new Set()
+  for(const row of list){
+   const {r,job,o}=row
+   if(row.assigned||row.worker||!['Open','Auto paused'].includes(row.status))continue
+   const goal=job.service?o.staff:o.at
+   const fit=d=>[d.role,d.specialty].includes(job.trade)
+   const rank=d=>range71(d.i,goal)-(fit(d)?18:0)-(o.regular90===d.id?28:0)-postWeight93(d,job)
+   const candidates=free.filter(d=>shift90(d,job)&&range71(d.i,goal)<=50).sort((a,b)=>Number(suggested.has(a))-Number(suggested.has(b))||rank(a)-rank(b))
+   row.suggestion=candidates.slice(0,5).find(d=>{
+    const path=route(d.i,goal)
+    return path&&!path.some(i=>waterDepth(i)>=40)
+   })
+   if(row.suggestion)suggested.add(row.suggestion)
+   row.reason=row.suggestion?fit(row.suggestion)?'Trade match':'Nearby cover':candidates.length?'Check route':'No nearby worker on shift'
+  }
+  return list
+ }
+ function assign(row,id){
+  const {r,job}=row
+  if(site95(r.i)!==r||!posts90(r).includes(job))return false
+  if(id!=null&&id!=='off'){
+   const d=resident(id)
+   if(!d||d.hp<=0||d.minor||confined(d))return false
+  }
+  appoint90(r,job,id)
+  roster90()
+  return true
+ }
+ return {rows,assign,describe}
+})()
+
+;
+// DD-004. A snapshot of native posts alongside the existing orders and contracts.
+// A suggestion is advisory. Only a selection or an explicit click changes the rota.
+;(()=>{
+ const communityView=communityPanel
+ communityPanel=function(tab,...args){
+  const result=communityView(tab,...args)
+  if(tab!=='Jobs')return result
+  const view=$('lifeView'),orders=view?.querySelector(':scope > h3')
+  if(!orders||view.querySelector('#jobsDD'))return result
+  const world=s,board=document.createElement('section')
+  board.id='jobsDD'
+  board.setAttribute('aria-label','Workplace roles')
+  board.innerHTML=`<style>
+   #jobsDD{container-type:inline-size;min-width:0;margin:12px 0 20px;scroll-margin-top:65px;color:#ebeadf;overflow-wrap:anywhere}
+   #jobsDD *{box-sizing:border-box;min-width:0}
+   #jobsDD .jdLine{display:flex;align-items:center;gap:7px;flex-wrap:wrap;justify-content:space-between}
+   #jobsDD .jdTitle{font:700 19px Georgia,serif;color:#ffcf85}
+   #jobsDD small{display:block;color:#abc2c8;line-height:1.5;font-size:12px;text-transform:none;letter-spacing:normal}
+   #jobsDD :is(input,select,button){font-size:13px;line-height:1.35;min-height:35px;margin:0;padding:7px 9px;max-width:100%;border-radius:5px}
+   #jobsDD input{flex:1 1 125px;background:#101f26;border:1px solid #49616b;color:#fff}
+   #jobsDD .jdSearch{margin:10px 0}
+   #jobsDD .jdCard{display:grid;grid-template-columns:minmax(0,1fr) minmax(145px,32%);align-items:center;gap:10px;padding:13px 0;border-top:1px solid #3d5158}
+   #jobsDD .jdCard b{font-size:15px}
+   #jobsDD .jdCard select{width:100%;text-overflow:ellipsis}
+   #jobsDD .jdPlace{padding:0;min-height:28px;background:none;border:0;color:#f7ce8a;text-align:left;text-decoration:underline;text-underline-offset:3px}
+   #jobsDD .jdState{color:#f5bf81;font-size:12px}
+   #jobsDD .jdGood,#jobsDD [role=status]{color:#94e4c2}
+   #jobsDD .jdPick{color:#aeeacc;border-color:#407763;background:#16332e;width:100%;margin-top:5px}
+   #jobsDD [role=status]{font-size:13px;margin-top:6px}
+   #jobsDD [hidden]{display:none}
+   @container(max-width:465px){#jobsDD .jdCard{grid-template-columns:1fr;gap:5px}#jobsDD :is(select,button){min-height:40px}#jobsDD .jdSearch input{width:100%}}
+  </style>
+  <div class="jdLine"><div><div class="jdTitle">Workplace roles</div><small data-count></small></div>
+   <button type="button" data-refresh>↻ Refresh</button></div>
+  <div class="jdLine jdSearch"><input type="search" aria-label="Search workplaces" placeholder="Role, building or resident">
+   <select aria-label="Filter posts"><option value="all">All posts</option><option value="auto">Auto</option><option value="named">Assigned</option><option value="busy">On duty</option><option value="blocked">Blocked</option><option value="off">Closed</option></select></div>
+  <small data-help>Auto follows shifts. A named worker keeps their trade. Paid contracts are separate.</small>
+  <div role="status"></div><div data-list></div>
+  <div class="jdLine" data-pages hidden><button type="button" data-back>Previous</button><small data-range></small><button type="button" data-next>Next</button></div>`
+  orders.before(board)
+  const get=q=>board.querySelector(q),search=get('input'),filter=get('select'),list=get('[data-list]')
+  const esc=value=>sheetText(String(value??''))
+  let rows=[],page=0
+  const size=5
+  const blocked=row=>['Needs access','Needs supplies','Emergency','Sealed','Pantry full','Auto paused'].includes(row.status)
+  function draw(){
+   const query=search.value.trim().toLowerCase()
+   const shown=rows.filter(row=>{
+    const {job,o,worker,assigned,building,status}=row
+    const matches={all:true,named:!!assigned,busy:!!worker,off:o.pin90==='off',auto:o.pin90==null,blocked:blocked(row)}
+    return matches[filter.value]&&[building,job.title,job.trade,worker?.name,assigned?.name,row.output,status,...row.stops].join(' ').toLowerCase().includes(query)
+   })
+   page=Math.min(page,Math.max(0,Math.ceil(shown.length/size)-1))
+   const start=page*size,end=Math.min(start+size,shown.length)
+   get('[data-count]').textContent=rows.length+' posts · '+rows.filter(row=>row.worker).length+' on duty · '+rows.filter(blocked).length+' blocked'
+   get('[data-pages]').hidden=shown.length<=size
+   get('[data-range]').textContent=(start+1)+'–'+end+' of '+shown.length
+   get('[data-back]').disabled=page===0
+   get('[data-next]').disabled=end===shown.length
+   get('.jdSearch').hidden=get('[data-help]').hidden=!rows.length
+   list.replaceChildren()
+   if(!rows.length){
+    list.innerHTML='<p>Build a staffed workplace to open a shift. Try a Library for a librarian or a Bakery for a baker.</p><button type="button">Browse blueprints</button>'
+    list.querySelector('button').onclick=()=>library70()
+   }else if(!shown.length){
+    list.innerHTML='<p>No matching posts.</p><button type="button">Clear filters</button>'
+    list.querySelector('button').onclick=()=>{search.value='';filter.value='all';draw()}
+   }
+   for(const row of shown.slice(start,end)){
+    const {r,o,job,status,building,worker,assigned,suggestion}=row
+    const card=document.createElement('div')
+    card.className='jdCard'
+    const location=building+' · '+X(r.i)+', '+Y(r.i)
+    card.innerHTML=`<div><div class="jdLine"><b>${esc(job.title)}</b><span class="jdState ${worker||status==='Open'?'jdGood':''}">${esc(status)}${worker?' · '+esc(worker.name):''}</span></div>
+     <button type="button" class="jdPlace" data-inspect>${esc(location)} ↗</button>
+     <small>${esc(row.stops.join(' → '))}</small><small>${esc(row.output)} · ${row.completed} ${row.completed===1?'use':'uses'}</small></div>
+     <div><select data-dd-pin></select></div>`
+    const select=card.querySelector('select')
+    if(worker&&!job.service){
+     const step=job.stops.indexOf(worker.visit70.n)
+     if(step>=0)card.querySelector('.jdState').textContent+=' · '+(step+1)+'/'+job.stops.length
+    }else if(o.lastBatch90!=null){
+     const last=document.createElement('small')
+     const elapsed=s.t-o.lastBatch90
+     last.textContent='Last round finished '+(elapsed===0?'just now':elapsed===1?'1 tick ago':elapsed+' ticks ago')
+     last.style.color='#98d8bd';card.firstElementChild.append(last)
+    }
+    select.setAttribute('aria-label','Staff '+job.title+' at '+location)
+    select.add(new Option('Auto · '+job.trade,'auto'))
+    select.add(new Option('Closed','off'))
+    const fit=d=>d.role===job.trade||d.specialty===job.trade
+    for(const d of s.folk.filter(d=>d===assigned||d.hp>0&&!d.minor&&!confined(d)).sort((a,b)=>Number(fit(b))-Number(fit(a)))){
+     select.add(new Option(d.name+' · '+d.role,String(d.id)))
+    }
+    select.value=String(o.pin90??'auto')
+    function update(id){
+     const ok=s===world&&jobsDD.assign(row,id)
+     const change=id==null?'Auto':id==='off'?'Closed':resident(id)?.name
+     refresh(ok?job.title+' · '+change:'This post changed. Check the current shift.')
+    }
+    select.onchange=()=>update(select.value==='auto'?null:select.value==='off'?'off':Number(select.value))
+    if(suggestion&&o.pin90==null&&!worker){
+     const choose=document.createElement('button')
+     choose.type='button';choose.className='jdPick';choose.dataset.ddSuggest=''
+     choose.textContent='Assign '+suggestion.name
+     choose.onclick=()=>update(suggestion.id)
+     select.after(choose)
+    }
+    if(row.reason){
+     const reason=document.createElement('small')
+     reason.textContent=row.reason
+     select.parentElement.append(reason)
+    }
+    card.querySelector('[data-inspect]').onclick=()=>{
+     if(world!==s||site95(r.i)!==r||r.stations70[job.main]!==o)return refresh('This post changed.')
+     if(o.plan95)inspect95(o.tile)
+     else inspect70(r,o.tile)
+    }
+    list.append(card)
+   }
+  }
+  function refresh(message=''){
+   if(s!==world||!board.isConnected)return
+   rows=jobsDD.rows()
+   get('[role=status]').textContent=message
+   draw()
+  }
+  search.oninput=filter.onchange=()=>{page=0;draw()}
+  get('[data-refresh]').onclick=()=>refresh('Updated · '+clockText())
+  get('[data-back]').onclick=()=>{page--;draw()}
+  get('[data-next]').onclick=()=>{page++;draw()}
+  refresh()
+  return result
+ }
+})()
+
 </script></body></html>
