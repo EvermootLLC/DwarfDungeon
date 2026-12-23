@@ -2187,7 +2187,7 @@ function talk102(d){
  <button id="close102" aria-label="End conversation">×</button></header>
  <div id="said131"></div><blockquote aria-live="polite" id="reply102"></blockquote>
  <form id="say131"><input id="line131" aria-label="Your response" placeholder="Say something…" maxlength="240" autocomplete="off"><button id="mic131" type="button" title="Browser speech recognition may send audio to its provider">Speak</button><button type="submit">Send</button></form>
- <div id="feedback131" role="status"></div><details><summary>Conversation & examples</summary><p>“What do you remember?” · “Where is ${esc(neighbors.find(f=>f!==d)?.name||'Borin')}?” · “Please patrol for one ration.” · “How do you feel?”</p><p>Speak uses browser recognition, which may send audio to its provider. Review before sending. The last ten exchanges are saved with this resident.</p><div id="history131"></div></details>
+ <button id="objectivesTalk132" onclick="objectives132()">Objectives · build, gather or forage</button><div id="feedback131" role="status"></div><details><summary>Conversation & examples</summary><p>“What do you remember?” · “Where is ${esc(neighbors.find(f=>f!==d)?.name||'Borin')}?” · “Please patrol for one ration.” · “How do you feel?”</p><p>Speak uses browser recognition, which may send audio to its provider. Review before sending. The last ten exchanges are saved with this resident.</p><div id="history131"></div></details>
  <div id="reaction102" role="status"></div>
  ${origin?'<button id="belief105"></button><div id="answer105" aria-live="polite"></div>':''}
  <div class="asks102"><button id="needs102">How are you?</button><button id="work102">What are you doing?</button></div>
@@ -5618,7 +5618,7 @@ if(s.map[i]==='R')a.push(i+(Z(i)?-2*N:2*N));
 if(s.map[i]==='U'){const j=i+(Z(i)?-2*N:2*N);if(s.map[j]==='U')a.push(j)}if(s.drive?.parts[i]?.kind==='Elevator')a.push(...liftLandings(i));return a.filter(open)}
 function afford(cost){return Object.entries(cost||{}).every(([k,v])=>s.stock[k]>=v)}
 function pay(cost,m=1){for(let k in cost)change(k,-cost[k]*m)}
-function order(i,k,preview=false){
+function order(i,k,preview=false,charge132=false){
  if(s.space95?.[i]!=null){
   const f=placed95(i);
   return !!(k===9&&!preview&&f?.o.cells95.includes(i)&&!remove95(i))
@@ -5655,7 +5655,7 @@ if(k>=venueTool)return false;
 if(k>2&&k!==9&&s.city?.plans.some(p=>p.cells.includes(i)||k===8&&p.cells.includes(i+N)||k===13&&p.cells.includes(i+2*N)))return false;
 if(k===8&&roomAt(i+N)||k===13&&roomAt(i+2*N))return false;
 if(prisonAt(i)||parcelAt(i))return false;
-let c=s.map[i],old=s.orders[i],cost=buildCost86(tools[k][2]);
+let c=s.map[i],old=s.orders[i],cost=charge132?tools[k][2]:buildCost86(tools[k][2]);
 if(s.sealed&&Z(i)!==1||k>=15&&k<venueTool&&Z(i)!==1||k>=venueTool&&s.piles[i])return false;
 if(k==9){if(old){removeYard91(i);pay(old.cost||tools[old.k][2],-1);delete s.orders[i];for(let d of s.folk)if(d.job===i){cancelDutyStudy(d);delete d.job;d.path=[]}}
 else if(s.sealed&&i===hub)return false;else if('BFAKDWHJLPMVYItvsh'.includes(c)){if(c==='B')vacateBed(i);removeYard91(i);s.map[i]=Z(i)||X(i)>28?',':'.';}else return false;return true}
@@ -5742,7 +5742,10 @@ else if(o.k===designTool){if(!finishBuilding(j))return}
 else if(o.k>=suiteTool){if(!furnishRoom(j))return}
 else if(o.k===13){s.map[j]=s.map[j+2*N]='U';log('Upper stairs opened.')}
 else if(o.k==12){if(!s.piles[j])zone(j,o.filter)}
-else if(o.k===1||o.k===2)harvestTile103(j,o.k,d)
+else if(o.k===1||o.k===2){
+ if(o.lead132)o.units132=o.k===2?(hasDiscovery('Coppicing')?5:3):(hasDiscovery('Split wedges')?2:1);
+ harvestTile103(j,o.k,d)
+}
 else {s.map[j]=tools[o.k][3];if(o.k==8){s.map[j+N]='S';log('Stairs opened to Underground.')}}
 if(s.yard91?.[j]){
  const f=s.yard91[j];
@@ -5770,6 +5773,7 @@ if(o.firstOrder101){
  s.report101=d.name+' · “'+regnal101(s.world)+', '+result+'”';
  log(s.report101);landmark('First order',s.report101,[d])
 }
+if(o.lead132)Delegation132.finished(d,j,o);
 recordJob(d,j,o);if(d.requestedJob===j)delete d.requestedJob;confirmWork(d,'work',(o.food95||tools[o.k][0])+' finished');d.xp++;delete s.orders[j];delete d.job
 }
 function count(c){return s.map.reduce((n,x)=>n+(x==c),0)}
@@ -6256,7 +6260,7 @@ function tickLocal(){
  for(let d of s.folk){if(d.sailing100)continue;lifeMind(d);vitals(d);if(s.office62?.law)personalOrder62(d);needs(d)}
  gatheringTick();prepareTalks();childhoodTick();routineTick();conversationTick();
  if(s.recall&&!s.enemies.length){if(s.living70)roster90();if(s.depths89?.run)delve89();recallCrew();for(const d of s.folk)behaviorStep122(d);casualties();if(s.t%120===0)dawn();return}
- founding91();survivalTick95();cityTick();
+ founding91();Delegation132.tick();survivalTick95();cityTick();
  if(!s.frontier?.opening91||s.frontier.opening91.house!=null)pioneerTurn();
  initiative();
  delve89();survey88();
@@ -6837,6 +6841,164 @@ function scenarioRuns(t){
 }
 
 </script><script>
+"use strict"
+// Durable objectives hold references to normal settlement orders by tile and tag.
+// Production is counted only at completion, never inferred from changing stock.
+const Delegation132=(()=>{
+ const catalog={Wood:[2,'wood'],Stone:[1,'stone'],Food:[0,'food'],Bed:[4,'beds'],Farm:[3,'fields'],Still:[5,'stills'],Forge:[6,'forges']}
+ const list=()=>s.delegation132||[]
+ const active=p=>!p.closed
+ const workers=p=>Object.keys(p.jobs).map(Number).filter(i=>s.orders[i]?.lead132===p.id)
+ const title=p=>p.done+'/'+p.count+' '+catalog[p.kind][1]
+ const report=p=>title(p)+' · '+p.status+(p.detail?' · '+p.detail:'')
+ function stage(p,status,detail='',notify=false){
+  const changed=p.status!==status||p.detail!==detail
+  p.status=status;p.detail=detail
+  if(!changed)return
+  p.updated=s.t
+  const line=p.name+' · '+report(p)
+  p.notes.unshift([day(),report(p)]);p.notes.length=Math.min(6,p.notes.length)
+  if(notify||status==='Blocked'&&s.t>=(p.warn||0)){
+   p.warn=s.t+24;log(line);s.report101=line
+  }
+ }
+ function free(i,o){
+  const w=resident(o.preferred)
+  if(w?.requestedJob===i)delete w.requestedJob
+  delete o.preferred;delete o.offerUntil
+ }
+ function close(p,status){
+  for(const i of workers(p)){
+   const o=s.orders[i]
+   free(i,o)
+   if(o.owner!=null&&resident(o.owner)?.job===i)release(resident(o.owner))
+   order(i,9)
+   if(s.orders[i]===o)delete o.lead132
+  }
+  for(const w of s.folk)if(w.requestedJob!=null&&p.jobs[w.requestedJob]&&!s.orders[w.requestedJob])delete w.requestedJob
+  p.jobs={};p.closed=true;stage(p,status,'',true)
+ }
+ function parse(q){
+  const clean=q.toLowerCase().replace(/[.,!?]/g,' ').trim()
+  if(!/^(?:(?:please|can you|could you|will you|would you|i need you to|i want you to|lets|have someone|organize a team to|delegate|objective:?)\s+)*(?:build|make|construct|set up|gather|collect|cut|chop|fell|mine|stockpile|secure|find|forage|plant|prepare|grow|get|harvest|supply|provide|ensure|i need|we need)\b/.test(clean)||/\b(not|dont|never|stop|cancel|without|unless|instead)\b/.test(clean))return
+  const types=[['Bed',/beds?|sleeping places?|places? to sleep/],['Farm',/farms?|fields?|farm plots?/],['Still',/stills?|breweries|brewery/],['Forge',/forges?|smithy/],['Wood',/wood|timber|logs?|trees?|firewood/],['Stone',/stone|rocks?/],['Food',/food|rations?|berries|meals?/]]
+  const hits=types.filter(([,r])=>new RegExp('\\b(?:'+r.source+')\\b').test(clean))
+  if(!hits.length)return
+  if(hits.length>1||/\b(and|then|or)\b/.test(clean))return {error:'Give me one objective at a time. I’ll source any building materials myself.'}
+  const kind=hits[0][0],n=clean.match(/\b(\d+|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|a dozen|a couple)\b/)?.[1]
+  const count=/everyone|each resident|everybody/.test(clean)&&kind==='Bed'?Math.max(0,s.folk.length+childCount()-s.map.filter(c=>c==='B').length):
+   n?Number(n)||({one:1,two:2,three:3,four:4,five:5,six:6,seven:7,eight:8,nine:9,ten:10,eleven:11,twelve:12,'a dozen':12,'a couple':2})[n]:catalog[kind][0]<3?5:1
+  const max=catalog[kind][0]<3?60:12
+  if(!count||count>max||!n&&/\b(thirteen|fourteen|fifteen|sixteen|twenty|hundred|fifty)\b/.test(clean))return {error:count===0?'Everyone already has a bed.':'Give me a quantity from 1 to '+max+' using digits.'}
+  return {kind,count}
+ }
+ function chat(d,q){
+  const p=list().find(p=>p.leader===d.id&&active(p)),last=p||list().find(p=>p.leader===d.id)
+  if(/\b(progress|status report|report back|update|how is the project|how far|how much have|how many have|objective status|how is it going|how are things going)\b/.test(q))return last?report(last):'I have no delegated objectives yet.'
+  if(/^(?:please )?(?:cancel|stop|abandon) (?:the |my |your )?(?:objective|project|assignment|task|order)\b/.test(q)){
+   if(!p)return 'I have no active objective.'
+   close(p,'Cancelled');return 'I’ve stood the crew down. Completed work stays in place.'
+  }
+  const spec=parse(q)
+  if(!spec)return
+  if(spec.error)return spec.error
+  if(p)return 'I’m already responsible for '+report(p)+'. Ask for progress or say “cancel objective”.'
+  if(!s.autonomy||!authority62()||confined(d)||s.recall||s.enemies.length)return 'I can’t organize a crew right now. Check autonomy, authority and current emergencies.'
+  if(list().filter(active).length>=4)return 'Four projects are already underway. Let us finish one first.'
+  const [duty,care,drive,fear]=traits(d),urgent=spec.kind==='Food'&&foodCount95()<mouths95()*2
+  const decision=civicChoice(d,'delegation',{crew:58+drive*42+care*20+Number(urgent)*40+Math.min(20,spec.count*3),steady:64+duty*32+fear*16,decline:d.fatigue*.55+(100-trust49(d))*.48+(100-d.hp)*.4},
+   {objective:spec.kind,amount:spec.count,wood:s.stock.Wood,stone:s.stock.Stone,workers:s.folk.length},k=>'Objective · '+k+' · '+spec.count+' '+spec.kind)
+  if(!decision||decision==='decline')return 'I can’t take responsibility for this today. Try a rested neighbor.'
+  const plan={...spec,id:s.next132=(s.next132||0)+1,leader:d.id,name:d.name,limit:decision==='crew'?3:1,done:0,jobs:{},notes:[],spent:{},created:s.t,next:s.t+1}
+  ;(s.delegation132??=[]).unshift(plan)
+  if(list().length>16)list().splice(list().findLastIndex(p=>p.closed),1)
+  stage(plan,'Planning',decision==='crew'?'Recruiting a crew':'One job at a time')
+  const cost=Object.entries(tools[catalog[spec.kind][0]]?.[2]||{}).map(([k,n])=>n*spec.count+' '+k.toLowerCase()).join(', ')
+  return 'I’ll oversee '+spec.count+' '+catalog[spec.kind][1]+'. '+(cost?'We need '+cost+'. I’ll arrange gathering first if we’re short. ':'')+plan.detail+'. Ask me for progress.'
+ }
+ function post(kind){
+  if(kind==='Food')return queueFood95('Forage')?Number(Object.keys(s.orders).find(i=>s.orders[i].food95==='Forage')):null
+  const k=catalog[kind][0],build=k>2
+  const anchor=hub,level=Z(anchor)
+  let tries=0
+  for(let r=2;r<=(build?18:38);r++){
+   for(let x=-r;x<=r;x++)for(let y=-r;y<=r;y+=Math.abs(x)===r?1:2*r){
+    const a=X(anchor)+x,b=Y(anchor)+y
+    if(a<1||b<1||a>=W-1||b>=H-1)continue
+    const i=at(a,b,level)
+    if(s.orders[i]||s.space95?.[i]!=null||s.yardPart91?.[i]!=null||fireRing91(i)||urbanReserved(i))continue
+    if(build){
+     if(!yardClear91(i)||s.folk.some(d=>d.i===i)||around(i).some(j=>s.orders[j]||'BFKASHJ'.includes(s.map[j])))continue
+    }else if(s.map[i]!== (k===2?'T':'#'))continue
+    if(!order(i,k,true))continue
+    if(++tries>32)return null
+    if(!(build?[i]:around(i)).some(j=>open(j)&&route(anchor,j)))continue
+    if(order(i,k,false,true))return i
+   }
+  }
+  return null
+ }
+ function recruit(p,i,d){
+  const o=s.orders[i]
+  if(o.owner!=null)return resident(o.owner)?.name
+  if(o.offerUntil>s.t)return resident(o.preferred)?.name
+  free(i,o)
+  const role=o.food95?'Forester':jobTrade(o)
+  const score=w=>Number(w.role===role)*60+(d.bonds[w.id]||0)+traits(w)[0]*20-w.fatigue*.4-Math.min(30,distance(i,w.i))
+  const pool=s.folk.filter(w=>w.hp>40&&!w.sailing100&&!confined(w)&&!inParty89(w)&&!dutyActive(w)&&!w.visit70&&!w.plan&&w.requestedJob==null&&w.fatigue<95)
+  pool.sort((a,b)=>score(b)-score(a))
+  for(const w of pool.slice(0,2))if(offerJob(i,w.id))return w.name
+ }
+ function tick(){
+  for(const p of list()){
+   if(p.closed||p.next>s.t)continue
+   p.next=s.t+6
+   const d=resident(p.leader)
+   if(!d){close(p,'Lead unavailable');continue}
+   if(s.enemies.length||s.recall||!s.autonomy||confined(d)||d.sailing100||inParty89(d)){stage(p,'Paused','Waiting for safe conditions');continue}
+   for(const key of Object.keys(p.jobs))if(s.orders[key]?.lead132!==p.id){
+    for(const w of s.folk)if(w.requestedJob===+key&&s.orders[key]?.preferred!==w.id)delete w.requestedJob
+    delete p.jobs[key]
+   }
+   const k=catalog[p.kind][0],cost=tools[k]?.[2]||{},missing=Object.keys(cost).find(key=>s.stock[key]<cost[key])
+   const kind=missing||p.kind,live=workers(p)
+   const queued=live.filter(i=>p.jobs[i]===p.kind).length*(p.kind==='Wood'?3:1)
+   if(live.length<p.limit&&p.done+queued<p.count&&(!missing||!live.some(i=>p.jobs[i]===missing))&&
+     !(missing&&s.items.some(o=>o.k===missing&&!o.stored&&!o.offsite&&o.owner==null))){
+    const i=post(kind)
+    if(i!=null&&s.orders[i]){
+     const o=s.orders[i];o.lead132=p.id;p.jobs[i]=kind;live.push(i)
+    }
+   }
+   const team=[...new Set(live.map(i=>recruit(p,i,d)).filter(Boolean))]
+   if(live.length)stage(p,live.some(i=>p.jobs[i]!==p.kind)?'Gathering materials':k>2?'Building':'Gathering',team.join(', ')||'Awaiting a worker')
+   else{stage(p,'Blocked',missing?'Need '+cost[missing]+' '+missing+' delivered':kind==='Food'?'Waiting for fresh forage':'No suitable reachable site');p.next=s.t+15}
+  }
+ }
+ function finished(d,i,o){
+  const p=list().find(p=>p.id===o.lead132&&active(p));if(!p)return
+  const kind=p.jobs[i];delete p.jobs[i]
+  if(kind===p.kind)p.done+=o.units132||1
+  for(const [key,n] of Object.entries(o.cost||{}))p.spent[key]=(p.spent[key]||0)+n
+  if(p.done>=p.count){close(p,'Complete');episode(resident(p.leader),'Delegation','Completed '+title(p),'Joy',12);return}
+  stage(p,'In progress',d.name+' finished '+kind,true);p.next=s.t+1
+ }
+ return {chat,tick,finished,list,report,close,parse}
+})()
+function objectives132(){
+ const esc=sheetText,api=Delegation132
+ const cards=api.list().map(p=>{
+  const costs=Object.entries(p.spent).map(([k,n])=>n+' '+k).join(' · ')
+  return '<article style="background:#1b3037;border:1px solid #49605e;border-radius:9px;padding:13px;margin:10px 0"><small>'+esc(p.name)+' · Day '+(1+Math.floor(p.created/120))+'</small><h3>'+esc(api.report(p))+'</h3><progress style="width:100%;accent-color:#79cdbd" max="'+p.count+'" value="'+p.done+'"></progress><p>'+esc(p.limit===1?'One job at a time':'Crew · up to three jobs')+(costs?' · Used '+esc(costs):'')+'</p><details><summary>Progress reports</summary>'+p.notes.map(([day,text])=>'<p>Day '+day+' · '+esc(text)+'</p>').join('')+'</details>'+(!p.closed?'<button data-stop132="'+p.id+'">Cancel remaining work</button>':'')+'</article>'
+ }).join('')
+ modal('Delegated objectives','<p>Speak or type in Talk with a nearby resident. Try “Gather 10 wood”, “Build two beds” or “Forage for 5 food”. Ask for a progress report anytime.</p>'+ (cards||'<p>No objectives assigned yet.</p>'))
+ for(const button of $('panel').querySelectorAll('[data-stop132]'))button.onclick=()=>{
+  const p=api.list().find(p=>p.id===+button.dataset.stop132)
+  if(p&&!p.closed){api.close(p,'Cancelled');objectives132();update()}
+ }
+}
+
+</script><script>
 "use strict";
 // Local English dialogue. Raw input is never executed or inserted as markup.
 const Dialogue131=(()=>{
@@ -6901,6 +7063,8 @@ const Dialogue131=(()=>{
   })
  }
  function respond(d,text){
+  const objective=Delegation132.chat(d,text.toLowerCase().trim())
+  if(objective)return objective
   const a=state(d),b=Minds130.model(d),q=text.toLowerCase().replace(/[’']/g,'').trim(),origin=origin104(d)
   const person=s.folk.filter(f=>f!==d).sort((x,y)=>y.name.length-x.name.length).find(f=>(' '+q.replace(/[.,!?]/g,' ')+' ').includes(' '+f.name.toLowerCase()+' '))
   if(person)a.topic=person.id
@@ -14336,6 +14500,7 @@ function finishWild95(d,i,o){
   name=food.name;n=food.n
  }
  const first=s.serial;
+ if(o.lead132)o.units132=n;
  produce('Food',n,i);carryFood95(d,i,first);
  practice(d,foodTrades95[o.food95],2);recordCrop(name,n);
  foodNote95(o.food95,d.name+' · '+name+' · '+n+' food gathered',i,n);
@@ -24914,6 +25079,7 @@ const pathsByAction={
  campaign:['commitStores','reviewTruce','resolveCampaign'],invade:['commitStores','contestBorder','resolveBattle'],
  reinforce:['commitStores','travel','supportWatch'],continueMission:['checkAccess','completeJourney','confirmOutcome'],
  recallMission:['cancelCommitment','returnCargo','closeAccount'],holdMission:['allowDelay','reviewAccess','protectCargo'],
+ crew:['surveyResources','recruitWorkers','coordinateOrders'],steady:['checkStock','sourceMaterials','scheduleWork'],
  agree:['checkAvailability','confirmTerms','commit'],counter:['priceEffort','askForFood','awaitReply'],decline:['considerNeeds','protectTime','explain'],
  believe:['weighTrust','assessReport','remember'],doubt:['questionSource','seekEvidence','defer'],
  disclose:['checkMemory','considerTrust','answer'],withhold:['protectFriend','refuse','keepConfidence'],mislead:['protectFriend','denyContact','rememberStory'],
@@ -24921,7 +25087,7 @@ const pathsByAction={
  accept:['confirmTerms','exchangePromises','honorAgreement']
 };
 function isStrategic(c,actions){
- return c.domain==='dialogue'||c.domain==='initiative'&&c.sense?.agreement||['enforcement','appeal','underworld','corruption','banking','campaigning','judgment','land','enterprise','market','budget','employment','credit','legislation','diplomacy','border','envoy','review','migration','charter','federation','statecraft','military','survey'].includes(c.domain)&&actions.some(k=>pathsByAction[k])
+ return c.domain==='delegation'||c.domain==='dialogue'||c.domain==='initiative'&&c.sense?.agreement||['enforcement','appeal','underworld','corruption','banking','campaigning','judgment','land','enterprise','market','budget','employment','credit','legislation','diplomacy','border','envoy','review','migration','charter','federation','statecraft','military','survey'].includes(c.domain)&&actions.some(k=>pathsByAction[k])
 }
 // Build branches in the upstream POE rule language. Only first steps are executable by the host.
 function strategicRules(request,weights){
@@ -28024,7 +28190,7 @@ function mainMenu(page='home'){
  panel.innerHTML=`<div id="expedition"><div id="court">
  <canvas id="dusk" width="640" height="360" aria-hidden="true"></canvas>
  <div id="courtLayout"><div id="courtNav">
- <small>13.1 &nbsp; ◆ &nbsp; Conversations</small>
+ <small>13.2 &nbsp; ◆ &nbsp; Delegation</small>
  <h1>Degen<br>Dungeon</h1>
  <nav>${running?'<button id="livingWorld" onclick="livingPanel()">Living world</button><button id="continueGame">'+(s.over?'Inspect ruins · ':'Continue · ')+escapeTitle(s.title)+'</button>':''}
  <button id="beginDungeon">The Awakening <span>New game</span></button>
@@ -31245,7 +31411,7 @@ function* tickLocal59(){
  for(let d of s.folk){yield null;if(d.sailing100)continue;{yield null;lifeMind(d);}{yield null;vitals(d);}if(s.office62?.law){yield null;personalOrder62(d);}{yield null;(yield* needs59(d))}}
  {yield null;gatheringTick();}{yield null;prepareTalks();}{yield null;childhoodTick();}{yield null;routineTick();}{yield null;(yield* conversationTick59());}
  if(s.recall&&!s.enemies.length){if(s.living70){yield null;roster90();}if(s.depths89?.run){yield null;(yield* delve8959());}{yield null;recallCrew();}for(const d of s.folk){yield null;(yield* behaviorStep12259(d));}{yield null;(yield* casualties59());}if(s.t%120===0){yield null;(yield* dawn59());}return}
- {yield null;founding91();}{yield null;survivalTick95();}{yield null;cityTick();}
+ {yield null;founding91();}Delegation132.tick();{yield null;survivalTick95();}{yield null;cityTick();}
  if(!s.frontier?.opening91||s.frontier.opening91.house!=null){yield null;pioneerTurn();}
  {yield null;(yield* initiative59());}
  {yield null;(yield* delve8959());}{yield null;(yield* survey8859());}
@@ -39851,6 +40017,7 @@ window.hud56=(()=>{
  const peoplePage=page('people121'),peopleButton=control(document.createElement('button'),'People','People',peoplePage,'Followers');
  peopleButton.id='people121Button';$('bar').append(peopleButton);
  link(peoplePage,'Jobs','Settlement',()=>communityPanel('Jobs'));
+ link(peoplePage,'Objectives','Stories',objectives132).id='objectives132';
  link(peoplePage,'Schedule','clock',()=>showSchedule());
  link(peoplePage,'Behavior Designer','Decisions',()=>designer122()).id='openBT122';
  const rows=document.createElement('div');peoplePage.append(rows);
