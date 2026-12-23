@@ -45119,4 +45119,351 @@ const jobsDD=(()=>{
  }
 })()
 
+</script><script>
+"use strict";
+;
+// DD-005 careers
+;
+// DD-005. A lesson describes a successful main duty. This lookup does not
+// award progress, choose workers, create contracts or classify criminal acts.
+const careerLessonDD=(()=>{
+ const courses={
+  library:'Cataloguing and folio care',university:'Lecture preparation',village:'Classroom instruction',
+  parish:'Reading lessons',town:'Lesson planning',academy:'Tutoring',
+  clerk:'Filing and record keeping',counting:'Bookkeeping',guild:'Guild correspondence',
+  civic:'Public registers',councilChamber:'Council minutes',royalCourt:'Court protocol',
+  townHall:'Public notices',courthouse:'Hearing procedure',marketSquare:'Market pricing',
+  auctionHouse:'Bid calling',guildHall:'Guild records',tradeExchange:'Price comparison',
+  drillYard:'Formation drill',sparringHall:'Footwork and striking',militaryAcademy:'Guard instruction',
+  archeryRange:'Range practice',joustingGrounds:'Tilt safety',racetrack:'Course inspection',
+  stadium:'Team rotations',watchkeep:'Watch rotations',gatefort:'Gate duty',guardhouse:'Guard reports',
+  barracks:'Formation drill',watchtower:'Horizon watch',trainingGrounds:'Target practice',
+  gatehouse:'Gate operation',jail:'Custody checks',dungeon:'Custody checks',
+  prison:'Cell block rounds',workCamp:'Camp watch',
+  shrine:'Bell duty',temple:'Ritual preparation',graveyard:'Graveside observance',
+  cemetery:'Memorial records',mausoleum:'Remembrance rites',crypt:'Vigil lighting',
+  parishChurch:'Parish records',abbey:'Archival care',
+  teaHouse:'Tea service',socialClub:'Results keeping',bathhouse:'Bath service',amphitheater:'Ensemble music',
+  refuseYard:'Refuse intake',compostYard:'Compost tending',latrine:'Waste collection',
+  wasteProcessing:'Material recovery',buildersYard:'Timber framing',constructionSite:'Site alignment',
+  materialYard:'Panel assembly',architectOffice:'Drafting floor plans',warehouse:'Delivery records',
+  depot:'Supply ledgers',stable:'Horse care',laboratory:'Mineral analysis',observatory:'Stargazing',
+  researchHall:'Specimen study',scholarsStudy:'Source comparison'
+ }
+ // Match the physical process when the native roster only supplies a
+ // general fabrication affinity. Keep the roster and assigned trade intact.
+ const production={
+  sawmill:'Forester',charcoalKiln:'Forester',stoneworks:'Miner',stonecutter:'Miner',
+  stonemason:'Builder',carpenter:'Builder',cabinetmaker:'Builder'
+ }
+ return function careerLessonDD(r,job){
+  const station=r?.stations70?.[job?.main]
+  if(!station||!job.title||!Object.hasOwn(craftTitle,job.trade)||
+     (station.accepts&&r.piles70?.includes(station.at)))return null
+  const plan=stationPlan95(r,station)
+  if(!plan)return null
+  const title=job.title
+  let trade=job.trade,lesson=station.action
+  if(job.service){
+   if(station.staff==null||!station.service)return null
+   lesson=station.service
+  }else if(plan.production&&effect70(r,station)==='Make'){
+   trade=production[plan.key]||trade
+   lesson='Produce '+plan.production.output
+  }
+  if(job.workplaceDD&&Object.hasOwn(courses,plan.key))lesson=courses[plan.key]
+  return lesson?{trade,title,lesson}:null
+ }
+})()
+
+;
+// DD-005. Workplace learning augments native practice. Daily civic reviews
+// retain authority over specialization, promotion, consent and role locks.
+const careersDD=(()=>{
+ const valid=t=>Object.hasOwn(craftTitle,t)
+ function settings(d){
+  const a=d.careerDD||{},focus=valid(a.focus)?a.focus:'auto'
+  return {a,focus,trade:focus==='auto'?d.role:focus,teacher:a.teacher??'auto'}
+ }
+ function teachers(d,t){
+  return s.folk.filter(f=>f!==d&&grown61(f)&&f.specialty===t&&f.rank>=1)
+ }
+ function ready(d,f){
+  if(!f||f.sailing100||inParty89(f)||f.fatigue>=90||f.hunger>=88||f.thirst>=88||
+    activityAt(f)!=='Work'||Z(d.i)!==Z(f.i)||range71(d.i,f.i)>12)return false
+  const path=route(f.i,d.i)
+  return path&&path.length<=12&&!path.some(i=>waterDepth(i)>=40)
+ }
+ function profile(d){
+  const {a,focus,trade,teacher}=settings(d),points=d.craft?.[trade]||0
+  const rank=d.specialty===trade?d.rank||0:0,goal=rank===2?null:rank===1?32:8
+  const mentors=teachers(d,trade).sort((x,y)=>y.rank-x.rank||range71(d.i,x.i)-range71(d.i,y.i))
+  const mentor=teacher==='auto'?mentors.find(f=>ready(d,f))||mentors[0]:mentors.find(f=>f.id===teacher)
+  const status=!grown61(d)?'Unavailable':!s.civic?.enabled?'Civic training paused':
+   a.last?.day===day()?'Daily lesson complete':rank===2?'Master · can mentor':
+   d.roleLocked&&trade!==d.role?'Trade locked · practice only':
+   d.specialty&&trade!==d.role?'Practice only · switch trade before review':
+   points>=goal?'Ready for review · specialization is a resident choice':
+   teacher==='solo'?'Independent practice':!mentor?'No matching mentor · solo practice':
+   ready(d,mentor)?'Mentor in reach':'Mentor must be working within 12 steps'
+  return {focus,trade,points,rank,goal,teacher,mentors,mentor:mentor||null,last:a.last||null,lessons:a.lessons||0,status}
+ }
+ function set(d,focus,teacher){
+  if(!s.folk.includes(d)||!grown61(d)||focus!=='auto'&&!valid(focus))return false
+  const trade=focus==='auto'?d.role:focus
+  if(!['auto','solo'].includes(teacher)&&!teachers(d,trade).some(f=>f.id===teacher))return false
+  Object.assign(d.careerDD??={},{focus,teacher})
+  return true
+ }
+ const complete=complete70
+ complete70=function(r,o,d,peer){
+  const ok=complete(r,o,d,peer)
+  if(!ok||!s.civic?.enabled||s.enemies.length||s.front||s.recall)return ok
+  const worker=o.staff!=null?peer:d,v=worker?.visit70
+  if(v?.post90==null||v.site!==r.i||r.stations70[v.post90]!==o||!grown61(worker)||
+   worker===s.hero||worker.careerDD?.last?.day===day())return ok
+  const job=posts90(r).find(j=>j.main===v.post90)
+  if(!job||job.service!==(worker===peer)||worker.i!==(job.service?o.staff:o.at))return ok
+  const lesson=careerLessonDD(r,job)
+  if(!lesson||lesson.trade!==settings(worker).trade)return ok
+  const {mentor}=profile(worker)
+  const teacher=ready(worker,mentor)?mentor:null
+  const bonus=teacher?2:1
+  practice(worker,lesson.trade,bonus)
+  if(teacher)shareLesson(teacher,worker,'Apprenticeship',lesson.trade)
+  const data=worker.careerDD??={}
+  data.lessons=(data.lessons||0)+1
+  data.last={...lesson,day:day(),bonus,teacher:teacher?.name||'',
+   practice:'DEV.PRACTICE',instruction:teacher?'task.educator.guide_structured_practice':null}
+  return ok
+ }
+ // Vocabulary for host integrations, not a gateway receipt.
+ const vocabulary={match:'task.broker.match_work_opportunity',assign:'task.coordinator.assign_responsibilities',
+  review:'task.assessor.assess_proficiency',mentorship:'task.educator.mentor_development'}
+ return {set,profile,vocabulary}
+})()
+
+;
+// DD-005. A crew's hierarchy comes from justice.js. The separate duty record
+// tracks time at the workplace, never a court finding or a share of sales.
+const crewCareersDD=(()=>{
+ const shops={
+  'Dice den':['Croupier','Run the dice table'],
+  'Night market':['Night trader','Tend the market stall'],
+  'Unlicensed tavern':['Tapkeeper','Serve the evening crowd']
+ }
+ const roles={steal:'Pickpocket',bribe:'Fixer',blackmail:'Blackmailer',threaten:'Racketeer',lie:'False denial',recruit:'Recruiter'}
+ const actions={steal:'Take marks',bribe:'Offer a payoff',blackmail:'Demand payment for silence',
+  threaten:'Demand protection money',lie:'Deny involvement',recruit:'Invite an accomplice'}
+ // Intended responsibilities only. A shift at a stall does not prove a sale.
+ const tasks={Croupier:'task.entertainer.host_recreational_participation',
+  'Night trader':'task.trader.sell_goods',Tapkeeper:'task.caregiver.attend_ongoing_needs',
+  Coordinator:'task.coordinator.synchronize_activities',Liaison:'task.communicator.convey_information',
+  Lookout:'task.observer.monitor_changing_conditions'}
+ const charges={Theft:'Theft',Smuggling:'Restricted trade',Extortion:'Extortion',Bribery:'Bribery',Assassination:'Assassination','Attempted assassination':'Attempted assassination'}
+ function duty(d){
+  const r=crewUW(d)
+  if(!r?.baseUW||!grown61(d)||r.paused||s.enemies.length||s.front||s.recall||s.community?.pauseVisits)return null
+  const rally=s.economy.justice.districtsUW?.find(t=>t.front!=null&&t.bids.some(b=>b.ring===r.id))
+  if(rally)return {r,i:rally.front,title:'Lookout',task:'Keep watch in '+rally.name}
+  if(d.id===r.members[0])return {r,i:r.baseUW.i,title:'Coordinator',task:'Lead a hideout briefing'}
+  if(r.closedUW===day())return {r,i:r.baseUW.i,title:'Liaison',task:'Attend a hideout briefing'}
+  const [title,task]=shops[r.baseUW.trade]||['Attendant','Tend the counter']
+  return {r,i:r.baseUW.shop,title,task}
+ }
+ const visit=turfVisit
+ turfVisit=function(d){
+  const pending=d.crewShiftDD
+  if(pending){
+   const j=duty(d)
+   if(!j||j.i!==d.i||pending.i!==d.i||j.r.id!==pending.crew||pending.title!==j.title||
+      pending.day!==day()||pending.next!==s.t||d.path.length||d.hunger>80||d.thirst>80||d.fatigue>85||
+      d.sailing100||inParty89(d)||activityAt(d)!=='Leisure'||!open(d.i)){
+    delete d.crewShiftDD
+    return false
+   }
+   d.action=j.task
+   pending.next++
+   if(--pending.remaining===0){
+    delete d.crewShiftDD
+    const book=d.crewPracticeDD??={}
+    const n=book[j.title]=(book[j.title]||0)+1
+    d.lastCrewDD={day:day(),title:j.title,task:j.task,intendedTask:tasks[j.title]||null}
+    d.mood=Math.min(100,d.mood+(n>=8?3:n>=3?2:1))
+   }
+   return true
+  }
+  const prior=d.turfVisit
+  const result=visit(d)
+  if(result&&prior!==day()&&d.turfVisit===day()&&activityAt(d)==='Leisure'&&blockLeft(d)>=3){
+   const j=duty(d)
+   if(j&&d.i===j.i)d.crewShiftDD={crew:j.r.id,i:d.i,title:j.title,day:day(),next:s.t+1,remaining:2}
+  }
+  return result
+ }
+ function profile(d){
+  const r=crewUW(d),j=duty(d),title=j?.title||d.lastCrewDD?.title
+  const count=d.crewPracticeDD?.[title]||0
+  const hidden=new Set(s.economy.cases.filter(c=>c.status==='Concealed').map(c=>c.id))
+  const incidents=(s.circle61?.incidents||[]).filter(v=>v.a===d.id&&roles[v.kind]&&!/concealed/i.test(v.outcome)&&
+   !hidden.has(Number(/case #(\d+)/i.exec(v.outcome)?.[1]))).slice(0,4).map(v=>({
+    ...v,role:roles[v.kind],task:actions[v.kind],
+    intendedTask:v.kind==='steal'?'task.acquirer.appropriate_controlled_resources':
+     v.kind==='recruit'?'task.broker.solicit_participation':null
+   }))
+  const cases=s.economy.cases.filter(c=>c.defendant===d.id&&c.status!=='Concealed').slice(-4).reverse()
+  if(j)j.intendedTask=tasks[j.title]||null
+  return {rank:titleUW(r,d.id),job:j,count,grade:count>=8?'Veteran':count>=3?'Regular':'Rookie',incidents,cases}
+ }
+ const render=underworldPanelUW
+ underworldPanelUW=function(...args){
+  const result=render(...args),pick=$('pickUW')
+  if(!pick)return result
+  const d=resident(+pick.value)
+  if(!d)return result
+  const {rank,job,count,grade,incidents,cases}=profile(d)
+  const section=document.createElement('section'),esc=sheetText
+  section.id='crewCareersDD'
+  section.style.cssText='margin:10px 0;padding:10px 12px;background:#181f28;border-left:3px solid #dfaa65;overflow-wrap:anywhere'
+  const last=d.lastCrewDD
+  section.innerHTML='<strong>'+esc(d.name)+' · '+esc(rank)+'</strong>'+
+   (job?'<div>'+esc(job.title)+' · '+esc(job.task)+'</div><small>'+grade+' · '+count+(count===1?' shift · ':' shifts · ')+(count<3?'Regular at 3':count<8?'Veteran at 8':'Mastered')+' · +'+(count>=8?3:count>=3?2:1)+' morale per shift</small>':
+    '<small>'+(crewUW(d)?'No crew duty available':'No active crew')+'</small>')+
+   (last?'<small>Last duty · '+esc(last.title)+' · day '+last.day+'</small>':'')+
+   '<details><summary>Illicit encounters & court record · '+incidents.length+(incidents.length===1?' recent encounter':' recent encounters')+'</summary>'+
+   '<small>Encounter roles describe an attempt or action. Only the court determines guilt. Crew duties use free time and never grant authority.</small>'+
+   incidents.map(v=>'<div>Day '+v.day+' · '+esc(v.role)+' · '+esc(v.task)+'<small>'+esc(v.outcome)+'</small></div>').join('')+
+   (cases.map(c=>'<div>#'+c.id+' · '+esc(charges[c.kind]||c.kind)+' · '+esc(c.status)+'</div>').join('')||'<small>No public cases.</small>')+'</details>'
+  $('uw').querySelector('.gridUW').before(section)
+  return result
+ }
+ return {profile}
+})()
+
+;
+// DD-005. Read the native roster without reserving a worker or awarding a lesson.
+;(()=>{
+ const show=communityPanel,selected=new WeakMap()
+ communityPanel=function(tab,...args){
+  const result=show(tab,...args),jobs=$('jobsDD')
+  if(tab!=='Jobs'||!jobs||$('careersDD'))return result
+  const world=s,card=document.createElement('section'),esc=v=>sheetText(String(v))
+  card.id='careersDD'
+  card.setAttribute('aria-label','Careers and apprenticeships')
+  card.innerHTML=`<style>
+   #careersDD{container-type:inline-size;background:#10232b;border:1px solid #39515a;border-radius:9px;padding:13px;margin:9px 0 17px;scroll-margin-top:67px;overflow-wrap:anywhere}
+   #careersDD *{min-width:0;box-sizing:border-box;letter-spacing:normal;text-transform:none}
+   #careersDD .cdLine{display:flex;align-items:center;gap:9px;justify-content:space-between;flex-wrap:wrap}
+   #careersDD .cdGrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:10px 0}
+   #careersDD strong{font:bold 19px Georgia,serif;color:#ffce88}
+   #careersDD :is(label,small){font:12px/1.45 system-ui,sans-serif;color:#b1ccd6;display:block}
+   #careersDD :is(select,button){font:13px system-ui,sans-serif;margin:0;padding:6px 8px;min-height:35px;max-width:100%;border-radius:5px}
+   #careersDD select{display:block;width:100%;margin-top:3px;text-overflow:ellipsis}
+   #careersDD .cdActions{display:flex;gap:6px;flex-wrap:wrap}
+   #careersDD .cdSpot{display:flex;gap:8px;align-items:end;margin:8px 0}
+   #careersDD .cdSpot label{flex:1}
+   #careersDD #careerAssign{background:#173b32;border-color:#447f6f;color:#b2f3d9}
+   #careersDD .cdEarned{color:#9de6c9}
+   #careersDD .cdRail{height:6px;border-radius:6px;background:#324951;overflow:hidden;margin:7px 0}
+   #careersDD .cdRail i{display:block;height:100%;background:#e6b36b}
+   #careersDD .cdFoot{border-top:1px solid #324951;padding-top:8px;margin-top:9px}
+   @container(max-width:460px){#careersDD .cdGrid{grid-template-columns:1fr 1fr}#careersDD .cdGrid label:first-child{grid-column:1/-1}#careersDD :is(select,button){min-height:40px}}
+  </style>
+  <div class="cdLine"><strong>Careers</strong><div class="cdActions"><button id="careerRefresh">↻ Refresh</button><button id="careerUW">Underworld ↗</button></div></div>
+  <div class="cdGrid">
+   <label>Resident<select id="careerResident"></select></label>
+   <label>Training focus<select id="careerTrade"></select></label>
+   <label>Mentor<select id="careerMentor"></select></label>
+  </div>
+  <div id="careerProgress"></div>
+  <div class="cdSpot"><label>Matching workplace<select id="careerPost"></select></label><button id="careerAssign">Assign</button></div>
+  <small id="careerNext"></small>
+  <small id="careerNotice" role="status" class="cdEarned"></small>
+  <div class="cdLine cdFoot"><small id="careerYouth"></small><button id="careerSchool">Education ↗</button></div>`
+  jobs.before(card)
+  const chooser=$('careerResident'),trade=$('careerTrade'),teacher=$('careerMentor'),post=$('careerPost'),assign=$('careerAssign')
+  const adults=()=>s.folk.filter(d=>!d.minor&&d.hp>0&&ageYears(d)>=18)
+  function draw(note=''){
+   if(world!==s||!card.isConnected)return
+   const people=adults(),d=people.find(a=>a.id===selected.get(world))||people[0]
+   const youth=childrenOf().filter(c=>c.school?.mentor!=null&&resident(c.school.mentor))
+   $('careerYouth').textContent='Youth apprentices · '+youth.length+'  /  '+youth.reduce((n,c)=>n+(c.school.sessions||0),0)+' sessions'
+   chooser.replaceChildren(...people.map(a=>new Option(a.name+' · '+a.role,String(a.id))))
+   $('careerNotice').textContent=note
+   trade.replaceChildren();teacher.replaceChildren();post.replaceChildren()
+   for(const el of [chooser,trade,teacher,post,assign])el.disabled=!d
+   $('careerNext').textContent=''
+   const progress=$('careerProgress')
+   if(!d){progress.textContent='No adult residents available.';return}
+   selected.set(world,d.id)
+   chooser.value=String(d.id)
+   const q=careersDD.profile(d)
+   trade.add(new Option('Auto · '+d.role,'auto'))
+   for(const t of Object.keys(craftTitle))trade.add(new Option(t,t))
+   trade.value=q.focus
+   teacher.add(new Option(q.teacher==='auto'&&q.mentor?'Auto · '+q.mentor.name:'Auto','auto'))
+   teacher.add(new Option('Solo','solo'))
+   for(const a of q.mentors)teacher.add(new Option(a.name+' · '+(a.rank===2?'Master':'Journeyman'),String(a.id)))
+   if(typeof q.teacher==='number'&&!q.mentors.some(a=>a.id===q.teacher))teacher.add(new Option('Unavailable',String(q.teacher)))
+   teacher.value=String(q.teacher)
+   const stage=['Apprentice','Journeyman','Master'][q.rank],value=Math.floor(q.points)
+   const goal=q.goal?value+' / '+q.goal+' practice · '+(q.rank?'Master':'Journeyman')+' review':value+' practice · Mastery'
+   const pct=q.goal?Math.min(100,100*q.points/q.goal):100
+   progress.innerHTML='<div class="cdLine"><b>'+esc(stage+' · '+q.trade)+'</b><small>'+esc(goal)+'</small></div>'+
+    '<div class="cdRail"><i style="width:'+pct+'%"></i></div><small>'+esc(q.status)+'</small>'
+   const last=q.last
+   if(last){
+    const detail=document.createElement('small')
+    detail.className='cdEarned'
+    detail.textContent='Day '+last.day+' · '+last.title+' · '+last.lesson+' · +'+last.bonus+' '+last.trade+(last.teacher?' with '+last.teacher:'')
+    progress.append(detail)
+   }
+   const spots=[]
+   for(const r of floors95())if(r.ever70)for(const job of posts90(r)){
+    const course=careerLessonDD(r,job)
+    if(course?.trade!==q.trade)continue
+    const row=jobsDD.describe(r,job)
+    if(row.o.pin90==='off'||row.assigned&&row.assigned!==d||row.worker&&row.worker!==d)continue
+    const priority=row.assigned===d?0:row.worker===d?1:['Open','Auto paused'].includes(row.status)?2:3
+    spots.push({row,course,priority})
+   }
+   spots.sort((a,b)=>a.priority-b.priority)
+   spots.forEach(({row},n)=>post.add(new Option(row.job.title+' · '+row.building+' ('+X(row.r.i)+', '+Y(row.r.i)+')',String(n))))
+   post.disabled=!spots.length
+   if(!spots.length)post.add(new Option('No available post',''))
+   function preview(){
+    const pick=spots[post.selectedIndex]
+    assign.disabled=!pick||pick.row.assigned===d||confined(d)
+    assign.textContent=pick?.row.assigned===d?'Assigned':'Assign'
+    $('careerNext').textContent=pick?pick.course.lesson+' · '+pick.row.status+(pick.row.reason?' · '+pick.row.reason:''):'Build a matching workplace or free a post below.'
+   }
+   post.onchange=preview;preview()
+   const hint=document.createElement('small')
+   hint.textContent=q.lessons+(q.lessons===1?' lesson':' lessons')+' · +1 daily for a matching duty, +1 with a mentor on duty within 12 steps.'
+   progress.append(hint)
+   const current=()=>world===s&&resident(d.id)===d&&card.isConnected
+   function change(focus,id){
+    const ok=current()&&careersDD.set(d,focus,id)
+    draw(ok?'Training updated.':'Check resident and mentor availability.')
+   }
+   trade.onchange=()=>change(trade.value,teacher.value==='solo'?'solo':'auto')
+   teacher.onchange=()=>change(trade.value,['auto','solo'].includes(teacher.value)?teacher.value:Number(teacher.value))
+   assign.onclick=()=>{
+    const row=spots[post.selectedIndex]?.row
+    if(!current()||!row||row.o.pin90!=null||worker90(row.r,row.job.main)&&worker90(row.r,row.job.main)!==d||!jobsDD.assign(row,d.id))return draw('Post changed. Choose another shift.')
+    communityPanel('Jobs')
+    $('careerNotice').textContent=d.name+' assigned to '+row.job.title+'.'
+   }
+  }
+  chooser.onchange=()=>{selected.set(world,Number(chooser.value));draw()}
+  $('careerRefresh').onclick=()=>draw()
+  $('careerUW').onclick=()=>{if(s===world)underworldPanelUW(selected.get(world))}
+  $('careerSchool').onclick=()=>{if(s===world)communityPanel('Education')}
+  jobs.addEventListener('change',e=>{if(e.target.matches('[data-dd-pin]'))draw()})
+  jobs.addEventListener('click',e=>{if(e.target.matches('[data-dd-suggest],[data-refresh]'))draw()})
+  draw()
+  return result
+ }
+})()
+
 </script></body></html>
