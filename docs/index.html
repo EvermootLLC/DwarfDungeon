@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Degen Dungeon 12.6 — The Awakening</title>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Degen Dungeon 12.7 — The Awakening</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#101519;color:#eee2c4;font:14px "Segoe UI",sans-serif;overflow:hidden;--gold:#f5bf65;--line:#384044;--dark:#141b1f}button,select{font:inherit;color:inherit;background:#222b30;border:1px solid #424b4c;border-radius:5px;padding:7px 11px;cursor:pointer}button:hover,button.active{background:#443827;border-color:#db9d4c;color:#ffcf78}button:disabled{opacity:.45;cursor:default}header,footer,.row,#stocks,.group{display:flex;align-items:center;gap:8px}header,footer{height:72px;padding:0 20px;background:#151b1e;border-bottom:1px solid #554630;justify-content:space-between}h1,h2,h3,p{margin:0}h1,h2{font: bold 24px Georgia;color:#ffcf7c}h1{font-size:21px;letter-spacing:1px}small,h3{display:block;font:bold 10px "Segoe UI";letter-spacing:1.5px;text-transform:uppercase;color:#a9ada6}h3{color:#d8b477;font-size:11px;margin-bottom:12px}#stocks{gap:clamp(8px,2vw,38px)}#stocks b{font: bold 17px Georgia}canvas{image-rendering:pixelated}main{display:grid;grid-template-columns:1fr 302px;height:calc(100vh - 158px)}#field{position:relative;overflow:hidden}#map{display:block;width:100%;height:100%;cursor:crosshair;touch-action:none}aside{background:#161d21;overflow:auto;border-left:1px solid #554630;scrollbar-width:thin;scrollbar-color:#504a3f transparent}section{padding:17px 18px;border-bottom:1px solid var(--line)}p{line-height:1.5;color:#c1c7c3;margin-top:6px}.split{justify-content:space-between}.person{display:flex;width:100%;align-items:center;text-align:left;padding:4px;background:none;border:1px solid transparent;gap:9px}.person span{flex:1}.person em{font:12px "Segoe UI";color:#acbdbd}.meter{height:5px;background:#343c40;margin:10px 0 0}.meter div{background:#88b586;height:100%}.person i{width:7px;height:7px;background:#9ac581;border-radius:50%}#history p{font-size:13px}#history b{color:#cea66c;margin-right:7px}.float{position:absolute;background:#10171bee;padding:8px;box-shadow:0 4px 14px #0006;border:1px solid #635439;border-radius:6px}#depth{top:16px;left:16px}#where{bottom:12px;left:16px;color:#e2d7ba;pointer-events:none}#zoom{right:16px;top:16px}footer{height:86px;border-top:1px solid #554630;padding:0 16px}#bar{display:flex;gap:6px;flex:1}#bar button{position:relative;width:90px;padding:4px;font-size:12px}#bar canvas{display:block;margin:auto}kbd{position:absolute;top:4px;left:6px;color:#aaa;font-size:10px}#tip{width:24%;font-size:13px;color:#bfcbc7}dialog{color:inherit;background:#182025;border:1px solid #ba9054;border-radius:8px;width:min(500px,95vw);padding:24px}dialog::backdrop{background:#060a10aa}dialog button{margin-top:12px}dialog h3{margin-top:20px}#notice{position:absolute;bottom:52px;left:50%;transform:translateX(-50%);background:#101519ee;color:#ffd593;padding:9px;pointer-events:none}#notice:empty{display:none}strong{color:var(--gold)}@media(max-width:1150px){#tip,#brand small,#stocks small{display:none}main{grid-template-columns:1fr 250px}#bar button{flex:1}header{padding:0 8px}#stocks{gap:7px}h1{font-size:16px}}@media(max-width:800px){aside,#brand,#stocks canvas{display:none}main{grid-template-columns:1fr}button{padding:5px}footer{overflow:auto}#bar button{min-width:60px}#stocks small{display:block;font-size:8px}}
 dialog:has(#atlas){width:min(700px,96vw)}#atlas{display:block;width:100%;margin-top:14px;background:#102331}input{background:#0d151a;color:#ffcf7c;padding:9px;width:130px;border:1px solid #635439}.scroll{max-height:220px;overflow:auto}.warn{color:#ff9579}#raid{top:70px;left:16px;color:#ffba92}#raid[hidden]{display:none}@media(max-width:800px){aside{display:block;position:absolute;right:0;top:128px;max-height:42vh;width:210px}}#bar{min-width:0}#bar button{flex:1;max-width:90px}#bar{overflow-x:auto}#bar button{min-width:60px}#tip{padding-left:8px}@media(max-width:1080px){aside section button{padding:6px}} dialog:has(#blueprints){width:min(670px,96vw)}.bluecard{border-top:1px solid var(--line);margin:14px 0;padding:0 0 10px}.blueprint{display:grid;gap:2px;line-height:21px;font-family:monospace;text-align:center}.planbody{display:flex;gap:20px;flex-wrap:wrap;align-items:center;margin:15px 0}
@@ -1541,6 +1541,12 @@ section#profile91{display:block}
 #priority126 select:has(option[value="1"]:checked){background:#255045;color:#b3ffda}
 #panel .save126{display:flex;flex-wrap:wrap;gap:4px;position:sticky;bottom:0;padding:7px 0;background:#13232c}
 #panel #save126{background:#edc17b;color:#271a11;font-weight:bold}
+
+#shared127 article{padding:10px 12px;margin:6px 0;background:#1a3037;border-left:3px solid #bd965d;border-radius:4px}
+#shared127 strong,#shared127 small{display:block;margin-bottom:4px;overflow-wrap:anywhere}
+#shared127 article p{color:#c6dcdc;font:italic 15px/1.4 Georgia;margin:6px 0}
+#shared127 article b{color:#f1ca88;font-size:13px}
+#shared127 summary{cursor:pointer;padding:10px 0}
 </style><style>/* Evermoot drafting table */
 #panel:has(#studio85){width:min(1140px,96vw);max-height:94dvh;padding:14px 18px;box-sizing:border-box;background:#15252e}
 #panel:has(#studio85)>.row:first-child h2{margin:0;color:#ffe1ac;font:700 clamp(17px,2.2vw,25px) Georgia}
@@ -6242,7 +6248,7 @@ function personalTime(d){
    converse(d,pal);const lines=visitWords(d,pal);
    rememberExchange(d,pal,lines[0].action,'accept',suites[roomAt(d.i)?.type]?.name||'Hearth',lines);
    for(let [a,b] of [[d,pal],[pal,d]]){
-    a.bonds[b.id]=(a.bonds[b.id]||0)+1;a.lonely=0;remember(a,'Shared a story with '+b.name,10,'bond:'+b.id,16)
+    if(a.minor||b.minor)a.bonds[b.id]=(a.bonds[b.id]||0)+1;a.lonely=0;remember(a,'Shared a story with '+b.name,10,'bond:'+b.id,16)
    }
   }else{d.lonely=25;remember(d,'Sat alone at the hearth',d.trait=='Solitary'?9:-3)}
  }
@@ -9664,7 +9670,7 @@ function routineTick(){
   rememberExchange(a,b,pastimes[p.type],'accept',suites[p.type].name,lines,p.receipts);
   for(const [d,f] of [[a,b],[b,a]]){
    d.lastVisit=f.id;d.visits??={};d.visits[f.id]=(d.visits[f.id]||0)+1;
-   d.bonds[f.id]=(d.bonds[f.id]||0)+1;d.lonely=Math.max(0,d.lonely-36);d.mood=bound(d.mood+4);
+   if(a.minor||b.minor)d.bonds[f.id]=(d.bonds[f.id]||0)+1;d.lonely=Math.max(0,d.lonely-36);d.mood=bound(d.mood+4);
    if(p.type===0)d.grief=Math.max(0,(d.grief||0)-4);
    if(p.type===2)d.devotion=Math.min(100,d.devotion+4);
    if(p.type===3)practice(d,a.role,1);
@@ -10406,6 +10412,7 @@ function smallTalkOptions(a,b){
  if(a.faith===b.faith)options.prayTogether=(roomAt(a.i)?.type===2?75:37)+(a.order42&&a.order42===b.order42?22:0);
  if(a.minor||b.minor)options.play=55;
  const choices={...options,...socialTopics(a,b)};
+ if(peacemaking127(a,b))return {reconcile:100};
  if(obeys62(a,'kin')){
   if(choices.reconcile)choices.reconcile+=36;
   if(b.lonely>=40||b.mood<60)choices.comfort+=30
@@ -10431,10 +10438,12 @@ function exchangeWords(a,b,j,place){
   if(obeys62(a,'kin')&&(offer==='comfort'||offer==='reconcile'))s.office62.law.acts++;
   for(const [d,f] of [[a,b],[b,a]]){
    d.lonely=bound(d.lonely-12,0,130);
-   d.bonds[f.id]=Math.min(100,(d.bonds[f.id]||0)+1);
-   remember(d,'Spoke with '+f.name+' · '+(topicNames[offer]||talkText[offer]||offer),1)
+   if(a.minor||b.minor){
+    d.bonds[f.id]=Math.min(100,(d.bonds[f.id]||0)+1);
+    remember(d,'Spoke with '+f.name+' · '+(topicNames[offer]||talkText[offer]||offer),1)
+   }
   }
-  if(offer==='comfort'){b.mood=bound(b.mood+3);b.grief=Math.max(0,(b.grief||0)-2)}
+  if(offer==='comfort'){if(a.minor||b.minor)b.mood=bound(b.mood+3);b.grief=Math.max(0,(b.grief||0)-2)}
   if(offer==='mentor'){
    const trade=a.specialty||a.role;
    if(b.minor)b.craft[trade]=(b.craft[trade]||0)+1;else practice(b,trade,1)
@@ -10453,6 +10462,11 @@ function exchangeWords(a,b,j,place){
  c.chats.unshift({day:day(),tick:s.t%120,a:a.id,b:b.id,paired:a.chatPause?.id===b.id,place,result,before,after:relation(a,b),receipts,lines});
  c.chats.length=Math.min(48,c.chats.length);
  recordTalk(j,result,receipts)
+}
+function peacemaking127(a,b){
+ if(a.minor||b.minor||relation(a,b)!=='Rivals')return false
+ const p=impression(a,b),q=impression(b,a)
+ return !!(p?.grudge||q?.grudge)&&Math.max(p?.grudge?.until||0,q?.grudge?.until||0,p?.day||0,q?.day||0)<day()
 }
 function conversationTick(){
  const safe=!s.recall&&!s.front&&!s.enemies.length&&!s.community?.pauseChats;
@@ -10475,7 +10489,7 @@ function conversationTick(){
   // a walking or working pair. Avoid scanning every resident in that case.
   if(!a.minor&&activityAt(a)==='Work'&&!a.path?.length&&!dutyActive(a))continue;
   const score=b=>affinity(a,b)+socialPreference(a,b)+Number(a.partner===b.id)*4-distance(a.i,b.i)+b.lonely/20-Number(a.lastChat===b.id)*12;
-  const b=group.filter(v=>v!==a&&!used.has(v)&&talkMode(a,v)&&socialMotive(a,v)!=='avoid'&&socialMotive(v,a)!=='avoid'&&!(a.lastChat===v.id&&s.t-a.spokeAt<120)).sort((x,y)=>score(y)-score(x))[0];
+  const b=group.filter(v=>v!==a&&!used.has(v)&&talkMode(a,v)&&(peacemaking127(a,v)||socialMotive(a,v)!=='avoid'&&socialMotive(v,a)!=='avoid')&&!(a.lastChat===v.id&&s.t-a.spokeAt<120)).sort((x,y)=>score(y)-score(x))[0];
   if(!b)continue;
   used.add(a);used.add(b);a.lastChat=b.id;b.lastChat=a.id;a.spokeAt=b.spokeAt=s.t;
   const r=roomAt(a.i),place=r?.built?r.space54||r.use53||suites[r.type].name:labels[s.map[a.i]]||'Settlement';
@@ -20778,6 +20792,7 @@ function leave80(d,o){
 }
 function close80(o,parts,cancel){
  if(!o?.team80)return;
+ if(!cancel)sharedWork127(s.folk.filter(d=>d.job===o.i),o.plan?.name70||o.kind||'a building');
  for(const d of s.folk)if(d.job===o.i)release(d);
  endSources80(o);
  s.city.sites80=s.city.sites80.filter(i=>i!==o.i);
@@ -28532,7 +28547,7 @@ function citizen(d,tab='Overview'){
  ${fold('Knowledge & Learning','Heritage & languages','<p>'+sheetText(peopleOf(d)?.name)+' · '+sheetText(peopleOf(d)?.origin)+' · '+sheetText(peopleOf(d)?.custom)+'</p><p>'+sheetText(d.faith)+' · Devotion '+d.devotion+'</p><p>'+Object.entries(d.languages).map(([k,n])=>sheetText(k)+' '+n+'%').join(' · ')+'</p>')}
 </div><div data-pane="Mind">${thoughtPanel123(d)}${Minds130.pane(d)}${sheetMind(d,m)}${politicalMind44(d)}</div>
 <div data-pane="Memories">${standing50(d)}${resident49(d)}${heroPanel47(d)}${talesKnown46(d)}${sheetJournal(d,m)}</div>
-<div data-pane="Relationships">${serviceSheet92(d)}${personalSheet61(d)}${dynastySheet66(d)}${courtSheet67(d)}${houseSheet65(d)}${heartSheet64(d)}${whispersSheet63(d)}<button onclick="communityPanel('Families')">Families</button> <button onclick="socialPanel(${d.id})">Social life &amp; memories</button>${sheetNetwork(d)}</div>
+<div data-pane="Relationships">${history127(d)}${serviceSheet92(d)}${personalSheet61(d)}${dynastySheet66(d)}${courtSheet67(d)}${houseSheet65(d)}${heartSheet64(d)}${whispersSheet63(d)}<button onclick="communityPanel('Families')">Families</button> <button onclick="socialPanel(${d.id})">Social life &amp; memories</button>${sheetNetwork(d)}</div>
 <div data-pane="Ambitions">${personalSheet61(d)}${sheetAmbitions(d,m)}</div>
 <div data-pane="Possessions"><h3>Equipment</h3><div id="gearInventory"></div>
  <button data-jump84="Wardrobe">${residentIcon('Wardrobe')} Wardrobe &amp; crafting</button><details class="fold56"><summary>${residentIcon('Possessions')} Property &amp; finances · ${balance(account(d))} marks</summary><p>${balance(account(d))} marks · ${guildFor(d)?.name||'Independent'} · ${d.property.length} private items <button id="wallet38" onclick="personalLedger(${d.id})">Finances</button> <button onclick="economicPanel('Property')">Property</button></p>
@@ -33243,7 +33258,7 @@ function socialTopics(a,b){
  if(!a.minor&&a.biography?.promise?.to===b.id&&a.biography.promise.until>=day())options.mentor=96;
  if(shareable(a,b,'news'))options.news=last==='news'?37:68+drive*14;
  if(shareable(a,b,'gossip'))options.gossip=last==='gossip'?26:53+drive*25-duty*10;
- if(p?.count&&last!=='recall')options.recall=36+care*12+Math.min(9,p.count);
+ if((p?.count||p?.worked127!=null)&&last!=='recall')options.recall=36+care*12+Math.min(9,p.count)+(p.worked127!=null?18:0);
  const friction=a.role===b.role&&drive>.68&&traits(b)[2]>.68&&p?.count>0;
  const tension=Number(friction)*18+(100-a.mood)*.34+drive*19+(1-care)*20+Math.max(0,-(p?.trust||0))*.4;
  if(!a.minor&&!b.minor&&(a.mood<48||bond<0||p?.trust<0||friction)&&last!=='dispute')options.dispute=tension;
@@ -33269,6 +33284,11 @@ function responseWeights(a,b,offer){
 }
 const topicNames={questionReport:'asking about a rumor',introduction:'following a recommendation',legacy:'a family story',aspire:'personal goals',comfort:'keeping company',mentor:'craft practice',play:'our game',teachWords:'language practice',prayTogether:'our prayer',news:'the news',gossip:'that rumor',dispute:'our disagreement',reconcile:'making peace',court:'our feelings',date:'our time together',perform:'our music',convene:'stone games',recall:'our last talk'};
 function socialLines(a,b,offer,context){
+ const p=impression(a,b)
+ if(offer==='recall'&&p?.site127&&day()-p.worked127<=4)return [
+  p.site127==='Campfire'?'Remember when we got that first fire going?':'Remember finishing '+p.site127+' together?',
+  'I do. I’m glad you were there.','I have other things on my mind today.'
+ ]
  const voice=personalLines(a,b,offer);if(voice)return voice;
  const personal=historicalWords(a,b,offer,context);if(personal)return personal;
  const last=context.previous;
@@ -33285,7 +33305,40 @@ function socialLines(a,b,offer,context){
  };
  return lines[offer]
 }
+function moment127(d,f,text,place,before,prior,delta,quote){
+ const after=relation(d,f),book=d.shared127??=[]
+ book.unshift({tick:s.t,day:day(),who:f.name,uid:AMPBridge.actor(f),text,place,before,after,delta:(d.bonds[f.id]||0)-prior,quote})
+ book.length=Math.min(book.length,18)
+ if(delta)remember(d,text,delta,'bond:'+f.id,after!==before?36:12)
+ if(before!==after)episode(d,'Relationship',f.name+' and I · '+before+' → '+after,after==='Rivals'?'Anger':'Trust',25,f,place)
+}
+function sharedWork127(group,place,fire=false){
+ const crew=[...new Set(group)].filter(d=>d?.hp>0&&!d.minor)
+ for(let i=0;i<crew.length;i++)for(const b of crew.slice(i+1)){
+  const a=crew[i],before=relation(a,b),old=[a.bonds[b.id]||0,b.bonds[a.id]||0]
+  if(impression(a,b)?.worked127===day())continue
+  for(const [d,f] of [[a,b],[b,a]]){
+   const p=impression(d,f,true)
+   p.worked127=day();p.site127=place;p.respect=bound(p.respect+3,-100,100)
+   if(before!=='Rivals')d.bonds[f.id]=Math.min(100,(d.bonds[f.id]||0)+1)
+  }
+  for(const [d,f,n] of [[a,b,0],[b,a,1]]){
+   const text=fire?'Helped light our first fire with '+f.name:'Finished '+place+' with '+f.name
+   episode(d,'Teamwork',text,'Pride',16,f,place)
+   moment127(d,f,text,place,before,old[n],2)
+  }
+ }
+}
+function history127(d){
+ const rows=(d.shared127||[]).map(m=>{
+  const change=m.before!==m.after?m.before+' → '+m.after:m.after
+  const points=m.delta?' · '+(m.delta>0?'+':'')+m.delta+' bond':''
+  return `<article><small>Day ${m.day} · ${clockText(m.tick)} · ${sheetText(m.place||'Settlement')}</small><strong>${sheetText(m.text)}</strong>${m.quote?`<p>${sheetText(m.who)} · “${sheetText(m.quote)}”</p>`:''}<b>${sheetText(change+points)}</b></article>`
+ })
+ return `<section id="shared127"><h3>Shared memories</h3>${rows.length?rows.slice(0,3).join('')+(rows.length>3?'<details><summary>Earlier memories ('+(rows.length-3)+')</summary>'+rows.slice(3).join('')+'</details>':''):'<p>Conversations and work together will appear here.</p>'}</section>`
+}
 function rememberExchange(a,b,offer,reply,place,lines,receipts=[]){
+ const before127=relation(a,b),prior127=[a.bonds[b.id]||0,b.bonds[a.id]||0];
  if(reply==='accept'){Minds130.share(a,b);Minds130.share(b,a)}
  const ok=reply==='accept',fight=offer==='dispute'&&!ok,peace=offer==='reconcile'&&ok;
  const courting=offer==='court',adult=!a.minor&&!b.minor&&ageYears(a)>=18&&ageYears(b)>=18;
@@ -33327,13 +33380,17 @@ function rememberExchange(a,b,offer,reply,place,lines,receipts=[]){
   }
   if(fight){
    d.bonds[f.id]=Math.max(-30,(d.bonds[f.id]||0)-Math.round(4+drive*3));
-   remember(d,'Argued with '+f.name,-3);
+   if(a.minor||b.minor)remember(d,'Argued with '+f.name,-3);
    if(p.dating&&d.bonds[f.id]<0&&courtship(d,f)){
     const text=d.name+' and '+f.name+' ended their courtship. Both claim custody of the good mug.';
     part64(d,f,text);entry60(book60(),text,[d,f],'Heartbreak')
    }
   }
   if(peace)d.bonds[f.id]=Math.max(0,(d.bonds[f.id]||0)+4);
+  if(ok&&!a.minor&&!b.minor){
+   const extra=offer==='comfort'||offer==='mentor'||offer==='recall'&&p.worked127!=null
+   d.bonds[f.id]=Math.min(100,(d.bonds[f.id]||0)+(extra?2:1))
+  }
   p.count++;p.name=f.name;p.day=day();
   const detail={day:day(),place,offer,reply,source:lines[i].source,heard:lines[1-i].statement,said:lines[i].statement,receipt:receipts[i]};
   if(lines.length>2)detail.turns=lines.map((line,n)=>({me:n%2===i,text:line.statement}))
@@ -33353,6 +33410,15 @@ function rememberExchange(a,b,offer,reply,place,lines,receipts=[]){
   note64(a,b,'Romance',text);note64(b,a,'Romance',text)
  }
  if(peace)truce63(a,b);
+ if(!a.minor&&!b.minor){
+  for(const [d,f,n] of [[a,b,0],[b,a,1]]){
+   const topic=topicNames[offer]||talkText[offer]||offer
+   const text=fight?'Argued with '+f.name:peace?'Made peace with '+f.name:!ok?(n?'I declined '+f.name+'’s suggestion':f.name+' declined my suggestion'):offer==='comfort'?(n?f.name+' comforted me':'Comforted '+f.name):'Talked with '+f.name+' · '+topic
+   moment127(d,f,text,place,before127,prior127[n],fight?-3:peace?4:ok?offer==='comfort'?3:1:0,lines[1-n].statement)
+  }
+  const after=relation(a,b)
+  if(after!==before127)log(a.name+' & '+b.name+' · '+before127+' → '+after)
+ }
  if(fight||peace)landmark('Relationship',a.name+' and '+b.name+(peace?' made peace.':' argued.'),[a,b],{receipts})
 }
 // Reconsider a rumor only until the next meaningful firsthand encounter.
@@ -33429,7 +33495,7 @@ function reportMeeting(a,b,motive,receipt){
   assessNeighbor(a,b,ask?.45:1,true,a.name,.65,ask?'Talked through a disagreement':'Made time to talk')
   r.resolved=ask?'Heard their side in person':'Met in person'
   contact.respect=bound(contact.respect+1,-100,100)
-  a.bonds[b.id]=(a.bonds[b.id]||0)+1
+  if(a.minor||b.minor)a.bonds[b.id]=(a.bonds[b.id]||0)+1
   a.lonely=Math.max(0,a.lonely-16)
  }
  r.outcome=ok?r.resolved:'Declined to talk · no verdict'
@@ -33461,7 +33527,7 @@ function socialSummary(d){
   const f=talker(p.id),status=f&&AMPBridge.actor(f)===p.uid?relation(d,f):'Away';
   const r=p.lastReport
   const effect=r?'<p>Day '+r.day+' · Heard from '+escape(r.from)+' · '+Math.round(r.confidence*100)+'% confidence<br>'+escape(r.text)+'<br>'+r.reason+' · Respect '+(r.delta>0?'+':'')+r.delta+(r.outcome?'<br>'+escape(r.outcome):'')+'</p>':''
-  const feeling=p.trust<0?'Wary':p.trust>=15?'Trusting':p.respect>=8?'Impressed':p.count?'Getting acquainted':'Heard about';
+  const feeling=p.trust<0?'Wary':p.trust>=15?'Trusting':p.respect>=8?'Impressed':p.count?'Getting acquainted':p.worked127!=null?'Worked together':'Heard about';
   return '<details class="lifeCard"><summary style="cursor:pointer;color:#f2d299">'+escape(p.name)+' · '+status+' · '+feeling+'</summary><p>Trust '+p.trust+' · Respect '+p.respect+(p.interest?' · Attraction '+p.interest:'')+' · '+p.count+' conversations</p>'+
    effect+p.history.map(h=>'<p><small>Day '+h.day+' · '+escape(h.place)+' · '+escape(topicNames[h.offer]||h.offer)+' · '+(h.reply==='accept'?'Accepted':'Declined')+'</small><br>'+(h.turns?h.turns.map(t=>(t.me?'Me':escape(p.name))+' — '+escape(t.text)).join('<br>'):'Me — '+escape(h.said)+'<br>'+escape(p.name)+' — '+escape(h.heard))+'</p>').join('')+'</details>'
  }).join('');
@@ -34357,6 +34423,7 @@ function campStep91(d){
    if(!safeEnclosure([c.fire])||[...s.folk,...childrenOf()].some(a=>a.i===c.fire)){c.left=1;c.wait=(c.wait||0)+1;if(c.wait>12||!safeEnclosure([c.fire]))s.frontier.opening91={};return true}
    for(const a of s.folk)if(a.path.includes(c.fire))a.path=[];
    c.stage='Shelter';s.frontier.fire91=c.fire;s.map[c.fire]='!';
+   sharedWork127([d,...c.bundles.map(b=>resident(b.worker))],'Campfire',true);
    practice(d,'Builder');remember(d,'Lit our first campfire.',3);
    log(d.name+' lit the campfire. Secure food and shelter.')
   }
@@ -35931,7 +35998,7 @@ function* conversationTick59(){
   // a walking or working pair. Avoid scanning every resident in that case.
   if(!a.minor&&activityAt(a)==='Work'&&!a.path?.length&&!dutyActive(a))continue;
   const score=b=>affinity(a,b)+socialPreference(a,b)+Number(a.partner===b.id)*4-distance(a.i,b.i)+b.lonely/20-Number(a.lastChat===b.id)*12;
-  const b=group.filter(v=>v!==a&&!used.has(v)&&talkMode(a,v)&&socialMotive(a,v)!=='avoid'&&socialMotive(v,a)!=='avoid'&&!(a.lastChat===v.id&&s.t-a.spokeAt<120)).sort((x,y)=>score(y)-score(x))[0];
+  const b=group.filter(v=>v!==a&&!used.has(v)&&talkMode(a,v)&&(peacemaking127(a,v)||socialMotive(a,v)!=='avoid'&&socialMotive(v,a)!=='avoid')&&!(a.lastChat===v.id&&s.t-a.spokeAt<120)).sort((x,y)=>score(y)-score(x))[0];
   if(!b)continue;
   used.add(a);used.add(b);a.lastChat=b.id;b.lastChat=a.id;a.spokeAt=b.spokeAt=s.t;
   const r=roomAt(a.i),place=r?.built?r.space54||r.use53||suites[r.type].name:labels[s.map[a.i]]||'Settlement';
@@ -35967,10 +36034,12 @@ function* exchangeWords59(a,b,j,place){
   if(obeys62(a,'kin')&&(offer==='comfort'||offer==='reconcile'))s.office62.law.acts++;
   for(const [d,f] of [[a,b],[b,a]]){yield null;
    d.lonely=bound(d.lonely-12,0,130);
-   d.bonds[f.id]=Math.min(100,(d.bonds[f.id]||0)+1);
-   remember(d,'Spoke with '+f.name+' · '+(topicNames[offer]||talkText[offer]||offer),1)
+   if(a.minor||b.minor){
+    d.bonds[f.id]=Math.min(100,(d.bonds[f.id]||0)+1);
+    remember(d,'Spoke with '+f.name+' · '+(topicNames[offer]||talkText[offer]||offer),1)
+   }
   }
-  if(offer==='comfort'){b.mood=bound(b.mood+3);b.grief=Math.max(0,(b.grief||0)-2)}
+  if(offer==='comfort'){if(a.minor||b.minor)b.mood=bound(b.mood+3);b.grief=Math.max(0,(b.grief||0)-2)}
   if(offer==='mentor'){
    const trade=a.specialty||a.role;
    if(b.minor)b.craft[trade]=(b.craft[trade]||0)+1;else practice(b,trade,1)
@@ -37402,6 +37471,7 @@ function inspect122(d){
   }
   selected91=d;refreshPerson91();
   if(!d.minor)button('Work & hours',()=>{dismiss();editHours(d.id)});
+  if(!d.minor)button('Bonds',()=>citizen(d,'Relationships'));
   if(!d.minor)button('Thoughts',()=>citizen(d,'Mind'));
   if(!d.minor)button('◎ Follow',()=>follow(d.id));
   button('Full profile ›',()=>{dismiss();if(d.minor)childPanel(d.id);else if(s.folk.includes(d))citizen(d)});
