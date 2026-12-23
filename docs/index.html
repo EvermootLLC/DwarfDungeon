@@ -1827,6 +1827,15 @@ section#profile91{display:block}
 .wild120 p{margin:7px 0 12px;color:#d6e2de}
 .wild120 blockquote{margin:12px 0;padding-left:12px;border-left:2px solid var(--gold);font:italic 18px/1.35 Georgia}
 .wild120 strong{color:var(--gold);font-size:14px}
+#say131{display:flex;gap:6px;align-items:center;margin:10px 0}
+#talk102 #line131{min-width:0;flex:1;width:0;font:16px system-ui;color:#f8eacb;background:#0b161f;border:1px solid #56767a;border-radius:7px;padding:10px}
+#talk102 #say131 button{width:auto;margin:0;padding:10px;min-height:42px}
+#talk102 #say131 button[type=submit]{background:#ebc582;color:#12222d}
+#said131,#feedback131,#talk102 details{color:#a9d9ce;font-size:13px;overflow-wrap:anywhere}
+#talk102 details{margin:10px 0}
+#talk102 summary{cursor:pointer}
+#history131{max-height:200px;overflow:auto;white-space:pre-wrap}
+#history131 p{border-top:1px solid #365158;padding-top:8px}
 </style><style>#pages56 #openBT122{grid-column:1/-1}
 #panel:has(#bt122){width:min(960px,97vw)!important;max-width:none!important;max-height:94dvh!important;height:auto!important;inset:0!important;margin:auto!important;padding:0!important;border:1px solid #9c845d;border-radius:14px;background:#121f25;color:#f1e9d4;overflow:auto;box-shadow:0 18px 70px #07090db0}
 #bt122{font:14px/1.42 system-ui,sans-serif;color:#e6ebe7;--edge:#344950;--gold:#f4ce91;--aqua:#91e0cd;text-align:left}
@@ -2176,7 +2185,9 @@ function talk102(d){
  panel.innerHTML=`<section id="talk102">
  <header><div id="face102"></div><div><small>${d.firstFollower101?'First follower':esc(peopleOf(d).name)} · ${esc(d.role)}</small><h2>${esc(d.name)}</h2><div id="status102"></div></div>
  <button id="close102" aria-label="End conversation">×</button></header>
- <blockquote aria-live="polite" id="reply102"></blockquote>
+ <div id="said131"></div><blockquote aria-live="polite" id="reply102"></blockquote>
+ <form id="say131"><input id="line131" aria-label="Your response" placeholder="Say something…" maxlength="240" autocomplete="off"><button id="mic131" type="button" title="Browser speech recognition may send audio to its provider">Speak</button><button type="submit">Send</button></form>
+ <div id="feedback131" role="status"></div><details><summary>Conversation & examples</summary><p>“What do you remember?” · “Where is ${esc(neighbors.find(f=>f!==d)?.name||'Borin')}?” · “Please patrol for one ration.” · “How do you feel?”</p><p>Speak uses browser recognition, which may send audio to its provider. Review before sending. The last ten exchanges are saved with this resident.</p><div id="history131"></div></details>
  <div id="reaction102" role="status"></div>
  ${origin?'<button id="belief105"></button><div id="answer105" aria-live="polite"></div>':''}
  <div class="asks102"><button id="needs102">How are you?</button><button id="work102">What are you doing?</button></div>
@@ -2210,7 +2221,7 @@ function talk102(d){
    }
   }
  }
- reply(greeting);refresh();
+ reply(greeting);refresh();compose131(d,reply,refresh);
  if(origin){
   const answer=text=>{$('reaction102').textContent='';reply(text)};
   $('past104').onclick=()=>answer('I came from '+origin.home+'. '+origin.past+' '+origin.habit);
@@ -6827,6 +6838,199 @@ function scenarioRuns(t){
 
 </script><script>
 "use strict";
+// Local English dialogue. Raw input is never executed or inserted as markup.
+const Dialogue131=(()=>{
+ const tasks={watch:'patrol the paths',recover:'take a break',aid:'help the injured',visit:'visit a neighbor'}
+ function state(d){
+  const a=d.dialogue131??={turns:[]}
+  if(a.site!==s.slot){a.site=s.slot;delete a.deal;delete a.offer;delete a.topic;delete a.cover}
+  if(a.offer?.until<s.t)delete a.offer
+  if(a.deal?.until<s.t){a.result='Our agreement expired before I could finish.';delete a.deal}
+  return a
+ }
+ function react(d,n,msg){
+  react49(d,n,msg);episode(d,'Conversation',msg,n<0?'Anger':'Trust',Math.abs(n)*2)
+ }
+ function check(d,p,old){
+  if(!old?.claim||s.t-old.at>30)return
+  if(!!old.hurt!==!!p.hurt){
+   react(d,-4,'Your report about '+p.name+' did not match what I found.')
+   state(d).result='I checked on '+p.name+'. Your story didn’t hold up.'
+  }
+ }
+ function perform(d,k){
+  const a=d.dialogue131&&state(d)
+  if(!a?.deal||a.deal.k!==k)return
+  const food=a.deal.food
+  delete a.deal
+  if(food&&s.stock.Food<food){a.result='I did my part. Where are my rations?';react(d,-6,'You broke a promise of food.');return}
+  if(food){change('Food',-food);d.hunger=Math.max(0,d.hunger-50*food)}
+  a.result='I did as we agreed.'+(food?' The rations helped.':'')
+  react(d,2,'Our agreement to '+tasks[k]+' was honored.')
+ }
+ function decide(d,weights,action){
+  const prior=d.trace
+  try{
+   const t=choose(d,'dialogue',weights,{margin:trust49(d)-40,health:d.hp,energy:100-d.fatigue,trust:trust49(d)})
+   let answer
+   if(dispatchAction(d,t,t.proposal,()=>answer=action(t.proposal))){
+    conclude(d,t,answer,1);return answer
+   }
+   return 'Give me a moment before we decide.'
+  }finally{d.trace=prior}
+ }
+ function bargain(d,a,k,food,q){
+  if(a.deal)return 'First let me '+tasks[a.deal.k]+'. One promise at a time.'
+  if(!s.autonomy||confined(d)||!BT122.rules(d).some(r=>r.on&&r.act===k))return 'That’s outside my current duties. Check my behavior rules.'
+  if(food>2||food>s.stock.Food||food&&!authority62())return 'Offer up to two available settlement rations, paid when I finish.'
+  const [duty,care,drive,fear]=traits(d)
+  const reason=/because|please|everyone|family|danger|for us|need you/.test(q)
+  const agree=trust49(d)*.8+duty*24+(k==='aid'?care*30:drive*12)+(reason?16:0)+food*30
+  const no=24+fear*20+d.fatigue*.4+(k==='recover'?-d.fatigue*.5:0)
+  const weights={agree,decline:no}
+  if(food<2&&s.stock.Food>food&&authority62())weights.counter=51+d.hunger*.42+drive*10-food*17
+  return decide(d,weights,v=>{
+   if(v==='counter'){
+    a.offer={k,food:food+1,until:s.t+15}
+    return 'I’ll '+tasks[k]+' for '+(food+1)+' ration'+(food?'s':'')+'. Do we have a deal?'
+   }
+   delete a.offer
+   if(v==='decline')return trust49(d)<40?'You’ll need to earn my trust first.':'I have too much on my plate. Try me after a rest.'
+   a.deal={k,food,until:s.t+120};delete a.result;BT122.mind(d).next=0
+   return 'Agreed. I’ll try to '+tasks[k]+' within a day, once I’m free.'+(food?' Pay me '+food+' ration'+(food>1?'s':'')+' when I finish.':'')
+  })
+ }
+ function respond(d,text){
+  const a=state(d),b=Minds130.model(d),q=text.toLowerCase().replace(/[’']/g,'').trim(),origin=origin104(d)
+  const person=s.folk.filter(f=>f!==d).sort((x,y)=>y.name.length-x.name.length).find(f=>(' '+q.replace(/[.,!?]/g,' ')+' ').includes(' '+f.name.toLowerCase()+' '))
+  if(person)a.topic=person.id
+  const who=person||(/\b(he|she|they|them|him|her)\b/.test(q)&&resident(a.topic))
+  const fact=who&&b.facts.find(f=>f.id===who.id&&f.type==='resident')
+  const question=/\?|\b(where|what|who|when|why|how|did|have you|do you)\b/.test(q)||/^(is|are|was|were) /.test(q)
+  if(/^(no|forget it|cancel|never mind|nevermind)\b/.test(q)&&a.offer){delete a.offer;return 'No bargain, then.'}
+  if(a.offer&&/^(yes|deal|ok|okay|agreed|accept|sure|fine)\b/.test(q)){
+   const {k,food}=a.offer
+   if(food>s.stock.Food||!authority62()||!s.autonomy||confined(d)||!BT122.rules(d).some(r=>r.on&&r.act===k))return 'We can’t do that right now.'
+   return decide(d,{agree:100},()=>{delete a.offer;a.deal={k,food,until:s.t+120};delete a.result;BT122.mind(d).next=0;return 'Deal. I’ll try to '+tasks[k]+' within a day.'})
+  }
+  if(/\b(deal|agreement|bargain|promise)\b/.test(q)&&!/\b(offer|give)\b/.test(q))return a.deal?'I agreed to '+tasks[a.deal.k]+' for '+a.deal.food+' rations.':a.result||'We have no outstanding agreement.'
+  if(who&&!question&&/\b(hurt|injured|wounded|fine|healthy|safe)\b/.test(q)&&!/\b(help|heal|tend)\b/.test(q)){
+   const hurt=!/\b(fine|healthy|safe|not|isnt|unhurt)\b/.test(q)
+   if(fact&&fact.source==='Seen'&&s.t-fact.at<=4){
+    if(fact.hurt!==hurt){if(a.doubt!==s.t)react(d,-3,'Your account of '+who.name+' contradicted my own eyes.');a.doubt=s.t;return 'I just saw '+who.name+'. That isn’t what I saw.'}
+    return 'Yes, I saw that too.'
+   }
+   if(fact?.claim&&s.t-fact.at<=30)return 'I remember your report. Repeating it doesn’t make it evidence.'
+   return decide(d,{believe:trust49(d)+traits(d)[1]*28,doubt:28+traits(d)[3]*32},v=>{
+    if(v==='doubt')return 'I’d like a second witness before I believe that.'
+    const here=humanTile102(human102())
+    Minds130.put(b,{id:who.id,name:who.name,type:'resident',hurt,at:s.t,i:fact?.i??here,source:'Player report',claim:true,cert:bound(trust49(d)/100,.4,.78)})
+    return 'I’ll take your word for it for now. '+(fact?'I remember where I last saw '+who.name+'.':'I’ll start looking around here.')
+   })
+  }
+  const amount=q.match(/\b(\d+|one|two|a|an)\s+(?:extra )?(?:ration|food|meal)/)
+  const task=/\b(patrol|guard|scout|keep watch)\b/.test(q)?'watch':/\b(rest|relax|break)\b/.test(q)?'recover':/\b(heal|first aid|tend to|help the injured)\b/.test(q)?'aid':/\b(visit|socialize|make friends)\b/.test(q)?'visit':null
+  if(task&&/^(what|when|where|why|how|do |did |are |is )/.test(q)&&!amount)return a.deal?.k===task?'I agreed to '+tasks[task]+'. I haven’t finished yet.':a.result||'I haven’t agreed to that.'
+  if(task&&(!question||/please|could you|would you|can you|will you|offer/.test(q))||amount&&a.offer){
+   if(/\b(dont|not|never|stop|cant|wont)\b/.test(q))return 'Understood. No new order.'
+   return bargain(d,a,task||a.offer.k,amount?({one:1,two:2,a:1,an:1}[amount[1]]??Number(amount[1])):0,q)
+  }
+  if(who&&fact&&Minds130.confidence(fact)>.3&&trust49(d)<40&&(d.bonds[who.id]||0)>4&&/where|find|hiding/.test(q)){
+   // A protective friend can conceal a sighting. Persist the story until new evidence arrives.
+   if(a.cover?.id===who.id&&a.cover.at===fact.at)return a.cover.answer
+   const [duty,care,drive,fear]=traits(d)
+   return decide(d,{disclose:trust49(d)+duty*65,withhold:care*55+fear*28,mislead:drive*36+(1-duty)*42},v=>{
+    const answer=v==='mislead'?'I haven’t seen '+who.name+' lately.':v==='withhold'?'I won’t tell you where '+who.name+' is. Ask them yourself.':'Last I knew, '+who.name+' was near '+floorTitles[Z(fact.i)]+' ('+X(fact.i)+', '+Y(fact.i)+').'
+    a.cover={id:who.id,at:fact.at,answer}
+    if(v==='mislead')episode(d,'Secret','I concealed a sighting of '+who.name+' from the player.','Fear',6)
+    return answer
+   })
+  }
+  if(who){
+   if(/like|think|friend|trust/.test(q))return who.name+((d.bonds[who.id]||0)>4?' has been good to me.':d.bonds[who.id]<0?' and I keep our distance.':' and I are still getting acquainted.')
+   if(!fact||Minds130.confidence(fact)<.18)return 'I don’t have a recent lead on '+who.name+'.'
+   return (fact.source==='Seen'?'I saw ':fact.source+' mentioned ')+who.name+(fact.hurt?' injured':' looking well')+'. '+(fact.claim?'I’d check near ':'Last sighting near ')+floorTitles[Z(fact.i)]+' ('+X(fact.i)+', '+Y(fact.i)+'). '+(Minds130.confidence(fact)<.55?'I could be wrong.':'I’m fairly sure.')
+  }
+  if(/sorry|apologi[sz]e/.test(q)){
+   if(a.apology===day()||!d.overseer49?.memories.some(m=>m.delta<0))return 'I hear you. Let’s leave it there.'
+   a.apology=day()
+   return decide(d,{forgive:trust49(d)+traits(d)[1]*45,refuse:55+traits(d)[3]*18},v=>{
+    if(v==='refuse')return 'Give me a little time. I haven’t forgotten.'
+    react(d,2,'You apologized for what happened.');return 'Apology accepted. Let’s be straight with each other.'
+   })
+  }
+  if(/remember|last time|last conversation|memory|memories/.test(q)){
+   const old=a.turns.find(t=>!t.recall)
+   return old?'You said “'+old.text+'” and I said “'+old.answer+'”':d.biography?.events[0]?.text||'We’re making our first memories now.'
+  }
+  if(/trust|believe me|think of me/.test(q))return (trust49(d)>60?'I trust you.':trust49(d)<40?'You’ve given me reasons to doubt you.':'I’m reserving judgment.')+' '+(d.overseer49?.memories?.[0]?.text||'Actions count.')
+  if(/goal|hope|dream|plan|ambition|want to/.test(q))return b.intent?.until>s.t?'I want to '+BT122.kinds[b.intent.act].toLowerCase()+'. '+b.intent.reason:origin?.goal||b.goal?.title||lifeMind(d).goal.title
+  if(/past|from|grew up|history/.test(q)&&origin)return 'I came from '+origin.home+'. '+origin.past
+  if(/why|reason/.test(q))return b.review?'I considered whether to '+BT122.kinds[b.review.act].toLowerCase()+'. What mattered to me was '+b.review.reason+'.':origin?.reason||concern102(d)
+  if(/doing|work|job|trade/.test(q))return 'I’m a '+d.role.toLowerCase()+'. Right now? '+(d.action||activityAt(d))+'.'
+  if(/news|seen|heard|danger|nearby|who/.test(q)){
+   const f=b.facts.find(f=>Minds130.confidence(f)>.3)
+   return f?f.source+' · '+f.name+(f.hurt?' needs help':'')+' near '+floorTitles[Z(f.i)]+' ('+X(f.i)+', '+Y(f.i)+').':'Nothing I can vouch for.'
+  }
+  if(/feel|how are|need|hungry|thirst|okay|bother|wrong/.test(q)){
+   const mood=strongestFeeling(d);listen102(d);return concern102(d)+(mood?' '+mood.cause:'')
+  }
+  if(/^(hi|hello|hey|greetings|thanks|thank you)\b/.test(q))return trust49(d)<35?'What is it this time?':'Good to see you. '+concern102(d)
+  return 'I didn’t follow. Ask about someone by name, my memories, or offer a ration for a patrol.'
+ }
+ function send(d,text){
+  text=text.trim().slice(0,240)
+  if(!text||!speakingRange102(d))return ''
+  const a=state(d),answer=respond(d,text)
+  a.turns.unshift({text,answer,at:s.t,recall:/remember|last time|last conversation|memor/i.test(text)})
+  a.turns.length=Math.min(10,a.turns.length)
+  return answer
+ }
+ return {send,check,perform,state}
+})()
+function compose131(d,reply,refresh){
+ const form=$('say131'),input=$('line131'),mic=$('mic131'),status=$('feedback131'),panel=$('panel')
+ const Speech=window.SpeechRecognition||window.webkitSpeechRecognition
+ let session
+ function history(){
+  $('history131').replaceChildren(...Dialogue131.state(d).turns.map(t=>{
+   const p=document.createElement('p');p.textContent='You · '+t.text+'\n'+d.name+' · '+t.answer;return p
+  }))
+ }
+ history()
+ function stop(){
+  if(session){const old=session;session=null;old.abort()}
+  mic.textContent='Speak';mic.setAttribute('aria-pressed','false')
+ }
+ if(!Speech){mic.disabled=true;status.textContent='Voice recognition unavailable here. Type or use keyboard dictation.'}
+ mic.onclick=()=>{
+  if(session){stop();status.textContent='Stopped listening.';return}
+  try{
+   const r=session=new Speech();r.lang='en-US';r.continuous=false;r.interimResults=false
+   r.onresult=e=>{if(session!==r)return;input.value=(input.value+' '+e.results[0][0].transcript).trim().slice(0,240);status.textContent='Review your words, then send.'}
+   r.onerror=()=>{if(session===r)status.textContent='Couldn’t hear you. Check microphone access or type instead.'}
+   r.onend=()=>{if(session===r){session=null;mic.textContent='Speak';mic.setAttribute('aria-pressed','false');if(status.textContent==='Listening…')status.textContent='No speech detected.'}}
+   mic.textContent='Stop';mic.setAttribute('aria-pressed','true');status.textContent='Listening…';r.start()
+  }catch{stop();status.textContent='Speech unavailable. Type your message instead.'}
+ }
+ const observer=new MutationObserver(()=>{if(!form.isConnected||!panel.open){stop();observer.disconnect()}})
+ observer.observe(panel,{childList:true,attributes:true,attributeFilter:['open']})
+ form.onkeydown=e=>e.stopPropagation()
+ form.onsubmit=e=>{
+  e.preventDefault();stop()
+  if(perf59.busy){status.textContent='Finishing this turn. Try again in a moment.';return}
+  const text=input.value.trim();if(!text)return
+  const before=trust49(d),answer=Dialogue131.send(d,text)
+  if(!answer){status.textContent='Move closer to speak.';return}
+  $('said131').textContent='You · '+text;input.value='';reply(answer);history();refresh();update()
+  $('reaction102').textContent='';const diff=trust49(d)-before
+  status.textContent=diff?'Trust '+(diff>0?'+':'')+diff:''
+  panel.scrollTop=0
+ }
+}
+
+</script><script>
+"use strict";
 // Browser port of Multiplai behavior_tree.py, resident_behavior.py, perception.py,
 // formations.py and squads.py. Tiles replace metres, simulation steps replace seconds.
 // Traces, routes and contacts are deliberately transient. Only policies and explicit
@@ -7102,17 +7306,18 @@ const BT122=(()=>{
   const targets={aid:hurt,visit:pal,inspect:noise,avoid:rival,greet:player}
   const desire={aid:58+care*52+(d.role==='Healer'?35:0),visit:d.lonely*.7+care*35+(pal?Math.min(25,d.bonds[pal.id]||0):0),
    recover:d.fatigue*.85+fear*20,watch:25+duty*30+drive*20+(cond.guard?20:0),inspect:39+drive*46-fear*20,avoid:55+fear*43,greet:24+drive*35+care*25}
+  const deal=d.dialogue131&&Dialogue131.state(d).deal
   const weights={continue:42+duty*(block==='Work'?48:12)},options=[]
   for(const [j,r] of list.entries()){
    const k=r.act
-   if(!r.on||!(['alone','tired'].includes(r.when)?cond[r.when]>=r.min:cond[r.when])||
+   if(!r.on||deal?.k!==k&&!(['alone','tired'].includes(r.when)?cond[r.when]>=r.min:cond[r.when])||
       Object.hasOwn(targets,k)&&!targets[k]||k==='recover'&&d.fatigue<5||
       block==='Work'&&k!=='aid'&&!(k==='watch'&&cond.guard))continue
-   const weight=desire[k]+Math.max(0,35-j*5)
+   const weight=desire[k]+(deal?.k===k?110:0)+Math.max(0,35-j*5)
    if(weights[k]==null){weights[k]=Math.round(weight);options.push({j,act:k,target:targets[k]})}
   }
   Minds130.decide(d,options,weights)
-  return {weights,options,info:{margin:d.hp-20,company:d.lonely,energy:100-d.fatigue,seen:seen.length,heard:live.filter(p=>p.heard).length,shift:block}}
+  return {weights,options,info:{agreement:!!deal,margin:d.hp-20,company:d.lonely,energy:100-d.fatigue,seen:seen.length,heard:live.filter(p=>p.heard).length,shift:block}}
  }
  function targetTile(d,o){
   const p=o.target
@@ -7169,7 +7374,7 @@ const BT122=(()=>{
    d.lonely=Math.max(0,d.lonely-10);d.mood=bound(d.mood+2);if(typeof tell==='function')tell(d.name+' waves to you.')
   }else if(k==='watch'||k==='inspect'){m.yaw+=Math.PI/2;d.mood=bound(d.mood+1)}
   else if(k==='avoid')d.mood=bound(d.mood+2)
-  Minds130.finish(d,g,true);remember(d,d.action,2);conclude(d,g.trace,d.action,k==='aid'||k==='visit'?1:2);return 'success'
+  Dialogue131.perform(d,k);Minds130.finish(d,g,true);remember(d,d.action,2);conclude(d,g.trace,d.action,k==='aid'||k==='visit'?1:2);return 'success'
  }
  return {leaf,seq,sel,tick,tree,state,begin,scan,mind,traces,shapes,offsets,command,disband,follow,free,clear,rules,defaults,save,kinds,tests,alternatives,commit,execute}
 })()
@@ -7303,6 +7508,7 @@ const Minds130=(()=>{
     if(!old||confidence(old)<.4)put(b,{id:p.id,type:'sound',name:'Footsteps',i:p.i,at:s.t,source:'Heard',cert:.42})
     continue
    }
+   Dialogue131.check(d,p,old)
    if(p.type==='enemy')danger=true
    const aid=p.type==='resident'&&p.hurt
    if(old?.hurt&&!aid&&b.intent?.id===p.id&&b.intent.act==='aid')delete b.intent
@@ -7392,7 +7598,7 @@ const Minds130=(()=>{
    b.history.map(h=>'<p>'+ (h.ok?'✓ ':'× ')+e(h.text)+' · '+(s.t-h.at)+' turns ago</p>').join('')+
    Object.entries(BT122.kinds).map(([k,v])=>{const n=learnedBias(d,domain,k,65);return n?'<p>'+e(v)+' · '+(n>0?'+':'')+n+' preference</p>':''}).join('')+'</details></section>'
  }
- return {model,confidence,observe,share,recall,decide,intend,finish,pane}
+ return {put,model,confidence,observe,share,recall,decide,intend,finish,pane}
 })()
 
 </script><script>
@@ -24708,10 +24914,14 @@ const pathsByAction={
  campaign:['commitStores','reviewTruce','resolveCampaign'],invade:['commitStores','contestBorder','resolveBattle'],
  reinforce:['commitStores','travel','supportWatch'],continueMission:['checkAccess','completeJourney','confirmOutcome'],
  recallMission:['cancelCommitment','returnCargo','closeAccount'],holdMission:['allowDelay','reviewAccess','protectCargo'],
+ agree:['checkAvailability','confirmTerms','commit'],counter:['priceEffort','askForFood','awaitReply'],decline:['considerNeeds','protectTime','explain'],
+ believe:['weighTrust','assessReport','remember'],doubt:['questionSource','seekEvidence','defer'],
+ disclose:['checkMemory','considerTrust','answer'],withhold:['protectFriend','refuse','keepConfidence'],mislead:['protectFriend','denyContact','rememberStory'],
+ forgive:['recallHarm','weighTrust','reconcile'],refuse:['recallHarm','reserveJudgment','declineApology'],
  accept:['confirmTerms','exchangePromises','honorAgreement']
 };
 function isStrategic(c,actions){
- return ['enforcement','appeal','underworld','corruption','banking','campaigning','judgment','land','enterprise','market','budget','employment','credit','legislation','diplomacy','border','envoy','review','migration','charter','federation','statecraft','military','survey'].includes(c.domain)&&actions.some(k=>pathsByAction[k])
+ return c.domain==='dialogue'||c.domain==='initiative'&&c.sense?.agreement||['enforcement','appeal','underworld','corruption','banking','campaigning','judgment','land','enterprise','market','budget','employment','credit','legislation','diplomacy','border','envoy','review','migration','charter','federation','statecraft','military','survey'].includes(c.domain)&&actions.some(k=>pathsByAction[k])
 }
 // Build branches in the upstream POE rule language. Only first steps are executable by the host.
 function strategicRules(request,weights){
@@ -27814,7 +28024,7 @@ function mainMenu(page='home'){
  panel.innerHTML=`<div id="expedition"><div id="court">
  <canvas id="dusk" width="640" height="360" aria-hidden="true"></canvas>
  <div id="courtLayout"><div id="courtNav">
- <small>13.0 &nbsp; ◆ &nbsp; Living Minds</small>
+ <small>13.1 &nbsp; ◆ &nbsp; Conversations</small>
  <h1>Degen<br>Dungeon</h1>
  <nav>${running?'<button id="livingWorld" onclick="livingPanel()">Living world</button><button id="continueGame">'+(s.over?'Inspect ruins · ':'Continue · ')+escapeTitle(s.title)+'</button>':''}
  <button id="beginDungeon">The Awakening <span>New game</span></button>
