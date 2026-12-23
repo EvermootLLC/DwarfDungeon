@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Degen Dungeon 12.2 — The Awakening</title>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Degen Dungeon 12.3 — The Awakening</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#101519;color:#eee2c4;font:14px "Segoe UI",sans-serif;overflow:hidden;--gold:#f5bf65;--line:#384044;--dark:#141b1f}button,select{font:inherit;color:inherit;background:#222b30;border:1px solid #424b4c;border-radius:5px;padding:7px 11px;cursor:pointer}button:hover,button.active{background:#443827;border-color:#db9d4c;color:#ffcf78}button:disabled{opacity:.45;cursor:default}header,footer,.row,#stocks,.group{display:flex;align-items:center;gap:8px}header,footer{height:72px;padding:0 20px;background:#151b1e;border-bottom:1px solid #554630;justify-content:space-between}h1,h2,h3,p{margin:0}h1,h2{font: bold 24px Georgia;color:#ffcf7c}h1{font-size:21px;letter-spacing:1px}small,h3{display:block;font:bold 10px "Segoe UI";letter-spacing:1.5px;text-transform:uppercase;color:#a9ada6}h3{color:#d8b477;font-size:11px;margin-bottom:12px}#stocks{gap:clamp(8px,2vw,38px)}#stocks b{font: bold 17px Georgia}canvas{image-rendering:pixelated}main{display:grid;grid-template-columns:1fr 302px;height:calc(100vh - 158px)}#field{position:relative;overflow:hidden}#map{display:block;width:100%;height:100%;cursor:crosshair;touch-action:none}aside{background:#161d21;overflow:auto;border-left:1px solid #554630;scrollbar-width:thin;scrollbar-color:#504a3f transparent}section{padding:17px 18px;border-bottom:1px solid var(--line)}p{line-height:1.5;color:#c1c7c3;margin-top:6px}.split{justify-content:space-between}.person{display:flex;width:100%;align-items:center;text-align:left;padding:4px;background:none;border:1px solid transparent;gap:9px}.person span{flex:1}.person em{font:12px "Segoe UI";color:#acbdbd}.meter{height:5px;background:#343c40;margin:10px 0 0}.meter div{background:#88b586;height:100%}.person i{width:7px;height:7px;background:#9ac581;border-radius:50%}#history p{font-size:13px}#history b{color:#cea66c;margin-right:7px}.float{position:absolute;background:#10171bee;padding:8px;box-shadow:0 4px 14px #0006;border:1px solid #635439;border-radius:6px}#depth{top:16px;left:16px}#where{bottom:12px;left:16px;color:#e2d7ba;pointer-events:none}#zoom{right:16px;top:16px}footer{height:86px;border-top:1px solid #554630;padding:0 16px}#bar{display:flex;gap:6px;flex:1}#bar button{position:relative;width:90px;padding:4px;font-size:12px}#bar canvas{display:block;margin:auto}kbd{position:absolute;top:4px;left:6px;color:#aaa;font-size:10px}#tip{width:24%;font-size:13px;color:#bfcbc7}dialog{color:inherit;background:#182025;border:1px solid #ba9054;border-radius:8px;width:min(500px,95vw);padding:24px}dialog::backdrop{background:#060a10aa}dialog button{margin-top:12px}dialog h3{margin-top:20px}#notice{position:absolute;bottom:52px;left:50%;transform:translateX(-50%);background:#101519ee;color:#ffd593;padding:9px;pointer-events:none}#notice:empty{display:none}strong{color:var(--gold)}@media(max-width:1150px){#tip,#brand small,#stocks small{display:none}main{grid-template-columns:1fr 250px}#bar button{flex:1}header{padding:0 8px}#stocks{gap:7px}h1{font-size:16px}}@media(max-width:800px){aside,#brand,#stocks canvas{display:none}main{grid-template-columns:1fr}button{padding:5px}footer{overflow:auto}#bar button{min-width:60px}#stocks small{display:block;font-size:8px}}
 dialog:has(#atlas){width:min(700px,96vw)}#atlas{display:block;width:100%;margin-top:14px;background:#102331}input{background:#0d151a;color:#ffcf7c;padding:9px;width:130px;border:1px solid #635439}.scroll{max-height:220px;overflow:auto}.warn{color:#ff9579}#raid{top:70px;left:16px;color:#ffba92}#raid[hidden]{display:none}@media(max-width:800px){aside{display:block;position:absolute;right:0;top:128px;max-height:42vh;width:210px}}#bar{min-width:0}#bar button{flex:1;max-width:90px}#bar{overflow-x:auto}#bar button{min-width:60px}#tip{padding-left:8px}@media(max-width:1080px){aside section button{padding:6px}} dialog:has(#blueprints){width:min(670px,96vw)}.bluecard{border-top:1px solid var(--line);margin:14px 0;padding:0 0 10px}.blueprint{display:grid;gap:2px;line-height:21px;font-family:monospace;text-align:center}.planbody{display:flex;gap:20px;flex-wrap:wrap;align-items:center;margin:15px 0}
@@ -1514,6 +1514,12 @@ section#profile91{display:block}
 @media(max-width:760px){
  #field #tileCard.person91:has(#face122){top:auto;bottom:5px;max-height:68%}
 }
+
+#thoughts123{padding:12px;margin:8px 0;background:#192b33;border:1px solid #475e65;border-radius:8px}
+#thoughts123>div{display:grid;grid-template-columns:34px 1fr auto;gap:8px;padding:9px 0;border-bottom:1px solid #ffffff1c;align-items:center}
+#thoughts123 b{color:#82dfbc}
+#thoughts123 b.minus123{color:#ffa588}
+#thoughts123 small{color:#c6d8df;font:12px system-ui}
 </style><style>/* Evermoot drafting table */
 #panel:has(#studio85){width:min(1140px,96vw);max-height:94dvh;padding:14px 18px;box-sizing:border-box;background:#15252e}
 #panel:has(#studio85)>.row:first-child h2{margin:0;color:#ffe1ac;font:700 clamp(17px,2.2vw,25px) Georgia}
@@ -2160,7 +2166,7 @@ function listen102(d){
  const id=dispatch62(text,[d],'Conversation');
  react49(d,2,text,id);
  d.lonely=Math.max(0,d.lonely-22);
- remember(d,regnal101(s.world)+' made time for me.',5);
+ remember(d,regnal101(s.world)+' made time for me.',5,'visit',24);
  notice105(d,'listen');
  return true
 }
@@ -2729,7 +2735,7 @@ function settle105(d,kept){
  note110('vow-'+d.id+'-'+v.until,'Your word to '+d.name,reason,d.name);
  delete b.vow;b.last=day();
  shift105(d,kept?10:-14-(temper105[origin104(d).trait].broken||0),reason);
- remember(d,reason,kept?5:-7);
+ remember(d,reason,kept?5:-7,'promise',72);
  log(d.name+' · '+reason)
 }
 function dawn105(){
@@ -6009,9 +6015,50 @@ function upgrade(){
  s.enemies??=[];s.report??=[];s.muster??=false;s.battles??=0;
  populatePeoples(s.world);initPolity(s);s.folk.forEach(ancestry);s.folk.forEach(initCitizenCulture);s.folk.forEach(initPerson);initStores();formMountain();initAMP();initAgents();initSociety();s.folk.forEach(anatomy);s.folk.forEach(restoreGear);seedTrails88();seedVaults89();if(!s.slot)restoreFortresses();initRegional98()
 }
-function remember(d,text,delta){
+function sync123(d,event){
+ const m=d.feelings123??={events:[],needs:[],applied:0}
+ const base=Math.max(0,Math.min(100,d.mood-m.applied))
+ if(event||m.events.some(e=>e.until<=s.t)){
+  m.events=m.events.filter(e=>e.until>s.t&&e.key!==event?.key)
+  if(event)m.events.unshift(event)
+  m.events.length=Math.min(10,m.events.length)
+ }
+ const social=d.trait==='Sociable'?1.5:d.trait==='Solitary'?.5:1
+ const needs=[]
+ for(const [key,label,weight] of [['hunger','I need food',8],['thirst','I need a drink',9],['fatigue','I need sleep',7],['lonely','I miss having company',6*social]]){
+  if(d[key]<75||!Number.isFinite(d[key]))continue
+  const severe=d[key]>=100
+  const text=severe?label+' urgently':label
+  needs.push({key,text,value:-Math.round(weight*(severe?2:1))})
+  if(!m.needs.some(e=>e.text===text))journal123(d,text)
+ }
+ m.needs=needs
+ const total=needs.concat(m.events).reduce((n,e)=>n+e.value,0)
+ d.mood=Math.max(0,Math.min(100,base+total))
+ m.applied=d.mood-base
+}
+function journal123(d,text){
+ if(d.thoughts[0]?.[1]===text&&d.thoughts[0][0]===day())return
+ d.thoughts.unshift([day(),text]);d.thoughts.length=Math.min(12,d.thoughts.length)
+}
+function thoughtPanel123(d,brief=false){
+ const m=d.feelings123
+ const active=m?[...m.needs,...m.events].filter(e=>!e.until||e.until>s.t).sort((a,b)=>Math.abs(b.value)-Math.abs(a.value)):[]
+ const signed=n=>n>0?'+'+n:String(n)
+ if(brief)return active.length?`<dt>Thought</dt><dd>${sheetText(active[0].text)} (${signed(active[0].value)})</dd>`:''
+ const rows=active.map(e=>`<div><b class="${e.value<0?'minus123':''}">${signed(e.value)}</b><span>${sheetText(e.text)}</span><small>${e.until?Math.ceil((e.until-s.t)/5)+'h left':'Ongoing'}</small></div>`).join('')
+ return `<section id="thoughts123"><h3>What's on my mind</h3>${rows||'<p>No pressing thoughts.</p>'}<p>Current mood ${Math.round(d.mood)} / 100 · Active thoughts ${signed(m?.applied||0)} after limits</p></section>`
+}
+function remember(d,text,delta,key=null,hours=12){
  if(Math.abs(delta)>=5&&!text.startsWith('Slept')&&!text.startsWith('Lost '))episode(d,'Experience',text,delta<0?'Fear':'Joy',Math.min(32,Math.abs(delta)*2));
- d.thoughts.unshift([day(),text]);d.thoughts.length=Math.min(5,d.thoughts.length);
+ journal123(d,text)
+ if(key){
+  const social=key.startsWith('bond:')||key==='visit'
+  const weight=social&&d.trait==='Sociable'?1.5:social&&d.trait==='Solitary'?.6:delta<0&&d.trait==='Cheerful'?.8:1
+  const value=Math.sign(delta)*Math.max(1,Math.round(Math.abs(delta)*weight))
+  sync123(d,{key,text,value,until:s.t+hours*5})
+  return
+ }
  d.mood=Math.min(100,Math.max(0,d.mood+delta))
 }
 // A* for a known destination. Reuse memory, never paths or terrain between
@@ -6125,13 +6172,12 @@ function needs(d){
  if(s.t%12==d.id%12){
   if(d.hunger>=115)d.hp-=3;
   if(d.thirst>=120)d.hp-=1;
-  let strain=['hunger','thirst','fatigue','lonely'].filter(k=>d[k]>100).length;
-  d.mood=Math.max(0,Math.min(100,d.mood+(d.trait=='Cheerful'?2:1)-strain*3));
+  if(Math.max(d.hunger,d.thirst,d.fatigue,d.lonely)<100)d.mood=Math.min(100,d.mood+(d.trait==='Cheerful'?2:1));
  }
  if(d.hp<=0)return;
  if(d.fatigue>=130&&d.job!=null)release(d);
- if(confined(d)){custodyTick(d);return}
- personalChoice(d)
+ if(confined(d))custodyTick(d);else personalChoice(d);
+ sync123(d)
 }
 function personalTime(d){
  if(!d.plan){
@@ -6162,14 +6208,14 @@ function personalTime(d){
    d.hp=Math.min(100,d.hp+(bed?16:4)+(s.folk.some(f=>f.role=='Healer')?6:0));
    if(bed)recover(d)
   }
-  remember(d,bed?'Slept in a warm bed':'Slept on the ground',bed?5:-12)
+  remember(d,bed?'Slept in a warm bed':'Slept on the ground',bed?5:-12,'sleep',12)
  }else{
   let pal=s.folk.filter(f=>f!==d&&f.hp>0&&f.plan!=='Resting'&&distance(f.i,d.i)<5&&socialMotive(d,f)!=='avoid'&&socialMotive(f,d)!=='avoid').sort((a,b)=>(d.bonds[b.id]||0)-(d.bonds[a.id]||0))[0];
   if(pal&&talkMode(d,pal)){
    converse(d,pal);const lines=visitWords(d,pal);
    rememberExchange(d,pal,lines[0].action,'accept',suites[roomAt(d.i)?.type]?.name||'Hearth',lines);
    for(let [a,b] of [[d,pal],[pal,d]]){
-    a.bonds[b.id]=(a.bonds[b.id]||0)+1;a.lonely=0;remember(a,'Shared a story with '+b.name,10)
+    a.bonds[b.id]=(a.bonds[b.id]||0)+1;a.lonely=0;remember(a,'Shared a story with '+b.name,10,'bond:'+b.id,16)
    }
   }else{d.lonely=25;remember(d,'Sat alone at the hearth',d.trait=='Solitary'?9:-3)}
  }
@@ -6259,7 +6305,7 @@ function battle(){
 function casualties(){
  for(let d of s.folk)if(d.hp<=0){
   depart(d,'Deceased');log(d.name+' perished.');
-  for(let f of s.folk)remember(f,'Mourning '+d.name,f.bonds[d.id]?-35:-12)
+  for(let f of s.folk)remember(f,'Mourning '+d.name,f.bonds[d.id]?-35:-12,'loss:'+d.id,120)
  }
  s.folk=s.folk.filter(d=>d.hp>0);
  if(!s.folk.length){resolveCampaign(true,0);resolveInvasion(true,'Fortress fell');s.over=true;log(s.title+' has fallen.')}
@@ -6763,7 +6809,7 @@ function personalChoice(d){
   if(k=='eat'||k=='drink'){
    const res=k=='eat'?(s.stock.Meal?'Meal':'Food'):'Ale';if(!eatPrivate(d,k==='eat')){if(!s.stock[res])return false;change(res,-1)}
    d[k=='eat'?'hunger':'thirst']=0;cue(d,k==='eat'?'Eat':'Drink',5);
-   result=k=='eat'?'Ate a packed meal':'Enjoyed a mug of ale';remember(d,result,2)
+   result=k=='eat'?'Ate a packed meal':'Enjoyed a mug of ale';remember(d,result,2,k,6)
   }else if(k=='sleep'||k=='socialize'){
    d.nextPlan=k;result=k=='sleep'?'Chose to rest':'Sought company'
   }else result='Continued current duty';
@@ -13343,7 +13389,7 @@ function bond61(a,b,delta,reason,privateMoment=false){
  if(!privateMoment)assessNeighbor(a,b,Math.sign(delta),true,b.name,.9,reason);
  reflectExchange(a,b,p,'personal',true);
  episode(a,'Relationship',reason,delta>0?'Trust':'Anger',Math.min(24,6+Math.abs(delta)),b);
- remember(a,reason,Math.sign(delta)*2)
+ remember(a,reason,Math.sign(delta)*2,'bond:'+b.id,24)
 }
 function localChoice61(d,domain,weights,sense){
  const options=Object.keys(weights),values=Object.fromEntries(options.map(k=>[k,Math.max(1,Math.round(weights[k]+motive(d,k)))]));
@@ -28128,7 +28174,7 @@ function citizen(d,tab='Overview'){
  ${fold('trade','Skills & work history','<b>'+sheetText(career(d))+'</b><p>'+d.xp+' jobs · '+(d.deliveries||0)+' deliveries · '+(d.toolUse||0)+' tool uses left</p>'+(skills?'<p>'+skills+'</p>':'')+'<p>Combat level '+Math.min(4,Math.floor(d.skill/3))+' · '+d.skill+' hits · '+d.kills+' victories'+(d.warAxe?' · War axe':'')+'</p><p>Wardens defend the hold. Specialists work faster or raise production.</p>')}
  ${fold('Relationships','Family & inheritance',family+'<button onclick="communityPanel(\'Tree\',\'\','+d.id+')">Family tree</button> <button onclick="communityPanel(\'Estates\')">Will</button>')}
  ${fold('Knowledge & Learning','Heritage & languages','<p>'+sheetText(peopleOf(d)?.name)+' · '+sheetText(peopleOf(d)?.origin)+' · '+sheetText(peopleOf(d)?.custom)+'</p><p>'+sheetText(d.faith)+' · Devotion '+d.devotion+'</p><p>'+Object.entries(d.languages).map(([k,n])=>sheetText(k)+' '+n+'%').join(' · ')+'</p>')}
-</div><div data-pane="Mind">${Minds130.pane(d)}${sheetMind(d,m)}${politicalMind44(d)}</div>
+</div><div data-pane="Mind">${thoughtPanel123(d)}${Minds130.pane(d)}${sheetMind(d,m)}${politicalMind44(d)}</div>
 <div data-pane="Memories">${standing50(d)}${resident49(d)}${heroPanel47(d)}${talesKnown46(d)}${sheetJournal(d,m)}</div>
 <div data-pane="Relationships">${serviceSheet92(d)}${personalSheet61(d)}${dynastySheet66(d)}${courtSheet67(d)}${houseSheet65(d)}${heartSheet64(d)}${whispersSheet63(d)}<button onclick="communityPanel('Families')">Families</button> <button onclick="socialPanel(${d.id})">Social life &amp; memories</button>${sheetNetwork(d)}</div>
 <div data-pane="Ambitions">${personalSheet61(d)}${sheetAmbitions(d,m)}</div>
@@ -34544,18 +34590,17 @@ function* needs59(d){
  if(s.t%12==d.id%12){
   if(d.hunger>=115)d.hp-=3;
   if(d.thirst>=120)d.hp-=1;
-  let strain=['hunger','thirst','fatigue','lonely'].filter(k=>d[k]>100).length;
-  d.mood=Math.max(0,Math.min(100,d.mood+(d.trait=='Cheerful'?2:1)-strain*3));
+  if(Math.max(d.hunger,d.thirst,d.fatigue,d.lonely)<100)d.mood=Math.min(100,d.mood+(d.trait==='Cheerful'?2:1));
  }
  if(d.hp<=0)return;
  if(d.fatigue>=130&&d.job!=null)release(d);
- if(confined(d)){custodyTick(d);return}
- (yield* personalChoice59(d))
+ if(confined(d))custodyTick(d);else (yield* personalChoice59(d));
+ sync123(d)
 }
 function* casualties59(){
  for(let d of s.folk){yield null;if(d.hp<=0){
   depart(d,'Deceased');log(d.name+' perished.');
-  for(let f of s.folk)remember(f,'Mourning '+d.name,f.bonds[d.id]?-35:-12)
+  for(let f of s.folk)remember(f,'Mourning '+d.name,f.bonds[d.id]?-35:-12,'loss:'+d.id,120)
  }}
  s.folk=s.folk.filter(d=>d.hp>0);
  if(!s.folk.length){(yield* resolveCampaign59(true,0));resolveInvasion(true,'Fortress fell');s.over=true;log(s.title+' has fallen.')}
@@ -34882,7 +34927,7 @@ function* personalChoice59(d){
   if(k=='eat'||k=='drink'){
    const res=k=='eat'?(s.stock.Meal?'Meal':'Food'):'Ale';if(!eatPrivate(d,k==='eat')){if(!s.stock[res])return false;change(res,-1)}
    d[k=='eat'?'hunger':'thirst']=0;cue(d,k==='eat'?'Eat':'Drink',5);
-   result=k=='eat'?'Ate a packed meal':'Enjoyed a mug of ale';remember(d,result,2)
+   result=k=='eat'?'Ate a packed meal':'Enjoyed a mug of ale';remember(d,result,2,k,6)
   }else if(k=='sleep'||k=='socialize'){
    d.nextPlan=k;result=k=='sleep'?'Chose to rest':'Sought company'
   }else result='Continued current duty';
@@ -36741,7 +36786,7 @@ function inspect122(d){
  const html='<div class="needs122">'+meters.map(([name,value])=>{
   const n=Math.max(0,Math.min(100,Math.round(value||0)))
   return `<label>${name} <b>${n}</b><progress max="100" value="${n}" class="${n<30?'low122':''}"></progress></label>`
- }).join('')+'</div><dl>'+values.map(([k,v])=>'<dt>'+k+'</dt><dd>'+sheetText(v)+'</dd>').join('')+'</dl>'
+ }).join('')+'</div><dl>'+values.map(([k,v])=>'<dt>'+k+'</dt><dd>'+sheetText(v)+'</dd>').join('')+thoughtPanel123(d,true)+'</dl>'
  if(profile.last122!==html){profile.innerHTML=html;profile.last122=html}
 }
  function refreshPerson91(){
@@ -36783,6 +36828,7 @@ function inspect122(d){
    if(s.folk.length>1){button('‹ Previous',()=>step(-1));button('Next ›',()=>step(1))}
   }
   selected91=d;refreshPerson91();
+  if(!d.minor)button('Thoughts',()=>citizen(d,'Mind'));
   if(!d.minor)button('◎ Follow',()=>follow(d.id));
   button('Full profile ›',()=>{dismiss();if(d.minor)childPanel(d.id);else if(s.folk.includes(d))citizen(d)});
   if(!d.minor&&field.clientWidth<=760){
