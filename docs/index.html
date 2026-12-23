@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Degen Dungeon 12.5 — The Awakening</title>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Degen Dungeon 12.6 — The Awakening</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#101519;color:#eee2c4;font:14px "Segoe UI",sans-serif;overflow:hidden;--gold:#f5bf65;--line:#384044;--dark:#141b1f}button,select{font:inherit;color:inherit;background:#222b30;border:1px solid #424b4c;border-radius:5px;padding:7px 11px;cursor:pointer}button:hover,button.active{background:#443827;border-color:#db9d4c;color:#ffcf78}button:disabled{opacity:.45;cursor:default}header,footer,.row,#stocks,.group{display:flex;align-items:center;gap:8px}header,footer{height:72px;padding:0 20px;background:#151b1e;border-bottom:1px solid #554630;justify-content:space-between}h1,h2,h3,p{margin:0}h1,h2{font: bold 24px Georgia;color:#ffcf7c}h1{font-size:21px;letter-spacing:1px}small,h3{display:block;font:bold 10px "Segoe UI";letter-spacing:1.5px;text-transform:uppercase;color:#a9ada6}h3{color:#d8b477;font-size:11px;margin-bottom:12px}#stocks{gap:clamp(8px,2vw,38px)}#stocks b{font: bold 17px Georgia}canvas{image-rendering:pixelated}main{display:grid;grid-template-columns:1fr 302px;height:calc(100vh - 158px)}#field{position:relative;overflow:hidden}#map{display:block;width:100%;height:100%;cursor:crosshair;touch-action:none}aside{background:#161d21;overflow:auto;border-left:1px solid #554630;scrollbar-width:thin;scrollbar-color:#504a3f transparent}section{padding:17px 18px;border-bottom:1px solid var(--line)}p{line-height:1.5;color:#c1c7c3;margin-top:6px}.split{justify-content:space-between}.person{display:flex;width:100%;align-items:center;text-align:left;padding:4px;background:none;border:1px solid transparent;gap:9px}.person span{flex:1}.person em{font:12px "Segoe UI";color:#acbdbd}.meter{height:5px;background:#343c40;margin:10px 0 0}.meter div{background:#88b586;height:100%}.person i{width:7px;height:7px;background:#9ac581;border-radius:50%}#history p{font-size:13px}#history b{color:#cea66c;margin-right:7px}.float{position:absolute;background:#10171bee;padding:8px;box-shadow:0 4px 14px #0006;border:1px solid #635439;border-radius:6px}#depth{top:16px;left:16px}#where{bottom:12px;left:16px;color:#e2d7ba;pointer-events:none}#zoom{right:16px;top:16px}footer{height:86px;border-top:1px solid #554630;padding:0 16px}#bar{display:flex;gap:6px;flex:1}#bar button{position:relative;width:90px;padding:4px;font-size:12px}#bar canvas{display:block;margin:auto}kbd{position:absolute;top:4px;left:6px;color:#aaa;font-size:10px}#tip{width:24%;font-size:13px;color:#bfcbc7}dialog{color:inherit;background:#182025;border:1px solid #ba9054;border-radius:8px;width:min(500px,95vw);padding:24px}dialog::backdrop{background:#060a10aa}dialog button{margin-top:12px}dialog h3{margin-top:20px}#notice{position:absolute;bottom:52px;left:50%;transform:translateX(-50%);background:#101519ee;color:#ffd593;padding:9px;pointer-events:none}#notice:empty{display:none}strong{color:var(--gold)}@media(max-width:1150px){#tip,#brand small,#stocks small{display:none}main{grid-template-columns:1fr 250px}#bar button{flex:1}header{padding:0 8px}#stocks{gap:7px}h1{font-size:16px}}@media(max-width:800px){aside,#brand,#stocks canvas{display:none}main{grid-template-columns:1fr}button{padding:5px}footer{overflow:auto}#bar button{min-width:60px}#stocks small{display:block;font-size:8px}}
 dialog:has(#atlas){width:min(700px,96vw)}#atlas{display:block;width:100%;margin-top:14px;background:#102331}input{background:#0d151a;color:#ffcf7c;padding:9px;width:130px;border:1px solid #635439}.scroll{max-height:220px;overflow:auto}.warn{color:#ff9579}#raid{top:70px;left:16px;color:#ffba92}#raid[hidden]{display:none}@media(max-width:800px){aside{display:block;position:absolute;right:0;top:128px;max-height:42vh;width:210px}}#bar{min-width:0}#bar button{flex:1;max-width:90px}#bar{overflow-x:auto}#bar button{min-width:60px}#tip{padding-left:8px}@media(max-width:1080px){aside section button{padding:6px}} dialog:has(#blueprints){width:min(670px,96vw)}.bluecard{border-top:1px solid var(--line);margin:14px 0;padding:0 0 10px}.blueprint{display:grid;gap:2px;line-height:21px;font-family:monospace;text-align:center}.planbody{display:flex;gap:20px;flex-wrap:wrap;align-items:center;margin:15px 0}
@@ -1532,6 +1532,15 @@ section#profile91{display:block}
 #stores124 td:last-child{color:#83e4c9;font-weight:bold}
 #stores124 :is(.scroll button,[data-trip]){display:block;width:100%;text-align:left;margin:4px 0;white-space:normal;min-height:44px}
 #stores124 button span{float:right;color:#83e4c9}
+
+#priority126>div{display:grid;grid-template-columns:repeat(auto-fit,minmax(142px,1fr));gap:8px}
+#priority126 label{display:grid;gap:4px;color:#ebce9b;font-weight:600}
+#priority126 select,#hoursGrid select{width:100%;min-height:38px;border:1px solid #556e74;border-radius:5px}
+#priority126 select{background:#203b42;color:#f5ecd6;padding:6px}
+#priority126 select:has(option[value="0"]:checked){background:#402e31;color:#ffc6bd}
+#priority126 select:has(option[value="1"]:checked){background:#255045;color:#b3ffda}
+#panel .save126{display:flex;flex-wrap:wrap;gap:4px;position:sticky;bottom:0;padding:7px 0;background:#13232c}
+#panel #save126{background:#edc17b;color:#271a11;font-weight:bold}
 </style><style>/* Evermoot drafting table */
 #panel:has(#studio85){width:min(1140px,96vw);max-height:94dvh;padding:14px 18px;box-sizing:border-box;background:#15252e}
 #panel:has(#studio85)>.row:first-child h2{margin:0;color:#ffe1ac;font:700 clamp(17px,2.2vw,25px) Georgia}
@@ -5705,9 +5714,13 @@ function nearestJobStop(start,wanted){
   for(const j of edges(i))if(!seen.has(j)){seen.add(j);queue.push(j)}
  }
 }
-function search(d,trade93,food){
+function search(d,trade93,food,tier126){
 let wanted=new Map();
 for(let key in s.orders){let j=+key,o=s.orders[j];if(o.team80||o.sand99&&!sandDwarf99(d)||o.naval100&&!crew100(d,o))continue;if(s.sealed&&Z(j)!==1)continue;if(o.owner!=null||o.returnBy>s.t&&o.returning!==d.id&&resident(o.returning)||o.preferred!=null&&o.preferred!==d.id&&s.t<o.offerUntil)continue;
+if(d.work126&&d.requestedJob!==j){
+ const priority=rank126(d,trade126(o,j))
+ if(!priority||tier126!=null&&priority!==tier126)continue
+}
 if(trade93&&(o.site70||orderTrade93(o,j)!==trade93))continue;
 if(food!=null&&j!==food)continue;
 for(let t of (o.route73?[o.route73.stand]:o.hydraulic||o.driveWork?[j,...around(j)]:o.k<3||o.k==10||o.k===14?around(j):[j]))if(open(t)&&(!o.hydraulic||waterDepth(t)<40))wanted.set(t,j)}
@@ -6516,6 +6529,7 @@ function binLabel124(bin){
  return bin?[...bin].map(([k,n])=>n+' '+k).join(' · '):'Empty'
 }
 function takeLoad(d,provisions=false){
+ if(d.work126&&!rank126(d,'Haul'))return false;
  if(!provisions&&collectInputs(d))return true;
  let list=loose();
  if(provisions){
@@ -27260,12 +27274,12 @@ function confirmWork(d,action,outcome){
  if(d.trace){d.trace.result=outcome;d.trace.event=id}
  characterPolicy.learn(d,action=='haul'?1:0,.25,id)
 }
-function assignWork(d,bid,food){
+function assignWork(d,bid,food,ranked=false){
  // Give farmers a chance to tend existing crops even during a construction backlog.
- if(food==null&&!bid&&s.autonomy&&d.role==='Farmer'&&d.resumeJob==null&&d.requestedJob==null){
+ if(!ranked&&food==null&&!bid&&s.autonomy&&d.role==='Farmer'&&d.resumeJob==null&&d.requestedJob==null){
   farmDuty(d);if(d.tending!=null)return
  }
- if(!s.factory?.requests?.length&&!Object.values(s.orders).some(o=>o.owner==null)&&!s.items.some(o=>!o.offsite&&!o.stored&&!o.freight&&o.owner==null)){if(!bid&&s.autonomy)farmDuty(d);return}
+ if(!ranked&&!s.factory?.requests?.length&&!Object.values(s.orders).some(o=>o.owner==null)&&!s.items.some(o=>!o.offsite&&!o.stored&&!o.freight&&o.owner==null)){if(!bid&&s.autonomy)farmDuty(d);return}
  const c=ARK.observe(d);
  if(food!=null){
   c.weights=food==='haul'?{work:1,haul:100}:{work:100,haul:1};
@@ -27288,13 +27302,25 @@ function assignWork(d,bid,food){
  }
  const state={work:c.orders,haul:c.loose,reserve:Math.min(c.food,c.ale)-c.citizens*2,value:0};
  const trace=forecast(d,c,state,{work:[[1,{value:5},'Advance a designation']],haul:[[.8,{reserve:6,value:3},'Deliver goods'],[.2,{value:-2},'Trip delayed']]});
+ const available126=ranked?new Set(Object.entries(s.orders).filter(([,o])=>o.owner==null&&!o.team80).map(([i,o])=>rank126(d,trade126(o,+i)))):null
+ for(const tier of ranked?[1,2,3]:[null]){
+ if(ranked){
+  if(rank126(d,'Build')===tier&&s.city?.sites80?.length&&schedule80(d))return
+  if(rank126(d,'Haul')===tier&&fetchSite77(d))return
+ }
  for(let action of trace.ranking){
+  if(ranked&&action==='work'&&!available126.has(tier))continue;
+  if(ranked&&action==='haul'&&(rank126(d,'Haul')!==tier||!c.loose&&!s.factory?.requests?.length))continue;
   if(food!=null&&action!==(food==='haul'?'haul':'work'))continue;
   if(bid&&action!==(bid.type==='Hauler'?'haul':'work'))continue;
   if(dispatchAction(d,trace,action,()=>{
    if(action=='haul')return takeLoad(d,food==='haul')&&'Reserved '+d.load.k
-   search(d,bid?.type,food);return d.job!=null&&'Claimed '+(s.orders[d.job].food95||tools[s.orders[d.job].k][0])
+   search(d,bid?.type,food,tier);return d.job!=null&&'Claimed '+(s.orders[d.job].food95||tools[s.orders[d.job].k][0])
   }))return
+ }
+ if(ranked&&rank126(d,'Farm')===tier&&s.autonomy){
+  farmDuty(d);if(d.tending!=null)return
+ }
  }
  trace.result='No reachable unclaimed work'
 }
@@ -32765,7 +32791,16 @@ function shiftStep(d){
   if(d.nextPlan==='socialize')delete d.nextPlan;
   if(d.plan||d.nextPlan==='sleep')return personalTime(d);
   if(diningPause(d)&&scenes.get(d)?.kind!=='Sit')return true;
-  const food=priorityFood95(d);
+  // Only rank new routine work. Explicit requests and active deliveries keep their handlers.
+  const custom=d.work126&&d.requestedJob==null
+  if(custom&&!d.path.length&&!(d.nextDuty>s.t)&&(activityAt(d,s.t+119)!=='Work'||s.t%4===d.id%4)){
+   assignWork(d,null,null,true)
+   if(dutyActive(d)){
+    d.shiftDay=day();d.shiftTrade=d.load?'Hauler':d.tending!=null?'Farmer':dutyOf(s.orders[d.job],d.job)
+    delete d.resumeJob;return false
+   }
+  }
+  const food=custom?null:priorityFood95(d);
   if(food!=null){
    assignWork(d,null,food);
    if(d.load){d.shiftTrade='Hauler';d.shiftDay=day();return false}
@@ -32774,11 +32809,11 @@ function shiftStep(d){
     delete d.resumeJob;return false
    }
   }
-  if(shiftSea100(d)||shift99(d))return false;
-  const bid=bid93(d);
-  if((s.city?.plans.length||s.city?.sites80?.length)&&(s.t%4===d.id%4||activityAt(d,s.t+119)!=='Work')&&fetchSite77(d))return false;
-  if(s.city?.sites80?.length&&schedule80(d))return false;
-  if(s.hasPlans70&&duty70(d))return false;
+  if(!custom&&(shiftSea100(d)||shift99(d)))return false;
+  const bid=custom?null:bid93(d);
+  if(!custom&&(s.city?.plans.length||s.city?.sites80?.length)&&(s.t%4===d.id%4||activityAt(d,s.t+119)!=='Work')&&fetchSite77(d))return false;
+  if(!custom&&s.city?.sites80?.length&&schedule80(d))return false;
+  if(!custom&&s.hasPlans70&&duty70(d))return false;
   if(bid?.type&&!d.path.length&&!d.visit70){
    if(bid.type==='Tend')farmDuty(d);else assignWork(d,bid);
    if(dutyActive(d)){
@@ -32793,7 +32828,7 @@ function shiftStep(d){
   if(questStep47(d))return true;
   if(keeperStep45(d))return true;
   if(s.rooms?.some(r=>r.operator54===d.id)&&workplace54(d))return true;
-  if(s.t>=(d.nextDuty||0)&&(activityAt(d,s.t+119)!=='Work'||s.t%4===d.id%4)){
+  if(!custom&&s.t>=(d.nextDuty||0)&&(activityAt(d,s.t+119)!=='Work'||s.t%4===d.id%4)){
    assignWork(d);
    if(dutyActive(d)){
     d.shiftDay=day();
@@ -32824,8 +32859,8 @@ function restDeadline(d){
 function showSchedule(){
  const current=dayBlock(),safe=v=>String(v??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;');
  const blocks=dailyBlocks.map(b=>'<div style="display:grid;grid-template-columns:125px 1fr;gap:10px;padding:9px 12px;'+(b===current?'background:#354743;color:#ffda89;border-left:3px solid #ffda89':'border-left:3px solid transparent')+'"><b>'+clockText(b[0])+' – '+clockText(b[1])+'</b><span>'+b[3]+'</span></div>').join('');
- const people=[...s.folk,...childrenOf()].map(d=>'<div class="shift56"><span>'+safe(d.name)+' · '+safe(d.minor?(ageYears(d)<6?'Young child':d.intent==='apprentice'?'Apprentice':'Pupil'):d.specialty||d.role)+'</span><b>'+safe(d.minor?d.action:taskLabel(d)===d.role?'':taskLabel(d))+'</b><button onclick="editHours('+d.id+')">'+activityAt(d)+' · Edit</button></div>').join('');
- modal('Daily schedule · '+clockText(),'<p class="shiftNow56">'+current[3]+' · '+clockText(current[0])+' – '+clockText(current[1])+'</p><h3>Default hours</h3>'+blocks+'<p>Adults take jobs in their trade first and help with other work when needed. Lunch keeps the current assignment. Unfinished orders are reserved for the next morning. Deliveries in progress, urgent needs and emergencies can run outside these hours.</p><p>Children study or play in the morning. Apprentices train with a mentor in the afternoon.</p><h3>Residents · edit individual hours</h3>'+people)
+ const people=[...s.folk,...childrenOf()].map(d=>'<div class="shift56"><span>'+safe(d.name)+' · '+safe(d.minor?(ageYears(d)<6?'Young child':d.intent==='apprentice'?'Apprentice':'Pupil'):d.specialty||d.role)+'</span><b>'+safe(d.minor?d.action:taskLabel(d)===d.role?'':taskLabel(d))+'</b><button onclick="editHours('+d.id+')">'+(d.work126?'★ ':'')+activityAt(d)+' · Edit</button></div>').join('');
+ modal('Work &amp; hours · '+clockText(),'<p class="shiftNow56">'+current[3]+' · '+clockText(current[0])+' – '+clockText(current[1])+'</p><h3>Default hours</h3>'+blocks+'<p>Select Edit to set priorities and hours. A star marks custom priorities. Equal priorities favor the worker’s trade. Lunch keeps the current assignment. Unfinished orders are reserved for the next morning. Deliveries in progress, urgent needs and emergencies can run outside these hours.</p><p>Children study or play in the morning. Apprentices train with a mentor in the afternoon.</p><h3>Residents · edit individual hours</h3>'+people)
 }
 
 // Classify both participants before either moves. Never pair a passerby
@@ -32896,6 +32931,23 @@ function nextDutyTick(d){
  for(let n=1;n<=120;n++)if(activityAt(d,s.t+n)==='Work')return s.t+n;
  return s.t
 }
+function rank126(d,key){return d.work126?.[key]??2}
+function trade126(o,i){
+ if(o.food95)return o.food95
+ if(o.site70||o.team80)return 'Build'
+ const kind=workKind(o,i)
+ return kind==='Harvest'?'Farm':kind
+}
+function priorities126(d,reset){
+ const types={Forage:'Foraging',Hunt:'Hunting',Fish:'Fishing',Farm:'Farming',Chop:'Woodcutting',Mine:'Mining',Build:'Construction',Haul:'Hauling'}
+ return `<section id="priority126"><h3>Work priorities</h3><p>1 comes first. Off skips new routine jobs. Direct orders, camp duties and emergencies take precedence. Workers finish current tasks and carry their own harvests.</p><div>${Object.entries(types).map(([k,title])=>`<label>${title}<select data-trade126="${k}">${['Off','1 · High','2 · Normal','3 · Low'].map((label,n)=>`<option value="${n}" ${(reset?2:rank126(d,k))===n?'selected':''}>${label}</option>`).join('')}</select></label>`).join('')}</div></section>`
+}
+function preset126(night){
+ for(const [h,el] of [...$('hoursGrid').querySelectorAll('select')].entries()){
+  el.value=dayBlock(((h+(night?6:18))%24)*5)[2]
+  el.style.background=el.selectedOptions[0].style.background
+ }
+}
 function editHours(id,reset=false){
  const d=talker(id);if(!d)return showSchedule();
  const colors={Sleep:'#37385a',Breakfast:'#634832',Work:'#245451',Lunch:'#634832',Supper:'#634832',Leisure:'#334958',Temple:'#574562'};
@@ -32905,15 +32957,24 @@ function editHours(id,reset=false){
   const choices=Object.keys(colors).map(k=>'<option style="background:'+colors[k]+'" '+(value===k?'selected':'')+' value="'+k+'">'+(d.minor&&k==='Work'?'Learning':k)+'</option>').join('');
   return '<label style="display:flex;align-items:center;gap:5px">'+clockText(t)+'<select style="flex:1;min-width:0;color:white;padding:6px 2px;background:'+colors[value]+'" onchange="this.style.background=this.selectedOptions[0].style.background">'+choices+'</select></label>'
  }).join('');
- modal('Daily schedule · '+String(d.name).replaceAll('&','&amp;').replaceAll('<','&lt;'),
- '<p>Set each hour of the repeating day. Breakfast and supper bring the household home. Families also dine during leisure at 17:00 unless you set a supper hour. Lunch stays on site. Leisure allows visits and gatherings. '+(d.minor?'Learning follows age and apprenticeship.':'')+'</p>'+
+ modal('Work &amp; hours · '+String(d.name).replaceAll('&','&amp;').replaceAll('<','&lt;'),
+ (d.minor?'':priorities126(d,reset))+'<h3>Repeating schedule</h3><button onclick="preset126(false)">Day shift</button> <button onclick="preset126(true)">Night shift</button><p>Set each hour of the repeating day. Breakfast and supper bring the household home. Families also dine during leisure at 17:00 unless you set a supper hour. Lunch stays on site. Leisure allows visits and gatherings. '+(d.minor?'Learning follows age and apprenticeship.':'')+'</p>'+
  '<div id="hoursGrid" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(155px,1fr));gap:9px">'+grid+'</div>'+
- '<p><button onclick="commitHours('+id+')">Save schedule</button> <button onclick="editHours('+id+',true)">Restore defaults</button> <button onclick="showSchedule()">Cancel</button></p>');
+ '<p class="save126"><button id="save126" onclick="commitHours('+id+')">Save changes</button> <button onclick="editHours('+id+',true)">Restore defaults</button> <button onclick="showSchedule()">Cancel</button></p>');
  $('panel').scrollTop=0
 }
 function commitHours(id){
  const d=talker(id),hours=Array.from($('hoursGrid').querySelectorAll('select'),el=>el.value);
  if(d&&hours.length===24){
+  if(!d.minor){
+   const overrides={}
+   for(const el of $('panel').querySelectorAll('[data-trade126]'))if(+el.value!==2)overrides[el.dataset.trade126]=+el.value
+   if(Object.keys(overrides).length)d.work126=overrides;else delete d.work126
+   const held=s.orders[d.resumeJob]
+   if(held?.returning===d.id&&!rank126(d,trade126(held,d.resumeJob))){
+    delete held.returning;delete held.returnBy;delete d.resumeJob
+   }
+  }
   if(hours.every((v,h)=>v===dayBlock(((h+18)%24)*5)[2]))delete d.hours;
   else d.hours=hours;
   save()
@@ -35475,7 +35536,16 @@ function* shiftStep59(d){
   if(d.nextPlan==='socialize')delete d.nextPlan;
   if(d.plan||d.nextPlan==='sleep')return personalTime(d);
   if(diningPause(d)&&scenes.get(d)?.kind!=='Sit')return true;
-  const food=priorityFood95(d);
+  // Only rank new routine work. Explicit requests and active deliveries keep their handlers.
+  const custom=d.work126&&d.requestedJob==null
+  if(custom&&!d.path.length&&!(d.nextDuty>s.t)&&(activityAt(d,s.t+119)!=='Work'||s.t%4===d.id%4)){
+   (yield* assignWork59(d,null,null,true))
+   if(dutyActive(d)){
+    d.shiftDay=day();d.shiftTrade=d.load?'Hauler':d.tending!=null?'Farmer':dutyOf(s.orders[d.job],d.job)
+    delete d.resumeJob;return false
+   }
+  }
+  const food=custom?null:priorityFood95(d);
   if(food!=null){
    (yield* assignWork59(d,null,food));
    if(d.load){d.shiftTrade='Hauler';d.shiftDay=day();return false}
@@ -35484,11 +35554,11 @@ function* shiftStep59(d){
     delete d.resumeJob;return false
    }
   }
-  if(shiftSea100(d)||shift99(d))return false;
-  const bid=bid93(d);
-  if((s.city?.plans.length||s.city?.sites80?.length)&&(s.t%4===d.id%4||activityAt(d,s.t+119)!=='Work')&&fetchSite77(d))return false;
-  if(s.city?.sites80?.length&&schedule80(d))return false;
-  if(s.hasPlans70&&duty70(d))return false;
+  if(!custom&&(shiftSea100(d)||shift99(d)))return false;
+  const bid=custom?null:bid93(d);
+  if(!custom&&(s.city?.plans.length||s.city?.sites80?.length)&&(s.t%4===d.id%4||activityAt(d,s.t+119)!=='Work')&&fetchSite77(d))return false;
+  if(!custom&&s.city?.sites80?.length&&schedule80(d))return false;
+  if(!custom&&s.hasPlans70&&duty70(d))return false;
   if(bid?.type&&!d.path.length&&!d.visit70){
    if(bid.type==='Tend')(yield* farmDuty59(d));else (yield* assignWork59(d,bid));
    if(dutyActive(d)){
@@ -35503,7 +35573,7 @@ function* shiftStep59(d){
   if(questStep47(d))return true;
   if(keeperStep45(d))return true;
   if(s.rooms?.some(r=>r.operator54===d.id)&&workplace54(d))return true;
-  if(s.t>=(d.nextDuty||0)&&(activityAt(d,s.t+119)!=='Work'||s.t%4===d.id%4)){
+  if(!custom&&s.t>=(d.nextDuty||0)&&(activityAt(d,s.t+119)!=='Work'||s.t%4===d.id%4)){
    (yield* assignWork59(d));
    if(dutyActive(d)){
     d.shiftDay=day();
@@ -35528,12 +35598,12 @@ function* shiftStep59(d){
  d.action=block==='Breakfast'?'Morning preparations':'Free time';
  return true
 }
-function* assignWork59(d,bid,food){
+function* assignWork59(d,bid,food,ranked=false){
  // Give farmers a chance to tend existing crops even during a construction backlog.
- if(food==null&&!bid&&s.autonomy&&d.role==='Farmer'&&d.resumeJob==null&&d.requestedJob==null){
+ if(!ranked&&food==null&&!bid&&s.autonomy&&d.role==='Farmer'&&d.resumeJob==null&&d.requestedJob==null){
   (yield* farmDuty59(d));if(d.tending!=null)return
  }
- if(!s.factory?.requests?.length&&!Object.values(s.orders).some(o=>o.owner==null)&&!s.items.some(o=>!o.offsite&&!o.stored&&!o.freight&&o.owner==null)){if(!bid&&s.autonomy)(yield* farmDuty59(d));return}
+ if(!ranked&&!s.factory?.requests?.length&&!Object.values(s.orders).some(o=>o.owner==null)&&!s.items.some(o=>!o.offsite&&!o.stored&&!o.freight&&o.owner==null)){if(!bid&&s.autonomy)(yield* farmDuty59(d));return}
  const c=ARK.observe(d);
  if(food!=null){
   c.weights=food==='haul'?{work:1,haul:100}:{work:100,haul:1};
@@ -35556,13 +35626,25 @@ function* assignWork59(d,bid,food){
  }
  const state={work:c.orders,haul:c.loose,reserve:Math.min(c.food,c.ale)-c.citizens*2,value:0};
  const trace=(yield* forecast59(d,c,state,{work:[[1,{value:5},'Advance a designation']],haul:[[.8,{reserve:6,value:3},'Deliver goods'],[.2,{value:-2},'Trip delayed']]}));
+ const available126=ranked?new Set(Object.entries(s.orders).filter(([,o])=>o.owner==null&&!o.team80).map(([i,o])=>rank126(d,trade126(o,+i)))):null
+ for(const tier of ranked?[1,2,3]:[null]){yield null;
+ if(ranked){
+  if(rank126(d,'Build')===tier&&s.city?.sites80?.length&&schedule80(d))return
+  if(rank126(d,'Haul')===tier&&fetchSite77(d))return
+ }
  for(let action of trace.ranking){yield null;
+  if(ranked&&action==='work'&&!available126.has(tier))continue;
+  if(ranked&&action==='haul'&&(rank126(d,'Haul')!==tier||!c.loose&&!s.factory?.requests?.length))continue;
   if(food!=null&&action!==(food==='haul'?'haul':'work'))continue;
   if(bid&&action!==(bid.type==='Hauler'?'haul':'work'))continue;
   if(dispatchAction(d,trace,action,()=>{
    if(action=='haul')return takeLoad(d,food==='haul')&&'Reserved '+d.load.k
-   search(d,bid?.type,food);return d.job!=null&&'Claimed '+(s.orders[d.job].food95||tools[s.orders[d.job].k][0])
+   search(d,bid?.type,food,tier);return d.job!=null&&'Claimed '+(s.orders[d.job].food95||tools[s.orders[d.job].k][0])
   }))return
+ }
+ if(ranked&&rank126(d,'Farm')===tier&&s.autonomy){
+  (yield* farmDuty59(d));if(d.tending!=null)return
+ }
  }
  trace.result='No reachable unclaimed work'
 }
@@ -37319,6 +37401,7 @@ function inspect122(d){
    if(s.folk.length>1){button('‹ Previous',()=>step(-1));button('Next ›',()=>step(1))}
   }
   selected91=d;refreshPerson91();
+  if(!d.minor)button('Work & hours',()=>{dismiss();editHours(d.id)});
   if(!d.minor)button('Thoughts',()=>citizen(d,'Mind'));
   if(!d.minor)button('◎ Follow',()=>follow(d.id));
   button('Full profile ›',()=>{dismiss();if(d.minor)childPanel(d.id);else if(s.folk.includes(d))citizen(d)});
@@ -43674,7 +43757,7 @@ window.hud56=(()=>{
  peopleButton.id='people121Button';$('bar').append(peopleButton);
  link(peoplePage,'Jobs','Settlement',()=>communityPanel('Jobs'));
  link(peoplePage,'Objectives','Stories',objectives132).id='objectives132';
- link(peoplePage,'Schedule','clock',()=>showSchedule());
+ link(peoplePage,'Work & hours','clock',()=>showSchedule()).id='work126';
  link(peoplePage,'Behavior Designer','Decisions',()=>designer122()).id='openBT122';
  peoplePage.insertAdjacentHTML('beforeend','<section id="filter121"><input type="search" placeholder="Find by name or job" aria-label="Find followers by name or job"><button aria-pressed="false" title="Show only hungry, thirsty or exhausted followers">Urgent</button></section>');
  const finder=$('filter121').firstChild,urgent=finder.nextSibling;
