@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Degen Dungeon 11.0 — The Living Director</title>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Degen Dungeon 12.0 — The Awakening</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#101519;color:#eee2c4;font:14px "Segoe UI",sans-serif;overflow:hidden;--gold:#f5bf65;--line:#384044;--dark:#141b1f}button,select{font:inherit;color:inherit;background:#222b30;border:1px solid #424b4c;border-radius:5px;padding:7px 11px;cursor:pointer}button:hover,button.active{background:#443827;border-color:#db9d4c;color:#ffcf78}button:disabled{opacity:.45;cursor:default}header,footer,.row,#stocks,.group{display:flex;align-items:center;gap:8px}header,footer{height:72px;padding:0 20px;background:#151b1e;border-bottom:1px solid #554630;justify-content:space-between}h1,h2,h3,p{margin:0}h1,h2{font: bold 24px Georgia;color:#ffcf7c}h1{font-size:21px;letter-spacing:1px}small,h3{display:block;font:bold 10px "Segoe UI";letter-spacing:1.5px;text-transform:uppercase;color:#a9ada6}h3{color:#d8b477;font-size:11px;margin-bottom:12px}#stocks{gap:clamp(8px,2vw,38px)}#stocks b{font: bold 17px Georgia}canvas{image-rendering:pixelated}main{display:grid;grid-template-columns:1fr 302px;height:calc(100vh - 158px)}#field{position:relative;overflow:hidden}#map{display:block;width:100%;height:100%;cursor:crosshair;touch-action:none}aside{background:#161d21;overflow:auto;border-left:1px solid #554630;scrollbar-width:thin;scrollbar-color:#504a3f transparent}section{padding:17px 18px;border-bottom:1px solid var(--line)}p{line-height:1.5;color:#c1c7c3;margin-top:6px}.split{justify-content:space-between}.person{display:flex;width:100%;align-items:center;text-align:left;padding:4px;background:none;border:1px solid transparent;gap:9px}.person span{flex:1}.person em{font:12px "Segoe UI";color:#acbdbd}.meter{height:5px;background:#343c40;margin:10px 0 0}.meter div{background:#88b586;height:100%}.person i{width:7px;height:7px;background:#9ac581;border-radius:50%}#history p{font-size:13px}#history b{color:#cea66c;margin-right:7px}.float{position:absolute;background:#10171bee;padding:8px;box-shadow:0 4px 14px #0006;border:1px solid #635439;border-radius:6px}#depth{top:16px;left:16px}#where{bottom:12px;left:16px;color:#e2d7ba;pointer-events:none}#zoom{right:16px;top:16px}footer{height:86px;border-top:1px solid #554630;padding:0 16px}#bar{display:flex;gap:6px;flex:1}#bar button{position:relative;width:90px;padding:4px;font-size:12px}#bar canvas{display:block;margin:auto}kbd{position:absolute;top:4px;left:6px;color:#aaa;font-size:10px}#tip{width:24%;font-size:13px;color:#bfcbc7}dialog{color:inherit;background:#182025;border:1px solid #ba9054;border-radius:8px;width:min(500px,95vw);padding:24px}dialog::backdrop{background:#060a10aa}dialog button{margin-top:12px}dialog h3{margin-top:20px}#notice{position:absolute;bottom:52px;left:50%;transform:translateX(-50%);background:#101519ee;color:#ffd593;padding:9px;pointer-events:none}#notice:empty{display:none}strong{color:var(--gold)}@media(max-width:1150px){#tip,#brand small,#stocks small{display:none}main{grid-template-columns:1fr 250px}#bar button{flex:1}header{padding:0 8px}#stocks{gap:7px}h1{font-size:16px}}@media(max-width:800px){aside,#brand,#stocks canvas{display:none}main{grid-template-columns:1fr}button{padding:5px}footer{overflow:auto}#bar button{min-width:60px}#stocks small{display:block;font-size:8px}}
 dialog:has(#atlas){width:min(700px,96vw)}#atlas{display:block;width:100%;margin-top:14px;background:#102331}input{background:#0d151a;color:#ffcf7c;padding:9px;width:130px;border:1px solid #635439}.scroll{max-height:220px;overflow:auto}.warn{color:#ff9579}#raid{top:70px;left:16px;color:#ffba92}#raid[hidden]{display:none}@media(max-width:800px){aside{display:block;position:absolute;right:0;top:128px;max-height:42vh;width:210px}}#bar{min-width:0}#bar button{flex:1;max-width:90px}#bar{overflow-x:auto}#bar button{min-width:60px}#tip{padding-left:8px}@media(max-width:1080px){aside section button{padding:6px}} dialog:has(#blueprints){width:min(670px,96vw)}.bluecard{border-top:1px solid var(--line);margin:14px 0;padding:0 0 10px}.blueprint{display:grid;gap:2px;line-height:21px;font-family:monospace;text-align:center}.planbody{display:flex;gap:20px;flex-wrap:wrap;align-items:center;margin:15px 0}
@@ -1796,6 +1796,10 @@ body.walking56:has(#panel[open]) #walk56 button{visibility:hidden}
  #arrival101 #seven101 canvas{width:34px;height:34px}
  #arrival101 .tale104 blockquote{font-size:16px;padding:8px 10px}
 }
+#arrival101 .wild120{margin:14px 0;padding:14px;background:#192e30;border:1px solid #436361;border-radius:6px}
+.wild120 p{margin:7px 0 12px;color:#d6e2de}
+.wild120 blockquote{margin:12px 0;padding-left:12px;border-left:2px solid var(--gold);font:italic 18px/1.35 Georgia}
+.wild120 strong{color:var(--gold);font-size:14px}
 </style></head><body>
 <header><div class="row" id="brand"><span id="logo"></span><div><h1>DEGEN DUNGEON</h1><small>Fortress chronicles</small></div></div><div id="stocks"></div><div class="group" id="speed"></div><div id="hudActions"><button id="sideToggle" aria-controls="fortPanel">Fortress</button><button id="more" aria-controls="extras">More</button><div id="extras"><button id="mainMenu" onclick="visitMenu()">Menu</button> <button id="newDungeon" onclick="save();worldOpening()">New Dungeon</button> <button onclick="save(true)">Save</button> <button onclick="guide()">Guide</button></div></div></header>
 <main><div id="field"><canvas id="map"></canvas><canvas id="actors" aria-hidden="true" style="position:absolute;inset:0;width:100%;height:100%;pointer-events:none"></canvas>
@@ -1895,8 +1899,8 @@ function creator101(next,initial,action='Continue to world map'){
  <label>They call you<select id="title101">${options101.title.map(t=>'<option>'+t+'</option>').join('')}</select></label></div>
  <div class="features101">${select('face','Face')}${select('style','Hair')}${select('beard','Beard')}</div>
  <div class="palette101">${swatches('skin','Skin tone')}${swatches('hair','Hair color')}${swatches('cloak','Mantle')}</div>
- <button class="gold101" id="lead101">${next?action:'Lead the seven'} &nbsp; →</button>
- ${next?'':'<div class="note101">Quick start · Make camp with seven dwarves</div><button type="button" id="custom101">Choose world &amp; followers</button>'}
+ <button class="gold101" id="lead101">${next?action:'Awaken in the wilds'} &nbsp; →</button>
+ ${next?'':'<div class="note101">The Awakening · Seven followers, one pack, no shelter</div><button type="button" id="custom101">Choose world &amp; followers</button>'}
  </form></div></section></div>`;
  if(!panel.open)panel.showModal();
  panel.scrollTop=0;
@@ -1929,8 +1933,10 @@ function creator101(next,initial,action='Continue to world map'){
    const w=dedicate101(expeditionWorld(),p);
    if(custom)return worldOpening(w,null,0);
    const site=w.sites.find(v=>v.risk===0&&v.type===6)||w.sites.find(v=>v.type===6)||w.sites[0];
-   w.mapWidth=90;
+   if(activeSlot&&s&&!saveBlocked&&!await save(false,'',true)){tell('Save your settlement before starting again.');return}
+   w.mapWidth=90;w.awakening120=true;
    const party=newParty(w,site,0);
+   Object.assign(party.cargo,{Food:10,Ale:12,Wood:4,Stone:2,Gold:0,Seeds:4});
    party.title=site.name;party.banner=standard();
    closeExpedition();saveBlocked=false;activeSlot=null;
    start(w,w.sites.indexOf(site),[0],false,party);landParty101()
@@ -1952,16 +1958,24 @@ function profile101(){
 function arrival101(review=false){
  const panel=$('panel'),w=s.world,p=w.player101,was=speed;
  speed=0;update();
- const name=escapeTitle(regnal101(w));
+ const name=escapeTitle(regnal101(w)),awakening=!review&&w.awakening120;
  panel.innerHTML=`<section id="arrival101">
  <header>${portrait101(p)}<div><small>Human &nbsp; ✦ &nbsp; Overseer</small><h2>${name}</h2><span>${escapeTitle(s.title)} · Day ${day()} · Paused</span></div></header>
+ ${awakening?`<section class="wild120">
+ <small>The Awakening</small>
+ <p>You wake on cold grass. Seven dwarves kneel in the clearing. ${escapeTitle(s.folk[0].name)} holds out a nearly empty pack.</p>
+ <blockquote>“We knew you’d come. But where will we sleep tonight?”</blockquote>
+ <strong>${foodCount95()} food · ${s.stock.Ale} ale · ${s.stock.Wood} wood · ${s.stock.Stone} stone</strong>
+ <p>Send a forager for wild food. The others will gather kindling and stone, light a fire and start a shelter.</p>
+ <button class="gold101" data-first="Forage">Forage and make camp</button>
+ <div id="issue101" role="status"></div></section>`:''}
  <h3>The First Seven <span>${review?'Choose a portrait · ◆ Your promise':'Choose a portrait to hear their story'}</span></h3>
  <div id="seven101" role="group" aria-label="Founding followers"></div>
  <div id="story104" aria-live="polite"></div>
  <details id="tips104"><summary>Controls &amp; getting started</summary>
  <div class="tips101"><div><b>Look around</b>Swipe or use WASD to pan. Pinch or scroll to zoom.</div><div><b>Walk among them</b>Choose Walk, then move with WASD or the stick. F to talk, R to work. Open Pack to find resources.</div><div><b>Control time</b>Use the clock controls or press Space to pause and resume.</div><div><b>Give orders</b>Use Build for projects. Open the crown for decrees and this guide.</div></div>
  </details>
- ${review?'':'<h3>Your first order</h3><div class="orders101"><button data-first="Forage" class="gold101">Forage for food</button><button data-first="Farm">Plant a field</button></div><div id="issue101" role="status"></div>'}
+ ${review||awakening?'':'<h3>Your first order</h3><div class="orders101"><button data-first="Forage" class="gold101">Forage for food</button><button data-first="Farm">Plant a field</button></div><div id="issue101" role="status"></div>'}
  <button id="walk102">${human102()?'Walk as ':'Visit as '}${name}</button>
  <button id="free101">${review?'Return to the Overseer':'Explore while paused'}</button></section>`;
  meetSeven104(review,was);
@@ -1977,12 +1991,12 @@ function arrival101(review=false){
  for(const b of panel.querySelectorAll('[data-first]'))b.onclick=()=>{
   const kind=b.dataset.first;
   if(!queueFood95(kind,true)){
-   $('issue101').textContent=kind==='Farm'?'No suitable field or seeds. Try foraging.':'No reachable food patches. Try planting a field.';return
+   $('issue101').textContent=awakening?'No ripe patch nearby. Explore while paused, then open Food to hunt or farm.':kind==='Farm'?'No suitable field or seeds. Try foraging.':'No reachable food patches. Try planting a field.';return
   }
   const i=+Object.keys(s.orders).find(i=>s.orders[i].food95===kind);
   s.orders[i].firstOrder101=true;
-  panel.oncancel=null;locate(i);speed=1;update();draw();
-  const message=regnal101(w)+(kind==='Farm'?' ordered the first field planted.':' sent the first foragers out.');
+  panel.oncancel=null;locate(awakening?hub:i);speed=1;update();draw();
+  const message=awakening?'Forager dispatched. Follow Campfire for progress or open Food to manage supplies.':regnal101(w)+(kind==='Farm'?' ordered the first field planted.':' sent the first foragers out.');
   log(message);tell(message);save()
  }
 }
@@ -27160,11 +27174,10 @@ function mainMenu(page='home'){
  panel.innerHTML=`<div id="expedition"><div id="court">
  <canvas id="dusk" width="640" height="360" aria-hidden="true"></canvas>
  <div id="courtLayout"><div id="courtNav">
- <small>11.0 &nbsp; ◆ &nbsp; The Living Director</small>
+ <small>12.0 &nbsp; ◆ &nbsp; The Awakening</small>
  <h1>Degen<br>Dungeon</h1>
  <nav>${running?'<button id="livingWorld" onclick="livingPanel()">Living world</button><button id="continueGame">'+(s.over?'Inspect ruins · ':'Continue · ')+escapeTitle(s.title)+'</button>':''}
- <button id="beginDungeon">Create character <span>New game</span></button>
- <button id="stag90" title="Start a new playable settlement with a staffed inn">Wandering Stag Inn <span>Play</span></button>
+ <button id="beginDungeon">The Awakening <span>New game</span></button>
  <button id="raceMenu">Race Editor <span>Body ranges</span></button>
  <button data-page="game">Dungeons <span>${records('game').length}</span></button>
  </nav>
@@ -27176,9 +27189,6 @@ function mainMenu(page='home'){
  const pane=$('courtPane');
  $('beginDungeon').onclick=()=>creator101();
  $('raceMenu').onclick=()=>RaceEditor.open();
- $('stag90').onclick=()=>creator101(async player=>{
-  try{await openStag90(player)}catch(err){console.error(err);if($('vaultMessage'))$('vaultMessage').textContent=err.message;else tell(err.message)}
- },null,'Open the inn');
  if(running)$('continueGame').onclick=closeExpedition;
  for(const b of panel.querySelectorAll('[data-page]')){
   b.setAttribute('aria-pressed',String(page===b.dataset.page));
@@ -33076,74 +33086,6 @@ const Joinery90=(()=>{
 
 // The inn is a normal, separately saved settlement, staffed through the same
 // reservations and work schedule as a player-built Silver Hart.
-async function openStag90(player){
- if(window.performance59?.busy)await performance59.done;
- if(activeSlot&&s&&!saveBlocked&&!await save(false,'',true)){tell('Save the current settlement before opening the inn.');return}
- const world=expeditionWorld(6);world.mapWidth=90;if(player)dedicate101(world,player);populatePeoples(world);
- const party=newParty(world,world.sites[0],0);
- party.title='Wandering Stag Inn';
- Object.assign(party.cargo,{Wood:55,Stone:72,Food:45,Ale:28,Grain:10});
- for(const [i,role] of ['Brewer','Brewer','Hauler','Builder','Smith','Farmer','Warden'].entries()){
-  party.crew[i].role=role;party.crew[i].kit=false;party.crew[i].armor=false;party.crew[i].axe=false
- }
- closeExpedition();activeSlot=null;saveBlocked=false;
- start(world,0,[0],false,party,()=>{
-  for(let y=9;y<=42;y++)for(let x=16;x<=61;x++)s.map[at(x,y)]='.';
-  hub=s.frontier.camp=at(42,38)
- });
- const id='Tavern/hart/0/',entry=at(42,34);
- const issue=orderBuilding(entry,draft70(id));
- if(issue||!s.orders[entry]||!finishBuilding(entry))throw Error(issue||'Inn site unavailable');
- delete s.orders[entry];
- const r=roomAt(entry),plan=planFor71(r);
- // The staffed inn opens with more supplies than the camp pile holds.
- // Separate food and stone so the first harvest fits even in free-build mode.
- for(const [pile,kind] of [[hub+1,'Food'],[hub-1,'Stone']]){
-  if(!zone(pile,kind))continue;
-  for(const item of s.items)if(item.stored&&item.i===hub&&item.k===kind)item.i=pile
- }
- r.sign90=party.title;s.t=10;
- const tile=(x,y)=>entry+x-plan.entry%plan.w+(y-Math.floor(plan.entry/plan.w))*W;
- const decorate=(key,points)=>{
-  for(const [x,y] of points){
-   const j=tile(x,y);
-   if(!/^[A-Z]$/.test(r.mask70[j])||r.stations70.some(o=>[o.at,o.staff].includes(j)))continue;
-   r.furniture[j]=key
-  }
- };
- decorate('bottle shelf',[[7,13],[8,13],[11,13],[12,13],[4,10]]);
- decorate('counter',[[8,14],[10,14],[11,14],[16,14],[18,14]]);
- decorate('stool',[[8,15],[10,15],[11,15],[7,17],[10,18],[12,18],[2,16],[4,16]]);
- decorate('feast table',[[7,18],[11,18],[3,16],[3,18]]);
- decorate('chair',[[8,18],[12,17],[2,18],[4,18],[3,15],[3,17],[16,17],[19,17]]);
- decorate('candle stand',[[6,13],[13,19],[1,19],[15,17],[19,13],[13,7]]);
- decorate('rug',[[17,16],[17,17],[17,18],[9,17],[18,9],[23,10]]);
- decorate('banner',[[15,1],[16,13],[18,13],[20,13]]);
- decorate('shelf',[[18,1],[24,1],[22,7],[1,8],[1,9],[20,15]]);
- decorate('cutting board',[[8,7],[9,7]]);decorate('bread rack',[[11,7],[12,7]]);
- decorate('barrel',[[1,10],[4,8],[4,9],[13,9]]);
- decorate('flower',[[15,18],[19,18],[15,7],[26,7],[12,19],[8,19]]);
- const staff={Barkeep:0,Cook:1,Innkeeper:2};
- for(const [i,d] of s.folk.entries()){
-  release(d);d.hunger=12;d.thirst=12;d.fatigue=14;
-  d.i=tile(...[[9,13],[7,11],[17,13],[9,15],[17,15],[12,13],[4,16]][i])
- }
- for(const job of posts90(r))if(Object.hasOwn(staff,job.title))appoint90(r,job,s.folk[staff[job.title]].id);
- s.folk[3].thirst=58;s.folk[4].fatigue=58;s.folk[5].hunger=60;s.folk[6].thirst=49;
- roster90();
- for(const [n,i] of [['Order drinks',3],['Check in',4],['Eat',5]]){
-  const index=r.stations70.findIndex(o=>o.action===n);
-  if(index>=0)book70(r,index,s.folk[i])
- }
- for(const d of s.folk)if(d.visit70)step70(d);
- log('Wandering Stag Inn opens. Inspect a fixture to manage its staff.');
- speed=1;z=0;hover=-1;pan=drag=null;select(0);$('people').replaceChildren();
- window.commandHUD?.detach();window.commandHUD?.toggle(false);
- cx=X(tile(innerWidth<600?9:11,14))+.5;cy=Y(tile(11,14))-.5;size=Math.max(28,Math.min(78,Math.floor(Math.min(map.clientWidth/(innerWidth<600?9:18),map.clientHeight/11))));
- update();ClayGame.setMode(true);if(player)arrival101();await save()
-}
-
-
 function shiftLabels90(g,words){
  const labels=[];g.save();
  const font=Math.max(10,Math.min(13,Math.round(size*.21)));
