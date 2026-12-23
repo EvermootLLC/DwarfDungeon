@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Degen Dungeon 12.1 — The Awakening</title>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Degen Dungeon 12.2 — The Awakening</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#101519;color:#eee2c4;font:14px "Segoe UI",sans-serif;overflow:hidden;--gold:#f5bf65;--line:#384044;--dark:#141b1f}button,select{font:inherit;color:inherit;background:#222b30;border:1px solid #424b4c;border-radius:5px;padding:7px 11px;cursor:pointer}button:hover,button.active{background:#443827;border-color:#db9d4c;color:#ffcf78}button:disabled{opacity:.45;cursor:default}header,footer,.row,#stocks,.group{display:flex;align-items:center;gap:8px}header,footer{height:72px;padding:0 20px;background:#151b1e;border-bottom:1px solid #554630;justify-content:space-between}h1,h2,h3,p{margin:0}h1,h2{font: bold 24px Georgia;color:#ffcf7c}h1{font-size:21px;letter-spacing:1px}small,h3{display:block;font:bold 10px "Segoe UI";letter-spacing:1.5px;text-transform:uppercase;color:#a9ada6}h3{color:#d8b477;font-size:11px;margin-bottom:12px}#stocks{gap:clamp(8px,2vw,38px)}#stocks b{font: bold 17px Georgia}canvas{image-rendering:pixelated}main{display:grid;grid-template-columns:1fr 302px;height:calc(100vh - 158px)}#field{position:relative;overflow:hidden}#map{display:block;width:100%;height:100%;cursor:crosshair;touch-action:none}aside{background:#161d21;overflow:auto;border-left:1px solid #554630;scrollbar-width:thin;scrollbar-color:#504a3f transparent}section{padding:17px 18px;border-bottom:1px solid var(--line)}p{line-height:1.5;color:#c1c7c3;margin-top:6px}.split{justify-content:space-between}.person{display:flex;width:100%;align-items:center;text-align:left;padding:4px;background:none;border:1px solid transparent;gap:9px}.person span{flex:1}.person em{font:12px "Segoe UI";color:#acbdbd}.meter{height:5px;background:#343c40;margin:10px 0 0}.meter div{background:#88b586;height:100%}.person i{width:7px;height:7px;background:#9ac581;border-radius:50%}#history p{font-size:13px}#history b{color:#cea66c;margin-right:7px}.float{position:absolute;background:#10171bee;padding:8px;box-shadow:0 4px 14px #0006;border:1px solid #635439;border-radius:6px}#depth{top:16px;left:16px}#where{bottom:12px;left:16px;color:#e2d7ba;pointer-events:none}#zoom{right:16px;top:16px}footer{height:86px;border-top:1px solid #554630;padding:0 16px}#bar{display:flex;gap:6px;flex:1}#bar button{position:relative;width:90px;padding:4px;font-size:12px}#bar canvas{display:block;margin:auto}kbd{position:absolute;top:4px;left:6px;color:#aaa;font-size:10px}#tip{width:24%;font-size:13px;color:#bfcbc7}dialog{color:inherit;background:#182025;border:1px solid #ba9054;border-radius:8px;width:min(500px,95vw);padding:24px}dialog::backdrop{background:#060a10aa}dialog button{margin-top:12px}dialog h3{margin-top:20px}#notice{position:absolute;bottom:52px;left:50%;transform:translateX(-50%);background:#101519ee;color:#ffd593;padding:9px;pointer-events:none}#notice:empty{display:none}strong{color:var(--gold)}@media(max-width:1150px){#tip,#brand small,#stocks small{display:none}main{grid-template-columns:1fr 250px}#bar button{flex:1}header{padding:0 8px}#stocks{gap:7px}h1{font-size:16px}}@media(max-width:800px){aside,#brand,#stocks canvas{display:none}main{grid-template-columns:1fr}button{padding:5px}footer{overflow:auto}#bar button{min-width:60px}#stocks small{display:block;font-size:8px}}
 dialog:has(#atlas){width:min(700px,96vw)}#atlas{display:block;width:100%;margin-top:14px;background:#102331}input{background:#0d151a;color:#ffcf7c;padding:9px;width:130px;border:1px solid #635439}.scroll{max-height:220px;overflow:auto}.warn{color:#ff9579}#raid{top:70px;left:16px;color:#ffba92}#raid[hidden]{display:none}@media(max-width:800px){aside{display:block;position:absolute;right:0;top:128px;max-height:42vh;width:210px}}#bar{min-width:0}#bar button{flex:1;max-width:90px}#bar{overflow-x:auto}#bar button{min-width:60px}#tip{padding-left:8px}@media(max-width:1080px){aside section button{padding:6px}} dialog:has(#blueprints){width:min(670px,96vw)}.bluecard{border-top:1px solid var(--line);margin:14px 0;padding:0 0 10px}.blueprint{display:grid;gap:2px;line-height:21px;font-family:monospace;text-align:center}.planbody{display:flex;gap:20px;flex-wrap:wrap;align-items:center;margin:15px 0}
@@ -1496,6 +1496,24 @@ body.walking56:has(#panel[open]) #walk56 button{visibility:hidden}
 #bar .urgent121,#people121 .urgent121 em{color:#ffb48a}
 #bar .urgent121{border-color:#bb7653}
 #bar button[aria-expanded=true]{background:#473723;box-shadow:inset 0 -2px #efbd75;color:#ffe0a2}
+
+#face122{width:58px;height:58px;image-rendering:pixelated;background:linear-gradient(#375560,#17272f);border:1px solid #ad8c58;border-radius:9px;flex:none}
+#face122+#tileTitle{flex:1;padding-left:6px}
+#field #tileCard:has(#face122){width:min(346px,calc(100% - 14px));padding-top:10px}
+#field #tileCard:has(#face122) #tileDetail{margin:6px 0 8px}
+section#profile91{display:block}
+#profile91 dl{display:grid;grid-template-columns:auto 1fr;gap:6px 10px;margin:12px 0 0}
+.needs122{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 14px}
+.needs122 label{display:block;color:#d8e3e7;font:12px system-ui}
+.needs122 b{float:right;font-variant-numeric:tabular-nums}
+.needs122 progress{display:block;width:100%;height:7px;margin-top:3px;accent-color:#6dd9ba}
+.needs122 progress.low122{accent-color:#ff9475}
+
+#people121 canvas{width:36px;height:36px;image-rendering:pixelated;flex:none}
+#people121 span{flex:1}
+@media(max-width:760px){
+ #field #tileCard.person91:has(#face122){top:auto;bottom:5px;max-height:68%}
+}
 </style><style>/* Evermoot drafting table */
 #panel:has(#studio85){width:min(1140px,96vw);max-height:94dvh;padding:14px 18px;box-sizing:border-box;background:#15252e}
 #panel:has(#studio85)>.row:first-child h2{margin:0;color:#ffe1ac;font:700 clamp(17px,2.2vw,25px) Georgia}
@@ -27183,7 +27201,7 @@ function mainMenu(page='home'){
  panel.innerHTML=`<div id="expedition"><div id="court">
  <canvas id="dusk" width="640" height="360" aria-hidden="true"></canvas>
  <div id="courtLayout"><div id="courtNav">
- <small>12.1 &nbsp; ◆ &nbsp; The Awakening</small>
+ <small>12.2 &nbsp; ◆ &nbsp; The Awakening</small>
  <h1>Degen<br>Dungeon</h1>
  <nav>${running?'<button id="livingWorld" onclick="livingPanel()">Living world</button><button id="continueGame">'+(s.over?'Inspect ruins · ':'Continue · ')+escapeTitle(s.title)+'</button>':''}
  <button id="beginDungeon">The Awakening <span>New game</span></button>
@@ -32463,7 +32481,7 @@ window.commandHUD=(()=>{
  function resetCard91(){
   selected91=null;updated91=null;
   card.classList.remove('person91','context91');card.style.left=card.style.top='';
-  $('profile91')?.remove()
+  $('profile91')?.remove();$('face122')?.remove()
  }
  function dismiss(){
   resetCard91();
@@ -32582,6 +32600,39 @@ window.commandHUD=(()=>{
   dismiss();update();draw();tell(batch.length===1?(n?'Order canceled':'Cannot cancel this order'):n+' of '+batch.length+' orders canceled · Finished work stays')
  }
  $('undoOrder').onclick=undo;
+function inspect122(d){
+ const profile=$('profile91'),portrait=$('face122'),state=currentDemeanor(d),art=kinSprite(peopleOf(d),d)
+ const key=art.artKey+'-'+state.name
+ if(portrait.art122!==key){
+  const g=portrait.getContext('2d')
+  g.clearRect(0,0,32,32)
+  g.drawImage(expressiveArt(d,art,motionTime,null,state),0,0,32,32)
+  portrait.art122=key
+ }
+ const meters=[['Health',d.hp],['Mood',d.mood],['Fullness',100-d.hunger],['Hydration',100-d.thirst],['Energy',100-d.fatigue],['Company',100-d.lonely]]
+ const skills=Object.entries(d.craft||{}).filter(([,n])=>n>0).sort((a,b)=>b[1]-a[1]).slice(0,3).map(([k,n])=>k+' '+n)
+ const bonds=[]
+ for(const other of s.folk){
+  if(other===d||other.hp<=0)continue
+  const kind=relation(d,other)
+  if(kind==='Partners')bonds.unshift(kind+' · '+other.name)
+  else if(kind!=='Neighbors'&&bonds.length<2)bonds.push(kind+' · '+other.name)
+  if(bonds.length>=2&&(d.partner==null||bonds[0].startsWith('Partners')))break
+ }
+ const values=[
+  ['Activity',d.action||d.plan||(d.path?.length?'Walking':tools[s.orders[d.job]?.k]?.[0])||'At ease'],
+  ['Mood',moodCaption(d)],
+  ['Skills',skills.join(' · ')||career(d)],
+  ['Bonds',bonds.slice(0,2).join(' / ')||'No close ties yet'],
+  ['Faith',d.belief105?faithLabel105(d.belief105):d.faith||'Unknown']
+ ]
+ $('tileDetail').textContent=d.role+' · '+d.trait+' · Age '+ageYears(d)
+ const html='<div class="needs122">'+meters.map(([name,value])=>{
+  const n=Math.max(0,Math.min(100,Math.round(value||0)))
+  return `<label>${name} <b>${n}</b><progress max="100" value="${n}" class="${n<30?'low122':''}"></progress></label>`
+ }).join('')+'</div><dl>'+values.map(([k,v])=>'<dt>'+k+'</dt><dd>'+sheetText(v)+'</dd>').join('')+'</dl>'
+ if(profile.last122!==html){profile.innerHTML=html;profile.last122=html}
+}
  function refreshPerson91(){
   const d=selected91;
   if(!d)return;
@@ -32589,6 +32640,7 @@ window.commandHUD=(()=>{
   anchor=d.i;
   if(updated91===s.t)return;
   updated91=s.t;
+  if(!d.minor)return inspect122(d);
   const body=d.genes43?.body,health=Math.round(d.hp??100);
   const status=d.minor?'Growing':status61(d).slice(0,2).join(' ').trim();
   $('tileTitle').textContent=d.name;
@@ -32609,10 +32661,25 @@ window.commandHUD=(()=>{
   if(center){z=Z(d.i);cx=X(d.i)+.5;cy=Y(d.i)+.5;hover=-1}
   show(d.i,d.name,'');
   card.classList.add('person91');
-  const profile=document.createElement('dl');profile.id='profile91';$('tileDetail').after(profile);
+  const profile=document.createElement(d.minor?'dl':'section');profile.id='profile91';$('tileDetail').after(profile);
+  if(!d.minor){
+   const portrait=document.createElement('canvas');portrait.id='face122';portrait.width=portrait.height=32;
+   $('tileTitle').before(portrait);
+   const step=delta=>{
+    const list=s.folk.filter(a=>a.hp>0);
+    if(list.length)person(list[(list.indexOf(d)+delta+list.length)%list.length],true)
+   };
+   if(s.folk.length>1){button('‹ Previous',()=>step(-1));button('Next ›',()=>step(1))}
+  }
   selected91=d;refreshPerson91();
   if(!d.minor)button('◎ Follow',()=>follow(d.id));
   button('Full profile ›',()=>{dismiss();if(d.minor)childPanel(d.id);else if(s.folk.includes(d))citizen(d)});
+  if(!d.minor&&field.clientWidth<=760){
+   // Keep the selected tile in the exposed area above the bottom sheet.
+   const space=field.clientHeight-card.offsetHeight;
+   cx=X(d.i)+.5;cy=Y(d.i)+.5+(field.clientHeight/2-(space+60)/2)/(size*rowScale);
+   clamp()
+  }
   draw()
  }
  function context(i,e){
@@ -38749,14 +38816,18 @@ window.hud56=(()=>{
    let row=rows.children[i];
    if(!row){
     row=document.createElement('button');
-    row.innerHTML='<span><b></b><small></small></span><em></em>';
+    row.innerHTML='<canvas width="24" height="24" aria-hidden="true"></canvas><span><b></b><small></small></span><em></em>';
     rows.append(row)
    }
    const status=d.role+' · '+(d.action||activity(d)),warning=needs(d);
    const put=(el,value)=>{if(el.textContent!==value)el.textContent=value};
-   put(row.firstChild.firstChild,d.name);put(row.firstChild.lastChild,status);put(row.lastChild,warning||'Profile ›');
+   const art=kinSprite(peopleOf(d),d),face=row.firstChild;
+   if(face.art122!==art.artKey){
+    const g=face.getContext('2d');g.clearRect(0,0,24,24);g.drawImage(art,4,1,24,24,0,0,24,24);face.art122=art.artKey
+   }
+   put(row.children[1].firstChild,d.name);put(row.children[1].lastChild,status);put(row.lastChild,warning||'Inspect ›');
    row.classList.toggle('urgent121',!!warning);
-   row.onclick=()=>{hide();if(s.folk.includes(d))citizen(d)}
+   row.onclick=()=>{hide();if(s.folk.includes(d))commandHUD.person(d,true)}
   }
   while(rows.childElementCount>list.length)rows.lastChild.remove()
  }
