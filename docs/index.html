@@ -6156,7 +6156,7 @@ function personalTime(d){
   }
   remember(d,bed?'Slept in a warm bed':'Slept on the ground',bed?5:-12)
  }else{
-  let pal=s.folk.filter(f=>f!==d&&f.hp>0&&f.plan!=='Resting'&&distance(f.i,d.i)<5).sort((a,b)=>(d.bonds[b.id]||0)-(d.bonds[a.id]||0))[0];
+  let pal=s.folk.filter(f=>f!==d&&f.hp>0&&f.plan!=='Resting'&&distance(f.i,d.i)<5&&socialMotive(d,f)!=='avoid'&&socialMotive(f,d)!=='avoid').sort((a,b)=>(d.bonds[b.id]||0)-(d.bonds[a.id]||0))[0];
   if(pal&&talkMode(d,pal)){
    converse(d,pal);const lines=visitWords(d,pal);
    rememberExchange(d,pal,lines[0].action,'accept',suites[roomAt(d.i)?.type]?.name||'Hearth',lines);
@@ -7647,8 +7647,8 @@ const BT122=(()=>{
  }
  function alternatives(d,m,v){
   const list=rules(d),live=m.contacts.filter(p=>p.at===m.at),seen=live.filter(p=>p.sight&&p.type==='resident')
-  const hurt=seen.find(p=>p.hurt&&v.byId.get(p.id)?.aid122!==day())||Minds130.recall(d,true),rival=seen.find(p=>d.bonds[p.id]<-5)
-  const pal=seen.filter(p=>(d.bonds[p.id]||0)>=0).sort((a,b)=>(d.bonds[b.id]||0)-(d.bonds[a.id]||0))[0]||Minds130.recall(d,false)
+  const hurt=seen.find(p=>p.hurt&&v.byId.get(p.id)?.aid122!==day())||Minds130.recall(d,true)
+  const {pal,rival}=socialTarget(d,seen,v)
   const player=live.find(p=>p.sight&&p.type==='player'),noise=m.contacts.find(p=>p.heard&&!p.sight&&s.t-p.at<4)
   const [duty,care,drive,fear]=traits(d),block=activityAt(d)
   const cond={hurt,alone:d.lonely,tired:d.fatigue,hostile:rival,friend:pal&&d.bonds[pal.id]>0,player,sound:noise,guard:d.role==='Warden'||d.role==='Guard',free:block==='Leisure'}
@@ -7656,17 +7656,20 @@ const BT122=(()=>{
   const desire={aid:58+care*52+(d.role==='Healer'?35:0),visit:d.lonely*.7+care*35+(pal?Math.min(25,d.bonds[pal.id]||0):0),
    recover:d.fatigue*.85+fear*20,watch:25+duty*30+drive*20+(cond.guard?20:0),inspect:39+drive*46-fear*20,avoid:55+fear*43,greet:24+drive*35+care*25}
   const deal=d.dialogue131&&Dialogue131.state(d).deal
+  const followReport=pal?.intent&&block==='Leisure'&&!deal&&!d.rules122
+  if(followReport)desire.visit+=85
+  if(rival?.intent==='avoid')desire.avoid+=30
   const weights={continue:42+duty*(block==='Work'?48:12)},options=[]
   for(const [j,r] of list.entries()){
    const k=r.act
-   if(!r.on||deal?.k!==k&&!(['alone','tired'].includes(r.when)?cond[r.when]>=r.min:cond[r.when])||
+   if(!r.on||deal?.k!==k&&!(followReport&&k==='visit')&&!(['alone','tired'].includes(r.when)?cond[r.when]>=r.min:cond[r.when])||
       Object.hasOwn(targets,k)&&!targets[k]||k==='recover'&&d.fatigue<5||
       block==='Work'&&k!=='aid'&&!(k==='watch'&&cond.guard))continue
    const weight=desire[k]+(deal?.k===k?110:0)+Math.max(0,35-j*5)
    if(weights[k]==null){weights[k]=Math.round(weight);options.push({j,act:k,target:targets[k]})}
   }
   Minds130.decide(d,options,weights)
-  return {weights,options,info:{agreement:!!deal,margin:d.hp-20,company:d.lonely,energy:100-d.fatigue,seen:seen.length,heard:live.filter(p=>p.heard).length,shift:block}}
+  return {weights,options,info:{agreement:!!deal,socialReason:options.find(o=>o.target?.intent)?.target.intent||null,margin:d.hp-20,company:d.lonely,energy:100-d.fatigue,seen:seen.length,heard:live.filter(p=>p.heard).length,shift:block}}
  }
  function targetTile(d,o){
   const p=o.target
@@ -7691,7 +7694,7 @@ const BT122=(()=>{
  function commit(d,m,o,t){
   const i=targetTile(d,o)
   if(i==null)return false
-  m.goal={trial:Minds130.intend(d,o,t),act:o.act,i,id:o.target?.id,label:o.target?.name,until:s.t+18,block:activityAt(d),trace:t}
+  m.goal={social:o.act==='visit'&&!d.dialogue131?.deal?o.target?.intent:null,trial:Minds130.intend(d,o,t),act:o.act,i,id:o.target?.id,label:o.target?.name,until:s.t+18,block:activityAt(d),trace:t}
   return kinds[o.act]+(o.target?' · '+o.target.name:'')
  }
  function execute(d,m,v){
@@ -7700,6 +7703,9 @@ const BT122=(()=>{
   const current=m.contacts.find(p=>p.id===g.id&&p.sight&&p.at===m.at)
   if(current&&['visit','aid','greet'].includes(k)&&distance(g.i,current.i)>1)
    g.i=targetTile(d,{act:k,target:current})??g.i
+  if(g.social&&current&&socialMotive(d,v.byId.get(g.id))!==g.social){
+   m.goal=null;Minds130.finish(d,g,null);return 'failure'
+  }
   const status=travel(d,g.i,k)
   if(status==='Moving')return 'running'
   m.goal=null;m.next=s.t+10
@@ -7713,6 +7719,11 @@ const BT122=(()=>{
     other.aid122=day();other.hp=Math.min(100,other.hp+(d.role==='Healer'?12:5));remember(other,d.name+' gave first aid',5)
    }else{
     if(other.chatPause)return cancel()
+    if(g.social){
+     if(!reportMeeting(d,other,g.social,g.trace.gateway?.id))return cancel()
+     const msg=impression(d,other).lastReport.outcome+' · '+other.name
+     Minds130.finish(d,g,true);remember(d,msg,1);conclude(d,g.trace,msg,1);return 'success'
+    }
     d.lonely=Math.max(0,d.lonely-28);other.lonely=Math.max(0,other.lonely-18)
     converse(d,other);remember(other,d.name+' came to visit',3)
    }
@@ -9889,7 +9900,7 @@ function conversationTick(){
   // a walking or working pair. Avoid scanning every resident in that case.
   if(!a.minor&&activityAt(a)==='Work'&&!a.path?.length&&!dutyActive(a))continue;
   const score=b=>affinity(a,b)+socialPreference(a,b)+Number(a.partner===b.id)*4-distance(a.i,b.i)+b.lonely/20-Number(a.lastChat===b.id)*12;
-  const b=group.filter(v=>v!==a&&!used.has(v)&&talkMode(a,v)&&!(a.lastChat===v.id&&s.t-a.spokeAt<120)).sort((x,y)=>score(y)-score(x))[0];
+  const b=group.filter(v=>v!==a&&!used.has(v)&&talkMode(a,v)&&socialMotive(a,v)!=='avoid'&&socialMotive(v,a)!=='avoid'&&!(a.lastChat===v.id&&s.t-a.spokeAt<120)).sort((x,y)=>score(y)-score(x))[0];
   if(!b)continue;
   used.add(a);used.add(b);a.lastChat=b.id;b.lastChat=a.id;a.spokeAt=b.spokeAt=s.t;
   const r=roomAt(a.i),place=r?.built?r.space54||r.use53||suites[r.type].name:labels[s.map[a.i]]||'Settlement';
@@ -9909,8 +9920,9 @@ function conversationTick(){
 }
 function conversationsView(){
  const c=community(),queue=(s.forum?.queue||[]).filter(j=>j.kind==='Conversation');
- const line=l=>'<p>'+l.name+' — '+l.statement.replaceAll('<','&lt;')+'</p>';
+ const line=l=>'<p>'+l.name+' — '+audibleLine(l).replaceAll('<','&lt;')+'</p>';
  return socialDirectory()+'<h3>Nearby conversations</h3><p>Neighbors stop to talk or chat while walking in the same direction or working side by side. Children join in, too. Urgent needs, sleep and danger interrupt exchanges.</p><button id="pauseChats">'+(c.pauseChats?'Resume conversations':'Pause conversations')+'</button> '+
+ '<button id="afterHours">After hours · '+(c.afterHours?'On':'Off')+'</button><small> Adult language and dark humor · 18+</small>'+adultReference()+
  queue.map(j=>'<p>'+j.subject+' · speaking at '+j.facts.place+'</p>').join('')+
  ((c.chats||[]).map(e=>'<article class="lifeCard"><strong>'+e.result+'</strong><p>Day '+e.day+' · '+e.place+' · '+e.before+(e.after!==e.before?' → '+e.after:'')+'</p>'+e.lines.map(line).join('')+'</article>').join('')||'<p>Start the clock to hear nearby residents.</p>')
 }
@@ -25274,7 +25286,7 @@ const pathsByAction={
  accept:['confirmTerms','exchangePromises','honorAgreement']
 };
 function isStrategic(c,actions){
- return c.domain==='council133'||c.domain==='delegation'||c.domain==='dialogue'||c.domain==='initiative'&&c.sense?.agreement||['enforcement','appeal','underworld','corruption','banking','campaigning','judgment','land','enterprise','market','budget','employment','credit','legislation','diplomacy','border','envoy','review','migration','charter','federation','statecraft','military','survey'].includes(c.domain)&&actions.some(k=>pathsByAction[k])
+ return c.domain==='conversation'&&['questionReport','introduction'].includes(c.sense?.offer)||c.domain==='council133'||c.domain==='delegation'||c.domain==='dialogue'||c.domain==='initiative'&&(c.sense?.agreement||c.sense?.socialReason)||['enforcement','appeal','underworld','corruption','banking','campaigning','judgment','land','enterprise','market','budget','employment','credit','legislation','diplomacy','border','envoy','review','migration','charter','federation','statecraft','military','survey'].includes(c.domain)&&actions.some(k=>pathsByAction[k])
 }
 // Build branches in the upstream POE rule language. Only first steps are executable by the host.
 function strategicRules(request,weights){
@@ -27215,6 +27227,7 @@ function communityPanel(tab='Calendar',note='',focus){
   }
   if(v.district){$('panel').close();select(0);districtBrush=v.district;draw();return}
   if(v.decor){$('panel').close();select(decorTool);decorChoice=v.decor;moveFrom=null;tell(v.decor+' · choose a tile');return}
+  if(b.id==='afterHours'){c.afterHours=!c.afterHours;save();return communityPanel('Conversations')}
   if(b.id==='pauseChats'){c.pauseChats=!c.pauseChats;save();return communityPanel('Conversations')}
   if(b.id==='pauseVisits'){c.pauseVisits=!c.pauseVisits;save();return communityPanel('Routines')}
   if(b.id==='autoVenues'){c.manualVenues=!c.manualVenues;save();return communityPanel(tab)}
@@ -31314,6 +31327,32 @@ function continueExchange(a,b,offer,reply,lines){
  return lines
 }
 
+const adultSayings=[{"id":"coffin","type":"Gallows humor","topic":"mentor","line":"Measure twice. The undertaker charges for alterations.","meaning":"A workshop warning about expensive mistakes.","voice":"dwarven"},{"id":"guild","type":"Foul language","topic":"mentor","line":"The first rule of the guild is knowing when you’ve fucked it up.","meaning":"Admit a mistake early enough to fix it.","voice":"dwarven"},{"id":"will","type":"Gallows humor","topic":"play","line":"Best of three. I’ve already amended my will.","meaning":"Mock seriousness about a friendly contest.","voice":"elven"},{"id":"language","type":"Curse","topic":"teachWords","line":"May your family tree develop woodworm.","meaning":"An elaborate insult aimed at someone proud of their lineage.","voice":"elven"},{"id":"barnacle","type":"Curse","topic":"teachWords","line":"May the barnacles find your arse before you find a chair.","meaning":"A sailor’s wish for an uncomfortable voyage.","voice":"pirate"},{"id":"ledger","type":"Illicit conduct","topic":"story","line":"The smuggler died honest. Nobody could find his second ledger.","meaning":"A joke about concealed profits and convenient reputations.","voice":"pirate"},{"id":"bribe","type":"Illicit conduct","topic":"story","line":"The magistrate called it a gift. The gift called it a bloody good investment.","meaning":"A bribe disguised as generosity in a fictional anecdote.","voice":"any"},{"id":"dice","type":"Threat","topic":"play","line":"Cheat again and I’ll haunt your dice until they learn some manners.","meaning":"A theatrical bluff between friends during a game.","voice":"any"},{"id":"debts","type":"Threat","topic":"story","line":"His last warning was, “Pay by sunset or start charging the ghosts rent.”","meaning":"A fictional debt collector’s threat in a tall tale.","voice":"any"},{"id":"lock","type":"Innuendo","topic":"date","line":"I’d suggest a room with a view, but a decent lock would do.","meaning":"A private invitation between established adult partners.","voice":"any"},{"id":"watch","type":"Innuendo","topic":"date","line":"I could be persuaded to share the night watch. Very little watching involved.","meaning":"Flirting between established adult partners.","voice":"pirate"},{"id":"wages","type":"Foul language","topic":"story","line":"The wages were shit, but at least the ghosts worked nights.","meaning":"A bleak joke about miserable working conditions.","voice":"any"},{"id":"practice","type":"Foul language","topic":"mentor","line":"Talent is mostly practice with better bloody publicity.","meaning":"A blunt reminder to keep practicing.","voice":"any"}]
+// Optional performance layer. Keep adult lines out of memories and rumor propagation.
+function afterHours(a,b,lines){
+ if(!s.community?.afterHours||lines.length!==4||lines[1].action!=='accept'||
+    [a,b].some(d=>d.minor||ageYears(d)<18))return
+ const topic=lines[0].action,trust=impression(a,b)?.trust||0
+ if(trust<0||(impression(b,a)?.trust||0)<0)return
+ if(topic==='date'&&!(a.partner===b.id&&b.partner===a.id||courtship(a,b)))return
+ const voice=residentCulture(a)
+ const pool=adultSayings.filter(x=>x.topic===topic&&(x.voice==='any'||x.voice===voice)&&
+  (x.type!=='Threat'||topic==='story'||trust>=8))
+ if(!pool.length)return
+ const seed=Math.abs(s.t+a.id*7+b.id*17)
+ if(seed%4!==0)return
+ lines[2].aside=pool[Math.floor(seed/4)%pool.length].id
+}
+function audibleLine(line){
+ const aside=s.community?.afterHours&&line.aside&&adultSayings.find(x=>x.id===line.aside)
+ return aside?aside.line+' '+line.statement:line.statement
+}
+function adultReference(){
+ if(!s.community?.afterHours)return ''
+ return '<details class="lifeCard"><summary>After hours · expressions and meanings</summary>'+
+  adultSayings.map(x=>'<p><b>'+x.type+' · '+x.voice+'</b><br>'+x.line+'<br><small>'+x.meaning+'</small></p>').join('')+'</details>'
+}
+
 const liveWords=new WeakMap();
 let readingTime=0;
 function visitWords(a,b,visit){
@@ -31392,7 +31431,7 @@ function updateWords(){
  }
  v.thought=v.pending=null;
 }
-function readingLength(line){return Math.max(3200,Math.min(12000,1700+line.statement.length*62))}
+function readingLength(line){return Math.max(3200,Math.min(12000,1700+audibleLine(line).length*62))}
 function currentLine(d){
  const chat=liveWords.get(s)?.chat;
  if(!chat||d!==chat.a&&d!==chat.b)return null;
@@ -31456,7 +31495,7 @@ function drawWords(g,anchors){
  g.save();
  if(v.chat){
   const line=v.chat.lines[v.chat.turn];
-  balloon(v.chat.turn%2?v.chat.b:v.chat.a,line.statement,line.source)
+  balloon(v.chat.turn%2?v.chat.b:v.chat.a,audibleLine(line),line.source)
  }
  
  g.restore()
@@ -31632,6 +31671,7 @@ function talkMode(a,b){
  return withinEarshot(a,b)?'stop':null
 }
 function beginTalk(a,b,lines){
+ if(typeof afterHours==='function')afterHours(a,b,lines);
  const mode=talkMode(a,b);if(!mode)return;
  const end=s.t+Math.ceil(lines.reduce((sum,l)=>sum+readingLength(l),0)/tickMillis)+1;
  for(const [d,f] of [[a,b],[b,a]])d.chatPause={id:f.id,end,mode,step:mode==='walk'?Math.max(walkInterval(d),walkInterval(f)):0}
@@ -31988,7 +32028,7 @@ function responseWeights(a,b,offer){
  if(offer==='aspire'&&(b.minor||b.biography?.promise))decline+=55;
  return {accept,decline}
 }
-const topicNames={legacy:'a family story',aspire:'personal goals',comfort:'keeping company',mentor:'craft practice',play:'our game',teachWords:'language practice',prayTogether:'our prayer',news:'the news',gossip:'that rumor',dispute:'our disagreement',reconcile:'making peace',court:'our feelings',date:'our time together',perform:'our music',convene:'stone games',recall:'our last talk'};
+const topicNames={questionReport:'asking about a rumor',introduction:'following a recommendation',legacy:'a family story',aspire:'personal goals',comfort:'keeping company',mentor:'craft practice',play:'our game',teachWords:'language practice',prayTogether:'our prayer',news:'the news',gossip:'that rumor',dispute:'our disagreement',reconcile:'making peace',court:'our feelings',date:'our time together',perform:'our music',convene:'stone games',recall:'our last talk'};
 function socialLines(a,b,offer,context){
  const voice=personalLines(a,b,offer);if(voice)return voice;
  const personal=historicalWords(a,b,offer,context);if(personal)return personal;
@@ -32028,6 +32068,10 @@ function rememberExchange(a,b,offer,reply,place,lines,receipts=[]){
  for(const [i,d,f] of [[0,a,b],[1,b,a]]){
   const p=impression(d,f,true),[duty,care,drive,fear]=traits(d);
   livedExchange(d,f,offer,reply,place,receipts[i],i===0);
+  if(p.lastReport&&(fight||ok&&['mentor','comfort','reconcile','prayTogether','legacy','teachWords'].includes(offer))){
+   p.lastReport.resolved='Reconsidered after '+(topicNames[offer]||offer)
+   p.lastReport.outcome=p.lastReport.resolved
+  }
   const warmth=ok?Math.round(2+care*3+(offer==='comfort'?3:0)):0;
   const harm=fight?Math.round(12+drive*7):!ok&&!courting&&i===0?1:0;
   p.trust=bound(p.trust+warmth-harm+(peace?12:0),-100,100);
@@ -32072,6 +32116,90 @@ function rememberExchange(a,b,offer,reply,place,lines,receipts=[]){
  if(peace)truce63(a,b);
  if(fight||peace)landmark('Relationship',a.name+' and '+b.name+(peace?' made peace.':' argued.'),[a,b],{receipts})
 }
+// Reconsider a rumor only until the next meaningful firsthand encounter.
+function socialMotive(d,f){
+ if(!f||f===d||!d.socialLife)return ''
+ const p=impression(d,f),r=p?.lastReport
+ const prior=d.beliefs?.['reliable-'+AMPBridge.actor(f)]
+ const direct=prior?.value.direct&&certainty(prior)>.4
+ const recent=r&&r.day<=day()&&day()-r.day<=5&&!r.resolved&&!direct
+ const adverse=(p?.trust||0)<-5||(d.bonds[f.id]||0)<-5||assessment(d,f)<-10
+ if(recent&&r.delta<0&&!r.asked&&!d.minor&&!f.minor){
+  const [,care,drive,fear]=traits(d)
+  if(drive+.15*care>=fear&&d.fatigue<70)return 'ask'
+ }
+ if(adverse||recent&&r.delta<0)return 'avoid'
+ if(recent&&r.delta>0&&!r.met&&assessment(d,f)>0)return 'seek'
+ return ''
+}
+function socialTarget(d,seen,v){
+ const score=p=>d.bonds[p.id]||0
+ const known=new Set(seen.map(p=>p.id))
+ const memories=!d.socialLife?[]:Minds130.model(d).facts.filter(p=>p.type==='resident'&&!known.has(p.id)&&!p.hurt&&
+  p.at<s.t&&Z(p.i)===Z(d.i)&&Minds130.confidence(p)>.36).map(p=>({...p,remembered:true}))
+ const candidates=[...seen,...memories].map(p=>{
+  const f=v.byId.get(p.id),intent=socialMotive(d,f)
+  const reason=intent==='ask'?'Ask about a rumor':intent==='seek'?'Good word from '+impression(d,f).lastReport.from:'Distrust'
+  const target=intent?{...p,source:reason,intent}:p
+  return {target,intent,score:score(p)+(intent==='ask'?140:intent==='seek'?120:0)-(p.remembered?12:0)}
+ })
+ const rival=candidates.find(x=>!x.target.remembered&&(x.intent==='avoid'||!x.intent&&score(x.target)<-5))
+ const pal=candidates.filter(x=>x.intent!=='avoid'&&(x.intent||score(x.target)>=0)&&
+  (!x.intent||!s.community?.pauseChats&&!s.community?.pauseVisits)&&(!x.target.remembered||x.intent))
+  .sort((a,b)=>b.score-a.score)[0]?.target
+ const recalled=!pal&&Minds130.recall(d,false)
+ return {rival:rival?.target,pal:pal||(recalled&&!socialMotive(d,v.byId.get(recalled.id))?recalled:null)}
+}
+function reportMeeting(a,b,motive,receipt){
+ const contact=impression(a,b),r=contact?.lastReport
+ if(!r||socialMotive(a,b)!==motive||s.community?.pauseChats||s.community?.pauseVisits||
+    !canChat(a)||!canChat(b)||!talkMode(a,b))return false
+ const ask=motive==='ask',topic=ask?'questionReport':'introduction'
+ const trust=impression(b,a)?.trust||0
+ const [,care,drive,fear]=traits(b)
+ const reply=civicChoice(b,'conversation',{accept:50+care*40+trust*.35,decline:18+fear*30+b.fatigue*.35},
+  {from:a.id,offer:topic,trust},k=>k+' · '+a.name)
+ if(!reply)return false
+ const ok=reply==='accept',before=relation(a,b)
+ const claim=r.text.startsWith(b.name+' ')?'you '+r.text.slice(b.name.length+1).replace(/^has /,'have ').replace(/^is /,'are '):r.text
+ const greeting=({dwarven:'A quick word. ',elven:'May I ask you something? ',pirate:'A word, mate. '})[residentCulture(a)]||''
+ const words=ask?[
+  greeting+'I heard that '+claim+'. Can I hear your side?',
+  ok?(drive>fear?'Ask me directly. I’ll answer for myself.':'I’d rather you judge me by how I treat you.'):'I won’t discuss a rumor.',
+  'Fair enough. What would you do if we disagreed?',
+  care>.5?'I’d hear you out before I answered.':'I’d tell you plainly where I stood.'
+ ]:[
+  greeting+'Someone told me '+claim+'. Have you got a moment?',
+  ok?'Of course. What’s on your mind?':'I’m busy just now.',
+  /teacher|mentor/.test(r.text)?'What makes a good teacher?':'How do you get to know someone here?',
+  /teacher|mentor/.test(r.text)?(care>.5?'Let them make mistakes without laughing.':'Have them show you what they learned.'):'Spend some time together. That’s a start.'
+ ]
+ const lines=words.slice(0,ok?4:2).map((statement,i)=>{
+  const d=i%2?b:a
+  return {name:d.name,culture:residentCulture(d),action:i===0?topic:i===1?reply:'discuss',source:'AMP',statement}
+ })
+ const place=roomAt(a.i)?.space54||s.title
+ const receipts=[receipt,b.publicChoice.receipt]
+ const chats=community().chats??=[]
+ a.spokeAt=b.spokeAt=s.t
+ if(ask)r.asked=true
+ else r.met=true
+ converse(a,b);beginTalk(a,b,lines)
+ rememberExchange(a,b,topic,reply,place,lines,receipts)
+ if(ok){
+  assessNeighbor(a,b,ask?.45:1,true,a.name,.65,ask?'Talked through a disagreement':'Made time to talk')
+  r.resolved=ask?'Heard their side in person':'Met in person'
+  contact.respect=bound(contact.respect+1,-100,100)
+  a.bonds[b.id]=(a.bonds[b.id]||0)+1
+  a.lonely=Math.max(0,a.lonely-16)
+ }
+ r.outcome=ok?r.resolved:'Declined to talk · no verdict'
+ chats.unshift({day:day(),tick:s.t%120,a:a.id,b:b.id,paired:!!a.chatPause,place,
+  result:a.name+(ask?' questioned a rumor about ':' sought out ')+b.name,before,after:relation(a,b),receipts,lines})
+ chats.length=Math.min(48,chats.length)
+ return true
+}
+
 function socialPreference(a,b){
  const p=impression(a,b);
  return company61(a,b)+(p?.grudge?.until>=day()?-10:p?.tie==='Confidant'?6:0)+assessment(a,b)*.09+(a.biography?.promise?.to===b.id?14:0)+(p?.trust||0)*.06+(p?.respect||0)*.04+(p?.dating?5:0)+(p?.interest||0)*.035
@@ -32093,7 +32221,7 @@ function socialSummary(d){
  const rows=contacts.map(p=>{
   const f=talker(p.id),status=f&&AMPBridge.actor(f)===p.uid?relation(d,f):'Away';
   const r=p.lastReport
-  const effect=r?'<p>Day '+r.day+' · Heard from '+escape(r.from)+' · '+Math.round(r.confidence*100)+'% confidence<br>'+escape(r.text)+'<br>'+r.reason+' · Respect '+(r.delta>0?'+':'')+r.delta+'</p>':''
+  const effect=r?'<p>Day '+r.day+' · Heard from '+escape(r.from)+' · '+Math.round(r.confidence*100)+'% confidence<br>'+escape(r.text)+'<br>'+r.reason+' · Respect '+(r.delta>0?'+':'')+r.delta+(r.outcome?'<br>'+escape(r.outcome):'')+'</p>':''
   const feeling=p.trust<0?'Wary':p.trust>=15?'Trusting':p.respect>=8?'Impressed':p.count?'Getting acquainted':'Heard about';
   return '<details class="lifeCard"><summary style="cursor:pointer;color:#f2d299">'+escape(p.name)+' · '+status+' · '+feeling+'</summary><p>Trust '+p.trust+' · Respect '+p.respect+(p.interest?' · Attraction '+p.interest:'')+' · '+p.count+' conversations</p>'+
    effect+p.history.map(h=>'<p><small>Day '+h.day+' · '+escape(h.place)+' · '+escape(topicNames[h.offer]||h.offer)+' · '+(h.reply==='accept'?'Accepted':'Declined')+'</small><br>'+(h.turns?h.turns.map(t=>(t.me?'Me':escape(p.name))+' — '+escape(t.text)).join('<br>'):'Me — '+escape(h.said)+'<br>'+escape(p.name)+' — '+escape(h.heard))+'</p>').join('')+'</details>'
@@ -34465,7 +34593,7 @@ function* conversationTick59(){
   // a walking or working pair. Avoid scanning every resident in that case.
   if(!a.minor&&activityAt(a)==='Work'&&!a.path?.length&&!dutyActive(a))continue;
   const score=b=>affinity(a,b)+socialPreference(a,b)+Number(a.partner===b.id)*4-distance(a.i,b.i)+b.lonely/20-Number(a.lastChat===b.id)*12;
-  const b=group.filter(v=>v!==a&&!used.has(v)&&talkMode(a,v)&&!(a.lastChat===v.id&&s.t-a.spokeAt<120)).sort((x,y)=>score(y)-score(x))[0];
+  const b=group.filter(v=>v!==a&&!used.has(v)&&talkMode(a,v)&&socialMotive(a,v)!=='avoid'&&socialMotive(v,a)!=='avoid'&&!(a.lastChat===v.id&&s.t-a.spokeAt<120)).sort((x,y)=>score(y)-score(x))[0];
   if(!b)continue;
   used.add(a);used.add(b);a.lastChat=b.id;b.lastChat=a.id;a.spokeAt=b.spokeAt=s.t;
   const r=roomAt(a.i),place=r?.built?r.space54||r.use53||suites[r.type].name:labels[s.map[a.i]]||'Settlement';
