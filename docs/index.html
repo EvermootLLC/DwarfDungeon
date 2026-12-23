@@ -9921,7 +9921,7 @@ function conversationTick(){
 function conversationsView(){
  const c=community(),queue=(s.forum?.queue||[]).filter(j=>j.kind==='Conversation');
  const line=l=>'<p>'+l.name+' — '+audibleLine(l).replaceAll('<','&lt;')+'</p>';
- return socialDirectory()+'<h3>Nearby conversations</h3><p>Neighbors stop to talk or chat while walking in the same direction or working side by side. Children join in, too. Urgent needs, sleep and danger interrupt exchanges.</p><button id="pauseChats">'+(c.pauseChats?'Resume conversations':'Pause conversations')+'</button> '+
+ return incidentView()+socialDirectory()+'<h3>Nearby conversations</h3><p>Neighbors stop to talk or chat while walking in the same direction or working side by side. Children join in, too. Urgent needs, sleep and danger interrupt exchanges.</p><button id="pauseChats">'+(c.pauseChats?'Resume conversations':'Pause conversations')+'</button> '+
  '<button id="afterHours">After hours · '+(c.afterHours?'On':'Off')+'</button><small> Adult language and dark humor · 18+</small>'+adultReference()+
  queue.map(j=>'<p>'+j.subject+' · speaking at '+j.facts.place+'</p>').join('')+
  ((c.chats||[]).map(e=>'<article class="lifeCard"><strong>'+e.result+'</strong><p>Day '+e.day+' · '+e.place+' · '+e.before+(e.after!==e.before?' → '+e.after:'')+'</p>'+e.lines.map(line).join('')+'</article>').join('')||'<p>Start the clock to hear nearby residents.</p>')
@@ -13119,7 +13119,7 @@ function enact61(a,b,k){
  }
  if(k==='steal'){
   if(!transfer(account(b),account(a),2,'Stolen marks'))return;
-  const witness=s.folk.find(d=>d!==a&&d!==b&&d.hp>0&&distance(a.i,d.i)<5);
+  const witness=s.folk.find(d=>d!==a&&d!==b&&grown61(d)&&canChat(d)&&distance(a.i,d.i)<5&&withinEarshot(a,d));
   const court=reportCrime('Theft',a,b,2,witness,mint().sequence);
   if(grown61(witness))confidence63(a,witness,'Witness',a.name+' took two marks.',a.name+' has been emptying the treasury.');
   return scene61('Theft',a,b,a.name+' stole two marks from '+b.name+'. Court case #'+court.id+' opened.',-20)
@@ -13224,6 +13224,161 @@ function fellowship61(d,c){
   delete d.bloc61
  }
 }
+// Local criminal opportunities. No amounts are minted here. Claims never become evidence.
+function underworldPair(a,b){
+ return a!==b&&grown61(a)&&grown61(b)&&!s.recall&&!s.front&&!s.enemies.length&&
+  !a.sailing100&&!b.sailing100&&!a.chatPause&&!b.chatPause&&canChat(a)&&canChat(b)&&
+  distance(a.i,b.i)<=3&&withinEarshot(a,b)
+}
+function criminalOptions(a,b){
+ const e=s.economy,j=e?.justice
+ if(!j||!underworldPair(a,b)||a.crimeNext>s.t||b.crimeNext>s.t)return
+ const [duty,care,drive,fear]=traits(a),trust=impression(a,b)?.trust||0
+ const cash=balance(account(a)),wealth=balance(account(b))
+ const want=Math.max(0,8-cash)*3+Math.max(0,a.hunger-55)*.65+Math.min(15,(e.shortages||0)*4)
+ const anger=Math.max(0,40-a.mood)+Math.max(0,-trust)*.45
+ const risk=drive*36-duty*27-care*14-fear*10-(watch62()?20:0)-(onProbation(a)?24:0)
+ const alone=!s.folk.some(f=>f!==a&&f!==b&&grown61(f)&&canChat(f)&&distance(f.i,a.i)<=3&&withinEarshot(f,a))
+ const officials=[steward(),resident(e.officers.Treasury),...e.parties.map(p=>resident(p.leader))]
+ const file=e.cases.find(c=>c.defendant===a.id&&!c.closed&&['Reported','Awaiting trial'].includes(c.status)&&c.victim!==b.id)
+ const secret=leverage67(a)
+ const weights={wait:46+duty*16+fear*10}
+ const need=want+risk+(alone?9:-10)
+ if(file){
+  if(officials.includes(b)&&cash>=2&&!corrupt(b)&&file.witness!==b.id&&!file.offerId&&!pendingCase(b,s))
+   weights.bribe=48+risk+file.fine*3+trust*.25
+  if(file.kind==='Theft'&&hasEvidence(file)&&file.witness!==b.id&&file.officer!==b.id&&!file.denial)
+   weights.lie=55+risk+fear*34+(trust>0?10:0)
+ }
+ if(secret?.owner===b.id&&!pendingCase(a,s)&&wealth>0)
+  weights.blackmail=need+18+anger*.35-trust*.4
+ if(!pendingCase(a,s)&&a.partner!==b.id&&wealth>=2&&cash<wealth){
+  if(cash<6&&!onProbation(a))weights.steal=need+13-trust*.35
+  if(anger>=12&&a.hp>45)weights.threaten=need+anger*.9+drive*10
+ }
+ if(!j.rings.some(r=>!r.end)&&!officials.includes(a)&&!officials.includes(b)&&
+    !pendingCase(a,s)&&!pendingCase(b,s)&&trust>=5&&(impression(b,a)?.trust||0)>=0&&want>=6)
+  weights.recruit=need+trust*.65+12
+ if(Object.keys(weights).length<2)return
+ return {weights,file,secret,sense:{peer:b.id,pressure:Math.round(want),anger:Math.round(anger),trust,alone,caseId:file?.id??0}}
+}
+function crimeDialogue(a,b,k,opening,answer,outcome,receipts){
+ const lines=[a,b].map((d,i)=>({name:d.name,source:'AMP',culture:residentCulture(d),action:i?'respond':k,statement:i?answer:opening}))
+ const book=circle61(),log=book.incidents??=[]
+ if(k==='recruit'||k==='bribe'||k==='blackmail'){
+  const lead={dwarven:'Off the books. ',elven:'Keep this in the shade. ',pirate:'Between us, mate. '}
+  lines[0].statement=(lead[residentCulture(a)]||'')+opening
+ }
+ log.unshift({day:day(),kind:k,a:a.id,b:b.id,actor:a.name,peer:b.name,outcome,receipts})
+ log.length=Math.min(log.length,36)
+ a.crimeNext=s.t+(['steal','lie'].includes(k)?42:120);b.crimeNext=s.t+42
+ a.next61=b.next61=s.t+42
+ if(!s.community?.pauseChats){
+  beginTalk(a,b,lines)
+  const history=community().chats??=[]
+  history.unshift({day:day(),tick:s.t%120,a:a.id,b:b.id,place:s.title,lines,receipts,
+   before:relation(a,b),after:relation(a,b),result:a.name+' · '+outcome})
+  history.length=Math.min(48,history.length)
+ }
+ return true
+}
+function criminalTurn(a,b){
+ const opt=criminalOptions(a,b)
+ if(!opt)return false
+ const {weights,sense,file,secret}=opt
+ const k=civicChoice(a,'illicit encounter',weights,sense,x=>x+' · '+b.name)
+ if(!k||k==='wait'||!Object.hasOwn(criminalOptions(a,b)?.weights||{},k))return false
+ const receipts=[a.publicChoice.receipt],j=s.economy.justice
+ const [duty,care,drive,fear]=traits(b),trust=impression(b,a)?.trust||0
+ const response=options=>{
+  const answer=civicChoice(b,'illicit response',options,{peer:a.id,proposal:k,trust},x=>x+' · '+a.name)
+  if(answer)receipts.push(b.publicChoice.receipt)
+  return answer
+ }
+ const tell=(first,second,result)=>crimeDialogue(a,b,k,first,second,result,receipts)
+ if(k==='steal'){
+  if(!enact61(a,b,k))return false
+  const c=s.economy.cases.at(-1);c.receipt=receipts[0]
+  return tell('Easy there. Just passing through.','My purse is two marks light!','Theft · case #'+c.id)
+ }
+ if(k==='blackmail'){
+  if(!blackmail67(a))return false
+  const paid=!!secret.payment67
+  return tell('Pay me for my silence. You know what I mean.',paid?'Take it. We’re finished.':'I’ll tell them myself.',
+   paid?'Blackmail paid · ledger #'+secret.payment67:'Blackmail exposed')
+ }
+ if(k==='lie'){
+  const reply=response({believe:33+trust*.65+care*30,verify:25+duty*44+fear*10})
+  if(!reply)return false
+  const believed=reply==='believe'
+  file.denial={listener:AMPBridge.actor(b),id:b.id,day:day(),believed,receipts}
+  belief(b,'denial-'+s.slot+'-'+file.id,{kind:'Claim',subject:a.id,text:'Denied taking the money',believed},a.name,believed?.6:.2)
+  if(believed)bond61(b,a,2,'Gave '+a.name+' the benefit of the doubt',true)
+  else exposeDenial(file)
+  return tell('I never took those marks.',believed?'All right. I’ll take your word for it.':'The ledger says otherwise.',
+   'False denial · '+(believed?'believed':'challenged')+' · case #'+file.id)
+ }
+ if(k==='threaten'){
+  const answer=response({pay:18+fear*80+Math.max(0,a.hp-b.hp)*.25,resist:24+drive*42+duty*20+(watch62()?25:0)})
+  if(!answer)return false
+  const paid=answer==='pay'&&transfer(account(b),account(a),2,'Protection payment')
+  if(paid){
+   const c=reportCrime('Extortion',a,b,2,null,mint().sequence)
+   c.receipt=receipts[0]
+  }
+  bond61(b,a,-18,'Threatened me for money')
+  confidence63(a,b,'Witness',a.name+' demanded money from me.',a.name+' threatens people for money.')
+  return tell('Two marks or you’ll regret it.',paid?'Here. Stay away from me.':'No. I won’t be bullied.',
+   paid?'Extortion · two marks paid':'Threat resisted')
+ }
+ if(k==='bribe'){
+  const answer=response({takeBribe:30+drive*25+Math.max(0,10-balance(account(b)))*4+trust*.3,
+   reportBribe:15+duty*64+care*15+(watch62()?18:0)})
+  if(!answer)return false
+  file.offerId=receipts[0]
+  if(answer==='takeBribe'&&transfer(account(a),account(b),2,'Bribe',file.id)){
+   const hidden=reportCrime('Bribery',b,a,2,null,mint().sequence)
+   hidden.restitution=0;hidden.receipt=receipts[1];file.status=hidden.status='Concealed'
+   j.bribes.push({payer:a.id,official:b.id,charge:hidden.id,blocked:file.id,day:day(),until:day()+5,offer:receipts[0],receipt:receipts[1]})
+   bond61(a,b,5,'Accepted my bribe',true)
+   bond61(b,a,5,'Paid for my silence',true)
+   confidence63(b,a,'Bribe',b.name+' took a bribe.',b.name+' can be bought.')
+   return tell('Two marks to forget my case.','The file can wait.','Case #'+file.id+' concealed pending audit')
+  }
+  bond61(b,a,-10,'Tried to buy my silence')
+  landmark('Corruption',b.name+' rejected a bribe from '+a.name,[b,a])
+  return tell('Two marks to forget my case.','Keep them. I’m reporting the offer.','Bribe refused')
+ }
+ if(k==='recruit'){
+  const reply=response({joinRing:18+drive*34+trust*.55+Math.max(0,9-balance(account(b)))*3,
+   decline:22+duty*40+care*17+fear*15})
+  if(!reply)return false
+  if(reply==='decline')return tell('Want a cut of some dirty money?','Leave me out of it.','Recruitment refused')
+  const id=j.rings.length+1,members=[a.id,b.id]
+  j.rings.push({id,name:'Cinder Circle '+id,members,founders:[...members],start:day(),approvals:receipts,take:0})
+  for(const [d,f] of [[a,b],[b,a]])bond61(d,f,8,'Became accomplices',true)
+  landmark('Crime','Cinder Circle '+id+' formed',[a,b])
+  return tell('Partners? Equal shares, equal trouble.','Deal. We split the take.','Formed Cinder Circle '+id)
+ }
+ return false
+}
+function exposeDenial(c){
+ const denial=c.denial
+ if(!denial||denial.exposed||!hasEvidence(c))return
+ const a=resident(c.defendant),b=resident(denial.id)
+ if(!a||!b||AMPBridge.actor(b)!==denial.listener)return
+ denial.exposed=day()
+ belief(b,'denial-'+s.slot+'-'+c.id,{kind:'Correction',subject:a.id,text:'The ledger contradicted the denial',believed:false},'Ledger #'+c.proof,1)
+ bond61(b,a,-16,'Lied to me about the theft')
+ episode(b,'Discovery','The ledger contradicted '+a.name+'’s denial.','Anger',14,a)
+}
+function incidentView(){
+ const rows=s.circle61?.incidents||[]
+ if(!rows.length)return ''
+ return '<details class="lifeCard"><summary>Underworld · '+rows.length+' recent encounters</summary>'+
+ rows.map(r=>'<p>Day '+r.day+' · '+sheetText(r.actor)+' → '+sheetText(r.peer)+'<br>'+sheetText(r.outcome)+'</p>').join('')+'</details>'
+}
+
 function personalTick61(){
  if(s.over||!s.economy||!s.folk.length)return;
  const c=circle61();
@@ -13239,18 +13394,23 @@ function personalTick61(){
   if(a.secret64||a.reckoning64)heartTurn64(a);
   fellowship61(a,c);
   const partner=resident(a.partner),known=resident(a.aim61?.peer);
+  // Only prioritize reachable people during the existing local scan.
+  const leverage=a.crimeNext>s.t?null:leverage67(a)
+  const caseOpen=!(a.crimeNext>s.t)&&s.economy.cases.some(v=>v.defendant===a.id&&!v.closed&&!v.offerId&&['Reported','Awaiting trial'].includes(v.status))
+  const office=caseOpen?[s.civic.leader,s.economy.officers.Treasury,...s.economy.parties.map(p=>p.leader)]:[]
   let b,top=-Infinity;
   for(const f of s.folk){
    if(f===a||distance(a.i,f.i)>3||!grown61(f)||!canChat(f)||f.chatPause||f.next61>s.t)continue;
-   const score=(a.secret64?.other===f.id?85:0)+(partner===f||courtship(a,f)?70:0)+(known===f?45:0)+Math.abs(impression(a,f)?.trust||0)*.3-distance(a.i,f.i);
+   const score=(leverage?.owner===f.id?60:0)+(office.includes(f.id)?56:0)+(a.secret64?.other===f.id?85:0)+(partner===f||courtship(a,f)?70:0)+(known===f?45:0)+Math.abs(impression(a,f)?.trust||0)*.3-distance(a.i,f.i);
    if(score>top){b=f;top=score}
   }
   ambition61(a,b);
   if(!b||a.next61>s.t||!canChat(a)||a.chatPause||!withinEarshot(a,b))continue;
+  if(criminalTurn(a,b))return;
   if(privateEvening61(a,b)||s.office62?.law&&discuss62(a,b))return;
   if(spark64(a,b))return;
   if(s.circle61?.whispers?.length&&whisper63(a,b,s.title))return;
-  const options=choices61(a,b);
+  const options=choices61(a,b);delete options.steal; // evaluated once by criminalTurn
   if(Object.keys(options).length===1)continue;
   const action=localChoice61(a,'encounter',options,{peer:b.id,trust:impression(a,b)?.trust||0,mood:Math.round(a.mood),standing:trust49(a),value:leadingValue(a)});
   if(action!=='wait')enact61(a,b,action);
@@ -23980,7 +24140,7 @@ function syndicateDay(){
   if(session&&!ring.plotting)recordTalk(session,ring.take>before?'Protection money collected':'Plan abandoned',[boss.publicChoice?.receipt,partner.publicChoice?.domain==='corruption'?partner.publicChoice.receipt:null])
  }
  for(const b of j.bribes.filter(v=>!v.exposed&&v.day<day())){
-  const inspector=magistrate(b.official,b.payer,...j.rings[b.ring-1].founders);
+  const inspector=magistrate(b.official,b.payer,...(j.rings[b.ring-1]?.founders||[]));
   if((!inspector||!e.rules.patrol)&&day()<b.until)continue;
   const vote=inspector&&civicChoice(inspector,'enforcement',day()>=b.until?{auditBooks:100}:{auditBooks:35+e.rules.patrol*9+(day()-b.day)*9,wait:63},
    {age:day()-b.day,caseId:b.blocked},k=>k+' · case '+b.blocked);
@@ -24247,6 +24407,7 @@ function courtDay(){
   if(!d){c.status='Dismissed';c.closed=day();continue}
   if(c.status==='Sentenced'){enforceSentence(c,d);continue}
   if(c.status==='Concealed')continue;
+  if(c.denial)exposeDenial(c);
   if(c.status==='Reported'&&patrolCase(c))continue;
   const judge=magistrate(c.defendant,c.victim,c.witness,c.officer);
   if(!judge){
@@ -25286,7 +25447,7 @@ const pathsByAction={
  accept:['confirmTerms','exchangePromises','honorAgreement']
 };
 function isStrategic(c,actions){
- return c.domain==='conversation'&&['questionReport','introduction'].includes(c.sense?.offer)||c.domain==='council133'||c.domain==='delegation'||c.domain==='dialogue'||c.domain==='initiative'&&(c.sense?.agreement||c.sense?.socialReason)||['enforcement','appeal','underworld','corruption','banking','campaigning','judgment','land','enterprise','market','budget','employment','credit','legislation','diplomacy','border','envoy','review','migration','charter','federation','statecraft','military','survey'].includes(c.domain)&&actions.some(k=>pathsByAction[k])
+ return ['illicit encounter','illicit response'].includes(c.domain)||c.domain==='conversation'&&['questionReport','introduction'].includes(c.sense?.offer)||c.domain==='council133'||c.domain==='delegation'||c.domain==='dialogue'||c.domain==='initiative'&&(c.sense?.agreement||c.sense?.socialReason)||['enforcement','appeal','underworld','corruption','banking','campaigning','judgment','land','enterprise','market','budget','employment','credit','legislation','diplomacy','border','envoy','review','migration','charter','federation','statecraft','military','survey'].includes(c.domain)&&actions.some(k=>pathsByAction[k])
 }
 // Build branches in the upstream POE rule language. Only first steps are executable by the host.
 function strategicRules(request,weights){
@@ -33495,18 +33656,23 @@ function* personalTick6159(){
   if(a.secret64||a.reckoning64)heartTurn64(a);
   fellowship61(a,c);
   const partner=resident(a.partner),known=resident(a.aim61?.peer);
+  // Only prioritize reachable people during the existing local scan.
+  const leverage=a.crimeNext>s.t?null:leverage67(a)
+  const caseOpen=!(a.crimeNext>s.t)&&s.economy.cases.some(v=>v.defendant===a.id&&!v.closed&&!v.offerId&&['Reported','Awaiting trial'].includes(v.status))
+  const office=caseOpen?[s.civic.leader,s.economy.officers.Treasury,...s.economy.parties.map(p=>p.leader)]:[]
   let b,top=-Infinity;
   for(const f of s.folk){yield null;
    if(f===a||distance(a.i,f.i)>3||!grown61(f)||!canChat(f)||f.chatPause||f.next61>s.t)continue;
-   const score=(a.secret64?.other===f.id?85:0)+(partner===f||courtship(a,f)?70:0)+(known===f?45:0)+Math.abs(impression(a,f)?.trust||0)*.3-distance(a.i,f.i);
+   const score=(leverage?.owner===f.id?60:0)+(office.includes(f.id)?56:0)+(a.secret64?.other===f.id?85:0)+(partner===f||courtship(a,f)?70:0)+(known===f?45:0)+Math.abs(impression(a,f)?.trust||0)*.3-distance(a.i,f.i);
    if(score>top){b=f;top=score}
   }
   ambition61(a,b);
   if(!b||a.next61>s.t||!canChat(a)||a.chatPause||!withinEarshot(a,b))continue;
+  if(criminalTurn(a,b))return;
   if(privateEvening61(a,b)||s.office62?.law&&discuss62(a,b))return;
   if(spark64(a,b))return;
   if(s.circle61?.whispers?.length&&whisper63(a,b,s.title))return;
-  const options=choices61(a,b);
+  const options=choices61(a,b);delete options.steal; // evaluated once by criminalTurn
   if(Object.keys(options).length===1)continue;
   const action=localChoice61(a,'encounter',options,{peer:b.id,trust:impression(a,b)?.trust||0,mood:Math.round(a.mood),standing:trust49(a),value:leadingValue(a)});
   if(action!=='wait')enact61(a,b,action);
@@ -35212,6 +35378,7 @@ function* courtDay59(){
   if(!d){c.status='Dismissed';c.closed=day();continue}
   if(c.status==='Sentenced'){enforceSentence(c,d);continue}
   if(c.status==='Concealed')continue;
+  if(c.denial)exposeDenial(c);
   if(c.status==='Reported'&&patrolCase(c))continue;
   const judge=magistrate(c.defendant,c.victim,c.witness,c.officer);
   if(!judge){
