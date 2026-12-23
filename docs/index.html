@@ -13912,7 +13912,7 @@ function roadTick129(){
   }
   if(r.auto&&['Patron','Shopper'].includes(v.role)){
    const deal=v.offers.find(o=>can129(v,o)&&s.stock[o[0]]-o[1]>=(o[0]==='Meal'||o[0]==='Ale'?mouths95():6))
-   if(deal)serve129(v,deal)
+   if(deal&&!Dining138.road(v,deal))serve129(v,deal)
   }
  }
 }
@@ -17635,6 +17635,7 @@ function propose80(c,free,zones,load){
 // A visit locks both sides of a service point until both residents arrive or either withdraws.
 function cancel70(d,success=false){
  const v=d.visit70;if(!v)return;
+ if(v.ticket138)Dining138.releaseParty(d)
  if(v.post90!=null&&PublicRooms136.session(site95(v.site)?.stations70?.[v.post90]||{})){
   for(const visitor of s.folk)if(visitor.visit70?.speaker136===d.id)cancel70(visitor)
  }
@@ -17686,12 +17687,14 @@ function book70(r,n,who,approaching=false){
  if(!ready70(p,effect))return 'Missing supplies';
  if(r.piles70?.includes(o.at)&&o.accepts)return 'Haulers use this stockpile automatically · '+s.piles[o.at]+' · '+room(o.at)+' free';
  if(o.pin90==='off')return 'Station closed';
+ if(typeof visitors129==='function'&&visitors129().some(a=>a.visit70?.site===r.i&&a.visit70.n===n))return 'In use'
  const points=[o.at,o.staff].filter(j=>j!=null);
  for(const d of s.folk)if(d.visit70&&(d.hp<=0||confined(d)||d.visit70.expires<s.t))cancel70(d);
  const speaker=PublicRooms136.leader(r,o)
  if(PublicRooms136.audience(o,r)&&(!speaker||speaker.visit70.closed136||activityAt(speaker)==='Lunch'))return 'Waiting for the session leader'
  const host=worker90(r,n);
  if(!host&&typeof o.pin90==='number')return 'Waiting for assigned worker';
+ if(host?.visit70.ticket138)return 'Serving a table'
  if(host&&(!approaching&&host.i!==o.staff||host.visit70.peer!=null||!host.visit70.staff))return 'Staff busy';
  if(s.folk.some(d=>d!==host&&d.visit70&&(points.includes(d.visit70.goal)||d.visit70.site===r.i&&(d.visit70.n===n||d.visit70.post90===n))))return 'In use';
  const free=s.folk.filter(available70),candidates=who?[who]:free.filter(a=>o.plan95||r.type||homeFor(a)?.i===r.anchor).sort((a,b)=>distance(a.i,o.at)-distance(b.i,o.at));
@@ -17767,6 +17770,7 @@ function step70(d){
  }
  const v=d.visit70,r=site95(v.site),o=r?.stations70?.[v.n],peer=v.peer!=null&&resident(v.peer);
  if(!o||!stationOpen82(r,o)||s.t>v.expires||d.plan||dutyActive(d)||s.recall||d.hunger>105||d.thirst>105||activityAt(d)==='Sleep'||v.peer!=null&&(peer?.visit70?.peer!==d.id||peer.hp<=0||confined(peer))){cancel70(d);return false}
+ if(v.server138!=null){Dining138.guest(d);return true}
  const speaker=v.speaker136==null?null:PublicRooms136.leader(r,o)
  if(v.speaker136!=null&&speaker?.id!==v.speaker136){cancel70(d);return false}
  if(speaker&&activityAt(speaker)==='Lunch'){if(v.until!=null)v.until++;v.expires++;d.action='Lunch break';return true}
@@ -18031,6 +18035,7 @@ function appoint90(r,job,id){
 }
 function roster90(){
  if(!s.living70)return;
+ Dining138.roadStep()
  const suspended=s.enemies.length||s.recall||s.front;
  for(const d of s.folk)if(d.visit70?.post90!=null&&(suspended||d.hp<=0||confined(d)||inParty89(d)||s.trails88?.scout===d.id))cancel70(d);
  if(suspended)return;
@@ -18047,9 +18052,9 @@ function roster90(){
   let demand=0
   if(!named&&job.service){
    const effect=effect70(r,o)
-   if(!ready70(stationPlan95(r,o),effect))continue
+   if(!ready70(stationPlan95(r,o),effect)&&!(Dining138.counter(o)&&s.stock.Food+s.stock.Meal>0))continue
    pool??=s.folk.filter(available90)
-   for(const a of pool)demand=Math.max(demand,PublicRooms136.score(a,r,o,effect))
+   for(const a of pool)demand=Math.max(demand,PublicRooms136.score(a,r,o,effect),Dining138.counter(o)?Dining138.interest(a,r):0)
   }
   queues.push({r,job,o,named,demand})
  }
@@ -18079,9 +18084,11 @@ function dutyStep90(d){
   cancel70(d);return false
  }
  if(lunch){if(v.until!=null)v.until++;d.action='Lunch break';return true}
+ if(v.ticket138){Dining138.service(d,r,o);return true}
  const serving=v.peer!=null&&resident(v.peer)?.visit70?.peer===d.id;
  if(!serving)delete v.peer;
  if((job.service||v.n===job.main&&PublicRooms136.session(o))&&!serving&&d.i!==v.goal)PublicRooms136.invite(d,r,o)
+ if(v.ticket138){Dining138.service(d,r,o);return true}
  d.action=job.title+' · '+(d.i!==v.goal?'Going to '+o.k:job.service&&!serving?'On duty':v.staff?o.service:o.action==='Cook'?'Cooking':o.action);
  if(d.i!==v.goal){
   if(!d.path.length||!edges(d.i).includes(d.path.at(-1))||waterDepth(d.path.at(-1))>=40){cancel70(d);return false}
@@ -18168,6 +18175,7 @@ const PublicRooms136=(()=>{
   const group=session(o)
   const seats=group?r.stations70.filter(p=>audience(p,r)===o.action&&leader(r,p)===d):[o]
   const free=s.folk.filter(a=>!pinned?.has(a.id)&&available90(a))
+  if(Dining138.start(d,r,o,free))return
   for(const seat of seats){
    const n=r.stations70.indexOf(seat),e=effect70(r,seat)
    if(!stationOpen82(r,seat)||!ready70(stationPlan95(r,seat),e)||occupied90(r,n,d))continue
@@ -18190,12 +18198,13 @@ const PublicRooms136=(()=>{
  }
  function panel(r){
   const e=sheetText,log=r.service136?.day===day()?r.service136:null
-  const people=s.folk.filter(a=>a.visit70?.site===r.i)
+  const people=[...s.folk,...visitors129()].filter(a=>a.visit70?.site===r.i)
   const team=people.filter(a=>a.visit70.staff||a.visit70.post90!=null)
   const guests=people.filter(a=>!team.includes(a))
   if(!team.length&&!guests.length&&!log&&!posts90(r).length)return ''
   const row=(a,work)=>{
    const v=a.visit70,o=r.stations70[v.n]
+   if(v.ticket138||v.server138!=null)return '<div>'+e(a.name)+' · '+e(v.ticket138?.stage||a.action||v.order138||'At table')+'</div>'
    const title=work?posts90(r).find(j=>j.main===v.post90)?.title||o?.service:v.speaker136!=null?Venue137.profile(planFor71(r))?.title:o?.action
    return '<div>'+e(a.name)+' · '+e(title||'Visit')+' · '+(a.i!==v.goal?'On the way':work?v.peer!=null?'Serving':'Working':'Attending')+'</div>'
   }
@@ -18205,6 +18214,184 @@ const PublicRooms136=(()=>{
    (log?.recent.map(t=>'<div>'+e(t.time+' · '+t.who+' · '+t.action+' · '+t.staff)+'</div>').join('')||'No completed service today.')+'</details><button id="refresh136">Refresh</button></section>'
  }
  return {titles,invite,score,served,panel,session,leader,audience}
+})()
+
+// Table tickets live on the server's shift. Each ticket uses resident IDs and
+// fixture indices so it can be resumed after a save without duplicating money.
+const Dining138=(()=>{
+ const counter=o=>o?.service==='Pour drinks'||o?.service==='Plate the meal'
+ const meal=()=>s.stock.Meal>0?'Meal':s.stock.Food>0?'Food':null
+ function seats(r){
+  return r.stations70.flatMap((o,n)=>{
+   if(o.action!=='Eat'||visitors129().some(a=>a.visit70?.site===r.i&&a.visit70.n===n)||o.pin90==='off'||!stationOpen82(r,o)||occupied90(r,n))return []
+   const bench=r.stations70.findIndex((b,j)=>b.action==='Sit'&&b.room===o.room&&range71(b.tile,o.tile)===1&&b.pin90!=='off'&&stationOpen82(r,b)&&!occupied90(r,j))
+   return [{n,bench,o}]
+  })
+ }
+ function interest(a,r){
+  if(!meal()||a.hunger<32||balance(account(a))<1)return 0
+  return PublicRooms136.score(a,r,{at:r.i},'Eat')
+ }
+ function start(host,r,bar,free){
+  const v=host.visit70
+  if(!counter(bar)||!v?.staff||v.ticket138||v.peer!=null||!meal())return false
+  const list=free.filter(a=>a!==host&&interest(a,r)>0).sort((a,b)=>b.hunger-a.hunger)
+  if(!list.length)return false
+  for(const {n,bench,o} of seats(r).sort((a,b)=>range71(a.o.tile,bar.staff)-range71(b.o.tile,bar.staff))){
+   const taken=[o.at,r.stations70[bench]?.at]
+   const spots=[...new Set([...around(o.tile),...around(o.at)])].filter(i=>open(i)&&!taken.includes(i)&&waterDepth(i)<40&&!s.folk.some(a=>a.visit70?.goal===i))
+   const paths=spots.map(i=>({i,path:route(bar.staff,i)})).filter(p=>p.path&&!p.path.some(j=>waterDepth(j)>=40)).sort((a,b)=>a.path.length-b.path.length)
+   if(!paths.length)continue
+   const guests=[]
+   for(const j of [n,bench]){
+    if(j<0)continue
+    for(const a of list){
+     if(a.visit70||book70(r,j,a))continue
+     a.visit70.server138=host.id
+     a.visit70.expires=v.expires
+     guests.push(a.id)
+     break
+    }
+    if(!guests.length)break
+   }
+   if(!guests.length)continue
+   v.ticket138={n,bench,guests,spot:paths[0].i,stage:'Seating',at:s.t}
+   return true
+  }
+  return false
+ }
+ function road(a,offer){
+  if(a.role!=='Patron'||!s.autonomy||a.site==null)return false
+  if(a.visit70)return true
+  const r=site95(a.site)
+  if(!r?.stations70)return false
+  for(const d of s.folk){
+   const v=d.visit70
+   if(v?.site!==r.i||!v.staff||v.post90==null||!counter(r.stations70[v.n])||v.peer!=null||v.ticket138||d.i!==v.goal)continue
+   for(const {o,n} of seats(r)){
+    const path=route(a.i,o.at)
+    if(!path||path.some(i=>waterDepth(i)>=40))continue
+    const spot=around(o.at).find(i=>open(i)&&waterDepth(i)<40&&route(d.i,i)&&!s.folk.some(f=>f.visit70?.goal===i))
+    if(spot==null)continue
+    v.ticket138={n,guests:[a.id],spot,at:s.t,stage:'Seating'}
+    a.visit70={site:r.i,n,goal:o.at,server138:d.id,offer:a.offers.indexOf(offer)}
+    a.path=path
+    return true
+   }
+  }
+  return false
+ }
+ function roadStep(){
+  for(const a of visitors129()){
+   const v=a.visit70
+   if(v?.server138==null)continue
+   if(!['Visiting','Served'].includes(a.phase)||!resident(v.server138)?.visit70?.ticket138?.guests.includes(a.id)){
+    delete a.visit70;continue
+   }
+   if(a.i!==v.goal){
+    if(!edges(a.i).includes(a.path.at(-1))||waterDepth(a.path.at(-1))>=40){delete a.visit70;a.path=[];continue}
+    a.i=a.path.pop()
+   }
+  }
+ }
+ function party(t,id){return t.guests.map(i=>resident(i)||visitors129().find(a=>a.id===i)).filter(a=>a?.visit70?.server138===id&&a.hp>0&&(a.visitor129||!confined(a)))}
+ function releaseParty(d){
+  const t=d.visit70?.ticket138
+  if(!t)return
+  delete d.visit70.ticket138
+  for(const a of party(t,d.id))if(a.visitor129){delete a.visit70;if(a.phase!=='Leaving')a.path=[]}else cancel70(a,!!a.visit70.paid138)
+ }
+ function walk(d,goal){
+  if(d.i===goal)return true
+  if(d.path[0]!==goal||!edges(d.i).includes(d.path.at(-1)))d.path=route(d.i,goal)||[]
+  if(!d.path.length||waterDepth(d.path.at(-1))>=40){cancel70(d);return false}
+  move(d);return false
+ }
+ function service(d,r,o){
+  const v=d.visit70,t=v.ticket138,guests=party(t,d.id)
+  const next=stage=>{t.stage=stage;t.at=s.t}
+  d.action=t.stage+' · '+guests.length+' at table'
+  if(!guests.length||!r.stations70[t.n]||!stationOpen82(r,r.stations70[t.n])||s.t>=v.expires){cancel70(d);return}
+  const age=s.t-t.at
+  if(t.stage==='Seating'){
+   if(walk(d,o.staff)&&guests.every(a=>a.i===a.visit70.goal)){
+    for(const a of guests){
+     const drink=a.thirst>a.hunger&&s.stock.Ale>0&&o.service==='Pour drinks'
+     a.visit70.order138=a.visitor129?a.offers[a.visit70.offer][0]:drink?'Ale':'Supper'
+    }
+    next('Taking orders')
+   }
+  }else if(t.stage==='Taking orders'&&age>=2){
+   next('Plating')
+  }else if(t.stage==='Plating'&&age>=2){
+   v.goal=t.spot;next('Delivering')
+  }else if(t.stage==='Delivering'&&walk(d,t.spot)){
+   next('Serving')
+  }else if(t.stage==='Serving'&&age>=2){
+   next('Collecting payment')
+  }else if(t.stage==='Collecting payment'&&age>=2){
+   for(const a of guests){
+    const g=a.visit70,drink=g.order138==='Ale',k=drink?'Ale':meal()
+    if(g.paid138)continue
+    if(a.visitor129){
+     const offer=a.offers[g.offer]
+     if(d.i===t.spot&&a.i===g.goal&&road129().auto&&offer&&s.stock[offer[0]]-offer[1]>=mouths95()&&serve129(a,offer)){
+      g.paid138=true;practice(d,'Brewer');PublicRooms136.served(r,{action:offer[0]+' · '+offer[3]+' gold'},a,d)
+      remember(d,'Served '+a.name+' at a table.',2)
+     }else delete a.visit70
+     continue
+    }
+    if(d.i!==t.spot||a.i!==g.goal||!stationOpen82(r,r.stations70[g.n])||!k||s.stock[k]<1||
+       !transfer(account(a),account(d),1,'Table service · '+g.order138,r.i)){cancel70(a);continue}
+    g.paid138=true;change(k,-1)
+    if(drink)a.thirst=Math.max(0,a.thirst-65)
+    else a.hunger=Math.max(0,a.hunger-65)
+    bond61(a,d,2,d.name+' served me '+g.order138.toLowerCase()+'.')
+    practice(d,'Brewer')
+    const spot=r.stations70[g.n]
+    spot.visits=(spot.visits||0)+1
+    PublicRooms136.served(r,{action:g.order138+' · 1 mark'},a,d)
+    r.last70=d.name+' served '+a.name+' · '+g.order138+' · 1 mark'
+   }
+   const [a,b]=party(t,d.id)
+   if(a&&b){
+    bond61(a,b,3,'Shared a table with '+b.name+'.')
+    for(const [x,y] of [[a,b],[b,a]]){
+     x.lonely=Math.max(0,x.lonely-18)
+     episode(x,'Venue','Shared supper with '+y.name,'Trust',6,y,planFor71(r).name)
+    }
+   }
+   next('Dining')
+  }else if(t.stage==='Dining'&&age>=4){
+   releaseParty(d);v.goal=o.staff;v.nextGuest=s.t+3
+   d.path=route(d.i,o.staff)||[]
+  }
+ }
+ function guest(a){
+  const v=a.visit70,d=resident(v.server138),t=d?.visit70?.ticket138
+  if(!t?.guests.includes(a.id)||d.hp<=0||confined(d)){cancel70(a);return}
+  a.action=a.i!==v.goal?'Finding a table':v.paid138?'Sharing supper':t.stage==='Collecting payment'?'Paying 1 mark':v.order138?'Ordered '+v.order138.toLowerCase():'Reading the menu'
+  if(a.i!==v.goal)walk(a,v.goal)
+ }
+ function pose(d){
+  const v=d.visit70,staff=!!v.ticket138,server=staff?d:resident(v.server138),t=server?.visit70?.ticket138
+  if(!t)return
+  const guests=party(t,server.id),mate=guests.find(a=>a!==d&&a.i===a.visit70.goal)
+  const stage=t.stage,pay=stage==='Collecting payment',eat=stage==='Dining',drink=v.order138==='Ale'
+  const partner=staff?guests[0]:pay||stage==='Serving'||!mate?server:mate
+  const moving=d.i!==v.goal
+  if(moving&&(!staff||stage!=='Delivering'))return
+  const item=staff?(pay?'coins':stage==='Taking orders'?'quill':stage==='Seating'?'book':eat?null:guests[0]?.visit70?.order138==='Ale'?'mug':'loaf'):
+   pay?'coins':stage==='Seating'?'book':null
+  const r=site95(v.site)
+  const table=r.stations70[t.n]?.tile
+  const dish=!staff&&table!=null&&['Serving','Collecting payment','Dining'].includes(stage)?
+   {tile:table,item:drink?'mug':'loaf',side:t.guests[0]===d.id?-.17:.17}:null
+  return {dish138:dish,kind:staff?'Talk':eat?(drink?'Drink':'Eat'):'Talk',partner,seat137:!staff,
+   item137:item,host137:staff,exchange137:pay||stage==='Serving',serving90:staff,carry138:moving,
+   target:staff?table:v.n===t.n?d.i:r.stations70[v.n].tile,job138:staff?'Server':null}
+ }
+ return {start,interest,counter,service,guest,releaseParty,pose,road,roadStep}
 })()
 
 </script><script>
@@ -19070,7 +19257,9 @@ function finish71(r,o,d,peer,e){
  return true
 }
 function pose71(d){
- const v=d.visit70;if(!v||v.goal!==d.i)return
+ const v=d.visit70
+ if(v?.ticket138||v?.server138!=null)return Dining138.pose(d)
+ if(!v||v.goal!==d.i)return
  const r=site95(v.site),o=r?.stations70?.[v.n];if(!o)return
  if(v.post90!=null&&!v.staff&&activityAt(d)==='Lunch')return
  const p=stationPlan95(r,o),e=effect70(r,o),a=o.action
@@ -19083,8 +19272,10 @@ function pose71(d){
  let kind=asleep?'Sleep':v.staff?partner?'Talk':'Vigil':seated?'Sit':tasks71[e]?.[3]||({Eat:'Eat',Drink:'Drink',Pray:'Vigil',Rest:'Sit',Service:'Talk',Care:'Sit',Learn:'Sit',Make:'Build',Cook:'Build'})[e]||'Talk'
  if(a==='Check in'||a==='Teach')kind='Talk'
  if(v.speaker136!=null&&!seated)kind=/Practice/.test(a)?'Vigil':e==='Music'?'Celebrate':'Talk'
- const item=Venue137.prop(p,o,e,v,kind,partner)
- return {kind,partner,target:o.tile,seat137:seated,bed137:asleep,item137:item,
+ let item=Venue137.prop(p,o,e,v,kind,partner)
+ const job138=staff?Trades138.station(o,e,d,item):null
+ if(job138&&!item&&!v.staff&&!asleep&&!['Eat','Drink','Fish'].includes(kind))item=Trades138.kit[job138]
+ return {kind,partner,target:o.tile,seat137:seated,bed137:asleep,item137:item,job138,
   station90:staff?o.k:null,serving90:!!(v.staff&&partner),exchange137:!!(partner&&v.peer!=null),host137:!!v.staff}
 }
 
@@ -19226,6 +19417,7 @@ const Venue137=(()=>{
   return profile(p)?.item
  }
  function motion(pose,clock){
+  if(pose.job138)return Trades138.sample(pose.job138,clock)
   const wave=Math.sin(clock*.005),pass=pose.exchange137?(pose.host137?1:-1)*wave:0
   const hit=pose.item137==='hammer',play=pose.item137==='lute'
   return {reach:.38+pass*.15+(hit?.09:0),lift:.74+(hit?.18:play?.035:.06)*wave+(pose.exchange137?.09:0),
@@ -32307,10 +32499,10 @@ function markWork(d,kind,i){
 }
 function visibleTask(d){
  if(d.visit70){const a=pose71(d);if(a&&Object.hasOwn(verbFor,a.kind))return a}
- if(s.orders[d.job]?.crates?.some(v=>v.carrier===d.id))return {kind:'Haul',target:d.job};
- if(d.carrying&&d.load)return {kind:'Haul',target:d.load.to};
+ if(s.orders[d.job]?.crates?.some(v=>v.carrier===d.id))return Trades138.field(d,{kind:'Haul',target:d.job});
+ if(d.carrying&&d.load)return Trades138.field(d,{kind:'Haul',target:d.load.to});
  const work=workerMotion.get(d);
- return work?.tick===s.t?work:null
+ return work?.tick===s.t?Trades138.field(d,work):null
 }
 const verbFor={Mine:'Mining',Chop:'Chopping',Farm:'Farming',Harvest:'Harvesting',Fish:'Fishing',Build:'Building',Haul:'Hauling'};
 function taskLabel(d){
@@ -32645,16 +32837,23 @@ function drawActors(){
    anchors.set(d,{x:x+size/2,y:top,bottom:y+size*rowScale})
   }
   if(!window.ClayGame?.active){
-  const social=walk.moving?null:socialPose(d);
+  const social=walk.moving?null:socialPose(d)
+  const task=!social&&!d.minor&&!d.enemy?visibleTask(d):null
+  const tray=walk.moving&&d.visit70?.ticket138?.stage==='Delivering'?Dining138.pose(d):null
   if(d.guardian89)drawGuardian89(g,d,x,y);
   else if(social)drawInteraction(g,d,x,y,motionTime,social);
+  else if(task?.item137&&!walk.moving)drawInteraction(g,d,x,y,motionTime,task)
   else if(d.minor){
    const scale=.5+ageYears(d)/55;
    g.drawImage(expressiveArt(d,kinSprite(peopleOf(d),d),motionTime,null),x+size*(1-scale)/2,y+size*(1-scale),size*scale,size*scale);
    g.fillStyle='#a7f3ce';g.fillRect(x+size*.4,y+1,size*.2,3);continue
   }
   else if(d.enemy)g.drawImage(sprite('enemy',d.id),x,y,size,size);
-  else drawResident(g,d,x,y,motionTime,visibleTask(d),walk);
+  else drawResident(g,d,x,y,motionTime,task,walk);
+  if(tray?.item137){
+   g.save();g.translate(x+size*(.5+walk.dx*.31),y+size*(.58+walk.dy*.14));g.scale(size/32,size/32)
+   g.translate(-8,-11);Joinery90.sprite(g,'held137-'+tray.item137);g.restore()
+  }
   if(!d.enemy)shoppingArt(g,d,x,y);
   }
   if(d.visitor129&&d.phase!=='Leaving'&&!window.avatar56?.eye){
@@ -32715,6 +32914,55 @@ function floor58(x,y){
  }
  return .049
 }
+
+// Each stroke specifies reach, lift, tool pitch, lateral travel and torso bend.
+// Sample the same clock in the sprite painter and Clay's two-hand rig.
+const Trades138=(()=>{
+ const kit={Miner:'pick',Forester:'axe',Builder:'hammer',Farmer:'hoe',Smith:'hammer',Brewer:'mug',Warden:'lantern',Healer:'tonic',Hauler:'parcel'}
+ const strokes={
+  Miner:[1060,[.31,.61,.9,0,.22],[.17,1.16,-.64,-.11,.02],[.28,1.04,-.28,-.06,.04],[.56,.39,1.32,.03,.38],[.5,.41,1.18,.02,.36]],
+  Forester:[880,[.26,.75,.65,-.31,.1],[.2,.9,.46,-.42,.04],[.56,.68,1.4,.06,.23],[.48,.63,1.37,.26,.21]],
+  Builder:[600,[.4,.66,.82,0,.16],[.32,.95,-.12,.04,.09],[.47,.57,1.31,.03,.23],[.47,.6,1.2,.02,.21]],
+  Farmer:[1420,[.31,.54,.66,0,.23],[.54,.72,.62,-.06,.16],[.58,.37,1.04,-.05,.42],[.32,.36,.68,0,.4],[.25,.49,.51,.06,.26]],
+  Smith:[1170,[.28,1.02,.08,.12,.04],[.51,.57,1.42,0,.26],[.4,.83,.29,.09,.12],[.5,.58,1.38,0,.24],[.39,.64,.94,0,.14]],
+  Brewer:[1700,[.29,.65,0,.18,.1],[.42,.89,.15,.15,.03],[.49,.91,1.12,0,.12],[.46,.89,1.21,-.03,.14],[.5,.66,0,-.12,.21]],
+  Warden:[2700,[.27,.67,0,-.23,.03],[.36,.97,.05,-.28,0],[.46,1.03,0,.04,.02],[.34,.94,-.06,.32,0],[.27,.68,0,.21,.04]],
+  Healer:[1840,[.29,.72,-.18,0,.04],[.24,.95,.24,.04,.02],[.3,.81,-.16,-.05,.06],[.47,.62,.64,0,.28],[.44,.63,.45,0,.24]],
+  Hauler:[1580,[.41,.29,0,0,.43],[.34,.57,-.09,0,.22],[.28,.72,0,0,.08],[.47,.74,.04,.14,.16],[.51,.61,0,.14,.25]],
+  Teacher:[2110,[.28,.72,0,0,.1],[.42,.87,-.36,-.14,.04],[.42,.9,-.33,.15,.03],[.28,.74,0,0,.12]],
+  Musician:[540,[.27,.76,.12,-.08,.08],[.31,.82,.22,.01,.04],[.26,.75,.08,.09,.1]],
+  Clerk:[820,[.39,.65,.21,-.14,.24],[.44,.63,.14,.08,.26],[.41,.66,.15,.14,.23],[.35,.73,.24,-.02,.14]],
+  Cook:[1250,[.44,.64,.05,-.09,.17],[.33,.63,.23,.06,.21],[.43,.7,-.1,.09,.16],[.48,.83,.42,0,.1]],
+  Server:[1540,[.29,.75,0,0,.05],[.42,.8,.06,0,.1],[.55,.68,.02,.04,.24],[.41,.72,0,0,.14]]
+ }
+ function sample(job,clock){
+  const [ms,...frames]=strokes[job],p=(clock%ms)/ms*frames.length,i=Math.floor(p),t=p-i
+  const [reach,lift,twist,side,bend]=frames[i].map((u,k)=>u+(frames[(i+1)%frames.length][k]-u)*t*t*(3-2*t))
+  return {reach,lift,twist,side,bend}
+ }
+ function field(d,task){
+  if(!task||task.kind==='Fish')return task
+  const job=({Mine:'Miner',Chop:'Forester',Farm:'Farmer',Build:d.role==='Smith'?'Smith':'Builder',Haul:'Hauler'})[task.kind]
+  return job?{...task,job138:job,item137:kit[job]}:task
+ }
+ function station(o,e,d,item){
+  if(o.action==='Teach')return 'Teacher'
+  if(item==='lute')return 'Musician'
+  if(['book','seal','quill'].includes(item))return 'Clerk'
+  if(e==='Cook'||e==='Bake'||item==='pan')return 'Cook'
+  if(item==='mug'||e==='Brew')return 'Brewer'
+  if(item==='tonic'||e==='Care')return 'Healer'
+  if(item==='banner'||e==='Watch')return 'Warden'
+  if(item==='sheaf'||e==='Animal')return 'Farmer'
+  if(e==='Dispatch'||item==='parcel')return 'Hauler'
+  if(o.service)return 'Server'
+  if(e==='Timber')return 'Forester'
+  if(e==='Hunt')return 'Miner'
+  if(item==='hammer')return d.role==='Builder'?'Builder':'Smith'
+  return kit[d.role]?d.role:null
+ }
+ return {kit,sample,field,station}
+})()
 
 </script><script>
 "use strict";
@@ -32807,6 +33055,8 @@ function socialPose(d){
  if(d.enemy||s.enemies.length)return null;
  if(d.plan==='Resting'&&d.until&&d.i===(d.destination??d.i)||d.minor&&d.action==='Sleeping'&&d.i===d.sleepAt)return {kind:'Sleep'};
  if(visibleTask(d))return null;
+ if(!d.path?.length&&!d.visit70&&d.helping128!=null&&resident(d.helping128))return {kind:'Talk',partner:resident(d.helping128),item137:'tonic',job138:'Healer'}
+ if(!d.path?.length&&!d.visit70&&d.role==='Warden'&&/Patrol nearby|Guarding/.test(d.action))return {kind:'Vigil',item137:'lantern',job138:'Warden'}
  if(d.visit70){const pose=pose71(d);if(pose)return pose}
  const scene=scenes.get(d);
  if(scene&&s.t<scene.end&&d.i===scene.place&&scene.kind!=='Talk')return scene;
@@ -32844,12 +33094,17 @@ function drawInteraction(g,d,x,y,clock,pose){
  const line=(...a)=>strokeTool(g,...a);
  const ink='#211d29',gold='#ffd06c',cream='#fff5d1',aqua='#99e4d7',red='#ec7161';
  const phase=(clock/1060+n*.31)%1,beat=Math.sin(phase*Math.PI*2);
+ if(pose.dish138){
+  const {tile,item,side}=pose.dish138
+  g.save();g.translate(x+(X(tile)-X(d.i)+.5+side)*size,y+((Y(tile)-Y(d.i))*rowScale+.34)*size)
+  g.scale(size/36,size/36);g.translate(-8,-11);Joinery90.sprite(g,'held137-'+item);g.restore()
+ }
  if(pose.seat137||pose.bed137){
   x+=bound(X(pose.target)-X(d.i),-1,1)*size*.64
   y+=bound(Y(pose.target)-Y(d.i),-1,1)*size*.64*rowScale
  }
  const atSeat=(pose.seat137||seating.has(seatFixture(d.i)))&&k!=='Combat'&&k!=='Sleep';
- const table=atSeat&&['Eat','Drink'].includes(k)?roomTiles(roomAt(d.i)).filter(i=>counters.has(seatFixture(i))&&distance(i,d.i)<=2).sort((a,b)=>distance(a,d.i)-distance(b,d.i))[0]:null;
+ const table=atSeat&&!pose.dish138&&['Eat','Drink'].includes(k)?roomTiles(roomAt(d.i)).filter(i=>counters.has(seatFixture(i))&&distance(i,d.i)<=2).sort((a,b)=>distance(a,d.i)-distance(b,d.i))[0]:null;
  if(table!=null){
   g.save();g.translate(x+(X(table)-X(d.i))*size,y+(Y(table)-Y(d.i))*size);g.scale(size/32,size/32);
   const u=X(d.i)<X(table)?5:16;
@@ -32916,6 +33171,8 @@ function drawInteraction(g,d,x,y,clock,pose){
   }
   g.restore();return
  }
+ const stroke=pose.item137&&Venue137.motion(pose,clock)
+ if(stroke?.bend&&!atSeat){g.translate(16,29);g.rotate(stroke.bend*.58);g.translate(-16,-29)}
  const festive=k==='Celebrate',silent=k==='Vigil',talk=k==='Talk';
  const hug=talk&&!pose.exchange137?embrace58(d,pose.partner):0;
  if(hug){
@@ -32943,9 +33200,9 @@ function drawInteraction(g,d,x,y,clock,pose){
   g.drawImage(spriteArt,0,silent?3:0,32,silent?29:32)
  }
  if(pose.item137){
-  const m=Venue137.motion(pose,clock),u=16+m.reach*21,v=35-m.lift*20
+  const m=stroke,u=16+m.reach*21+(m.side||0)*12,v=35-m.lift*20
   hand(u-2,v+1)
-  if(['book','lute','parcel','pan','cloth','loaf'].includes(pose.item137))hand(u-6,v+1,-1)
+  if(['book','lute','parcel','pan','cloth','loaf','pick','hoe','axe'].includes(pose.item137))hand(u-6,v+1,-1)
   g.save();g.translate(u,v);g.rotate(m.twist);g.translate(-8,-11)
   Joinery90.sprite(g,'held137-'+pose.item137);g.restore()
  }else if(k==='Eat'||k==='Drink'){
@@ -38525,7 +38782,7 @@ window.kitSource59="clay59.js?v=bac5c20e7125";
 "use strict";
 // One small solid model per furnishing. The map sprites use the same pieces
 // projected into a 16-unit tile, so workshop silhouettes match in both views.
-const carried137=['book','loaf','candle','banner','parcel','sheaf','coins','seal','tonic','lute','lantern','gem','hammer','mug','dice','cloth','pan','quill'].map(k=>'held137-'+k)
+const carried137=['pick','axe','hoe','book','loaf','candle','banner','parcel','sheaf','coins','seal','tonic','lute','lantern','gem','hammer','mug','dice','cloth','pan','quill'].map(k=>'held137-'+k)
 const Joinery90=(()=>{
  const models=new Map();
  const oak='9c532d',trim='e6a558',dark='502d28',gold='f6b840',stone='666276',steel='99b1be',iron='313141',red='ad3a2c',blue='317779',milk='fff1c9',leaf='598246';
@@ -38548,6 +38805,15 @@ const Joinery90=(()=>{
    for(let y of [1,7,13])box(0,0,y,13.5,6,1.2,trim)
   }
   switch(kind){
+   case 'held137-pick':case 'held137-hoe':case 'held137-axe':
+    box(0,0,-6,1.35,1.35,17,oak);box(0,0,8,1.65,1.65,2,gold)
+    if(kind==='held137-pick'){
+     box(0,0,10,2.6,7,2.4,steel)
+     for(const side of [-1,1])for(let j=0;j<3;j++)box(0,side*(3.4+j),10-j*.65,2-j*.55,1.5,1.8-j*.38,steel)
+    }else if(kind==='held137-axe'){
+     box(0,1,9,2,5,3,iron);box(0,4,8,2,3,5,steel);box(0,5.6,7,1,1,7,milk)
+    }else{box(0,2,10,1.8,5,2,iron);box(0,4,8,6,1.5,4,steel)}
+    break
    case 'held137-book':
     box(0,0,0,11,7,.85,red)
     for(const s of [-1,1]){
@@ -38776,7 +39042,7 @@ const Joinery90=(()=>{
    }
    function face(pts,n){
     const base=v.length/10;
-    for(const q of pts)v.push(...q,...n,...rgb,0);
+    for(const q of pts)v.push(...q,...n,...rgb,k.startsWith('held137-')?21:0);
     for(let i=1;i<pts.length-1;i++)idx.push(base,base+i,base+i+1)
    }
    const a=ring(0),b=ring(1);
@@ -38803,17 +39069,17 @@ function shiftLabels90(g,words){
  g.font='600 '+font+'px "Segoe UI", sans-serif';g.textAlign='center';g.textBaseline='middle';
  for(const d of s.folk){
   const v=d.visit70;
-  if(v?.post90==null||Z(d.i)!==z||words.has(d)||d.i!==v.goal||s.enemies.length||activityAt(d)==='Lunch')continue;
+  if(v?.post90==null||Z(d.i)!==z||words.has(d)||d.i!==v.goal||s.enemies.length||!v.ticket138&&activityAt(d)==='Lunch')continue;
   const r=roomAt(v.site),post=posts90(r).find(p=>p.main===v.post90);
   if(!post)continue;
   const o=r.stations70[v.n],partner=v.peer==null?null:resident(v.peer),guest=partner?.i===o.at;
   const walk=walkerPose(d);if(walk.moving)continue;
-  const text=size<48?post.title:guest?o.service:!v.staff?({Prepare:'Preparing food',Cook:'Cooking', 'Shape iron':'Hammering','Heat iron':'Heating iron','Knead dough':'Kneading','Bake loaves':'Baking','Saw boards':'Sawing'})[o.action]||o.action:post.title;
+  const text=v.ticket138?.stage|| (size<48?post.title:guest?o.service:!v.staff?({Prepare:'Preparing food',Cook:'Cooking', 'Shape iron':'Hammering','Heat iron':'Heating iron','Knead dough':'Kneading','Bake loaves':'Baking','Saw boards':'Sawing'})[o.action]||o.action:post.title);
   const x=ox+(walk.x+.5)*size,y=(oy+(walk.y-(window.ClayGame?.active?ClayGame.height(d)-.49:0))*size)*rowScale-15;
   const width=Math.ceil(g.measureText(text).width)+23;
   if(x<0||x>g.canvas.width||y<10||y>g.canvas.height||labels.some(b=>Math.abs(x-b.x)<(width+b.width)/2+4&&Math.abs(y-b.y)<23))continue;
   labels.push({x,y,width});
-  const active=guest||!v.staff,color=active?'#ffce7e':'#9fdfc9';
+  const active=v.ticket138||guest||!v.staff,color=active?'#ffce7e':'#9fdfc9';
   g.beginPath();g.roundRect(x-width/2,y-10,width,21,5);g.fillStyle='#14232cee';g.fill();
   g.lineWidth=1;g.strokeStyle=active?'#ab7945':'#528479';g.stroke();
   g.fillStyle=color;g.beginPath();g.arc(x-width/2+9,y,.245*font,0,Math.PI*2);g.fill();
@@ -43075,6 +43341,10 @@ window.ClayGame=(()=>{
   let x=walk.x+.5,y=walk.y+.5
   const pose=socialPose(d)||visibleTask(d)
   let state=walking&&pose?.kind!=='Haul'?1:actions[pose?.kind]||0
+  if(!walking&&pose?.dish138){
+   const {tile,item,side}=pose.dish138,tx=X(tile)+.5+side,ty=Y(tile)+.5
+   stage.put('work-held137-'+item,tx,ty,floor58(tx,ty)+.64,0,.67,1,0,0,0,1,{held:true})
+  }
   if(!walking&&(pose?.seat137||pose?.bed137)){
    x+=bound(X(pose.target)-X(d.i),-1,1)*.64
    y+=bound(Y(pose.target)-Y(d.i),-1,1)*.64
@@ -43143,26 +43413,28 @@ window.ClayGame=(()=>{
   }else{
    stage.shadow(x,y,scale,base+.008);stage.shadow(x+.22*scale,y-.156*scale,scale*1.085,base+.008)
   }
-  const carried=!work&&!walking&&pose?.item137&&state!==7?Venue137.motion(pose,motionTime):null
+  const carried=!work&&(!walking||pose?.carry138)&&pose?.item137&&(state!==7||pose.job138)?Venue137.motion(pose,motionTime):null
   if(carried){
    carried.reach*=scale*breadth*(colors.race?.reach||1)
    carried.lift=carried.lift*scale*tall*(colors.race?.rise||1)-(seat?.3:0)
-   if(!seat){
+   if(!seat&&!walking){
     const span=['book','pan','parcel','cloth','loaf','lute'].includes(pose.item137)?.18:.09
     const pluck=pose.item137==='lute'?Math.sin(motionTime*.016)*.07:0
-    colors.grip={hands:[[-span,carried.lift,carried.reach],[span,carried.lift+pluck,carried.reach]],bend:.08+carried.twist*.05,turn:carried.twist*.22}
+    const lateral=carried.side||0
+    colors.grip={hands:[[lateral-span,carried.lift,carried.reach],[lateral+span,carried.lift+pluck,carried.reach]],bend:carried.bend??(.08+carried.twist*.05),turn:bound(lateral*.45+carried.twist*.1,-.24,.24)}
     state=21
    }
   }
   stage.put(stage.models.entries[id]?id:'folk-stone',x,y,state===10?(bed?.539:.177):base,state===10?angle:yaw,[scale*width*breadth,scale*tall,scale*breadth],d.enemy?.79:1,state,d.id*.863||0,toolsFor[state]||0,state===10?kit|128:kit,colors)
   if(carried){
    const m=carried,reach=carried.reach,h=base+carried.lift
-   stage.put('work-held137-'+pose.item137,x+Math.sin(yaw)*reach,y+Math.cos(yaw)*reach,h,yaw+m.twist,.83*scale,1,0,0,0,1,{held:true})
+   const side=m.side||0,fields=[0,0,0,0];fields.held=true
+   stage.put('work-held137-'+pose.item137,x+Math.sin(yaw)*reach+Math.cos(yaw)*side,y+Math.cos(yaw)*reach-Math.sin(yaw)*side,h,yaw,.83*scale,1,91,m.twist,0,1,fields)
   }else if(state===18&&stage.models.entries.mug){
    const lift=.72+.057*Math.sin(4*(motionTime*.001+d.id*.863))
    stage.put('mug',x+Math.sin(yaw)*.43*breadth,y+Math.cos(yaw)*.43*breadth,base+lift*(colors.race?.rise||1),yaw,.48,1,0,0,0,1,{held:true})
   }
-  if(state===11||state===9&&d.load?.k){
+  if(!carried&&(state===11||state===9&&d.load?.k)){
    const meal=state===11,drink=pose?.kind==='Drink'
    const item=meal?(drink?'mug':'food-pile-1'):({Wood:'wood',Stone:'stone',Steel:'steel',Ore:'iron',Gold:'gold',Food:'food',Ale:'ale',Fiber:'crops'})[d.load.k]+'-pile-1'
    const lift=meal?.81*head-.073*Math.sin((motionTime*.001+d.id*.863)*4):fantasy?.64:.91*head
