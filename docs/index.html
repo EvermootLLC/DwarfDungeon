@@ -2187,7 +2187,7 @@ function talk102(d){
  <button id="close102" aria-label="End conversation">×</button></header>
  <div id="said131"></div><blockquote aria-live="polite" id="reply102"></blockquote>
  <form id="say131"><input id="line131" aria-label="Your response" placeholder="Say something…" maxlength="240" autocomplete="off"><button id="mic131" type="button" title="Browser speech recognition may send audio to its provider">Speak</button><button type="submit">Send</button></form>
- <button id="objectivesTalk132" onclick="objectives132()">Objectives · build, gather or forage</button><div id="feedback131" role="status"></div><details><summary>Conversation & examples</summary><p>“What do you remember?” · “Where is ${esc(neighbors.find(f=>f!==d)?.name||'Borin')}?” · “Please patrol for one ration.” · “How do you feel?”</p><p>Speak uses browser recognition, which may send audio to its provider. Review before sending. The last ten exchanges are saved with this resident.</p><div id="history131"></div></details>
+ <button id="objectivesTalk132" onclick="objectives132()">Objectives · build, gather or forage</button><div id="feedback131" role="status"></div><details><summary>Conversation & examples</summary><label>Speaking tradition <select id="voice131"><option value="">Automatic</option><option value="dwarven">Dwarven</option><option value="elven">Elven</option><option value="pirate">Pirate</option></select></label><p>“Do you trust me?” · “What do you remember?” · “Where is ${esc(neighbors.find(f=>f!==d)?.name||'Borin')}?” · “Please patrol for one ration.” · “How do you feel?”</p><p>Speak uses browser recognition, which may send audio to its provider. Review before sending. The last ten exchanges are saved with this resident.</p><div id="history131"></div></details>
  <div id="reaction102" role="status"></div>
  ${origin?'<button id="belief105"></button><div id="answer105" aria-live="polite"></div>':''}
  <div class="asks102"><button id="needs102">How are you?</button><button id="work102">What are you doing?</button></div>
@@ -2221,7 +2221,13 @@ function talk102(d){
    }
   }
  }
- reply(greeting);refresh();compose131(d,reply,refresh);
+ const tradition=$('voice131')
+ tradition.value=Dialogue131.state(d).voice||''
+ tradition.onchange=()=>{
+  Dialogue131.state(d).voice=tradition.value
+  reply(Dialogue131.voice(d,'greet')||greeting)
+ }
+ reply(Dialogue131.voice(d,'greet')||greeting);refresh();compose131(d,reply,refresh);
  if(origin){
   const answer=text=>{$('reaction102').textContent='';reply(text)};
   $('past104').onclick=()=>answer('I came from '+origin.home+'. '+origin.past+' '+origin.habit);
@@ -7062,10 +7068,20 @@ const Dialogue131=(()=>{
    return 'Agreed. I’ll try to '+tasks[k]+' within a day, once I’m free.'+(food?' Pay me '+food+' ration'+(food>1?'s':'')+' when I finish.':'')
   })
  }
+ function voice(d,intent,memory=''){
+  const a=state(d),form=peopleOf(d)?.form
+  const sailing=d.action==='Boarding corsair'||/^(pirate|corsair)$/i.test(d.role)
+  const culture=a.voice||(sailing?'pirate':form==='stone'?'dwarven':form==='elf'?'elven':'')
+  if(!culture||!d.profile)return ''
+  const [,warmth,drive]=traits(d)
+  return ampSpeak131({culture,trust:trust49(d),directness:drive*100,warmth:warmth*100,
+   memory,name:regnal101(s.world),intent,turn:a.turns.filter(t=>/^(hi|hello|hey|greetings)\b/i.test(t.text)).length%3})
+ }
  function respond(d,text){
   const objective=Delegation132.chat(d,text.toLowerCase().trim())
   if(objective)return objective
   const a=state(d),b=Minds130.model(d),q=text.toLowerCase().replace(/[’']/g,'').trim(),origin=origin104(d)
+  if(/^(bye|goodbye|farewell)[.!?]*$/.test(q))return voice(d,'farewell')||'Goodbye.'
   const person=s.folk.filter(f=>f!==d).sort((x,y)=>y.name.length-x.name.length).find(f=>(' '+q.replace(/[.,!?]/g,' ')+' ').includes(' '+f.name.toLowerCase()+' '))
   if(person)a.topic=person.id
   const who=person||(/\b(he|she|they|them|him|her)\b/.test(q)&&resident(a.topic))
@@ -7125,9 +7141,10 @@ const Dialogue131=(()=>{
   }
   if(/remember|last time|last conversation|memory|memories/.test(q)){
    const old=a.turns.find(t=>!t.recall)
-   return old?'You said “'+old.text+'” and I said “'+old.answer+'”':d.biography?.events[0]?.text||'We’re making our first memories now.'
+   const recalled=old?'You said “'+old.text+'” and I said “'+old.answer+'”':d.biography?.events[0]?.text||'We’re making our first memories now.'
+   return old||d.biography?.events[0]?.text?voice(d,'recall',recalled)||recalled:recalled
   }
-  if(/trust|believe me|think of me/.test(q))return (trust49(d)>60?'I trust you.':trust49(d)<40?'You’ve given me reasons to doubt you.':'I’m reserving judgment.')+' '+(d.overseer49?.memories?.[0]?.text||'Actions count.')
+  if(/trust|believe me|think of me/.test(q))return voice(d,'trust',d.overseer49?.memories?.[0]?.text)||(trust49(d)>60?'I trust you.':trust49(d)<40?'You’ve given me reasons to doubt you.':'I’m reserving judgment.')+' '+(d.overseer49?.memories?.[0]?.text||'Actions count.')
   if(/goal|hope|dream|plan|ambition|want to/.test(q))return b.intent?.until>s.t?'I want to '+BT122.kinds[b.intent.act].toLowerCase()+'. '+b.intent.reason:origin?.goal||b.goal?.title||lifeMind(d).goal.title
   if(/past|from|grew up|history/.test(q)&&origin)return 'I came from '+origin.home+'. '+origin.past
   if(/why|reason/.test(q))return b.review?'I considered whether to '+BT122.kinds[b.review.act].toLowerCase()+'. What mattered to me was '+b.review.reason+'.':origin?.reason||concern102(d)
@@ -7138,6 +7155,10 @@ const Dialogue131=(()=>{
   }
   if(/feel|how are|need|hungry|thirst|okay|bother|wrong/.test(q)){
    const mood=strongestFeeling(d);listen102(d);return concern102(d)+(mood?' '+mood.cause:'')
+  }
+  if(/^(hi|hello|hey|greetings)\b/.test(q)){
+   const line=voice(d,'greet')
+   if(line)return line
   }
   if(/^(hi|hello|hey|greetings|thanks|thank you)\b/.test(q))return trust49(d)<35?'What is it this time?':'Good to see you. '+concern102(d)
   return 'I didn’t follow. Ask about someone by name, my memories, or offer a ration for a patrol.'
@@ -7150,7 +7171,7 @@ const Dialogue131=(()=>{
   a.turns.length=Math.min(10,a.turns.length)
   return answer
  }
- return {send,check,perform,state}
+ return {send,check,perform,state,voice}
 })()
 function compose131(d,reply,refresh){
  const form=$('say131'),input=$('line131'),mic=$('mic131'),status=$('feedback131'),panel=$('panel')
@@ -26193,6 +26214,28 @@ function examine(trace,reserve){
  });
  return {match:JSON.stringify(replay)===JSON.stringify(trace.options),alternative,robust,hypotheses,samples}
 }
+
+// Generated cultural speech from Evermoot library/voices
+const ampSpeak131=(function makeVoice(focus){
+  function speak({culture,trust,directness,warmth=50,memory='',name,intent,turn=0}){
+    if(!Object.hasOwn(focus,culture))return ''
+    const familiar=trust>60||(trust>=40&&warmth>=65)
+    const style=directness>=50?1:warmth>=55?0:2
+    const part=(style+turn)%3
+    const pick=k=>focus[culture].lines[k][part*2+(familiar?0:1)].replace('{name}',()=>name)
+    const guarded=trust<40
+    const tone=guarded?'guarded':trust>60?'close':'neutral'
+    const frame=focus[culture].conversation[tone]
+    const lead=frame[directness>=50?0:1]
+    if(intent==='greet')return guarded?lead:pick('greet')
+    if(intent==='farewell')return pick('farewell')
+    if(intent==='trust')return [lead,memory].filter(Boolean).join(' ')
+    if(intent==='recall')return [focus[culture].recall[Number(familiar)],memory].filter(Boolean).join(' ')
+    return ''
+  }
+  return speak
+})({"dwarven":{"setting":"Hold workshops, kitchen tables and guild hearings. A maker can answer for the work while a second pair of eyes checks it.","pattern":"Name the piece or problem first. Say what you checked in the first person. End with who takes the next turn. In a dispute, separate what you saw from what you signed.","address":["benchmate","neighbor","maker","keeper","witness"],"expressions":["Give it a second eye.","Still in chalk.","That'll bear.","Save me the crooked one.","A warm bench to you.","Whose mark?"],"meanings":{"Give it a second eye.":"Ask another person to check.","Still in chalk.":"The decision can change.","That'll bear.":"Good enough to rely on.","Save me the crooked one.":"I can make use of the leftovers.","A warm bench to you.":"May you find welcome and work.","Whose mark?":"Who will answer for it?"},"exchanges":[["Whose mark?","Mine for the fit. Ask the maker about the metal."],["Still in chalk?","Till we both agree."],["Need a second eye?","Yes. Start at the other end."]],"registers":{"familiar":"Drop the subject when sharing a task. Trade short questions and answers. Offer food, a seat or a hand as a greeting.","formal":"Use full clauses. Identify a responsibility before giving a verdict. Invite an independent check without implying distrust."},"lines":{"greet":["Here, {name}. Budge up beside me.","Welcome, {name}. What brings you before us?","{name}! Tea or trouble?","Good day, {name}. You have my full attention.","Good to see you, {name}. How's the work?","Come in, {name}. May I hear your account?"],"request":["Can you {task}? I'll take the next turn.","Would you {task} and tell me the result?","Got a hand free to {task}?","Will you undertake to {task}?","Help me out and {task}, will you?","Please {task}. Call on me for the second check."],"agree":["That'll bear. Count me in.","I agree. I will put my mark to it.","Right. My turn, then.","I accept my part in this.","Fits well enough for me.","You may record my assent."],"refuse":["Can't put my name to that.","I must decline. I cannot answer for the result.","No. Too much give in it.","I withhold my mark pending another check.","Pass me over this time.","I decline the work. My hands are pledged elsewhere."],"warn":["Hold up, {danger}!","Take care. I must warn you that {danger}.","Look out, {danger}!","Stop there, please. Be aware that {danger}.","Careful, {danger}!","For everyone's safety, take heed. Be aware that {danger}."],"thank":["Thanks. Saved me a second shift.","You have my thanks. The credit is yours.","Good hands, yours.","Thank you. May I name you when I give my account?","Much obliged. Next one's on me.","I appreciate the care you took."],"repair":["My mistake. Let's go over it again.","I withdraw that statement. May I give a corrected account?","Spoke too soon. Let me check.","The error is mine. I will see to the correction.","Hang on. I've got that backwards.","I owe you an apology. I spoke beyond what I could verify."],"farewell":["Leave a seat for me.","Good day. May your work bear its measure.","See you at supper.","Until we meet again, a warm bench to you.","Go on, I'll finish up.","Take my regards to your household."]},"conversation":{"guarded":["I won’t put my mark beside yours.","I’d want a second pair of eyes on anything we did together."],"neutral":["Still in chalk.","I’d like to see how we work together before I put my mark to that."],"close":["I’d trust your measure.","If you checked the fit, I’d sleep easy."]},"recall":["Here’s what I can vouch for.","This much stuck."]},"elven":{"setting":"Garden courts, paths between settlements and private visits. A story can be entrusted to someone for safekeeping without leave to pass it on.","pattern":"Locate a memory in a voice or place, describe what has changed, then invite a correction or ask who may hear it next. In private, a short question can stand in for the whole sequence.","address":["friend","guest","neighbor","keeper","fellow traveler"],"expressions":["In whose telling?","Keep it in this shade.","A path twice walked.","Leave a little light.","The long way home?","I have the thread."],"meanings":{"In whose telling?":"Who first gave you that account?","Keep it in this shade.":"Treat this as confidential.","A path twice walked.":"We have made this mistake before.","Leave a little light.":"Allow for another account.","The long way home?":"Would you like time to talk alone?","I have the thread.":"I follow your meaning."},"exchanges":[["May this travel?","Only as far as the keeper."],["In whose telling?","Mine. I was there."],["The long way home?","Yes. There's something I want to ask you."]],"registers":{"familiar":"Lead with a shared place or habit. Let the other speaker complete a thought. A walk together can be an invitation to confide.","formal":"Attribute accounts, ask leave to speak or repeat, and distinguish a personal recollection from a collective decision."},"lines":{"greet":["{name}, walk with me?","Welcome, {name}. Where would you be most comfortable speaking?","There you are, {name}. What's changed?","Good day, {name}. May I join you?","{name}! Tell me what I've missed.","I am glad to receive you, {name}. How may I help?"],"request":["When you have a moment, could you {task}?","May I ask you to {task}?","Would you {task} for me? I'd be glad of the company.","If your duties permit, will you {task}?","Could you {task}? Tell me if it's too much.","I would be grateful if you could {task}."],"agree":["Yes, let's take that path.","I agree. You may share my answer.","I was hoping you'd say that. Yes.","I give my consent. I speak for myself alone.","You've got me with you.","I accept. Let us settle what comes next."],"refuse":["I'd rather leave it here.","I must decline. That choice belongs to another.","No, I know where that path leads.","I cannot consent to this as it stands.","No, friend. Ask me another day.","Please convey my refusal in my own words."],"warn":["Wait, {danger}!","Please take heed. Be aware that {danger}.","Careful there, {danger}!","For your safety, please remember that {danger}.","Look out, {danger}!","I must interrupt. You should know that {danger}."],"thank":["Thanks. I'll remember this.","Thank you. May I tell the others of your kindness?","I'm glad it was you.","You have my gratitude and my discretion.","That was kind. Sit with me a while?","I will remember who helped us today."],"repair":["Wait. That's how I remember it. What did you see?","I apologize. I repeated something without leave.","I lost the thread. Start again?","I have confused two accounts. May I begin again?","I left out your side. I'm sorry.","Please forgive me. I spoke for others without asking."],"farewell":["Meet me where the path divides.","May your welcome be as warm at journey's end.","Until our next walk.","Go in peace. What you shared stays with me.","Come back when you've time for the long version.","Please carry my good wishes home."]},"conversation":{"guarded":["I keep my counsel around you.","There are things I’m not ready to share with you."],"neutral":["I’m still learning your ways.","Give me a little longer to know which paths we share."],"close":["I trust you with my telling.","I’d tell you the part I usually leave out."]},"recall":["Here is how I remember it.","I have the thread."]},"pirate":{"setting":"A mixed crew underway or ashore. On watch the crew must hear a duty clearly. At a division of spoils, everyone wants to hear how a share was reckoned.","pattern":"On deck, call for attention, give one instruction, then have the receiver repeat the duty. Ashore, name the disputed share, ask for the relevant article, and offer terms. Acknowledging a call alone does not settle a bargain.","address":["mate","shipmate","captain","quartermaster","hands"],"expressions":["Sing it back.","By the articles.","Who's counting?","Same mess.","Ashore with that.","My watch next."],"meanings":{"Sing it back.":"Repeat the instruction so I can check it.","By the articles.":"Use the agreed rules of this crew.","Who's counting?":"Who is responsible for the tally?","Same mess.":"We share our food and look after each other.","Ashore with that.":"Save the argument for later.","My watch next.":"I will take my turn."},"exchanges":[["Take the bow watch.","Bow watch, aye."],["What share do you claim?","One by the articles. Read them out."],["Clear to cast off?","Stand by. Still counting hands."]],"registers":{"familiar":"Use short calls and quick echoes under pressure. Between watches, tease over food, luck and turns at duty.","formal":"Name the duty or the disputed terms. Ask for a clear answer. Reserve crew articles, witnesses and votes for business."},"lines":{"greet":["{name}! What wind brought you in?","Welcome aboard, {name}. What's your business?","Ho, {name}! Any news from shore?","Good day, {name}. Shall we talk terms?","Pull up a crate, {name}.","Well met, {name}. Who stands with you?"],"request":["Mate, can you {task}?","Will you {task}? Repeat the order, please.","Be a friend and {task}, would you?","I ask you to {task}. Can I have your answer?","Give us a hand and {task}.","Please {task} and report back to me."],"agree":["Aye, I'm in.","I accept those terms before the crew.","Fair cut. Done.","I agree. Enter my name on the roll.","Aye. My watch next.","You have my vote."],"refuse":["No deal, mate.","I decline. Show me where the articles require it.","Count me out this time.","I cannot accept those terms.","No. Find another hand.","I vote against it. Let the others be heard."],"warn":["Heads up, {danger}!","All hands, take heed. Be advised that {danger}.","Look sharp, {danger}!","Attention on deck. Be aware that {danger}.","Watch it, {danger}!","Pass the word that {danger}."],"thank":["Thanks, mate. I owe you a turn.","You have my thanks. I'll speak for your share.","Good looking out!","Thank you. You did the crew a service.","Thanks. First pick of supper for you.","I appreciate your help. What do I owe you?"],"repair":["Belay that. My mistake.","I withdraw the order. Stand by for a correction.","Sorry, mate. I heard you wrong.","My count was off. Let us reckon it again.","Hold on. Say it back to me?","My apologies. I spoke out of turn."],"farewell":["See you next watch.","Fair winds to you and your crew.","Keep a berth for me.","Good day. May we meet again in a friendly port.","Save me some supper!","Safe passage. Give my respects to the captain."]},"conversation":{"guarded":["I’d double the watch around you.","I’d rather keep my share in sight while you’re here."],"neutral":["Too soon to call you crew.","Let’s see how we fare together before we talk shares."],"close":["I’d take a watch with you.","With you on lookout, I could get some sleep."]},"recall":["This is what I recall.","Aye, I remember."]}})
+// End cultural speech
 
 </script><script>
 "use strict";
