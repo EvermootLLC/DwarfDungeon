@@ -7083,7 +7083,7 @@ const Unified134=(()=>{
  }
  function costs(kind){return tools[catalog[kind][0]][2]||{}}
  function snapshot(d){
-  const b=d.mind130,goal=b?.site===s.slot&&b.goal&&!b.goal.done&&b.goal.until>s.t?b.goal:null
+  const b=d.mind130,goal=Independent135.active(d)||(b?.site===s.slot&&b.goal&&!b.goal.done&&b.goal.until>s.t?b.goal:null)
   const mood=strongestFeeling(d)
   return {goal:goal?.title,actions:goal?.actions||[],emotion:mood?.name,strength:mood?.strength||0,
    injuries:b?.site===s.slot&&b.facts.some(f=>f.hurt&&Minds130.confidence(f)>.45),trust:trust49(d)}
@@ -7705,6 +7705,7 @@ const Dialogue131=(()=>{
    return old||d.biography?.events[0]?.text?voice(d,'recall',recalled)||recalled:recalled
   }
   if(/trust|believe me|think of me/.test(q))return voice(d,'trust',d.overseer49?.memories?.[0]?.text)||(trust49(d)>60?'I trust you.':trust49(d)<40?'You’ve given me reasons to doubt you.':'I’m reserving judgment.')+' '+(d.overseer49?.memories?.[0]?.text||'Actions count.')
+  if(/goal|hope|dream|plan|ambition|want to/.test(q)&&Independent135.active(d)){const g=Independent135.active(d);return 'I want to '+g.title[0].toLowerCase()+g.title.slice(1)+'. '+g.why+'.'}
   if(/goal|hope|dream|plan|ambition|want to/.test(q))return b.intent?.until>s.t?'I want to '+BT122.kinds[b.intent.act].toLowerCase()+'. '+b.intent.reason:origin?.goal||b.goal?.title||lifeMind(d).goal.title
   if(/past|from|grew up|history/.test(q)&&origin)return 'I came from '+origin.home+'. '+origin.past
   if(/why|reason/.test(q))return b.review?'I considered whether to '+BT122.kinds[b.review.act].toLowerCase()+'. What mattered to me was '+b.review.reason+'.':origin?.reason||concern102(d)
@@ -8073,14 +8074,15 @@ const BT122=(()=>{
   const weights={continue:42+duty*(block==='Work'?48:12)},options=[]
   for(const [j,r] of list.entries()){
    const k=r.act
-   if(!r.on||deal?.k!==k&&!(followReport&&k==='visit')&&!(['alone','tired'].includes(r.when)?cond[r.when]>=r.min:cond[r.when])||
+   const own=!d.rules122&&block==='Leisure'&&!deal&&Independent135.boost(d,k,targets[k]?.id)===54
+   if(!r.on||!own&&deal?.k!==k&&!(followReport&&k==='visit')&&!(['alone','tired'].includes(r.when)?cond[r.when]>=r.min:cond[r.when])||
       Object.hasOwn(targets,k)&&!targets[k]||k==='recover'&&d.fatigue<5||
       block==='Work'&&k!=='aid'&&!(k==='watch'&&cond.guard))continue
    const weight=desire[k]+(deal?.k===k?110:0)+Math.max(0,35-j*5)
    if(weights[k]==null){weights[k]=Math.round(weight);options.push({j,act:k,target:targets[k]})}
   }
   Minds130.decide(d,options,weights)
-  return {weights,options,info:{agreement:!!deal,socialReason:options.find(o=>o.target?.intent)?.target.intent||null,margin:d.hp-20,company:d.lonely,energy:100-d.fatigue,seen:seen.length,heard:live.filter(p=>p.heard).length,shift:block}}
+  return {weights,options,info:{purpose135:options.some(o=>Independent135.boost(d,o.act,o.target?.id)!==0),agreement:!!deal,socialReason:options.find(o=>o.target?.intent)?.target.intent||null,margin:d.hp-20,company:d.lonely,energy:100-d.fatigue,seen:seen.length,heard:live.filter(p=>p.heard).length,shift:block}}
  }
  function targetTile(d,o){
   const p=o.target
@@ -8174,6 +8176,7 @@ function behaviorStep122(d,live=null){
  const v=BT122.begin(),m=BT122.scan(d,v),trace={},root=BT122.tree(d),flow=BT122.tick(root,trace)
  const active=result=>result?'running':'failure'
  if(!d.sailing100&&d.hp>0)Minds130.observe(d,m)
+ if(s.autonomy&&d.hp>0&&!d.sailing100&&!confined(d)&&s.t>=12&&(s.t+d.id)%24===0)Independent135.review(d)
  let menu,t,chosen,step=flow.next(),last
  if(!d.sailing100&&!confined(d)&&!s.recall)d.action=''
  while(!step.done){
@@ -8316,19 +8319,19 @@ const Minds130=(()=>{
  function decide(d,options,weights){
   const b=model(d),emotion=strongestFeeling(d),ambition=d.biography?.goal?.value
   if(b.intent&&b.intent.until<=s.t)delete b.intent
-  const goal=purpose(d,b,emotion)
+  const goal=Independent135.active(d)||purpose(d,b,emotion)
   let top=-Infinity,best
   for(const o of options){
    const k=o.act,f=emotion?.name
    const align=({Frustration:['recover','avoid'],Fear:['avoid','recover'],Grief:['visit','recover'],Anger:['avoid','watch'],Joy:['visit','greet'],Hope:['inspect','watch'],Trust:['aid','visit']})[f]?.includes(k)
-   const mission=goal.actions.includes(k)?18:0
+   const mission=goal.key?Independent135.boost(d,k,o.target?.id):goal.actions.includes(k)?18:0
    const drive=(ambition==='Fellowship'&&['visit','greet','aid'].includes(k)||ambition==='Discovery'&&['inspect','watch'].includes(k))?14:0
    const bias=learnedBias(d,domain,k,65)
    const continuity=b.intent?.act===k&&b.intent.id===o.target?.id?22:0
    const affect=align?Math.round(emotion.strength*.45):0
    const doubt=o.target?.remembered?Math.round((1-confidence(o.target))*35):0
    const score=weights[k]=Math.max(1,weights[k]+bias+drive+affect+continuity+mission-doubt)
-   o.reason=[o.target?.source,mission&&goal.title,drive&&ambition,affect&&f,bias&&('experience '+(bias>0?'+':'')+bias),continuity&&'unfinished goal'].filter(Boolean).join(' · ')||'Personal priorities'
+   o.reason=[o.target?.source,mission>0&&goal.title,drive&&ambition,affect&&f,bias&&('experience '+(bias>0?'+':'')+bias),continuity&&'unfinished goal'].filter(Boolean).join(' · ')||'Personal priorities'
    if(score>top){top=score;best=o}
   }
   if(best)b.review={at:s.t,act:best.act,reason:best.reason}
@@ -8343,12 +8346,14 @@ const Minds130=(()=>{
   delete b.trial
   if(g.trial!=null)endExperience(d,g.trial,ok==null?null:Number(ok),text)
   if(ok==null)return
+  const activeBefore=Independent135.active(d)
+  Independent135.outcome(d,g.act,g.id,ok,g.trace)
   delete b.intent
   if(!ok&&g.id!=null){
    const f=b.facts.find(p=>p.id===g.id)
    if(f&&f.at<s.t)f.cert*=.32
   }
-  if(ok&&b.goal?.actions.includes(g.act)&&!b.goal.done&&++b.goal.count>=3){
+  if(ok&&!activeBefore&&b.goal?.actions.includes(g.act)&&!b.goal.done&&++b.goal.count>=3){
    b.goal.done=true;episode(d,'Milestone',b.goal.title+' · personal goal reached','Joy',18)
    d.mood=bound(d.mood+4)
   }
@@ -8361,7 +8366,7 @@ const Minds130=(()=>{
   const facts=b.facts.filter(f=>confidence(f)>.18).slice(0,8),mood=strongestFeeling(d)
   const goal=g?BT122.kinds[g.act]+(g.name?' · '+g.name:''):d.action||activityAt(d)
   const rows=facts.map(f=>'<p><b>'+e(f.name)+'</b> '+(f.hurt?' · injured':'')+' · '+Math.round(confidence(f)*100)+'%<br><small>'+e(f.source)+' · '+e(floorTitles[Z(f.i)])+' ('+X(f.i)+', '+Y(f.i)+') · '+(s.t-f.at)+' turns ago</small></p>').join('')
-  return '<section class="mind130"><h3>Living Minds</h3><b>'+e(goal)+'</b><p>'+e(g?.reason||d.biography?.goal?.title||'Following routine')+'</p>'+
+  return Independent135.pane(d)+'<section class="mind130"><h3>Living Minds</h3><b>'+e(goal)+'</b><p>'+e(g?.reason||d.biography?.goal?.title||'Following routine')+'</p>'+
    (b.goal?'<p>'+e(b.goal.title)+' · '+b.goal.count+'/3 <progress max="3" value="'+b.goal.count+'"></progress></p>':'')+
    (mood?'<p>'+e(mood.name)+' · '+mood.strength+' / 100<br><small>'+e(mood.cause)+'</small></p>':'')+
    '<details><summary>World model · '+facts.length+' recent observations</summary>'+(rows||'No recent contacts')+'</details>'+
@@ -8371,6 +8376,96 @@ const Minds130=(()=>{
    Object.entries(BT122.kinds).map(([k,v])=>{const n=learnedBias(d,domain,k,65);return n?'<p>'+e(v)+' · '+(n>0?'+':'')+n+' preference</p>':''}).join('')+'</details></section>'
  }
  return {put,model,confidence,observe,share,recall,decide,intend,finish,pane}
+})()
+
+// A project persists across shifts. Only resolved actions supply evidence.
+const Independent135=(()=>{
+ const labels=['Duty','Altruism','Assertiveness','Anxiety']
+ function state(d){
+  return d.independent135??={base:signals.map(k=>d.profile.values[k]),confidence:50,connection:50,strain:0,history:[],practice:{},changed:{},retry:{}}
+ }
+ function active(d){
+  const g=d.independent135?.goal
+  return g?.site===s.slot&&s.t<g.until?g:null
+ }
+ function close(d,status){
+  const m=state(d),g=m.goal
+  m.history.unshift({title:g.title,status,at:s.t,count:g.count,total:g.total})
+  m.history.length=Math.min(5,m.history.length)
+  m.next=s.t+12
+  if(status!=='Achieved')m.retry[g.key]=s.t+180
+  else{
+   d.mood=bound(d.mood+3)
+   episode(d,'Milestone',g.title,'Joy',14)
+  }
+  delete m.goal
+ }
+ function review(d){
+  const m=state(d)
+  if(m.goal&&!active(d))close(d,m.goal.site!==s.slot?'Moved away':'Time ran out')
+  if(m.goal?.target!=null&&!s.folk.some(f=>f.id===m.goal.target&&f.hp>0))close(d,'Lost contact')
+  if(m.goal||s.t<(m.next||0))return
+  const [duty,care,drive,fear]=traits(d),facts=Minds130.model(d).facts
+  const known=facts.filter(p=>p.type==='resident'&&Minds130.confidence(p)>.4)
+  const friend=known.filter(p=>!p.hurt&&(d.bonds[p.id]||0)>=0).sort((a,b)=>(d.bonds[b.id]||0)-(d.bonds[a.id]||0))[0]
+  const hurt=known.find(p=>p.hurt),rules=BT122.rules(d),choices={}
+  function add(key,act,total,title,why,value,target){
+   if(m.retry[key]>s.t||!['work','haul'].includes(act)&&!rules.some(r=>r.on&&r.act===act))return
+   choices[key]={key,actions:[act],total,title,why,value:Math.round(value),target:target?.id}
+  }
+  const stretch=m.confidence>=65?3:2
+  add('craft135','work',stretch,'Finish '+stretch+' work orders',m.confidence>=65?'I am ready for a bigger challenge':'I want to prove myself as a '+d.role,22+duty*24+drive*22+m.confidence*.3)
+  add('supply135','haul',2,'Deliver two loads',d.role==='Hauler'?'This is my trade':'Others need supplies to finish their work',16+care*36+duty*18+(d.role==='Hauler'?42:0))
+  if(friend)add('bond135','visit',1,'Spend time with '+friend.name,d.lonely>45?'I miss having company':'I want us to be closer',d.lonely+care*30+(50-m.connection)*.7,friend)
+  if(hurt)add('help135','aid',1,'Help '+hurt.name,hurt.source+' · injury',84+care*60,hurt)
+  if(d.fatigue>40||m.strain>30)add('rest135','recover',1,'Take a quiet break',m.strain>30?'Setbacks are wearing me down':'I am running on fumes',d.fatigue+fear*30+m.strain)
+  if((d.role==='Guard'||d.role==='Warden'||d.rules122)&&facts.some(f=>f.type==='enemy'&&Minds130.confidence(f)>.38))add('guard135','watch',2,'Patrol twice','I remember danger nearby',68+fear*35+duty*25)
+  const weights=Object.fromEntries(Object.entries(choices).map(([k,g])=>[k,Math.max(1,g.value-(m.history[0]?.title===g.title?22:0))]))
+  m.next=s.t+24
+  const prior=d.publicChoice
+  if(Object.keys(weights).length)civicChoice(d,'aspiration135',weights,{confidence:m.confidence/100,connection:m.connection,strain:m.strain},k=>{
+   m.goal={...choices[k],site:s.slot,count:0,misses:0,until:s.t+360}
+   return m.goal.title+' · '+m.goal.why
+  })
+  d.publicChoice=prior
+ }
+ function boost(d,act,id){
+  const m=d.independent135,g=active(d)
+  if(!m)return 0
+  if(m.retry[act]>s.t)return -35
+  if(g?.actions.includes(act)&&(g.target==null||g.target===id))return 54
+  return Math.round(act==='recover'?m.strain*.4:act==='visit'?(50-m.connection)*.3:act==='watch'||act==='work'?(m.confidence-50)*.3:0)
+ }
+ function outcome(d,act,id,ok,t){
+  if(ok==null||t?.accepted!==act||!t.adc)return
+  const m=state(d),g=active(d),social=['visit','aid','greet'].includes(act)
+  m.confidence=bound(m.confidence+(ok?3:-8))
+  m.strain=bound(m.strain+(ok?(act==='recover'?-24:-4):14))
+  if(social)m.connection=bound(m.connection+(ok?8:-6))
+  if(!ok)m.retry[act]=s.t+32
+  const i=!ok||act==='recover'?3:social||act==='haul'?1:act==='work'?0:2
+  const n=(m.practice[i]||0)+(act==='recover'&&ok?-1:1)
+  m.practice[i]=bound(n,-3,3)
+  if(Math.abs(n)>=3&&s.t>=(m.changed[i]||0)){
+   const delta=Math.sign(n)*.75,key=signals[i],v=d.profile.values[key]
+   if(v+delta>=0&&v+delta<=100&&Math.abs(v+delta-m.base[i])<=12){
+    const reason=(ok?'Repeated success · ':'Repeated setbacks · ')+(BT122.kinds[act]||act)
+    characterPolicy.learn(d,i,delta,ARK.record(d,reason,t.id),t)
+    m.last=reason+' · '+labels[i]+' '+(d.profile.values[key]-v).toFixed(2)
+   }
+   m.changed[i]=s.t+120;m.practice[i]=0
+  }
+  if(!g?.actions.includes(act)||g.target!=null&&g.target!==id)return
+  if(ok){if(++g.count>=g.total)close(d,'Achieved')}
+  else if(++g.misses>=2)close(d,'Changed course')
+ }
+ function pane(d){
+  const m=d.independent135,g=active(d),e=sheetText
+  if(!m)return ''
+  return '<section class="mind130 independent135"><h3>Independent Minds</h3><b>'+ (g?e(g.title)+' · '+g.count+'/'+g.total:'Considering my next step')+'</b><p>'+e(g?.why||m.history[0]?.status||'Settling in')+'</p>Confidence '+m.confidence+' · Connection '+m.connection+' · Strain '+m.strain+
+   '<details><summary>Personal development</summary>'+labels.map((l,i)=>l+' '+Math.round(m.base[i])+' → '+d.profile.values[signals[i]].toFixed(1)).join(' · ')+'<p>'+e(m.last||'Learning from experience')+'</p>'+m.history.map(h=>'<p>'+h.status+' · '+e(h.title)+' ('+h.count+'/'+h.total+')</p>').join('')+'</details></section>'
+ }
+ return {review,active,outcome,boost,pane}
 })()
 
 </script><script>
@@ -25950,7 +26045,7 @@ const pathsByAction={
  accept:['confirmTerms','exchangePromises','honorAgreement']
 };
 function isStrategic(c,actions){
- return ['illicit encounter','illicit response'].includes(c.domain)||c.domain==='conversation'&&['questionReport','introduction'].includes(c.sense?.offer)||c.domain==='council133'||c.domain==='delegation'||c.domain==='dialogue'||c.domain==='initiative'&&(c.sense?.agreement||c.sense?.socialReason)||['enforcement','appeal','underworld','corruption','banking','campaigning','judgment','land','enterprise','market','budget','employment','credit','legislation','diplomacy','border','envoy','review','migration','charter','federation','statecraft','military','survey'].includes(c.domain)&&actions.some(k=>pathsByAction[k])
+ return !!c.purpose135||['illicit encounter','illicit response'].includes(c.domain)||c.domain==='conversation'&&['questionReport','introduction'].includes(c.sense?.offer)||c.domain==='aspiration135'||c.domain==='council133'||c.domain==='delegation'||c.domain==='dialogue'||c.domain==='initiative'&&(c.sense?.purpose135||c.sense?.agreement||c.sense?.socialReason)||['enforcement','appeal','underworld','corruption','banking','campaigning','judgment','land','enterprise','market','budget','employment','credit','legislation','diplomacy','border','envoy','review','migration','charter','federation','statecraft','military','survey'].includes(c.domain)&&actions.some(k=>pathsByAction[k])
 }
 // Build branches in the upstream POE rule language. Only first steps are executable by the host.
 function strategicRules(request,weights){
@@ -26910,17 +27005,17 @@ const ARK={
  }
 };
 const characterPolicy={
- learn(a,idx,delta,source){
+ learn(a,idx,delta,source,decision=a.trace){
   const p=a.profile,key=signals[idx];
-  if(!AMPBridge.learn(a,key,delta,source))return;
+  if(!AMPBridge.learn(a,key,delta,source,decision))return;
   p.revision++;
   p.evidence.unshift({source,key,delta});if(p.evidence.length>8)p.evidence.pop()
  },
  preferences(a,c){
   const [duty,care,drive,fear]=signals.map(k=>a.profile.values[k]/100);
   if(a.clan!=null)return {harvest:15+fear*8,trade:16+care*10,pressure:drive*20+(a.clan==2?12:0)-fear*5};
-  return {work:16+lifeWeight(a,'work')+duty*12+drive*4+(c.policy=='Build'?25:0),
-   haul:10+lifeWeight(a,'haul')+care*14+(c.role=='Hauler'?35:0)+(c.policy=='Supply'?25:0)+(c.morale<35?fear*4:0)}
+  return {work:16+Independent135.boost(a,'work')+lifeWeight(a,'work')+duty*12+drive*4+(c.policy=='Build'?25:0),
+   haul:10+Independent135.boost(a,'haul')+lifeWeight(a,'haul')+care*14+(c.role=='Hauler'?35:0)+(c.policy=='Supply'?25:0)+(c.morale<35?fear*4:0)}
  }
 };
 const scenarioEstimates={
@@ -26956,6 +27051,7 @@ function forecast(a,context,state,effects){
  a.trace=trace;return trace
 }
 function confirmWork(d,action,outcome){
+ Independent135.outcome(d,action,null,true,d.trace)
  completeDutyStudy(d,outcome);
  const id=ARK.record(d,outcome,d.trace?.id);
  if(d.trace){d.trace.result=outcome;d.trace.event=id}
@@ -26981,6 +27077,11 @@ function assignWork(d,bid,food){
  if(!c.weights&&c.orders&&c.loose&&c.policy==='Balanced'&&d.requestedJob==null&&Math.min(c.food,c.ale)>=c.citizens*2&&blockLeft(d)<=8){
   const bias=learnedBias(d,'Labor','haul',12);
   if(bias){c.haulBias=bias;c.weights=characterPolicy.preferences(d,c);c.weights.haul=Math.max(1,c.weights.haul+bias)}
+ }
+ const priority=Independent135.active(d)?.actions[0]
+ if(!c.weights&&c.orders&&c.loose&&c.policy==='Balanced'&&d.requestedJob==null&&Math.min(c.food,c.ale)>=c.citizens*2&&['work','haul'].includes(priority)){
+  c.weights=characterPolicy.preferences(d,c)
+  c.purpose135=priority
  }
  const state={work:c.orders,haul:c.loose,reserve:Math.min(c.food,c.ale)-c.citizens*2,value:0};
  const trace=forecast(d,c,state,{work:[[1,{value:5},'Advance a designation']],haul:[[.8,{reserve:6,value:3},'Deliver goods'],[.2,{value:-2},'Trip delayed']]});
@@ -31051,7 +31152,7 @@ function mainMenu(page='home'){
  panel.innerHTML=`<div id="expedition"><div id="court">
  <canvas id="dusk" width="640" height="360" aria-hidden="true"></canvas>
  <div id="courtLayout"><div id="courtNav">
- <small>13.4 &nbsp; ◆ &nbsp; AMP Unification</small>
+ <small>13.5 &nbsp; ◆ &nbsp; Independent Minds</small>
  <h1>Degen<br>Dungeon</h1>
  <nav>${running?'<button id="livingWorld" onclick="livingPanel()">Living world</button><button id="continueGame">'+(s.over?'Inspect ruins · ':'Continue · ')+escapeTitle(s.title)+'</button>':''}
  <button id="beginDungeon">The Awakening <span>New game</span></button>
@@ -32903,7 +33004,7 @@ function socialTarget(d,seen,v){
   const f=v.byId.get(p.id),intent=socialMotive(d,f)
   const reason=intent==='ask'?'Ask about a rumor':intent==='seek'?'Good word from '+impression(d,f).lastReport.from:'Distrust'
   const target=intent?{...p,source:reason,intent}:p
-  return {target,intent,score:score(p)+(intent==='ask'?140:intent==='seek'?120:0)-(p.remembered?12:0)}
+  return {target,intent,score:score(p)+(Independent135.active(d)?.target===p.id?55:0)+(intent==='ask'?140:intent==='seek'?120:0)-(p.remembered?12:0)}
  })
  const rival=candidates.find(x=>!x.target.remembered&&(x.intent==='avoid'||!x.intent&&score(x.target)<-5))
  const pal=candidates.filter(x=>x.intent!=='avoid'&&(x.intent||score(x.target)>=0)&&
@@ -34641,6 +34742,7 @@ function* behaviorStep12259(d,live=null){
  const v=BT122.begin(),m=BT122.scan(d,v),trace={},root=BT122.tree(d),flow=BT122.tick(root,trace)
  const active=result=>result?'running':'failure'
  if(!d.sailing100&&d.hp>0)Minds130.observe(d,m)
+ if(s.autonomy&&d.hp>0&&!d.sailing100&&!confined(d)&&s.t>=12&&(s.t+d.id)%24===0)Independent135.review(d)
  let menu,t,chosen,step=flow.next(),last
  if(!d.sailing100&&!confined(d)&&!s.recall)d.action=''
  while(!step.done){
@@ -35063,6 +35165,11 @@ function* assignWork59(d,bid,food){
  if(!c.weights&&c.orders&&c.loose&&c.policy==='Balanced'&&d.requestedJob==null&&Math.min(c.food,c.ale)>=c.citizens*2&&blockLeft(d)<=8){
   const bias=learnedBias(d,'Labor','haul',12);
   if(bias){c.haulBias=bias;c.weights=characterPolicy.preferences(d,c);c.weights.haul=Math.max(1,c.weights.haul+bias)}
+ }
+ const priority=Independent135.active(d)?.actions[0]
+ if(!c.weights&&c.orders&&c.loose&&c.policy==='Balanced'&&d.requestedJob==null&&Math.min(c.food,c.ale)>=c.citizens*2&&['work','haul'].includes(priority)){
+  c.weights=characterPolicy.preferences(d,c)
+  c.purpose135=priority
  }
  const state={work:c.orders,haul:c.loose,reserve:Math.min(c.food,c.ale)-c.citizens*2,value:0};
  const trace=(yield* forecast59(d,c,state,{work:[[1,{value:5},'Advance a designation']],haul:[[.8,{reserve:6,value:3},'Deliver goods'],[.2,{value:-2},'Trip delayed']]}));
