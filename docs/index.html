@@ -676,6 +676,10 @@ body #fortPanel.revealed{display:block;position:absolute;z-index:10;right:0;top:
 #pages56>div,#pages56 #extras,#pages56 #depth,#pages56 #zoom,#pages56 #stocks,#links56 details>div,.filter56{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;width:auto}
 #pages56 #depth,#pages56 #zoom{position:static;grid-column:1/-1;padding:0;background:none;box-shadow:none;border:none;grid-template-columns:repeat(2,minmax(0,1fr))}
 #pages56 #zoom{grid-template-columns:1fr 2fr 1fr}
+#clayTiltPanel:not([hidden]){display:grid;grid-column:1/-1;grid-template-columns:auto 1fr auto auto;align-items:center;gap:2px 8px;padding:8px 10px 0;background:#0f1c23;border:1px solid #43545a;border-radius:7px;color:#e4e8df;font:600 14px "Segoe UI",sans-serif}
+#tiltValue{color:#ffd18b;font-variant-numeric:tabular-nums}
+#pages56 #clayTiltPanel button{min-height:34px;font-size:13px;padding:4px 9px}
+#clayTilt{grid-column:1/-1;width:100%;height:38px;min-width:0;margin:0;accent-color:#efbd77;cursor:pointer;touch-action:pan-y}
 #pages56 #bubbleToggle,#pages56 #stocks,#pages56 #links56,#reports56>*,#inbox56>*{grid-column:1/-1}
 #pages56 #stocks .row{display:flex;align-items:center;gap:8px;padding:6px;text-align:left;justify-content:start}
 #pages56 #stocks canvas{display:block}
@@ -2108,14 +2112,14 @@ function talk102(d){
 // Pixel figure and badge shared by the settlement and walking views.
 function drawHuman102(g){
  const place=visibleHuman102();if(!place||window.avatar56?.firstPerson)return;
- const p=s.world.player101,x=ox+size*place.x,y=oy+size*place.y;
+ const p=s.world.player101,x=ox+size*place.x,y=(oy+size*place.y)*rowScale;
  if(x<-size||y<-size||x>g.canvas.width+size||y>g.canvas.height+size*2)return;
  const clay=window.ClayGame?.active,step=window.avatar56?.stride||0;
  const ink='#201a2a',bright='#ffe38b',gold='#df9436';
  const body=options101.skin[p.skin],hair=options101.hair[p.hair],cloak=options101.cloak[p.cloak];
  g.save();g.translate(Math.round(x),Math.round(y));g.scale(size/24,size/24);
  function box(a,b,w,h,c){g.fillStyle=c;g.fillRect(a,b,w,h)}
- if(clay)g.translate(0,-.86*24*floor58(place.x,place.y));
+ if(clay)g.translate(0,-ClayRender.mapRise*24*floor58(place.x,place.y));
  g.beginPath();g.ellipse(0,clay?0:6,11,5,0,0,Math.PI*2);g.lineWidth=1.1;g.strokeStyle=bright;g.stroke();
  if(!clay){
   const back=Math.cos(place.yaw)>.7,side=Math.round(Math.sin(place.yaw)*1.5);
@@ -2144,7 +2148,7 @@ function drawHuman102(g){
    }
    box(-1,-3,4,4,body);g.restore()
   }
- }else{g.translate(0,-29);g.scale(.76,.76)}
+ }else{g.translate(0,-29*ClayRender.mapRise);g.scale(.76,.76)}
  box(-7,-17,14,4,ink);box(-6,-17,12,3,gold);
  box(-6,-19,2,4,bright);box(4,-19,2,4,bright);box(-1,-21,2,6,bright);
  box(-1,-16,2,2,cloak);
@@ -19775,7 +19779,7 @@ function drawTrails88(clay){
   }
   const i=lead88(q);if(q.result||Z(i)!==z||concealed(i)||!wildTile88(i))continue;
   const x=ox+(X(i)+.5)*size,y=oy+(Y(i)+.5)*size;
-  if(x<-size||x>map.width||y<-size||y>map.height)continue;
+  if(x<-size||x>map.width||y<-size||y*rowScale>map.height)continue;
   ctx.save();ctx.translate(x,y);
   const r=Math.max(9,Math.min(16,size*.38)),ink=q.trip?'#87ffe0':'#ffda78';
   const offset=clay?.42*size:0;
@@ -27552,15 +27556,15 @@ function drawActors(){
  const layer=$('actors');
  if(layer.width!==map.width||layer.height!==map.height){layer.width=map.width;layer.height=map.height}
  const g=layer.getContext('2d');g.clearRect(0,0,layer.width,layer.height);g.imageSmoothingEnabled=false;
- wildLayer(g);
+ g.save();g.scale(1,rowScale);wildLayer(g);g.restore();
  for(const d of [...s.folk,...s.enemies,...childrenOf(),...guardians89()]){
   if(d.sailing100||Z(d.i)!==z)continue;
   const walk=walkerPose(d);
-  const x=ox+size*walk.x,y=oy+size*walk.y;
+  const x=ox+size*walk.x,y=(oy+size*walk.y)*rowScale;
   if(x<-size*2||y<-size*2||x>layer.width+size||y>layer.height+size)continue;
   if(words.chat?.a===d||words.chat?.b===d){
-   const top=window.ClayGame?.active?y-size*(ClayGame.height(d)-.5):y
-   anchors.set(d,{x:x+size/2,y:top,bottom:y+size})
+   const top=window.ClayGame?.active?y-size*rowScale*(ClayGame.height(d)-.5):y
+   anchors.set(d,{x:x+size/2,y:top,bottom:y+size*rowScale})
   }
   if(!window.ClayGame?.active){
   const social=walk.moving?null:socialPose(d);
@@ -27578,7 +27582,7 @@ function drawActors(){
   if(d.enemy||d.hp<100){g.fillStyle='#351719';g.fillRect(x,y,size,3);g.fillStyle=d.enemy?'#ff745e':'#91d08b';g.fillRect(x,y,size*d.hp/(d.enemy?(d.max89||(d.armor?55:36)):100),3)}
   if(d.flash>s.t){g.fillStyle='#ff685374';g.fillRect(x,y,size,size)}
  }
- window.avatar56?.hands.paint(g);
+ g.save();g.scale(1,rowScale);window.avatar56?.hands.paint(g);g.restore();
  drawHuman102(g);
  paintDaylight(g);skyLayer(g);
  if(size>=29&&s.living70&&!window.avatar56?.eye&&typeof shiftLabels90==='function')shiftLabels90(g,anchors);
@@ -28101,7 +28105,7 @@ function thoughtFor(d){
 }
 function onScreenResident(d){
  if(!d||d.hp<=0||d.enemy||Z(d.i)!==z||d.action==='Sleeping'||d.plan==='Resting'||confined(d))return false;
- const x=ox+(X(d.i)+.5)*size,y=oy+(Y(d.i)+.5)*size;
+ const x=ox+(X(d.i)+.5)*size,y=(oy+(Y(d.i)+.5)*size)*rowScale;
  return x>0&&x<map.width&&y>0&&y<map.height
 }
 function voiceState(){
@@ -28576,7 +28580,7 @@ function paintDaylight(g){
  const m=lightMask.getContext('2d');
  m.clearRect(0,0,w,height);m.fillStyle='rgba('+[r,v,u,alpha]+')';m.fillRect(0,0,w,height);
  function pool(i,reach){
-  const x=(ox+(X(i)+.5)*size)/2,y=(oy+(Y(i)+.5)*size)/2;
+  const x=(ox+(X(i)+.5)*size)/2,y=(oy+(Y(i)+.5)*size)*rowScale/2;
   const rad=size*reach*(.5+.015*Math.sin(motionTime*.006+i));
   if(x<-rad||y<-rad||x>w+rad||y>height+rad)return;
   const halo=m.createRadialGradient(x,y,0,x,y,rad);
@@ -32073,7 +32077,7 @@ window.performance59=perf59;
 </script><script>
 "use strict";
 const $=id=>document.getElementById(id),map=$('map'),ctx=map.getContext('2d'),key='Emberdeep_three_floors';
-let z=0,cx=30,cy=20.5,size=32,tool=1,hover=-1,drag=null,pan=null,toastTimer,cache={},ox,oy;
+let z=0,cx=30,cy=20.5,size=32,tool=1,hover=-1,drag=null,pan=null,toastTimer,cache={},ox,oy,rowScale=1;
 const colors=['#cd6642','#6398ad','#d99d43','#85a059','#a984b7','#b35366','#7899cc'];
 function sprite(type,n=0){
 let id=type+'_'+n;if(cache[id])return cache[id];
@@ -32169,7 +32173,7 @@ if(!s)return;
 window.avatar56?.check();window.commandHUD?.track();
 let w=map.clientWidth,h=map.clientHeight;if(map.width!=w||map.height!=h){map.width=w;map.height=h}
 ctx.imageSmoothingEnabled=false;ctx.fillStyle='#10151a';ctx.fillRect(0,0,w,h);
-ox=Math.round(w/2-cx*size);oy=Math.round(h/2-cy*size);
+rowScale=1;ox=Math.round(w/2-cx*size);oy=Math.round(h/2-cy*size);
 function tile(t,x,y,n=0){ctx.drawImage(sprite(t,n),x,y,size,size)}
 const clayView=window.ClayGame?.paint(w,h);
 if(clayView&&window.avatar56?.firstPerson)return;
@@ -32286,6 +32290,7 @@ if(hover>=0&&!window.commandHUD?.planning()){
  if(tool===designTool)previewBuilding(hover);
  else if(tool===decorTool)previewFurniture(hover);
 }
+if(clayView)ctx.resetTransform();
 $('where').textContent=hover<0?'Right-click for actions  ·  Right-drag to pan  ·  M for map':X(hover)+', '+Y(hover)+'   ·   '+(concealed(hover)?'Unexplored rock':(streetLabel(hover)||(roomLabel(hover)?roomLabel(hover)+conditionLabel(roomAt(hover)):null)||labels[s.map[hover]]))+(berth100(hover)?' · Berth · '+berth100(hover).name:'')+sandLabel99(hover)+waterLabel(hover)+driveLabel(hover)+fieldLabel(hover)+finishLabel(hover)+(parcelAt(hover)?' · Plot #'+parcelAt(hover).id:'')+(s.piles[hover]?' · '+s.piles[hover]+' storage':'')+' · '+s.items.filter(o=>o.i==hover&&!s.folk.some(d=>d.id==o.owner&&d.carrying)).length+' items'+constructionLabel(hover)+' '+[...s.folk,...s.enemies,...childrenOf()].filter(d=>d.i==hover).map(d=>d.name+' '+d.hp+' HP').join(', ')
 }
 function update(){
@@ -32328,11 +32333,15 @@ function guide(){modal('Field guide',`
 <h3>Realm</h3><p>See the elected steward, families, trades, colonies and treaties. Close foreign spending there to reserve supplies. Click the fortress name to switch maps. All holds advance together while the clock runs.</p><h3>Citizens and construction</h3><p>Hold lists workshop recipes, recent output and discovered caves. Use Upstairs on Main and extend the landing with Deck on Above. Projects coordinates up to three crews. They sink stair galleries, mine veins and carve rooms. Dashed outlines show plans. Use Show on map to visit each level. Disable it to reserve construction choices for yourself. ${freeBuild86()?'Free construction is on for testing. Toggle it under Build → Free build.':'Wall (Q) costs one stone. Door (E) costs one wood.'} Use Inspect to toggle public access. Citizens can pass either way. Use Remove to dismantle.</p><h3>Supplies and travel</h3><p>Only stored goods are spendable. Paint stockpiles near farms and mines. Haulers can carry twelve units per trip. AMP shows what each citizen knows and lets you favor building or supply trips. You guide the realm as its Overseer. Open Overseer to hear petitions. Compare residents’ advice, choose a ruling and give your reason. Your precedent shapes later advice.</p><h3>Restore the runes</h3><p>Build stairs on open floor, then use ▼. Dig to the turquoise rune on Underground at ${[1,2,3].map(j=>"("+(39+(W-60)*.6+j*2)+","+(H/2-2+j)+")").join(", ")}. The upper stair connects Main to Above. All orders need a reachable approach.</p>
 <h3>Dungeons</h3><p>Inspect a skull marker or open Manage → World → Dungeons. Request a party, choose a strategy and let time run. Two or three residents descend, make camp, fight and check traps. Recall the party to bring survivors home. Cleared rooms stay open. Relics reach the Quest hall only after the party returns.</p><h3>Exploration · Lost Places</h3><p>Inspect gold markers or open Manage → World → Lost Places. Request one scout at a time, or follow the markers in Avatar. Press F or tap the action near each clue. Take the stairs down into caves. Preserving a find lowers the risk of future expeditions. Selling it pays more gold.</p><h3>Walking and first person</h3><p>Choose Walk to control your human. Use WASD or the stick to move. Approach a follower and press F or tap Talk to ask about their work or offer help. Stand beside loose goods, a wild food patch, a tree, rock or an unfinished blueprint. Tap the highlighted action or press R to work. Q switches targets. Move to stop. Open Pack with B to find work or storage. Walk beside a matching stockpile to unload. Choose First person or press V to change views. In older worlds, Avatar opens the free camera. Drag to look. Walk with WASD or the touch stick. Hold Shift to move faster. You can explore while paused.</p><p>Stand on a stairway, mountain trail or powered elevator and press E or tap the destination. Choose Overseer or press Esc to return to your map. To visit another settlement, switch fortresses on the map first.</p><h3>Controls and saves</h3><p>Inspect a tile for local actions. Choose Follow to track a resident. M toggles the map. Undo or Ctrl/⌘ Z cancels your last unfinished orders in this fortress. Demolition and finished work are permanent.</p><p>On touchscreens, swipe to pan and pinch to zoom. Tap a tile to inspect or use the selected tool. Hold a tile with a work or construction tool, then drag to mark an area. Tap Inspect to stop placing orders.</p><p>Space pauses. Number keys choose tools. Right-drag or WASD pans, the wheel zooms, and [ ] changes depth. Esc selects Inspect. This browser saves locally every 15 seconds and when you leave. </p>
 <button onclick="atlas()">Choose a new world</button>`)}
-function point(e){let r=map.getBoundingClientRect(),a=Math.floor((e.clientX-r.left-ox)/size),b=Math.floor((e.clientY-r.top-oy)/size);return trailHit88(e.clientX-r.left,e.clientY-r.top)??window.ClayGame?.pickActor((e.clientX-r.left-ox)/size,(e.clientY-r.top-oy)/size)??(a>=0&&a<W&&b>=0&&b<H?at(a,b,z):-1)}
+function point(e){
+ const r=map.getBoundingClientRect(),x=e.clientX-r.left,y=(e.clientY-r.top)/rowScale;
+ const tx=(x-ox)/size,ty=(y-oy)/size,a=Math.floor(tx),b=Math.floor(ty);
+ return trailHit88(x,y)??window.ClayGame?.pickActor(tx,ty)??(a>=0&&a<W&&b>=0&&b<H?at(a,b,z):-1)
+}
 map.oncontextmenu=e=>e.preventDefault();
 map.onpointerdown=e=>{map.setPointerCapture(e.pointerId);hover=point(e);if(e.button!=0)pan=[e.clientX,e.clientY,cx,cy];else if(hover>=0)drag=hover;draw()};
 function clamp(){cx=Math.max(0,Math.min(W,cx));cy=Math.max(0,Math.min(H,cy))}
-map.onpointermove=e=>{if(pan){if(Math.hypot(pan[0]-e.clientX,pan[1]-e.clientY)>5){pan.moved=true;window.commandHUD?.detach()}cx=pan[2]+(pan[0]-e.clientX)/size;cy=pan[3]+(pan[1]-e.clientY)/size;clamp()}hover=point(e);draw()};
+map.onpointermove=e=>{if(pan){if(Math.hypot(pan[0]-e.clientX,pan[1]-e.clientY)>5){pan.moved=true;window.commandHUD?.detach()}cx=pan[2]+(pan[0]-e.clientX)/size;cy=pan[3]+(pan[1]-e.clientY)/(size*rowScale);clamp()}hover=point(e);draw()};
 map.onpointerup=e=>{
  const secondary=pan&&!pan.moved&&e.button===2&&Math.hypot(pan[0]-e.clientX,pan[1]-e.clientY)<5;
  pan=null;hover=point(e);let a=drag;drag=null;if(hover<0)return;
@@ -32374,7 +32383,7 @@ map.onwheel=e=>{
   if(!window.ClayGame?.active||$('panel').open){wheelRequest=null;return}
   const k=size
   size=Math.abs(size-aim)<.36?aim:size+(aim-size)*.48
-  cx+=x*(1/k-1/size);cy+=y*(1/k-1/size);clamp();draw()
+  cx+=x*(1/k-1/size);cy+=y/rowScale*(1/k-1/size);clamp();draw()
   wheelRequest=size===aim?null:{id:requestAnimationFrame(step),aim}
  }
  step()
@@ -32477,7 +32486,7 @@ window.commandHUD=(()=>{
    pen.fillStyle='#160e1b';pen.fillRect(X(i)*4+2-k,Y(i)*4+2-k,2*k,2*k);
    pen.fillStyle=v.done?'#79e0ac':'#fc876a';pen.fillRect(X(i)*4+2-k*.7,Y(i)*4+2-k*.7,k*1.4,k*1.4)
   }
-  const w=map.width/size*4,h=map.height/size*4;
+  const w=map.width/size*4,h=map.height/(size*rowScale)*4;
   pen.strokeStyle='#fff5d0';pen.lineWidth=Math.max(2,W/40);
   pen.strokeRect(cx*4-w/2,cy*4-h/2,w,h)
  }
@@ -32503,7 +32512,7 @@ window.commandHUD=(()=>{
   resetCard91();
   $('use84')?.remove();anchor=i;card.hidden=false;card.classList.remove('invalid');
   card.classList.toggle('flip84',ox+(X(i)+.5)*size>map.width*.63);
-  card.classList.toggle('high',oy+(Y(i)+.5)*size>map.height*.59);$('tileTitle').textContent=title;
+  card.classList.toggle('high',(oy+(Y(i)+.5)*size)*rowScale>map.height*.59);$('tileTitle').textContent=title;
   $('tileDetail').textContent=text;$('tileActions').replaceChildren();card.scrollTop=0;
   if(small.matches)toggle(false)
  }
@@ -32712,7 +32721,7 @@ window.commandHUD=(()=>{
    if(tool===designTool)previewBuilding(plan.i,plan.survey);
    else for(const i of plan.cells){
     const x=ox+X(i)*size,y=oy+Y(i)*size;
-    if(x<-size||x>map.width||y<-size||y>map.height)continue;
+    if(x<-size||x>map.width||y<-size||y*rowScale>map.height)continue;
     if([4,5,6].includes(tool)){
      const key=({4:'bed',5:'brewing vat',6:'smith hearth'})[tool],span=outdoor91(i,tool===6?'forge':key,true);
      if(span){
@@ -32770,7 +32779,7 @@ window.commandHUD=(()=>{
   commandHUD.detach();
   clearTimeout(holdTimer);drag=null;hover=-1;
   const p=span(),r=map.getBoundingClientRect();
-  gesture={mode:'pinch',scale:size/p.length,x:(p.x-r.left-ox)/size,y:(p.y-r.top-oy)/size};redraw()
+  gesture={mode:'pinch',scale:size/p.length,x:(p.x-r.left-ox)/size,y:((p.y-r.top)/rowScale-oy)/size};redraw()
  }
  function begin(e,resuming=false){
   const tile=point(e);
@@ -32794,14 +32803,14 @@ window.commandHUD=(()=>{
   if(contacts.size>=2){
    const p=span(),r=map.getBoundingClientRect();
    size=Math.max(16,Math.min(window.ClayGame?.active?120:64,Math.round(g.scale*p.length)));
-   cx=g.x-(p.x-r.left-r.width/2)/size;cy=g.y-(p.y-r.top-r.height/2)/size;clamp();redraw();return
+   cx=g.x-(p.x-r.left-r.width/2)/size;cy=g.y-(p.y-r.top-r.height/2)/(size*rowScale);clamp();redraw();return
   }
   if(g.mode==='menu')return;
   if(g.mode==='area'){hover=point(e);redraw();return}
   const dx=e.clientX-g.x,dy=e.clientY-g.y;
   if(g.mode==='tap'&&Math.hypot(dx,dy)<9)return;
   clearTimeout(holdTimer);if(g.mode!=='pan')commandHUD.detach();g.mode='pan';hover=-1;
-  cx=g.cx-dx/size;cy=g.cy-dy/size;clamp();redraw()
+  cx=g.cx-dx/size;cy=g.cy-dy/(size*rowScale);clamp();redraw()
  }
  const mouseDown=map.onpointerdown,mouseMove=map.onpointermove,releaseMap=map.onpointerup;
  map.onpointerdown=e=>{
@@ -33145,7 +33154,7 @@ function shiftLabels90(g,words){
   const o=r.stations70[v.n],partner=v.peer==null?null:resident(v.peer),guest=partner?.i===o.at;
   const walk=walkerPose(d);if(walk.moving)continue;
   const text=size<48?post.title:guest?o.service:!v.staff?({Prepare:'Preparing food',Cook:'Cooking', 'Shape iron':'Hammering','Heat iron':'Heating iron','Knead dough':'Kneading','Bake loaves':'Baking','Saw boards':'Sawing'})[o.action]||o.action:post.title;
-  const x=ox+(walk.x+.5)*size,y=oy+(walk.y-(window.ClayGame?.active?ClayGame.height(d)-.49:0))*size-15;
+  const x=ox+(walk.x+.5)*size,y=(oy+(walk.y-(window.ClayGame?.active?ClayGame.height(d)-.49:0))*size)*rowScale-15;
   const width=Math.ceil(g.measureText(text).width)+23;
   if(x<0||x>g.canvas.width||y<10||y>g.canvas.height||labels.some(b=>Math.abs(x-b.x)<(width+b.width)/2+4&&Math.abs(y-b.y)<23))continue;
   labels.push({x,y,width});
@@ -35605,7 +35614,7 @@ const WorkMotion=(()=>{
 })()
 
 </script><script>
-// Orthographic shear keeps the ground grid identical to the strategy map.
+// Orthographic map projection and independent first-person and preview cameras.
 const ClayRender=(()=>{
 let library
 function models(){
@@ -35619,7 +35628,22 @@ function models(){
  }
  return library
 }
-const mapRise=1.055 // About 43.5 degrees above the ground. Keep the HUD grid square.
+// Orthographic camera. A vertical unit and a north/south unit project
+// onto the same screen axis, so their squared lengths must sum to one.
+const elevations=[48,58,40],minTilt=30,maxTilt=75
+let tilt=elevations[0]
+try{
+ const stored=Number(localStorage.getItem('dd.mapElevation'))
+ if(Number.isInteger(stored)&&stored>=minTilt&&stored<=maxTilt)tilt=stored
+}catch{}
+function setElevation(degrees=elevations[0]){
+ if(!Number.isFinite(degrees))return
+ tilt=Math.max(minTilt,Math.min(maxTilt,Math.round(degrees)))
+ try{localStorage.setItem('dd.mapElevation',String(tilt))}catch{}
+}
+function nextElevation(){
+ setElevation(elevations[(elevations.indexOf(tilt)+1)%elevations.length])
+}
 const vertex=`#version 300 es
 precision highp float;
 layout(location=0) in vec3 pos;
@@ -35644,6 +35668,7 @@ uniform vec3 rigScale;
 uniform vec2 idleLoop;
 uniform vec4 screen;
 uniform float rise;
+uniform bool clayMap;
 uniform vec4 cam;
 uniform vec4 eyeView;
 uniform vec4 joint;
@@ -36066,7 +36091,7 @@ void main(){
  }
  vec2 ground=rot(cam.z)*origin;
  vec2 pix=vec2(ground.x,ground.y*screen.w-p.y*rise)*screen.z;
- gl_Position=vec4(pix*vec2(2.,-2.)/screen.xy,-(p.y+ground.y*rise)/192.,1.);
+ gl_Position=vec4(pix*vec2(2.,-2.)/screen.xy,-(p.y*(clayMap?screen.w:1.)+ground.y*rise)/192.,1.);
 }`
 const fragment=`#version 300 es
 precision highp float;
@@ -36468,7 +36493,7 @@ class Stage{
   if(!g.getProgramParameter(program,g.LINK_STATUS))throw Error(g.getProgramInfoLog(program))
   g.useProgram(program)
   g.uniform1i(g.getUniformLocation(program,'clayMap'),cacheScenery?1:0)
-  g.uniform1f(g.getUniformLocation(program,'rise'),cacheScenery?mapRise:.86)
+  this.rise=g.getUniformLocation(program,'rise')
   for(let name of ['eyeView','cam','screen','filmShift','joint','style','depthOnly','extent','softness','rigScale','idleLoop'])this[name]=g.getUniformLocation(program,name)
   g.enable(g.DEPTH_TEST);g.depthFunc(g.LEQUAL);g.blendFunc(g.SRC_ALPHA,g.ONE_MINUS_SRC_ALPHA)
   this.sun=g.createTexture();g.bindTexture(g.TEXTURE_2D,this.sun)
@@ -36568,15 +36593,17 @@ class Stage{
   g.viewport(0,0,width,height);if(this.transparent)g.clearColor(0,0,0,0);else if(eye)g.clearColor(.075+.535*l,.085+.685*l,.13+.73*l,1);else g.clearColor(.103,.137,.16,1);g.clear(g.COLOR_BUFFER_BIT|g.DEPTH_BUFFER_BIT)
   // A stationary projection keeps the cached depth, sun map and moving actors
   // in the same coordinate system. Pan by selecting another pixel rectangle.
-  const pad=this.cacheScenery&&!eye&&!yaw&&aspect===1?Math.min(144,Math.ceil(px*2.4),Math.ceil(Math.min(width,height)*.22)):0
-  const key=[width,height,px,pad].join()
+  this.aspect=aspect
+  g.uniform1f(this.rise,this.cacheScenery&&!eye?Math.sqrt(Math.max(0,1-aspect*aspect)):.86)
+  const pad=this.cacheScenery&&!eye&&!yaw?Math.min(144,Math.ceil(px*2.4),Math.ceil(Math.min(width,height)*.22)):0
+  const key=[width,height,px,pad,aspect].join()
   let a=this.anchor
-  if(!pad||!a||key!==a.key||Math.max(Math.abs(cx-a.x),Math.abs(cy-a.z))*px>pad){
+  if(!pad||!a||key!==a.key||Math.max(Math.abs(cx-a.x),Math.abs(cy-a.z)*aspect)*px>pad){
    a=this.anchor={key,x:cx,z:cy}
   }
   this.pad=pad
   this.cropX=pad+Math.round((cx-a.x)*px)
-  this.cropY=pad-Math.round((cy-a.z)*px)
+  this.cropY=pad-Math.round((cy-a.z)*px*aspect)
   cx=a.x;cy=a.z
   this.sw=width+2*pad;this.sh=height+2*pad
   g.uniform4f(this.screen,this.sw,this.sh,px,aspect);g.uniform4f(this.cam,cx,cy,yaw,time)
@@ -36654,7 +36681,7 @@ class Stage{
   for(let b of this.batches)(!b.dynamic&&(b.style===0||b.style===2||b.style===6)?still:moving).push(b)
   // Light, pitch and view direction affect color but not the sun's projection.
   // A new anchor, scale or caster set always needs a fresh depth pass.
-  const sunKey=[this.anchor.x,this.anchor.z,this.first,this.sw,this.sh,this.px,this.ready].join()
+  const sunKey=[this.anchor.x,this.anchor.z,this.first,this.sw,this.sh,this.aspect,this.px,this.ready].join()
   let shadowDirty=this.lastSunKey!==sunKey||this.lastStill?.length!==still.length
   let dirty=shadowDirty||this.lastKey!==this.cameraKey
   // Include every transform, height, orientation, tint and door state. No gameplay dirty flags.
@@ -36687,7 +36714,7 @@ class Stage{
  pass(batches,target,staticPass,shadowDirty=true){
   const g=this.g
   batches.sort((a,b)=>(a.style===4)-(b.style===4))
-  const extent=this.first?19:.56*Math.hypot(this.sw,this.sh)/this.px+2
+  const extent=this.first?19:.56*Math.hypot(this.sw,this.sh/(this.cacheScenery?this.aspect:1))/this.px+2
   const shadows=this.ready&&this.px>=37
   const dx=staticPass?0:this.cropX,dy=staticPass?0:this.cropY
   g.uniform2f(this.filmShift,dx,dy)
@@ -36716,7 +36743,10 @@ class Stage{
   g.disable(g.BLEND);g.depthMask(true);g.bindVertexArray(null)
  }
 }
-return {Stage,models,mapRise,prepare,preview,preparePreview}
+return {Stage,models,prepare,preview,preparePreview,nextElevation,setElevation,minTilt,maxTilt,
+ get elevation(){return tilt},
+ get mapDepth(){return Math.sin(tilt*Math.PI/180)},
+ get mapRise(){return Math.cos(tilt*Math.PI/180)}}
 })()
 
 
@@ -36730,6 +36760,17 @@ window.ClayGame=(()=>{
  let enabled=false,active=false,stage,roof='Cut',lastWorld,lookup,chunks=new Map(),lastRooms
  try{enabled=localStorage.getItem('dd.clay.view')==='3d'}catch{}
  const angle=Math.PI/2,hits=[],actorHeights=new WeakMap()
+ const tiltPanel=document.createElement('div')
+ tiltPanel.id='clayTiltPanel'
+ tiltPanel.innerHTML='<label for="clayTilt">Camera tilt</label><output id="tiltValue" for="clayTilt"></output>'+
+  '<button id="clayAngle" title="Cycle camera angles">Presets</button><button id="tiltReset">Reset</button>'+
+  '<input type="range" id="clayTilt" step="1">'
+ $('clayRoof').after(tiltPanel)
+ const slider=$('clayTilt')
+ slider.min=ClayRender.minTilt;slider.max=ClayRender.maxTilt
+ slider.oninput=()=>{ClayRender.setElevation(slider.valueAsNumber);labels();draw()}
+ $('clayAngle').onclick=()=>{ClayRender.nextElevation();labels();draw()}
+ $('tiltReset').onclick=()=>{ClayRender.setElevation();labels();draw()}
 
  const actions={Mine:5,Chop:6,Build:7,Farm:8,Harvest:8,Haul:9,Sleep:10,Eat:11,Drink:11,Fish:12,Combat:13,Talk:2,Celebrate:3,Vigil:4,Sit:14}
  const toolsFor={5:7,6:9,7:8,8:10,12:11,13:9}
@@ -36879,9 +36920,11 @@ window.ClayGame=(()=>{
   // Keep the full tap target and breathing room for speech over short residents' hair.
   const height=state===10?.81:(colors[5]?.startsWith('dd-dawn')?1.55:fantasy?1.43:1.22*head)*scale*Math.max(1,tall)*(colors.race?.rise||1)+.08-(seat?.31:0)
   const breadth=stage.first||state===10?1:1.17
-  actorHeights.set(d,height*ClayRender.mapRise)
-  hits.push({x,y:y-height*.48*ClayRender.mapRise,i:d.i,scale:scale*breadth,height:height*ClayRender.mapRise})
-  const base=floor58(x,y),bed=state===10&&(s.map[d.i]==='B'||seatFixture(d.i)==='bed')
+  const base=floor58(x,y),rise=ClayRender.mapRise/ClayRender.mapDepth
+  const projected=height*rise
+  actorHeights.set(d,(base+height)*rise)
+  hits.push({x,y:y-base*rise-projected*.48,i:d.i,scale:scale*breadth,height:projected})
+  const bed=state===10&&(s.map[d.i]==='B'||seatFixture(d.i)==='bed')
   if(work)colors.grip=WorkMotion.bind(work,base)
   if(state===10){
    if(bed)stage.put('quilt58',x,y,0)
@@ -36968,11 +37011,13 @@ window.ClayGame=(()=>{
     if(window.requestIdleCallback)requestIdleCallback(()=>{try{ClayRender.preparePreview()}catch{}})
    }
    const factor=Math.min(eye?1.25:1,Math.sqrt(2050000/(w*h)))
+   const depth=eye?1:ClayRender.mapDepth
+   const originY=Math.round(h/2-cy*size*depth)
    if(eye)stage.begin(Math.round(w*factor),Math.round(h*factor),65,eye.x,eye.y,motionTime*.001,eye.yaw,1,eye)
-   else stage.begin(Math.round(w*factor),Math.round(h*factor),size*factor,(w/2-ox)/size,(h/2-oy)/size,motionTime*.001)
+   else stage.begin(Math.round(w*factor),Math.round(h*factor),size*factor,(w/2-ox)/size,(h/2-originY)/(size*depth),motionTime*.001,0,depth)
    refreshRooms()
    // Keep the static tile set stable as the map scrolls inside the cached border.
-   const view=stage.anchor,hw=stage.sw/(2*stage.px),hh=stage.sh/(2*stage.px)
+   const view=stage.anchor,hw=stage.sw/(2*stage.px),hh=stage.sh/(2*stage.px*depth)
    const left=Math.max(0,Math.floor(eye?eye.x-17:view.x-hw-1))
    const top=Math.max(0,Math.floor(eye?eye.y-17:view.z-hh-1))
    const right=Math.min(W,Math.ceil(eye?eye.x+17:view.x+hw+1))
@@ -37178,11 +37223,15 @@ window.ClayGame=(()=>{
    if(!eye&&human&&visible(humanTile102(human)))modelHuman102(stage,human)
    stage.finish();surface.style.display='block';ctx.clearRect(0,0,w,h)
    if(eye){active=true;return true}
+   // The map canvas uses tile coordinates. The actor/HUD canvas stays
+   // in real pixels so labels, speech and health bars keep their proportions.
+   rowScale=depth;oy=originY/depth
+   ctx.setTransform(1,0,0,rowScale,0,0)
    ctx.save()
    for(let [x,y,piece] of glows){
     const fire=/forge|hearth|oven|cook|campfire/.test(piece)
     const height=piece==='sconce'?1.036:HearthProps.light[piece]||.46
-    const u=ox+x*size,v=oy+(y-height*ClayRender.mapRise)*size
+    const u=ox+x*size,v=oy+(y-height*ClayRender.mapRise/depth)*size
     let a=size*(fire?1.47:/candle/.test(piece)?.72:1.05)*(1+.051*Math.sin(motionTime*.007+x))
     let light=ctx.createRadialGradient(u,v,0,u,v,a)
     light.addColorStop(0,'#fff7a0f2');light.addColorStop(.09,'#ffbb37ab');light.addColorStop(.27,'#ff8d2359');light.addColorStop(.61,'#ff86241f');light.addColorStop(1,'#ff730000')
@@ -37198,6 +37247,7 @@ window.ClayGame=(()=>{
    }
    active=true;return true
   }catch(e){
+   rowScale=1;oy=Math.round(h/2-cy*size);ctx.resetTransform()
    surface.style.display='none';console.error(e);stage=null;if(eye)avatar56.leave(false);enabled=false;labels();tell('3D unavailable · '+e.message);return false
   }
  }
@@ -37208,6 +37258,10 @@ window.ClayGame=(()=>{
  function labels(){
   $('clayToggle').setAttribute('aria-pressed',String(enabled))
   $('clayToggle').title=enabled?'Switch to 2D':'Switch to 3D'
+  tiltPanel.hidden=!enabled
+  slider.value=ClayRender.elevation
+  slider.setAttribute('aria-valuetext',ClayRender.elevation+' degrees above ground')
+  $('tiltValue').value=ClayRender.elevation+'°'
   $('clayRoof').hidden=!enabled;$('clayRoof').textContent='Roof · '+roof
  }
  function setMode(v){enabled=v;labels();draw()}
@@ -38191,7 +38245,7 @@ window.hud56=(()=>{
  const raceButton=document.createElement('button');
  raceButton.id='raceView';raceButton.textContent='Race Editor';
  raceButton.onclick=()=>{hide();RaceEditor.open()};
- camera.append($('depth'),$('zoom'),$('miniToggle'),$('clayRoof'),raceButton);
+ camera.append($('depth'),$('zoom'),$('clayTiltPanel'),$('miniToggle'),$('clayRoof'),raceButton);
  $('depth').children[0].append(' Up');$('depth').children[1].append(' Down');
  const inventory=control(document.createElement('button'),'Economy','Supplies',stocks);
  inventory.id='inventory56';inventory.replaceChildren(...Array.from($('stocks').children).slice(0,2));
