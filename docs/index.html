@@ -6885,7 +6885,7 @@ const BT122=(()=>{
   if(!m){m={yaw:0,contacts:[],next:0,at:-1};senses.set(d,m)}
   return m
  }
- function stop(d){const m=mind(d);delete m.goal;delete m.path;m.next=0}
+ function stop(d){const m=mind(d);if(m.goal)Minds130.finish(d,m.goal,null);if(d.mind130){delete d.mind130.intent;delete d.mind130.goal};delete m.goal;delete m.path;m.next=0}
  function solid(i){return '#WogTrH'.includes(s.map[i])}
  function clear(a,b){
   if(Z(a)!==Z(b))return false
@@ -7086,6 +7086,7 @@ const BT122=(()=>{
   if(!free(d)||g.auto&&activityAt(d)!=='Leisure'){slot.status='Busy';return false}
   slot.status=travel(d,slot.dest,'formation')
   if(slot.status==='Blocked')return false
+  if(mind(d).goal)Minds130.finish(d,mind(d).goal,null)
   mind(d).goal=null
   if(slot.status==='In position')mind(d).yaw=mind(v.byId.get(g.leader)).yaw
   d.action=g.objective+' · '+g.current
@@ -7093,8 +7094,8 @@ const BT122=(()=>{
  }
  function alternatives(d,m,v){
   const list=rules(d),live=m.contacts.filter(p=>p.at===m.at),seen=live.filter(p=>p.sight&&p.type==='resident')
-  const hurt=seen.find(p=>p.hurt&&v.byId.get(p.id)?.aid122!==day()),rival=seen.find(p=>d.bonds[p.id]<-5)
-  const pal=seen.filter(p=>(d.bonds[p.id]||0)>=0).sort((a,b)=>(d.bonds[b.id]||0)-(d.bonds[a.id]||0))[0]
+  const hurt=seen.find(p=>p.hurt&&v.byId.get(p.id)?.aid122!==day())||Minds130.recall(d,true),rival=seen.find(p=>d.bonds[p.id]<-5)
+  const pal=seen.filter(p=>(d.bonds[p.id]||0)>=0).sort((a,b)=>(d.bonds[b.id]||0)-(d.bonds[a.id]||0))[0]||Minds130.recall(d,false)
   const player=live.find(p=>p.sight&&p.type==='player'),noise=m.contacts.find(p=>p.heard&&!p.sight&&s.t-p.at<4)
   const [duty,care,drive,fear]=traits(d),block=activityAt(d)
   const cond={hurt,alone:d.lonely,tired:d.fatigue,hostile:rival,friend:pal&&d.bonds[pal.id]>0,player,sound:noise,guard:d.role==='Warden'||d.role==='Guard',free:block==='Leisure'}
@@ -7110,6 +7111,7 @@ const BT122=(()=>{
    const weight=desire[k]+Math.max(0,35-j*5)
    if(weights[k]==null){weights[k]=Math.round(weight);options.push({j,act:k,target:targets[k]})}
   }
+  Minds130.decide(d,options,weights)
   return {weights,options,info:{margin:d.hp-20,company:d.lonely,energy:100-d.fatigue,seen:seen.length,heard:live.filter(p=>p.heard).length,shift:block}}
  }
  function targetTile(d,o){
@@ -7135,7 +7137,7 @@ const BT122=(()=>{
  function commit(d,m,o,t){
   const i=targetTile(d,o)
   if(i==null)return false
-  m.goal={act:o.act,i,id:o.target?.id,label:o.target?.name,until:s.t+18,block:activityAt(d),trace:t}
+  m.goal={trial:Minds130.intend(d,o,t),act:o.act,i,id:o.target?.id,label:o.target?.name,until:s.t+18,block:activityAt(d),trace:t}
   return kinds[o.act]+(o.target?' · '+o.target.name:'')
  }
  function execute(d,m,v){
@@ -7147,7 +7149,7 @@ const BT122=(()=>{
   const status=travel(d,g.i,k)
   if(status==='Moving')return 'running'
   m.goal=null;m.next=s.t+10
-  const cancel=()=>{g.trace.result='Contact lost or route blocked';return 'failure'}
+  const cancel=()=>{Minds130.finish(d,g,false);g.trace.result='Contact lost or route blocked';return 'failure'}
   if(status==='Blocked')return cancel()
   const other=v.byId.get(g.id)
   if(k==='visit'||k==='aid'){
@@ -7167,7 +7169,7 @@ const BT122=(()=>{
    d.lonely=Math.max(0,d.lonely-10);d.mood=bound(d.mood+2);if(typeof tell==='function')tell(d.name+' waves to you.')
   }else if(k==='watch'||k==='inspect'){m.yaw+=Math.PI/2;d.mood=bound(d.mood+1)}
   else if(k==='avoid')d.mood=bound(d.mood+2)
-  remember(d,d.action,2);conclude(d,g.trace,d.action,k==='aid'||k==='visit'?1:2);return 'success'
+  Minds130.finish(d,g,true);remember(d,d.action,2);conclude(d,g.trace,d.action,k==='aid'||k==='visit'?1:2);return 'success'
  }
  return {leaf,seq,sel,tick,tree,state,begin,scan,mind,traces,shapes,offsets,command,disband,follow,free,clear,rules,defaults,save,kinds,tests,alternatives,commit,execute}
 })()
@@ -7195,6 +7197,7 @@ function defend122(d,live,m){
 function behaviorStep122(d,live=null){
  const v=BT122.begin(),m=BT122.scan(d,v),trace={},root=BT122.tree(d),flow=BT122.tick(root,trace)
  const active=result=>result?'running':'failure'
+ if(!d.sailing100&&d.hp>0)Minds130.observe(d,m)
  let menu,t,chosen,step=flow.next(),last
  if(!d.sailing100&&!confined(d)&&!s.recall)d.action=''
  while(!step.done){
@@ -7221,7 +7224,7 @@ function behaviorStep122(d,live=null){
     break
    case 'keep':
     if(m.goal&&s.t<m.goal.until&&m.goal.block===activityAt(d))result='success'
-    else m.goal=null
+    else if(m.goal){Minds130.finish(d,m.goal,null);m.goal=null}
     break
    case 'evaluate':
     if(s.t<m.next)break
@@ -7250,7 +7253,7 @@ function behaviorStep122(d,live=null){
   if(result!=='failure')last=key
   step=flow.next(result)
  }
- if(last!=='execute'&&last!=='talk'&&m.goal){m.goal.trace.result='Interrupted by '+last;m.goal=null}
+ if(last!=='execute'&&last!=='talk'&&m.goal){Minds130.finish(d,m.goal,null);m.goal.trace.result='Interrupted by '+last;m.goal=null}
  BT122.traces.set(d,{trace,root,last,at:s.t})
 }
 
@@ -7271,6 +7274,126 @@ function jobStep122(d){
    o.left-=Math.min(o.initialWork/5,(d.toolUse?1.35:1)*(s.city?.wards[(o.ward||s.city?.roads[d.i]?.ward)-1]?.specialty==='Artisan'?1.2:1)*(o.k<3?1:hasDiscovery('Vault bracing')?1.25:hasDiscovery('Living rafters')?1.3:1)*(1+craftBonus(d,(['','Miner','Forester'][o.k]||'Builder'))*.25+Number(specialist)+Math.min(.5,d.xp*.025))*(d.mood<35?.6:1)*(d.wounds.arm?.65:1));
    if(o.left<.000001){finish(d,o);d.nextDuty=s.t+3}
 }
+
+// Living Minds. Each observation stores a value, never a reference to another actor.
+// A goal survives interruption and save/load. Pathfinding and reservations remain transient.
+const Minds130=(()=>{
+ const domain='Personal initiative'
+ function model(d){
+  const b=d.mind130??={facts:[],history:[],site:s.slot}
+  if(b.site!==s.slot){b.facts=[];b.site=s.slot;delete b.intent;delete b.review;delete b.goal;delete b.alarm}
+  return b
+ }
+ function confidence(f){return f.cert*Math.pow(.5,Math.max(0,s.t-f.at)/(f.type==='enemy'?12:48))}
+ function put(b,f){
+  const i=b.facts.findIndex(a=>a.id===f.id)
+  if(i>=0)b.facts.splice(i,1)
+  b.facts.unshift(f);if(b.facts.length>16)b.facts.pop()
+ }
+ function observe(d,m){
+  const b=model(d)
+  if(!m.awake||m.at!==s.t)return
+  if(b.intent&&b.intent.until<=s.t)delete b.intent
+  if(!m.goal&&b.trial!=null){endExperience(d,b.trial,null);delete b.trial}
+  let danger=false
+  for(const p of m.contacts.slice(0,10).reverse()){
+   if(p.at!==s.t)continue
+   const old=b.facts.find(a=>a.id===p.id)
+   if(!p.sight){
+    if(!old||confidence(old)<.4)put(b,{id:p.id,type:'sound',name:'Footsteps',i:p.i,at:s.t,source:'Heard',cert:.42})
+    continue
+   }
+   if(p.type==='enemy')danger=true
+   const aid=p.type==='resident'&&p.hurt
+   if(old?.hurt&&!aid&&b.intent?.id===p.id&&b.intent.act==='aid')delete b.intent
+   put(b,{id:p.id,type:p.type,name:p.name,i:p.i,at:s.t,hurt:aid,source:'Seen',cert:.98})
+  }
+  if(danger&&s.t>=(b.alarm||0)){episode(d,'Danger','Spotted a raider nearby','Fear',22);b.alarm=s.t+35}
+ }
+ function share(a,b){
+  if(!a?.mind130||a.mind130.site!==s.slot||b?.minor||!b?.profile)return
+  const dst=model(b),trust=bound(.6+(b.bonds?.[a.id]||0)/100,.25,.82)
+  const f=model(a).facts.find(x=>x.id!==b.id&&x.source==='Seen'&&x.type==='resident'&&x.hurt&&confidence(x)>.55)
+  if(!f)return
+  const old=dst.facts.find(x=>x.id===f.id)
+  if(!old||old.at<f.at&&confidence(old)<confidence(f)*trust)put(dst,{...f,cert:f.cert*trust,source:'Told by '+a.name})
+ }
+ function recall(d,aid){
+  const f=model(d).facts.find(x=>x.type==='resident'&&Z(x.i)===Z(d.i)&&confidence(x)>.36&&
+   (aid?x.hurt:!x.hurt&&(d.bonds[x.id]||0)>=0)&&x.at<s.t)
+  return f&&{...f,remembered:true}
+ }
+ function purpose(d,b,emotion){
+  if(b.goal&&b.goal.until>s.t&&!b.goal.done)return b.goal
+  const [duty,care,drive,fear]=traits(d)
+  const candidates=[
+   ['Look after neighbors',['aid','visit'],care*55+(b.facts.some(f=>f.hurt&&confidence(f)>.45)?45:0)],
+   ['Build closer ties',['visit','greet'],d.lonely*.65+drive*28+(d.biography?.goal?.value==='Fellowship'?18:0)],
+   ['Keep the paths safe',['watch','inspect'],duty*40+(d.role==='Warden'?40:0)+(b.alarm>s.t?22:0)],
+   ['Regain composure',['recover','avoid'],d.fatigue*.46+fear*19+(emotion?.name==='Fear'?30:0)]
+  ]
+  const allowed=BT122.rules(d).filter(r=>r.on).map(r=>r.act)
+  const [title,actions]=candidates.filter(c=>c[1].some(k=>allowed.includes(k))).sort((a,c)=>c[2]-a[2])[0]||['Follow routine',[]]
+  return b.goal={title,actions,until:s.t+180,count:0}
+ }
+ function decide(d,options,weights){
+  const b=model(d),emotion=strongestFeeling(d),ambition=d.biography?.goal?.value
+  if(b.intent&&b.intent.until<=s.t)delete b.intent
+  const goal=purpose(d,b,emotion)
+  let top=-Infinity,best
+  for(const o of options){
+   const k=o.act,f=emotion?.name
+   const align=({Frustration:['recover','avoid'],Fear:['avoid','recover'],Grief:['visit','recover'],Anger:['avoid','watch'],Joy:['visit','greet'],Hope:['inspect','watch'],Trust:['aid','visit']})[f]?.includes(k)
+   const mission=goal.actions.includes(k)?18:0
+   const drive=(ambition==='Fellowship'&&['visit','greet','aid'].includes(k)||ambition==='Discovery'&&['inspect','watch'].includes(k))?14:0
+   const bias=learnedBias(d,domain,k,65)
+   const continuity=b.intent?.act===k&&b.intent.id===o.target?.id?22:0
+   const affect=align?Math.round(emotion.strength*.45):0
+   const doubt=o.target?.remembered?Math.round((1-confidence(o.target))*35):0
+   const score=weights[k]=Math.max(1,weights[k]+bias+drive+affect+continuity+mission-doubt)
+   o.reason=[o.target?.source,mission&&goal.title,drive&&ambition,affect&&f,bias&&('experience '+(bias>0?'+':'')+bias),continuity&&'unfinished goal'].filter(Boolean).join(' · ')||'Personal priorities'
+   if(score>top){top=score;best=o}
+  }
+  if(best)b.review={at:s.t,act:best.act,reason:best.reason}
+ }
+ function intend(d,o,t){
+  const b=model(d)
+  b.intent={act:o.act,id:o.target?.id,name:o.target?.name,reason:o.reason,until:s.t+60,at:s.t}
+  return b.trial=beginExperience(d,domain,o.act,BT122.kinds[o.act],'chance',o.target?.remembered?confidence(o.target):.75,t.id,o.reason)
+ }
+ function finish(d,g,ok){
+  const b=model(d),text=BT122.kinds[g.act]+(g.label?' · '+g.label:'')
+  delete b.trial
+  if(g.trial!=null)endExperience(d,g.trial,ok==null?null:Number(ok),text)
+  if(ok==null)return
+  delete b.intent
+  if(!ok&&g.id!=null){
+   const f=b.facts.find(p=>p.id===g.id)
+   if(f&&f.at<s.t)f.cert*=.32
+  }
+  if(ok&&b.goal?.actions.includes(g.act)&&!b.goal.done&&++b.goal.count>=3){
+   b.goal.done=true;episode(d,'Milestone',b.goal.title+' · personal goal reached','Joy',18)
+   d.mood=bound(d.mood+4)
+  }
+  const feeling=ok?(g.act==='visit'||g.act==='aid'?'Trust':'Hope'):'Frustration'
+  episode(d,'Intention',(ok?'Completed · ':'Could not complete · ')+text,feeling,ok?7:10)
+  b.history.unshift({at:s.t,text,ok});b.history.length=Math.min(5,b.history.length)
+ }
+ function pane(d){
+  const b=model(d),e=sheetText,g=b.intent?.until>s.t?b.intent:null
+  const facts=b.facts.filter(f=>confidence(f)>.18).slice(0,8),mood=strongestFeeling(d)
+  const goal=g?BT122.kinds[g.act]+(g.name?' · '+g.name:''):d.action||activityAt(d)
+  const rows=facts.map(f=>'<p><b>'+e(f.name)+'</b> '+(f.hurt?' · injured':'')+' · '+Math.round(confidence(f)*100)+'%<br><small>'+e(f.source)+' · '+e(floorTitles[Z(f.i)])+' ('+X(f.i)+', '+Y(f.i)+') · '+(s.t-f.at)+' turns ago</small></p>').join('')
+  return '<section class="mind130"><h3>Living Minds</h3><b>'+e(goal)+'</b><p>'+e(g?.reason||d.biography?.goal?.title||'Following routine')+'</p>'+
+   (b.goal?'<p>'+e(b.goal.title)+' · '+b.goal.count+'/3 <progress max="3" value="'+b.goal.count+'"></progress></p>':'')+
+   (mood?'<p>'+e(mood.name)+' · '+mood.strength+' / 100<br><small>'+e(mood.cause)+'</small></p>':'')+
+   '<details><summary>World model · '+facts.length+' recent observations</summary>'+(rows||'No recent contacts')+'</details>'+
+   '<details><summary>Intentions & learning</summary>'+(b.review?'<p>Last considered · '+e(BT122.kinds[b.review.act])+'<br>'+e(b.review.reason)+'</p>':'')+
+   b.history.map(h=>'<p>'+ (h.ok?'✓ ':'× ')+e(h.text)+' · '+(s.t-h.at)+' turns ago</p>').join('')+
+   Object.entries(BT122.kinds).map(([k,v])=>{const n=learnedBias(d,domain,k,65);return n?'<p>'+e(v)+' · '+(n>0?'+':'')+n+' preference</p>':''}).join('')+'</details></section>'
+ }
+ return {model,confidence,observe,share,recall,decide,intend,finish,pane}
+})()
 
 </script><script>
 "use strict";
@@ -26690,7 +26813,7 @@ function citizen(d,tab='Overview'){
  ${fold('trade','Skills & work history','<b>'+sheetText(career(d))+'</b><p>'+d.xp+' jobs · '+(d.deliveries||0)+' deliveries · '+(d.toolUse||0)+' tool uses left</p>'+(skills?'<p>'+skills+'</p>':'')+'<p>Combat level '+Math.min(4,Math.floor(d.skill/3))+' · '+d.skill+' hits · '+d.kills+' victories'+(d.warAxe?' · War axe':'')+'</p><p>Wardens defend the hold. Specialists work faster or raise production.</p>')}
  ${fold('Relationships','Family & inheritance',family+'<button onclick="communityPanel(\'Tree\',\'\','+d.id+')">Family tree</button> <button onclick="communityPanel(\'Estates\')">Will</button>')}
  ${fold('Knowledge & Learning','Heritage & languages','<p>'+sheetText(peopleOf(d)?.name)+' · '+sheetText(peopleOf(d)?.origin)+' · '+sheetText(peopleOf(d)?.custom)+'</p><p>'+sheetText(d.faith)+' · Devotion '+d.devotion+'</p><p>'+Object.entries(d.languages).map(([k,n])=>sheetText(k)+' '+n+'%').join(' · ')+'</p>')}
-</div><div data-pane="Mind">${sheetMind(d,m)}${politicalMind44(d)}</div>
+</div><div data-pane="Mind">${Minds130.pane(d)}${sheetMind(d,m)}${politicalMind44(d)}</div>
 <div data-pane="Memories">${standing50(d)}${resident49(d)}${heroPanel47(d)}${talesKnown46(d)}${sheetJournal(d,m)}</div>
 <div data-pane="Relationships">${serviceSheet92(d)}${personalSheet61(d)}${dynastySheet66(d)}${courtSheet67(d)}${houseSheet65(d)}${heartSheet64(d)}${whispersSheet63(d)}<button onclick="communityPanel('Families')">Families</button> <button onclick="socialPanel(${d.id})">Social life &amp; memories</button>${sheetNetwork(d)}</div>
 <div data-pane="Ambitions">${personalSheet61(d)}${sheetAmbitions(d,m)}</div>
@@ -27691,7 +27814,7 @@ function mainMenu(page='home'){
  panel.innerHTML=`<div id="expedition"><div id="court">
  <canvas id="dusk" width="640" height="360" aria-hidden="true"></canvas>
  <div id="courtLayout"><div id="courtNav">
- <small>12.2 &nbsp; ◆ &nbsp; The Awakening</small>
+ <small>13.0 &nbsp; ◆ &nbsp; Living Minds</small>
  <h1>Degen<br>Dungeon</h1>
  <nav>${running?'<button id="livingWorld" onclick="livingPanel()">Living world</button><button id="continueGame">'+(s.over?'Inspect ruins · ':'Continue · ')+escapeTitle(s.title)+'</button>':''}
  <button id="beginDungeon">The Awakening <span>New game</span></button>
@@ -29259,6 +29382,7 @@ function socialLines(a,b,offer,context){
  return lines[offer]
 }
 function rememberExchange(a,b,offer,reply,place,lines,receipts=[]){
+ if(reply==='accept'){Minds130.share(a,b);Minds130.share(b,a)}
  const ok=reply==='accept',fight=offer==='dispute'&&!ok,peace=offer==='reconcile'&&ok;
  const courting=offer==='court',adult=!a.minor&&!b.minor&&ageYears(a)>=18&&ageYears(b)>=18;
  const attraction=adult&&adultPair(a,b);
@@ -30993,6 +31117,7 @@ function* battle59(){
 function* behaviorStep12259(d,live=null){
  const v=BT122.begin(),m=BT122.scan(d,v),trace={},root=BT122.tree(d),flow=BT122.tick(root,trace)
  const active=result=>result?'running':'failure'
+ if(!d.sailing100&&d.hp>0)Minds130.observe(d,m)
  let menu,t,chosen,step=flow.next(),last
  if(!d.sailing100&&!confined(d)&&!s.recall)d.action=''
  while(!step.done){
@@ -31019,7 +31144,7 @@ function* behaviorStep12259(d,live=null){
     break
    case 'keep':
     if(m.goal&&s.t<m.goal.until&&m.goal.block===activityAt(d))result='success'
-    else m.goal=null
+    else if(m.goal){Minds130.finish(d,m.goal,null);m.goal=null}
     break
    case 'evaluate':
     if(s.t<m.next)break
@@ -31048,7 +31173,7 @@ function* behaviorStep12259(d,live=null){
   if(result!=='failure')last=key
   step=flow.next(result)
  }
- if(last!=='execute'&&last!=='talk'&&m.goal){m.goal.trace.result='Interrupted by '+last;m.goal=null}
+ if(last!=='execute'&&last!=='talk'&&m.goal){Minds130.finish(d,m.goal,null);m.goal.trace.result='Interrupted by '+last;m.goal=null}
  BT122.traces.set(d,{trace,root,last,at:s.t})
 }
 function* dawn59(){
