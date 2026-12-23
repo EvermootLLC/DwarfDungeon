@@ -17352,7 +17352,7 @@ function book70(r,n,who,approaching=false){
  const points=[o.at,o.staff].filter(j=>j!=null);
  for(const d of s.folk)if(d.visit70&&(d.hp<=0||confined(d)||d.visit70.expires<s.t))cancel70(d);
  const speaker=PublicRooms136.leader(r,o)
- if(PublicRooms136.audience(o)&&(!speaker||speaker.visit70.closed136||activityAt(speaker)==='Lunch'))return 'Waiting for the session leader'
+ if(PublicRooms136.audience(o,r)&&(!speaker||speaker.visit70.closed136||activityAt(speaker)==='Lunch'))return 'Waiting for the session leader'
  const host=worker90(r,n);
  if(!host&&typeof o.pin90==='number')return 'Waiting for assigned worker';
  if(host&&(!approaching&&host.i!==o.staff||host.visit70.peer!=null||!host.visit70.staff))return 'Staff busy';
@@ -17402,6 +17402,7 @@ function complete70(r,o,d,peer){
   practice(peer,peer.role);bond61(d,peer,2,peer.name+' helped me at '+p.name+'.');
   for(const f of [d,peer])f.lonely=Math.max(0,(f.lonely||0)-18)
  }
+ Venue137.finish(r,o,d,peer,e)
  remember(d,o.action+' · '+p.name,e==='Pray'?5:2);
  if(!o.visits)episode(d,'Venue',o.action+' at '+p.name,'Joy',7,peer||undefined,p.name);
  o.visits=(o.visits||0)+1;r.last70=d.name+' · '+o.action+' · day '+day();if(o.plan95)o.last95=r.last70;return true
@@ -17418,7 +17419,7 @@ function step70(d){
     if(!household&&!o.plan95||!stationOpen82(r,o)||o.pin90==='off')return;
     const p=stationPlan95(r,o);
     const e=effect70(r,o);if(!ready70(p,e))return;
-    if(PublicRooms136.session(o)&&posts90(r).some(j=>j.main===n)||PublicRooms136.audience(o)&&!PublicRooms136.leader(r,o))return
+    if(PublicRooms136.session(o)&&posts90(r).some(j=>j.main===n)||PublicRooms136.audience(o,r)&&!PublicRooms136.leader(r,o))return
     if(o.staff!=null&&(!worker90(r,n)||PublicRooms136.score(d,r,o,e)<=0))return
     const score=activityScore71(d,r,o,e,block);
     if(score>15)opts.push({r,n,score:score-range71(d.i,o.at)*.7-(o.visits||0)%5})
@@ -17432,7 +17433,7 @@ function step70(d){
  const speaker=v.speaker136==null?null:PublicRooms136.leader(r,o)
  if(v.speaker136!=null&&speaker?.id!==v.speaker136){cancel70(d);return false}
  if(speaker&&activityAt(speaker)==='Lunch'){if(v.until!=null)v.until++;v.expires++;d.action='Lunch break';return true}
- d.action=v.staff?o.service:o.action;
+ d.action=v.speaker136!=null&&d.i===v.goal?Venue137.profile(stationPlan95(r,o))?.title||o.action:v.staff?o.service:o.action;
  if(d.i!==v.goal){
   if(!d.path.length||!edges(d.i).includes(d.path.at(-1))||waterDepth(d.path.at(-1))>=40){cancel70(d);return false}
   move(d);return true
@@ -17540,7 +17541,7 @@ function inspect70(r,i,msg=''){
  }
  modal(sheetText([r.sign90||p.name,tier71(r)].filter(Boolean).join(' · ')),(r.levels71?'<div>'+parts.map((v,j)=>'<button data-floor71="'+j+'" '+(r===v?'disabled':'')+'>'+floorTitles[Z(v.i)]+'</button>').join(' ')+'</div>':'')+'<p>'+sheetText([p.family,p.event,r.built?'Open · '+p.rooms.length+' rooms':'Building '+Math.round(100*jobProgress(order))+'%',talker(r.designer)?.name,r.reason].filter(Boolean).join(' · '))+'</p>'+
  '<canvas id="map70" width="640" height="344" aria-label="Floor plan. Select a room on the plan or from the list below." style="width:100%;max-height:26vh;object-fit:contain;cursor:pointer"></canvas><div class="key84"><span>● '+present.length+' on floor</span><span>▣ Usable</span>'+(order?.team80?'<span>■ In progress</span>':'')+'</div><div><button id="visitHouse">Locate</button> <button id="copy70">Blueprint</button></div>'+
- PublicRooms136.panel(r)+rota90(r)+controls72(r)+'<p>'+sheetText(msg||r.last70||(order?.team80?'Tap a room on the plan for activities. Dim tiles are unfinished.':'Select an activity to invite an available resident.'))+'</p>'+
+ (Venue137.profile(p)?'<p>◆ '+sheetText(Venue137.profile(p).title)+(r.last137?'<br><small>'+sheetText(r.last137)+'</small>':'')+'</p>':'')+PublicRooms136.panel(r)+rota90(r)+controls72(r)+'<p>'+sheetText(msg||r.last70||(order?.team80?'Tap a room on the plan for activities. Dim tiles are unfinished.':'Select an activity to invite an available resident.'))+'</p>'+
  (r.regional98?'<p>'+sheetText(buildingName98(r))+'</p>':'')+
  (p.production?'<p>'+sheetText(p.production.inputs.join(' + ')+' → '+p.production.output+' · '+(s.stock[({tools:'Tools',...materials70})[p.production.output]]??s.crafts70?.[p.production.output]??0)+' in craft stores')+'</p>':'')+
  p.rooms.map((roomName,j)=>'<details class="room84" data-room84="'+j+'" '+(selected===j?'open':'')+'><summary>'+sheetText(roomName.replace(/-(\d+)$/,(_,k)=>+k?' '+(+k+1):''))+'<small>'+roomStatus82(r,j)+' · '+guests[j].length+' here</small></summary>'+guests[j].map(d=>'<button data-guest84="'+d.id+'">'+sheetText(d.name)+'</button>').join(' ')+r.stations70.map((o,k)=>{
@@ -17647,8 +17648,8 @@ function posts90(r){
   const title={'Pour drinks':'Barkeep','Manage reception':'Innkeeper','Sell bread':'Bread seller','Serve customer':'Shopkeeper','Plate the meal':'Server','Attend patient':'Nurse','Receive patient':'Receptionist','Dispense order':'Apothecary','Check tickets':'Usher','Deal cards':'Dealer'}[o.service]||PublicRooms136.titles[o.service]||o.service;
   if(!posts.some(v=>v.main===n))add(title,profiles71[p.family]?.[4]||'Hauler',n,[],true)
  }
- for(const [n,o] of stations.entries())if(!o.plan95&&PublicRooms136.session(o)&&stations.some(a=>PublicRooms136.audience(a)===o.action)&&!posts.some(j=>j.main===n))
-  add(o.action==='Teach'?'Teacher':'Musician','Builder',n)
+ for(const [n,o] of stations.entries())if(!o.plan95&&PublicRooms136.session(o)&&stations.some(a=>PublicRooms136.audience(a,r)===o.action)&&!posts.some(j=>j.main===n))
+  add(Venue137.hosts[o.action],profiles71[p.family][4],n)
  if(p.production){
   const n=stations.findIndex(o=>!o.plan95&&effect70(r,o)==='Make');
   const route=({blacksmith:['Heat iron'],weaponsmith:['Heat iron'],armorsmith:['Heat iron'],toolsmith:['Heat iron'],carpenter:['Stack timber'],sawmill:['Stack timber'],cabinetmaker:['Assemble joinery'],weaver:['Spin yarn'],tailor:['Cut patterns','Stitch garments']})[p.key];
@@ -17658,6 +17659,8 @@ function posts90(r){
   add('Baker','Brewer',find('Bake loaves'),['Knead dough']);
   add('Brewer','Brewer',find('Brew ale'),['Tend first vat']);
   add('Miller','Farmer',find('Grind grain'),['Feed mill'])
+  const n=find(Venue137.focus[p.key])
+  if(n>=0&&!posts.length&&!stations[n].accepts&&!['Medical','Tavern','Market'].includes(p.family))add(p.name+' attendant',profiles71[p.family][4],n)
  }
  floorJobs90.set(r,{stations,posts});return posts
 }
@@ -17668,7 +17671,7 @@ function occupied90(r,n,except){
 function worker90(r,n){return s.folk.find(d=>d.visit70?.site===r.i&&d.visit70.post90===n)}
 function shift90(d,post){
  const block=activityAt(d);
- return block==='Work'||((post.service||post.title==='Musician')&&['Breakfast','Lunch','Leisure'].includes(block))
+ return block==='Work'||((post.service||['Musician','Preacher','Speaker','Announcer','Toastmaster','Celebrant','Choirmaster'].includes(post.title))&&['Breakfast','Lunch','Leisure'].includes(block))
 }
 function supply90(r,job){
  const o=r.stations70[job.main],e=effect70(r,o);
@@ -17753,6 +17756,8 @@ function dutyStep90(d){
  }
  if(!supply90(r,job)){cancel70(d);return false}
  if(v.n===job.main&&PublicRooms136.session(o)){
+  const p=stationPlan95(r,o)
+  if(Venue137.signature(p,o,effect70(r,o)))d.action=job.title+' · '+Venue137.profile(p).title
   v.until??=s.t+15
   if(s.t+5<v.until)PublicRooms136.invite(d,r,o)
   if(s.folk.some(a=>a.visit70?.speaker136===d.id))return true
@@ -17797,12 +17802,10 @@ function wireRota90(r,i){
 // reservation as manual bookings. Never teleport a visitor or invent stock.
 const PublicRooms136=(()=>{
  const titles={'Return repairs':'Repairer','Check pass':'Gatekeeper','Register petition':'Clerk',Preside:'Magistrate','Supervise visit':'Warden','Issue towel':'Bath attendant','Attend first bed':'Nurse','Attend second bed':'Nurse','Issue tokens':'Cashier','Count out chips':'Cashier','Score the roll':'Referee','Arrange the pieces':'Games host','Host dice game':'Dice host','Deal the final hand':'Dealer','Draw a ticket':'Lottery clerk','Spin the wheel':'Croupier'}
- function audience(o){
-  return o.action==='Attend lesson'?'Teach':/^Watch performance|^Watch from rear/.test(o.action)?'Play music':null
- }
- function session(o){return o.action==='Teach'||o.action==='Play music'}
+ function audience(o,r){return Venue137.group(r,o)}
+ function session(o){return Object.hasOwn(Venue137.hosts,o.action)}
  function leader(r,o){
-  const action=audience(o)
+  const action=audience(o,r)
   if(!action)return
   const hosts=s.folk.filter(a=>{
    const v=a.visit70,h=v?.site===r.i&&r.stations70[v.post90]
@@ -17817,15 +17820,16 @@ const PublicRooms136=(()=>{
   if(block==='Sleep'||range71(a.i,o.at)>45)return 0
   if((e==='Trade'||e==='Games')&&balance(account(a))<1)return 0
   const urge=({Drink:a.thirst,Eat:a.hunger,Lodging:a.fatigue,Care:(100-a.hp)*4,Games:100-a.mood+a.lonely*.5,Music:a.lonely+15,Lesson:44,Trade:32,Council:25})[e]??(a.lonely+10)
+  if(audience(o,r))return Math.max(18,urge)+12-range71(a.i,o.at)*.6
   if(urge<20)return 0
   const familiar=o.regular90!=null?(a.bonds?.[o.regular90]||0):0
-  return Math.max(0,urge+bound(familiar,-12,12)+learnedBias(a,'Venue',stationPlan95(r,o).key+'/'+e,16)-range71(a.i,o.at)*.65)
+  return Math.max(0,urge+Venue137.boost(a,r,o,e)+bound(familiar,-12,12)+learnedBias(a,'Venue',stationPlan95(r,o).key+'/'+e,16)-range71(a.i,o.at)*.65)
  }
  function invite(d,r,o,opening=false,pinned=null){
   const v=d.visit70
   if(!s.autonomy||v.closed136||v.peer!=null||s.t<(v.nextGuest||0)||!opening&&s.t%3!==d.id%3)return
   const group=session(o)
-  const seats=group?r.stations70.filter(p=>audience(p)===o.action&&leader(r,p)===d):[o]
+  const seats=group?r.stations70.filter(p=>audience(p,r)===o.action&&leader(r,p)===d):[o]
   const free=s.folk.filter(a=>!pinned?.has(a.id)&&available90(a))
   for(const seat of seats){
    const n=r.stations70.indexOf(seat),e=effect70(r,seat)
@@ -17855,7 +17859,7 @@ const PublicRooms136=(()=>{
   if(!team.length&&!guests.length&&!log&&!posts90(r).length)return ''
   const row=(a,work)=>{
    const v=a.visit70,o=r.stations70[v.n]
-   const title=work?posts90(r).find(j=>j.main===v.post90)?.title||o?.service:o?.action
+   const title=work?posts90(r).find(j=>j.main===v.post90)?.title||o?.service:v.speaker136!=null?Venue137.profile(planFor71(r))?.title:o?.action
    return '<div>'+e(a.name)+' · '+e(title||'Visit')+' · '+(a.i!==v.goal?'On the way':work?v.peer!=null?'Serving':'Working':'Attending')+'</div>'
   }
   return '<section class="mind130 service136"><h3>On this floor</h3><b>'+team.length+' staff · '+guests.length+(guests.length===1?' visitor · ':' visitors · ')+(log?.count||0)+' served today</b>'+
@@ -18676,7 +18680,7 @@ function activityScore71(d,r,o,e,block){
  if(['Trade','Games'].includes(e)&&balance(account(d))<1)return 0;
  if(e==='Care'&&d.hp>=100)return 0;
  const urge=({Eat:d.hunger,Drink:d.thirst,Rest:d.fatigue,Lodging:d.fatigue,Pray:d.devotion,Care:(100-d.hp)*3,Learn:32,Service:d.lonely,Visit:18,Make:57,Cook:s.stock.Meal<s.folk.length?58:0,Kin:d.lonely+12,Music:d.lonely+15,Games:80-d.mood,Lesson:46,Trade:30,Watch:s.front?95:34,Water:s.stock.Water<s.folk.length?60:12,Seed:s.stock.Grain<10?62:18})[e]??37;
- return urge+(role===d.role||role===d.specialty?22:0)+(r.designer===d.id?9:0)+learnedBias(d,'Venue',p.key+'/'+e,16)
+ return urge+Venue137.boost(d,r,o,e)+(role===d.role||role===d.specialty?22:0)+(r.designer===d.id?9:0)+learnedBias(d,'Venue',p.key+'/'+e,16)
 }
 function nearby71(j,chars){
  for(let n=1;n<=14;n++)for(let a=-n;a<=n;a++)for(const b of [n-Math.abs(a),Math.abs(a)-n]){
@@ -18729,18 +18733,169 @@ function finish71(r,o,d,peer,e){
  return true
 }
 function pose71(d){
- const v=d.visit70;if(!v||v.goal!==d.i)return;
- const r=site95(v.site),o=r?.stations70?.[v.n];if(!o)return;
- if(v.post90!=null){
-  if(activityAt(d)==='Lunch')return;
-  const kind=v.staff?(v.peer!=null?'Talk':'Vigil'):/forge|anvil|saw|bench|press|loom|millstone/.test(o.k)?'Build':'Harvest';
-  return {kind,target:o.tile,station90:o.k,serving90:v.staff&&v.peer!=null}
- }
- if(!v.staff&&o.action==='Check in')return {kind:'Talk',target:o.tile,partner:resident(v.peer)};
- const e=effect70(r,o),kind=v.staff?'Talk':tasks71[e]?.[3]||({Eat:'Eat',Drink:'Drink',Pray:'Vigil',Rest:'Sit',Service:'Talk',Care:'Sit',Learn:'Sit',Make:'Build',Cook:'Build'})[e]||'Talk';
- return {kind,partner:v.peer!=null?resident(v.peer):undefined,target:o.tile}
+ const v=d.visit70;if(!v||v.goal!==d.i)return
+ const r=site95(v.site),o=r?.stations70?.[v.n];if(!o)return
+ if(v.post90!=null&&!v.staff&&activityAt(d)==='Lunch')return
+ const p=stationPlan95(r,o),e=effect70(r,o),a=o.action
+ const other=v.peer??v.speaker136,peer=other!=null?resident(other):
+  v.post90!=null&&PublicRooms136.session(o)?s.folk.find(f=>f.visit70?.speaker136===d.id&&f.i===f.visit70.goal):null
+ const partner=peer?.visit70&&peer.i===peer.visit70.goal?peer:null
+ const staff=v.staff||v.post90!=null
+ const asleep=!staff&&/sleep|rest overnight|rest in .*bed/i.test(a)
+ const seated=!asleep&&!v.staff&&(/bench|pew|chair|stool|throne/.test(o.k)||/Attend lesson|Watch performance|Sit facing altar/.test(a))
+ let kind=asleep?'Sleep':v.staff?partner?'Talk':'Vigil':seated?'Sit':tasks71[e]?.[3]||({Eat:'Eat',Drink:'Drink',Pray:'Vigil',Rest:'Sit',Service:'Talk',Care:'Sit',Learn:'Sit',Make:'Build',Cook:'Build'})[e]||'Talk'
+ if(a==='Check in'||a==='Teach')kind='Talk'
+ if(v.speaker136!=null&&!seated)kind=/Practice/.test(a)?'Vigil':e==='Music'?'Celebrate':'Talk'
+ const item=Venue137.prop(p,o,e,v,kind,partner)
+ return {kind,partner,target:o.tile,seat137:seated,bed137:asleep,item137:item,
+  station90:staff?o.k:null,serving90:!!(v.staff&&partner),exchange137:!!(partner&&v.peer!=null),host137:!!v.staff}
 }
 
+
+// Activity profiles overlay EIS action sockets. A family's signature is
+// learned from successful visits, never from merely reserving a station.
+const Venue137=(()=>{
+ const programs={
+  School:['book','Study','village:Village arithmetic|parish:Copy sacred verses|town:Read a town charter|academy:Debate a theorem'],
+  House:['loaf','Kin','cottage:Share a hearth supper|commoner:Balance household stores|merchant:Review the family accounts|estate:Host a family feast'],
+  Office:['book','Audit','clerk:File deeds|counting:Balance ledgers|guild:Review guild dues|civic:Record a petition'],
+  Church:['candle','Comfort','wayside:Light a votive|parishChurch:Hear a sermon|abbey:Keep silent vigil|cathedral:Sing the responses'],
+  Castle:['banner','Guard','watchkeep:Check the gates|gatefort:Relay a patrol signal|ward:Inspect the watch|citadel:Muster the garrison'],
+  Tavern:['mug','Company','fox:Share a fireside tale|fiddle:Lead a drinking song|wheel:Toast the carriage crew|hart:Welcome a weary traveller'],
+  Stockpile:['parcel','Audit','yard:Tally building supplies|warehouse:Check incoming freight|granary:Weigh grain sacks|depot:Manifest a shipment'],
+  Workshop:['hammer','Craft','bakery:Bake the morning loaves'],
+  Farm:['sheaf','Husbandry','farmhouse:Plan the harvest|barn:Thresh a sheaf|stable:Brush a mount|windmill:Adjust the mill sails'],
+  Market:['coins','Appraise','stall:Sample the wares|generalStore:Compare tools|tradingPost:Negotiate bulk rates|marketHall:Compare vendors'],
+  Military:['banner','Drill','guardhouse:Inspect travel papers|barracks:Review duty assignments|watchtower:Relay a beacon signal|trainingGrounds:Rehearse shield drill'],
+  Civic:['seal','Resolve','townHall:Address a town assembly|courthouse:Weigh testimony|jail:Supervise a family visit|bathhouse:Take a restorative soak'],
+  Medical:['tonic','Nurse','healerHut:Dress a wound|apothecary:Dispense a tonic|infirmary:Change a dressing|hospital:Conduct bedside rounds'],
+  Entertainment:['lute','Perform','theater:Stage a comedy|arena:Call the match|gamblingHall:Count the stakes|festivalGrounds:Play a festival reel|fightingPit:Call a pit bout|duelingGrounds:Salute the duelists|colosseum:Lead the crowd|amphitheater:Recite an epic|musicHall:Play a ballad|operaHouse:Sing an aria|fairgrounds:Play a dance tune|townSquare:Lead a procession|banquetHall:Raise a formal toast|diceHouse:Roll the bones|cardRoom:Deal a hand|casino:Spin for stakes'],
+  Infrastructure:['lantern','Inspect','bridge:Check bridge clearance|gatehouse:Inspect gate fittings|docks:Check the moorings|publicWell:Check the water supply'],
+  'Resource Gathering':['parcel','Survey','lumberCamp:Grade timber|mine:Sort ore by grade|quarry:Inspect a stone seam|fishingHut:Sort the catch'],
+  'Food Production':['loaf','Prepare','courtyardBakery:Cool fresh loaves|brewery:Taste a batch|butcherShop:Weigh portions|dairy:Check the curds'],
+  'Resource Processing':['hammer','Process',''],
+  Artisan:['gem','Finish','']
+ }
+ // Match the original action label, including mirrored EIS variants.
+ const focus={
+  village:'Teach',parish:'Teach',town:'Teach',academy:'Teach',cottage:'Eat',commoner:'Keep records',merchant:'Trade',estate:'Eat',
+  clerk:'File records',counting:'Keep records',guild:'Discuss',civic:'Keep records',
+  wayside:'Offer prayer',parishChurch:'Give sermon',abbey:'Offer prayer',cathedral:'Sing',
+  watchkeep:'Raise portcullis',gatefort:'Signal patrol',ward:'Stand watch',citadel:'Stand watch',
+  fox:'Order drinks',fiddle:'Play music',wheel:'Order drinks',hart:'Check in',
+  yard:'Load cart',warehouse:'Check delivery',granary:'Weigh delivery',depot:'Load cart',bakery:'Bake loaves',
+  farmhouse:'Prepare',barn:'Thresh grain',stable:'Groom horse',windmill:'Control sails',
+  stall:'Buy goods',generalStore:'Browse tools',tradingPost:'Buy goods',marketHall:'Read prices',
+  guardhouse:'Present pass',barracks:'Check duties',watchtower:'Light beacon',trainingGrounds:'Join formation',
+  townHall:'Address assembly',courthouse:'Hear case',jail:'Attend visit',bathhouse:'Soak',
+  healerHut:'See healer',apothecary:'Collect order',infirmary:'Rest in first bed',hospital:'See healer',
+  theater:'Play music',arena:'Announce contest',gamblingHall:'Exchange tokens',festivalGrounds:'Play music',
+  fightingPit:'Announce contest',duelingGrounds:'Announce contest',colosseum:'Announce contest',amphitheater:'Play music',
+  musicHall:'Play music',operaHouse:'Play music',fairgrounds:'Play music',townSquare:'Announce contest',
+  banquetHall:'Raise a toast',diceHouse:'Join dice game',cardRoom:'Join card game',casino:'Choose a number',
+  bridge:'Watch the river',gatehouse:'Raise portcullis',docks:'Tie up ferry',publicWell:'Draw water',
+  lumberCamp:'Stack timber',mine:'Sort ore',quarry:'Extract stone',fishingHut:'Clean catch',
+  courtyardBakery:'Cool loaves',brewery:'Brew ale',butcherShop:'Portion meat',dairy:'Press cheese'
+ }
+ function signature(p,o,e){
+  return !o.plan95&&(p.production?e==='Make':focus[p.key]===o.action)
+ }
+ function boost(d,r,o,e){
+  const p=stationPlan95(r,o)
+  if(!signature(p,o,e)||d.activity137?.day===day()&&d.activity137.done[p.key])return 0
+  const [duty,care,drive]=traits(d)
+  return Math.round(12+18*(o.service?care:e==='Make'?drive:duty))
+ }
+ const byKey=new Map()
+ for(const [family,[item,skill,list]] of Object.entries(programs)){
+  for(const pair of list.split('|').filter(Boolean)){
+   const [key,title]=pair.split(':')
+   byKey.set(key,{family,item,skill,title})
+  }
+ }
+ function profile(p){
+  if(!byKey.has(p.key)&&p.production){
+   const [item,skill]=programs[p.family]
+   byKey.set(p.key,{family:p.family,item,skill,title:({Finish:'Finish',Process:'Grade',Craft:'Craft'})[skill]+' '+p.production.output})
+  }
+  return byKey.get(p.key)
+ }
+ const hosts={'Teach':'Teacher','Play music':'Musician','Give sermon':'Preacher','Address assembly':'Speaker','Announce contest':'Announcer','Raise a toast':'Toastmaster','Offer prayer':'Celebrant','Sing':'Choirmaster','Join formation':'Drill leader'}
+ function group(r,o){
+  const a=o.action
+  const choices=a==='Attend lesson'?['Teach']:/^Watch performance|^Watch from rear/.test(a)?['Play music','Address assembly']:
+   a==='Sit facing altar'?['Give sermon','Sing','Offer prayer']:/Watch match|Cheer from the rail/.test(a)?['Announce contest']:
+   /^Join the (first|second) table/.test(a)?['Raise a toast']:/^Practice (footwork|strikes|aim)/.test(a)?['Join formation']:[]
+  if(!choices.length||!r.type||r.floor71||o.plan95)return null
+  return choices.find(k=>r.stations70.some(h=>!h.plan95&&h.action===k))
+ }
+ function finish(r,o,a,host,e){
+  const p=stationPlan95(r,o),q=profile(p)
+  if(!q||r.floor71||o.plan95||['Sleep','Wash','Use','Rest','Open chest'].includes(o.action))return
+  const attended=a.visit70?.speaker136!=null
+  if(!attended&&!signature(p,o,e))return
+  const m=a.activity137??={day:day(),done:{}}
+  if(m.day!==day()){m.day=day();m.done={}}
+  if(m.done[p.key])return
+  m.done[p.key]=true
+  let benefit
+  const trade={Study:host?.role||a.role,Craft:'Smith',Husbandry:'Farmer',Drill:'Warden',Prepare:'Brewer',Process:'Builder',Finish:'Smith'}[q.skill]
+  if(trade){practice(a,trade,2);benefit=trade+' practice'}
+  else if(['Survey','Guard','Inspect','Audit','Appraise'].includes(q.skill)){
+   const key=({mine:'Ore',quarry:'Stone',fishingHut:'Food',publicWell:'Water',granary:'Grain',marketHall:'Meal',generalStore:'Tools'})[p.key]||'Wood'
+   if(q.skill==='Guard'){belief(a,'Threats',s.enemies.length,p.name,1);benefit='Threats assessed'}
+   else{belief(a,key,s.stock[key]||0,p.name,1);benefit=key+' counted'}
+  }else if(q.skill==='Comfort'||q.skill==='Resolve'){
+   a.grief=Math.max(0,(a.grief||0)-3);a.mood=bound(a.mood+2);benefit='Reassured'
+   if(p.key==='bathhouse'){a.fatigue=bound(a.fatigue-12);benefit='Refreshed'}
+  }else if(q.skill==='Nurse'){
+   if(host){a.hp=Math.min(100,a.hp+3);benefit='Aftercare'}
+   else{practice(a,'Healer');benefit='Healer practice'}
+  }else{
+   a.lonely=Math.max(0,a.lonely-8);a.mood=bound(a.mood+2);benefit='Company'
+  }
+  if(host){
+   host.mood=bound(host.mood+1)
+   episode(host,'Venue',q.title+' with '+a.name,'Trust',4,a,p.name)
+  }
+  m.last={title:q.title,benefit,site:r.i,at:s.t}
+  r.last137=a.name+' · '+q.title+' · '+benefit
+  remember(a,q.title+' at '+p.name+(host?' with '+host.name:'')+'.',1)
+ }
+ function prop(p,o,e,v,kind,partner){
+  const a=o.action
+  if(['Sleep','Eat','Drink','Fish','Chop','Mine'].includes(kind))return null
+  if(v.staff&&!partner)return /register|pass|reception|ticket|petition|order/i.test(o.service)?'book':null
+  if(v.peer!=null&&!v.staff)return !partner?null:e==='Trade'?'coins':e==='Games'?'dice':e==='Care'?null:'seal'
+  if(/Teach|Attend lesson|shelve books|sermon|read |lesson|study/i.test(a))return 'book'
+  if(/music|sing$|rehearse/.test(a.toLowerCase()))return 'lute'
+  if(/practice (footwork|strikes|aim)/i.test(a))return 'banner'
+  if(/watch performance|watch match|watch from rear|cheer|^sit$|^rest$|open chest|^use$|practice (footwork|strikes|aim)/i.test(a))return null
+  if(/prayer|vigil|altar|blessing|candle/i.test(a))return 'candle'
+  if(/ticket|pass|petition|check in|case|visit|assembly/i.test(a))return 'seal'
+  if(/beacon|light crossing|light passage/i.test(a))return 'lantern'
+  if(/draw water/i.test(a))return 'mug'
+  if(/towel|garment|cloth|weave|sew|stitch|hides|embroid|outfit/i.test(a))return 'cloth'
+  if(/order drinks|brew|toast/i.test(a))return 'mug'
+  if(/bread|platter|portion|loaf|loaves/.test(a))return 'loaf'
+  if(e==='Games'||/dice|card game|gaming|tokens/.test(a))return 'dice'
+  if(e==='Trade')return 'parcel'
+  if(e==='Care'||p.family==='Medical')return 'tonic'
+  if(e==='Cook'||/churn|cheese/.test(a))return 'pan'
+  if(e==='Records'||e==='Design'||/draft|sketch|record|tally/i.test(a))return 'quill'
+  if(/contest|formation|watch|drill/i.test(a))return 'banner'
+  if(e==='Dispatch'||/stack|ship|delivery|load cart/.test(a))return 'parcel'
+  if(e==='Make'&&/wood|arms|armor|hardware|tool|stone|frame|slab|block|masonry/.test(p.production?.output))return 'hammer'
+  return profile(p)?.item
+ }
+ function motion(pose,clock){
+  const wave=Math.sin(clock*.005),pass=pose.exchange137?(pose.host137?1:-1)*wave:0
+  const hit=pose.item137==='hammer',play=pose.item137==='lute'
+  return {reach:.38+pass*.15+(hit?.09:0),lift:.74+(hit?.18:play?.035:.06)*wave+(pose.exchange137?.09:0),
+   twist:hit?wave*.75:play?Math.sin(clock*.014)*.28:wave*.12}
+ }
+ return {profile,hosts,group,finish,byKey,prop,motion,signature,focus,boost}
+})()
 
 </script><script>
 "use strict";
@@ -32344,7 +32499,11 @@ function drawInteraction(g,d,x,y,clock,pose){
  const line=(...a)=>strokeTool(g,...a);
  const ink='#211d29',gold='#ffd06c',cream='#fff5d1',aqua='#99e4d7',red='#ec7161';
  const phase=(clock/1060+n*.31)%1,beat=Math.sin(phase*Math.PI*2);
- const atSeat=seating.has(seatFixture(d.i))&&k!=='Combat'&&k!=='Sleep';
+ if(pose.seat137||pose.bed137){
+  x+=bound(X(pose.target)-X(d.i),-1,1)*size*.64
+  y+=bound(Y(pose.target)-Y(d.i),-1,1)*size*.64*rowScale
+ }
+ const atSeat=(pose.seat137||seating.has(seatFixture(d.i)))&&k!=='Combat'&&k!=='Sleep';
  const table=atSeat&&['Eat','Drink'].includes(k)?roomTiles(roomAt(d.i)).filter(i=>counters.has(seatFixture(i))&&distance(i,d.i)<=2).sort((a,b)=>distance(a,d.i)-distance(b,d.i))[0]:null;
  if(table!=null){
   g.save();g.translate(x+(X(table)-X(d.i))*size,y+(Y(table)-Y(d.i))*size);g.scale(size/32,size/32);
@@ -32360,7 +32519,7 @@ function drawInteraction(g,d,x,y,clock,pose){
   line(base,20,x,y,6,ink);line(base,20,x,y,3.5,skin);r(x-2,y-2,4,4,skin)
  };
  if(k==='Sleep'){
-  const bed=s.map[d.i]==='B',breath=Math.sin(clock/420+n);
+  const bed=pose.bed137||s.map[d.i]==='B',breath=Math.sin(clock/420+n);
   if(bed){
    const color=interiorStyle(s.bedCulture?.[d.i]??roomAt(d.i)?.culture??d.people,n);
    r(6,3,20,10,cream);
@@ -32413,7 +32572,7 @@ function drawInteraction(g,d,x,y,clock,pose){
   g.restore();return
  }
  const festive=k==='Celebrate',silent=k==='Vigil',talk=k==='Talk';
- const hug=talk?embrace58(d,pose.partner):0;
+ const hug=talk&&!pose.exchange137?embrace58(d,pose.partner):0;
  if(hug){
   const dx=X(pose.partner.i)-X(d.i),dy=Y(pose.partner.i)-Y(d.i);
   g.translate(Math.abs(dx)*hug*8,dy*hug*9);
@@ -32438,7 +32597,13 @@ function drawInteraction(g,d,x,y,clock,pose){
   g.translate(0,-hop);
   g.drawImage(spriteArt,0,silent?3:0,32,silent?29:32)
  }
- if(k==='Eat'||k==='Drink'){
+ if(pose.item137){
+  const m=Venue137.motion(pose,clock),u=16+m.reach*21,v=35-m.lift*20
+  hand(u-2,v+1)
+  if(['book','lute','parcel','pan','cloth','loaf'].includes(pose.item137))hand(u-6,v+1,-1)
+  g.save();g.translate(u,v);g.rotate(m.twist);g.translate(-8,-11)
+  Joinery90.sprite(g,'held137-'+pose.item137);g.restore()
+ }else if(k==='Eat'||k==='Drink'){
   const lift=(1-Math.cos(phase*Math.PI*2))*.5;
   const u=24-7*lift,v=22-8*lift;
   hand(u+2,v+2);
@@ -38004,6 +38169,7 @@ window.kitSource59="clay59.js?v=bac5c20e7125";
 "use strict";
 // One small solid model per furnishing. The map sprites use the same pieces
 // projected into a 16-unit tile, so workshop silhouettes match in both views.
+const carried137=['book','loaf','candle','banner','parcel','sheaf','coins','seal','tonic','lute','lantern','gem','hammer','mug','dice','cloth','pan','quill'].map(k=>'held137-'+k)
 const Joinery90=(()=>{
  const models=new Map();
  const oak='9c532d',trim='e6a558',dark='502d28',gold='f6b840',stone='666276',steel='99b1be',iron='313141',red='ad3a2c',blue='317779',milk='fff1c9',leaf='598246';
@@ -38026,6 +38192,50 @@ const Joinery90=(()=>{
    for(let y of [1,7,13])box(0,0,y,13.5,6,1.2,trim)
   }
   switch(kind){
+   case 'held137-book':
+    box(0,0,0,11,7,.85,red)
+    for(const s of [-1,1]){
+     box(2.65*s,0,.85,4.9,6.6,1,milk)
+     for(const z of [-2,0,2])box(2.65*s,z,1.85,3.4,.5,.15,oak)
+    }
+    box(0,0,.84,.6,8,.4,gold);break
+   case 'held137-loaf':
+    round(0,0,0,5,1,milk,5.6);loaf(-2,0,1);loaf(2,0,1);break
+   case 'held137-candle':
+    round(0,0,0,3,1,gold);round(0,0,1,1.45,5,milk);round(0,0,6,1.4,3,'ffab21',.15);break
+   case 'held137-banner':
+    box(0,0,-4,.9,.9,17,oak);box(3,0,6,6,.7,6,red);box(3,0,8,6,.9,1,gold);round(0,0,13,1,2,gold,.1);break
+   case 'held137-parcel':
+    box(0,0,0,8,6,5,trim);box(0,0,-.1,1,6.3,5.3,red);box(0,0,0,8.2,1,5.2,red);break
+   case 'held137-sheaf':
+    for(let j=-3;j<=3;j+=1.5){round(j,0,0,.52,5,leaf);round(j,0,5,1,3+Math.cos(j),gold,.2)}
+    box(0,0,2,8,2,1,red);break
+   case 'held137-coins':
+    for(const x of [-2,2])for(let j=0;j<(x<0?3:5);j++)round(x,0,j*.78,1.95,.8,j%2?trim:gold);break
+   case 'held137-seal':
+    box(0,0,0,8,6,.6,milk);box(0,0,.6,.9,6,1,red);round(0,0,1.6,1.5,.8,red);break
+   case 'held137-tonic':
+    round(0,0,0,2.7,4,'30c3a0',2);round(0,0,4,1.3,2,milk);round(0,0,6,1.45,1,oak);box(0,0,1,1,5.4,2,milk);break
+   case 'held137-lute':
+    round(0,0,-2,4,5,trim,3);box(0,0,3,1.8,2,9,oak);box(0,0,10,4,2,2,gold)
+    box(0,0,0,.6,2.4,11,milk);round(0,0,3,1.6,.3,dark);break
+   case 'held137-lantern':
+    round(0,0,0,3,1,iron);round(0,0,1,2.5,5,'ffcf52');round(0,0,6,3,2,iron,1)
+    for(const x of [-2.4,2.4])box(x,0,1,.6,.7,5,iron);break
+   case 'held137-gem':
+    round(0,0,0,.3,3,'218fc4',3.6);round(0,0,3,3.6,2,'62ffe4',2);break
+   case 'held137-hammer':
+    box(0,0,-3,1.1,1.1,11,oak);box(0,0,6,3.4,7,3,steel);box(0,0,6,3.6,2,3.2,iron);break
+   case 'held137-mug':
+    round(0,0,0,2.6,5,oak);round(0,0,4.5,2.8,1.3,milk);box(2.7,0,1,2,1,3,gold);break
+   case 'held137-dice':
+    for(const x of [-2,2]){box(x,0,0,3.6,3.6,3.6,milk);round(x,0,3.6,.65,.2,iron);box(x,0,1,.9,3.8,.9,iron)}break
+   case 'held137-cloth':
+    for(let n=0;n<3;n++)box(0,0,n*1.3,8,5,1.3,[blue,milk,red][n]);break
+   case 'held137-pan':
+    round(0,0,0,3,2,iron,4);round(0,0,2,3.5,.4,'e78136');box(0,5,1,1.3,6,1,oak);break
+   case 'held137-quill':
+    box(0,0,0,9,6,.5,milk);box(1,0,.5,.6,.7,5,iron);box(1,0,5,2,1,4,blue);break
    case 'pier':
     for(const x of [-4,4])for(const z of [-5,5])round(x,z,0,1.4,5.5,dark);
     for(let j=-6;j<=6;j+=3)box(0,j,3,11,2.8,1,oak);
@@ -38223,7 +38433,7 @@ const Joinery90=(()=>{
   return {data:new Float32Array(v),idx:new Uint32Array(idx)}
  }
  function install(lib){
-  for(const k of [...joineryKeys90,'brush125','campfire','embers','pier','Skiff','Cog','Corsair','sand-bed','sand-press','sand-blocks','sand-course','first-stone'])lib.entries['work-'+k]={id:'work-'+k,category:'Props',states:['Still'],work90:k}
+  for(const k of [...carried137,...joineryKeys90,'brush125','campfire','embers','pier','Skiff','Cog','Corsair','sand-bed','sand-press','sand-blocks','sand-course','first-stone'])lib.entries['work-'+k]={id:'work-'+k,category:'Props',states:['Still'],work90:k}
  }
  return {tile,sprite,bake,install}
 })();
@@ -42491,7 +42701,13 @@ window.ClayGame=(()=>{
   let x=walk.x+.5,y=walk.y+.5
   const pose=socialPose(d)||visibleTask(d)
   let state=walking&&pose?.kind!=='Haul'?1:actions[pose?.kind]||0
-  if(!walking&&pose?.station90&&state!==7){
+  if(!walking&&(pose?.seat137||pose?.bed137)){
+   x+=bound(X(pose.target)-X(d.i),-1,1)*.64
+   y+=bound(Y(pose.target)-Y(d.i),-1,1)*.64
+  }
+  if(!walking&&pose?.item137&&state!==14){
+   state=pose.serving90?18:['quill','book','seal'].includes(pose.item137)?20:pose.item137==='hammer'?7:19
+  }else if(!walking&&pose?.station90&&state!==7&&state!==14){
    state=pose.station90==='desk'?20:pose.serving90?18:state===8?19:state
   }
   if(!state&&d.mood<24)state=4
@@ -42501,9 +42717,9 @@ window.ClayGame=(()=>{
    else if((d.enemy||pose?.kind==='Combat'||d.plan==='Fleeing')&&!d.wounds?.leg)state=15
   }
   const eye=window.avatar56?.eye,feeling=d.enemy?{}:feeling58(d,pose)
-  const seat=!walking&&[2,11,14].includes(state)&&seating.has(seatFixture(d.i))
+  const seat=!walking&&[2,11,14].includes(state)&&(pose?.seat137||seating.has(seatFixture(d.i)))
   const buddy=pose?.partner||feeling.buddy||(d.chatPause?.mode==="walk"&&talker(d.chatPause.id))
-  const hug=state===2?embrace58(d,pose.partner):0
+  const hug=state===2&&!pose?.exchange137?embrace58(d,pose.partner):0
   const table=seat?around(d.i).find(j=>counters.has(seatFixture(j))):null
   const target=pose?.strike?.target??pose?.hit?.source??pose?.partner?.i??pose?.target?.i??pose?.target??table??buddy?.i
   const watching=eye?.focus===d&&!walking&&!pose&&!s.enemies.length
@@ -42546,15 +42762,29 @@ window.ClayGame=(()=>{
   const projected=height*rise
   actorHeights.set(d,(base+height)*rise)
   hits.push({x,y:y-base*rise-projected*.48,i:d.i,scale:scale*breadth,height:projected})
-  const bed=state===10&&(s.map[d.i]==='B'||seatFixture(d.i)==='bed')
+  const bed=state===10&&(pose?.bed137||s.map[d.i]==='B'||seatFixture(d.i)==='bed')
   if(work)colors.grip=WorkMotion.bind(work,base)
   if(state===10){
    if(bed)stage.put('quilt58',x,y,0)
   }else{
    stage.shadow(x,y,scale,base+.008);stage.shadow(x+.22*scale,y-.156*scale,scale*1.085,base+.008)
   }
+  const carried=!work&&!walking&&pose?.item137&&state!==7?Venue137.motion(pose,motionTime):null
+  if(carried){
+   carried.reach*=scale*breadth*(colors.race?.reach||1)
+   carried.lift=carried.lift*scale*tall*(colors.race?.rise||1)-(seat?.3:0)
+   if(!seat){
+    const span=['book','pan','parcel','cloth','loaf','lute'].includes(pose.item137)?.18:.09
+    const pluck=pose.item137==='lute'?Math.sin(motionTime*.016)*.07:0
+    colors.grip={hands:[[-span,carried.lift,carried.reach],[span,carried.lift+pluck,carried.reach]],bend:.08+carried.twist*.05,turn:carried.twist*.22}
+    state=21
+   }
+  }
   stage.put(stage.models.entries[id]?id:'folk-stone',x,y,state===10?(bed?.539:.177):base,state===10?angle:yaw,[scale*width*breadth,scale*tall,scale*breadth],d.enemy?.79:1,state,d.id*.863||0,toolsFor[state]||0,state===10?kit|128:kit,colors)
-  if(state===18&&stage.models.entries.mug){
+  if(carried){
+   const m=carried,reach=carried.reach,h=base+carried.lift
+   stage.put('work-held137-'+pose.item137,x+Math.sin(yaw)*reach,y+Math.cos(yaw)*reach,h,yaw+m.twist,.83*scale,1,0,0,0,1,{held:true})
+  }else if(state===18&&stage.models.entries.mug){
    const lift=.72+.057*Math.sin(4*(motionTime*.001+d.id*.863))
    stage.put('mug',x+Math.sin(yaw)*.43*breadth,y+Math.cos(yaw)*.43*breadth,base+lift*(colors.race?.rise||1),yaw,.48,1,0,0,0,1,{held:true})
   }
