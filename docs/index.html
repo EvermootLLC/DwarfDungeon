@@ -5734,6 +5734,7 @@ function harvestTile103(j,k,d){
  s.map[j]=','
 }
 function finish(d,o){let j=d.job,c=s.map[j],a=s.stock;
+const serial134=o.lead132?s.serial:0;
 if(o.k==10){
  if(s.items.some(o=>o.i===j)||s.piles[j]){order(j,9);log('Wall canceled and refunded. Tile in use.');return}
  if(o.district){
@@ -5779,7 +5780,14 @@ if(o.firstOrder101){
  s.report101=d.name+' · “'+regnal101(s.world)+', '+result+'”';
  log(s.report101);landmark('First order',s.report101,[d])
 }
-if(o.lead132)Delegation132.finished(d,j,o);
+if(o.lead132){
+ const p=s.plans134?.find(p=>!p.closed&&p.child===o.lead132)
+ if(p&&o.units132){
+  const kind=o.food95?'Food':o.k===2?'Wood':'Stone'
+  ;(p.delivery??=[]).push(...s.items.filter(x=>x.id>serial134&&x.k===kind&&!x.stored).map(x=>x.id))
+ }
+ Delegation132.finished(d,j,o)
+}
 recordJob(d,j,o);if(d.requestedJob===j)delete d.requestedJob;confirmWork(d,'work',(o.food95||tools[o.k][0])+' finished');d.xp++;delete s.orders[j];delete d.job
 }
 function count(c){return s.map.reduce((n,x)=>n+(x==c),0)}
@@ -6266,7 +6274,7 @@ function tickLocal(){
  for(let d of s.folk){if(d.sailing100)continue;lifeMind(d);vitals(d);if(s.office62?.law)personalOrder62(d);needs(d)}
  gatheringTick();prepareTalks();childhoodTick();routineTick();conversationTick();
  if(s.recall&&!s.enemies.length){if(s.living70)roster90();if(s.depths89?.run)delve89();recallCrew();for(const d of s.folk)behaviorStep122(d);casualties();if(s.t%120===0)dawn();return}
- founding91();Council133.tick();Delegation132.tick();survivalTick95();cityTick();
+ founding91();Council133.tick();Unified134.tick();Delegation132.tick();survivalTick95();cityTick();
  if(!s.frontier?.opening91||s.frontier.opening91.house!=null)pioneerTurn();
  initiative();
  delve89();survey88();
@@ -6716,7 +6724,7 @@ function dispatchAction(a,t,k,handler){
  g.receipts.unshift({id:key,actor:a.name,action:k,tick:s.t,domain:intent.parameters.domain,status:record.status,summary:outcome||record.reason});
  g.receipts.length=Math.min(50,g.receipts.length);
  if(record.status!='confirmed')return false;
- t.gateway={id:key,revision:rev+1};t.accepted=k;beginDutyStudy(a,t);recordReason(a,t,outcome);return true
+ t.gateway={id:key,revision:rev+1};t.accepted=k;Unified134.record(a,intent.parameters.domain,k,key);beginDutyStudy(a,t);recordReason(a,t,outcome);return true
 }
 function choose(a,domain,weights,sense,deltas={}){
  AMPBridge.managed(a);
@@ -6847,11 +6855,348 @@ function scenarioRuns(t){
 }
 
 </script><script>
+// Evermoot AMP Interpreter b735697c
+const Interpreter134=Object.freeze(Object.assign({},(()=>{
+// Pure local ranking. A proposal has no authority to perform an action.
+const normalize=s=>s.normalize('NFKC').toLowerCase().replace(/['’]/g,'').replace(/[^\p{L}\p{N}]+/gu,' ').trim()
+const ignore=new Set('a an the it they them its would should you your could us we our is in by to me lets i ill id my at that this can for with on and of there about do just think really be will like how please maybe want some so are try their if'.split(' '))
+const negative=/\b(?:no|not|never|dont|didnt|wont|wouldnt|couldnt|cant|cannot|shouldnt|isnt|wasnt|without|avoid|hate|stop|refuse|hardly)\b/
+const uncertain=/\b(?:if|unless|except|but|or|wish|instead|pretend|kidding|sarcasm|maybe|might|unsure|perhaps)\b/
+function interpret(text,scene){return match(text,scene,{status:'clarify'})}
+function match(text,{options,context='',groups=[]},fallback){
+ const unclear={status:'clarify'}
+ if(typeof text!=='string'||text.length>320||!Array.isArray(options)||!options.length)return unclear
+ const input=normalize(text)
+ if(!input)return unclear
+ const exact=options.filter(o=>[o.label,...(o.aliases||[])].some(s=>normalize(s)===input))
+ const proposal=o=>({status:'confirm',id:o.id})
+ if(exact.length)return exact.length===1?proposal(exact[0]):unclear
+ if(negative.test(input)||uncertain.test(input)||/[?？]/.test(text))return unclear
+ const terms=new Map()
+ for(const group of groups)for(const word of group)terms.set(normalize(word),group[0])
+ const words=s=>new Set(normalize(s).split(' ').filter(x=>x&&!ignore.has(x)).map(x=>terms.get(x)||x))
+ const tokens=words(input),topic=words(context)
+ const entries=options.map(o=>({o,sets:[o.label,...(o.aliases||[])].filter(s=>!negative.test(normalize(s))).map(words)}))
+ const ranks=entries.map(({o,sets})=>{
+   let score=0
+   for(const set of sets){
+     let hits=0
+     for(const token of set)if(tokens.has(token)){
+       const unique=!entries.some(e=>e.o!==o&&e.sets.some(s=>s.has(token)))
+       hits+=unique?(topic.has(token) ? .55:1):.18
+     }
+     if(hits>=.95)score=Math.max(score,hits+.35*hits/set.size)
+   }
+   return {o,score}
+ }).sort((a,b)=>b.score-a.score)
+ if(!ranks[0].score)return fallback
+ if(ranks[1]?.score>0)return unclear
+ return proposal(ranks[0].o)
+}
+
+// Semantic fallback only when rules found no candidate. Never bypass a veto.
+async function interpretLocal(text,scene,engine){
+ const fallback={}
+ const result=match(text,scene,fallback)
+ if(result!==fallback)return result
+ const clarify={status:'clarify'}
+ if(normalize(text).split(' ').length<2||scene.options.length>16)return clarify
+ const labels=[],ids=[]
+ for(const option of scene.options){
+   if(negative.test(normalize(option.label)))continue
+   for(const phrase of [option.label,...(option.aliases||[]).slice(0,4)]){
+     if(!negative.test(normalize(phrase))){
+       ids.push(option.id);labels.push(phrase.slice(0,180))
+     }
+   }
+ }
+ if(!labels.length)return clarify
+ const scores=await engine.rank([text,...labels])
+ const best=new Map()
+ scores.forEach((score,i)=>{
+   if(Number.isFinite(score))best.set(ids[i],Math.max(best.get(ids[i])??-1,score))
+ })
+ const [first,second]=[...best].sort((a,b)=>b[1]-a[1])
+ if(!first||first[1]<.48||second&&first[1]-second[1]<.11)return clarify
+ return {status:'confirm',id:first[0]}
+}
+
+return {interpret,interpretLocal}})(),(()=>{
+// Pure, bounded plan parsing. Callers supply trusted, non-global English patterns.
+function sequence(line,verbs,subjects){
+ if(!line)return []
+ const steps=[]
+ for(const part of line.split(/\b(?:and then|then|after that|next|finally)\b|[.;]+/)){
+   if(!part.trim().replace(/^[, ]+|[, ]+$/g,''))continue
+   const hits=[]
+   for(const [key,re] of Object.entries(verbs)){
+     for(const m of part.matchAll(new RegExp(re.source,re.flags+'g')))hits.push({key,index:m.index,end:m.index+m[0].length})
+   }
+   hits.sort((a,b)=>a.index-b.index||b.end-a.end)
+   if(!hits.length)return null
+   for(let i=0;i<hits.length;i++){
+     const hit=hits[i]
+     if(i&&hit.index<hits[i-1].end)return null
+     const object=part.slice(hit.end,hits[i+1]?.index)
+     const target=Object.entries(subjects).find(([,re])=>re.test(object))?.[0]||'local'
+     if(steps.at(-1)?.key===hit.key&&steps.at(-1).target===target)continue
+     steps.push({key:hit.key,target})
+     if(steps.length>6)return null
+   }
+ }
+ return steps
+}
+const flatten=items=>({steps:items.map(i=>i.key),target:items.find(i=>i.target!=='local')?.target||'local'})
+function compose(text,verbs,subjects,conditions={}){
+ if(typeof text!=='string'||text.length>240)return null
+ const line=text.toLowerCase().replace(/[’']/g,'').trim().replace(/\s+/g,' ')
+ if(!line||/[?]/.test(line)||/\b(?:no|not|dont|didnt|wouldnt|wont|never|cant|cannot|avoid|refuse|either|or|maybe|shouldnt|without|skip|except|rather than|against|provided|assuming|when|only if|might|couldnt|isnt|arent)\b/.test(line))return null
+
+ const tokens=line.split(/\b(if|unless|else|otherwise)\b/)
+ let cursor=0
+ function parse(depth,count){
+   const chunk=tokens[cursor++].replace(/(?:\b(?:and|then)\b|[.,; ])+$/g,'').trim()
+   const before=sequence(chunk,verbs,subjects)
+   if(!before||count+before.length>6)throw Error()
+   if(!['if','unless'].includes(tokens[cursor])){
+     if(!before.length)throw Error()
+     return before
+   }
+   if(depth===3)throw Error()
+   const unless=tokens[cursor++]==='unless'
+   const rest=tokens[cursor].trim()
+   const condition=Object.keys(conditions).find(k=>rest.match(conditions[k])?.index===0)
+   if(!condition)throw Error()
+   tokens[cursor]=rest.replace(conditions[condition],'').replace(/^[,.;: ]+/,'')
+   const yes=parse(depth+1,count+before.length)
+   let no=[]
+   if(['else','otherwise'].includes(tokens[cursor])){
+     cursor++
+     no=parse(depth+1,count+before.length)
+   }
+   return {before,condition,unless,yes,no}
+ }
+ try{
+   const tree=parse(0,0)
+   if(cursor!==tokens.length)return null
+   if(!Array.isArray(tree))return tree
+   return tree.length<=2?flatten(tree):{...flatten(tree),items:tree}
+ }catch{return null}
+}
+function choosePath(plan,facts){
+ if(!plan?.condition)return plan
+ const items=[],guards=[]
+ let node=plan
+ while(!Array.isArray(node)){
+   items.push(...node.before)
+   const state=typeof facts==='function'?facts(items.slice()):facts
+   const actual=state&&Object.hasOwn(state,node.condition)?state[node.condition]:undefined
+   if(typeof actual!=='boolean'||guards.length>=3)return null
+   const primary=actual!==node.unless
+   guards.push({key:node.condition,at:items.length,actual,unless:node.unless,primary})
+   node=primary?node.yes:node.no
+ }
+ items.push(...node)
+ if(!items.length||guards.some(g=>g.at>5))return null
+ return {...flatten(items),items,guard:guards.at(-1),guards}
+}
+
+// Resolve only explicit, bounded calendar language. Ambiguous promises need clarification.
+function commitment(text){
+ const line=text.toLowerCase().replace(/[’']/g,'')
+ if(/\b(no|not|never|dont|wont|cant|cannot|maybe|might|if|unless|or|instead|skip|cancel|before|after|except|until)\b/.test(line))return null
+ const nums='zero one two three four five six seven eight nine ten eleven twelve thirteen fourteen'.split(' ')
+ const number=s=>/^\d+$/.test(s)?Number(s):nums.indexOf(s)
+ const repeats=line.match(/\b(?:every week|weekly)(?: for (\w+) weeks?)?\b/)
+ const count=repeats?number(repeats[1]||'three'):1
+ const dates=[...line.matchAll(/\b(tomorrow|next week|in (a|\w+) (days?|weeks?))\b/g)]
+ if(dates.length>1||!dates.length&&!repeats||count<(repeats?2:1)||count>4)return null
+ const [date,,n,unit]=dates[0]||[]
+ const days=!date||date==='next week'?7:date==='tomorrow'?1:(n==='a'?1:number(n))*(unit.startsWith('week')?7:1)
+ if(days<1||days>14)return null
+ return {days,count}
+}
+
+return {compose,choosePath,commitment}})()))
+
+</script><script>
+"use strict"
+// The host owns the meanings, costs and permitted actions. Interpreter outputs
+// are proposals. The forecast and executor read the same settlement facts.
+const Unified134=(()=>{
+ const schema={
+  Wood:[2,'wood','wood|timber|logs?|firewood'],Stone:[1,'stone','stone|rocks?'],Food:[0,'food','food|rations?|berries|meals?'],
+  Bed:[4,'beds','beds?|sleeping places?|places? to sleep'],Farm:[3,'fields','farms?|fields?|farm plots?'],
+  Still:[5,'stills','stills?|breweries|brewery'],Forge:[6,'forges','forges?|smithy']
+ }
+ const types=Object.entries(schema).map(([key,[tool,label,terms]])=>({key,tool,label,terms:new RegExp('\\b(?:'+terms+')\\b','i'),limit:tool<3?60:12}))
+ const catalog=Object.fromEntries(types.map(t=>[t.key,[t.tool,t.label]]))
+ const options=types.map(t=>({id:t.key,label:t.label,aliases:schema[t.key][2].replaceAll('?','').split('|')}))
+ function facts(){
+  return {Wood:s.stock.Wood,Stone:s.stock.Stone,Food:foodCount95(),population:mouths95()}
+ }
+ function costs(kind){return tools[catalog[kind][0]][2]||{}}
+ function snapshot(d){
+  const b=d.mind130,goal=b?.site===s.slot&&b.goal&&!b.goal.done&&b.goal.until>s.t?b.goal:null
+  const mood=strongestFeeling(d)
+  return {goal:goal?.title,actions:goal?.actions||[],emotion:mood?.name,strength:mood?.strength||0,
+   injuries:b?.site===s.slot&&b.facts.some(f=>f.hurt&&Minds130.confidence(f)>.45),trust:trust49(d)}
+ }
+ function record(d,domain,key,receipt){
+  if(d.enemy||d.clan!=null||!d.biography)return
+  const log=d.decisions134??=[]
+  log.unshift({domain,key,t:s.t,site:s.slot,receipt});log.length=Math.min(10,log.length)
+ }
+ function learn(d,k,ok,receipt){
+  if(!d)return
+  const id=beginExperience(d,'Delegation',k,k+' objective','chance',.65,receipt)
+  endExperience(d,id,Number(ok),ok?'Delivered':'Could not deliver')
+ }
+ function advice(d,kind){
+  const m=snapshot(d),goal=kind==='Food'?'aid':kind==='Bed'?'recover':'watch'
+  return (m.actions.includes(goal)?12:0)+(m.injuries&&kind==='Bed'?8:0)+(m.emotion==='Hope'?m.strength*.2:0)+learnedBias(d,'Delegation',kind,40)
+ }
+ const drafts=new WeakMap()
+ const guide='Try “Gather 3 wood then build 2 beds” or “If food is below 10, forage 5 food, otherwise build a farm”. Use digits and one action per step.'
+ function parse(text){
+  const q=text.toLowerCase().replace(/[’']/g,'').trim().replace(/\s+/g,' ')
+  const date=Interpreter134.commitment(q)
+  if(!date&&/\b(tomorrow|weekly|next week|in \w+ (days?|weeks?)|every week)\b/.test(q))return null
+  const conditions={},checks={},actions={},verbs={}
+  let line=q.replace(/\b(every week|weekly)( for \w+ weeks?)?\b|\b(tomorrow|next week|in \w+ (?:days?|weeks?))\b/g,'')
+  line=line.replace(/\b(food|wood|stone) (?:is )?(below|under|above|over|at least|less than|more than) (\d{1,4})\b/g,(_,key,op,n)=>{
+   const id='check'+Object.keys(checks).length
+   checks[id]={key:key[0].toUpperCase()+key.slice(1),op,n:+n}
+   conditions[id]=new RegExp('^'+id+'\\b')
+   return id
+  })
+  const matcher=/\b(build|construct|make|plant|gather|mine|collect|cut|chop|forage|harvest|get|prepare)\s+(?:for\s+)?(?:(\d+|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|a|an)\s+)?(wood|timber|logs?|firewood|stone|rocks?|food|rations?|berries|meals?|beds?|farms?|fields?|farm plots?|stills?|breweries|brewery|forges?|smithy)\b/g
+  line=line.replace(matcher,(phrase,verb,num,noun)=>{
+   const kind=types.find(t=>t.terms.test(noun))?.key
+   const match=Interpreter134.interpret(noun,{options})
+   if(!kind||match.id&&match.id!==kind)return phrase
+   const [tool]=catalog[kind]
+   if(tool>=3&&!/^(build|construct|make|plant|prepare)$/.test(verb)||tool<3&&/^(build|construct|plant)$/.test(verb))return phrase
+   const n=num?(/^\d+$/.test(num)?+num:['a','an'].includes(num)?1:'zero one two three four five six seven eight nine ten eleven twelve'.split(' ').indexOf(num)):tool>=3?1:5
+   if(n<1||n>types.find(t=>t.key===kind).limit)return phrase
+   const id='task'+Object.keys(actions).length
+   actions[id]={kind,count:n};verbs[id]=new RegExp('\\b'+id+'\\b')
+   return id
+  })
+  line=line.replace(/\b(please|could you|can you|would you|will you)\b/g,'').replace(/\band then\b/g,'then').replace(/\band\b/g,'then').trim()
+  if(line.replace(/\b(?:if|unless|otherwise|else|then|check\d+|task\d+)\b|[ .,;]/g,''))return null
+  if(/\b(?:task|check)\d+\b/.test(q))return null
+  const plan=Interpreter134.compose(line,verbs,{},conditions)
+  if(!plan)return null
+  return {plan,actions,checks,days:date?.days||0,repeats:date?.count||1}
+ }
+ function resolve(p){
+  // Never let an as-yet unevaluated guard suppress prerequisite work.
+  function ready(node,n){
+   if(Array.isArray(node))return node
+   const end=n+node.before.length
+   if(end>p.index)return node.before
+   return {...node,yes:ready(node.yes,end),no:ready(node.no,end)}
+  }
+  const tree=p.plan.condition?ready(p.plan,0):p.plan
+  const path=Array.isArray(tree)?{steps:tree.map(x=>x.key)}:Interpreter134.choosePath(tree,items=>{
+   const f=p.anchors[items.length]||facts()
+   return Object.fromEntries(Object.entries(p.checks).map(([id,c])=>[id,c.op==='at least'?f[c.key]>=c.n:
+    ['below','under','less than'].includes(c.op)?f[c.key]<c.n:f[c.key]>c.n]))
+  })
+  return path?.steps.map(k=>p.actions[k])
+ }
+ function describe(p){
+  const action=i=>{const a=p.actions[i.key];return a.count+' '+catalog[a.kind][1]}
+  function show(n){
+   if(Array.isArray(n))return n.map(action).join(' → ')
+   const c=p.checks[n.condition]
+   return (n.before.length?show(n.before)+' → ':'')+(n.unless?'unless ':'if ')+c.key+' '+c.op+' '+c.n+', '+show(n.yes)+(n.no.length?' / otherwise '+show(n.no):'')
+  }
+  return p.plan.condition?show(p.plan):p.plan.steps.map(key=>action({key})).join(' → ')
+ }
+ function active(d){return s.plans134?.find(p=>!p.closed&&p.lead===d.id)}
+ function stop(p,reason){
+  p.closed=true;p.status=reason
+  const child=Delegation132.list().find(o=>o.id===p.child&&!o.closed)
+  if(child)Delegation132.close(child,'Cancelled')
+  const msg=p.name+' · '+reason+' · '+p.total+' steps completed'
+  log(msg);s.report101=msg
+ }
+ function request(d,text){
+  const q=text.toLowerCase().trim(),draft=drafts.get(d),p=active(d)
+  if(/^(cancel|stop) (my |the )?plan[.!]?$/.test(q)){drafts.delete(d);if(p)stop(p,'Plan cancelled');return p?'Remaining steps cancelled.':'No work was started.'}
+  if(/^(plan status|my plan|plan progress|progress report)[?.!]*$/.test(q)&&p)return p.status+' · '+p.total+' steps completed. '+describe(p)
+  if(/^confirm plan[.!]?$/.test(q)){
+   drafts.delete(d)
+   if(!draft||draft.site!==s||draft.at!==s.t)return 'Review the plan again before confirming.'
+   if(p||!s.autonomy||!authority62()||confined(d)||s.recall||s.enemies.length)return 'I cannot take on a new plan right now.'
+   const a={...draft.spec,lead:d.id,name:d.name,start:day()+draft.spec.days,index:0,total:0,anchors:[],round:1,status:'Scheduled'}
+   const book=s.plans134??=[]
+   if(book.filter(x=>!x.closed).length>=4)return 'Four plans are already active.'
+   book.unshift(a);if(book.length>12)book.splice(book.findLastIndex(x=>x.closed),1)
+   advance(a)
+   return a.status+' · '+describe(a)
+  }
+  drafts.delete(d)
+  if(!/\b(build|construct|make|plant|gather|mine|collect|cut|chop|forage|harvest|get|prepare)\b/.test(q)||!/\b(if|unless|then|otherwise|and|weekly|tomorrow|next week|every week|in \w+ (days?|weeks?))\b|;/.test(q))return
+  if(p)return 'I have a plan already. Ask for plan status or cancel plan.'
+  const spec=parse(q)
+  if(!spec)return guide
+  drafts.set(d,{site:s,at:s.t,text,spec})
+  return 'Review · '+describe(spec)+'. Start day '+(day()+spec.days)+(spec.repeats>1?' · weekly × '+spec.repeats:'')+'. Each step uses settlement supplies and workers. Conditions are checked when reached. Say “confirm plan” or edit below.'
+ }
+ function advance(p){
+  if(p.closed)return
+  const d=resident(p.lead)
+  if(!d){stop(p,'Leader unavailable');return}
+  if(day()<p.start){p.status='Scheduled for day '+p.start;return}
+  if(p.child){
+   const o=Delegation132.list().find(o=>o.id===p.child)
+   if(!o||o.closed&&o.status!=='Complete'){stop(p,'Step cancelled');return}
+   if(!o.closed){p.status=Delegation132.report(o);return}
+   if(p.delivery?.length){
+    const pending=new Set(p.delivery)
+    const waiting=s.items.filter(x=>pending.has(x.id)&&!x.stored&&!x.offsite)
+    if(waiting.length){
+     p.waitSince??=s.t
+     if(s.t-p.waitSince>240){stop(p,'Delivery timed out');return}
+     p.status='Awaiting delivery · '+waiting.length+' '+waiting[0].k;return
+    }
+    delete p.waitSince;delete p.delivery
+   }
+   p.index++;p.total++;delete p.child
+  }
+  if(!s.autonomy||!authority62()||s.recall||s.enemies.length||confined(d)||d.sailing100||inParty89(d)){p.status='Paused for safety';return}
+  if(Delegation132.list().some(o=>!o.closed&&o.leader===d.id)||Delegation132.list().filter(o=>!o.closed).length>=4){p.status='Waiting for a free work slot';return}
+  p.anchors[p.index]??=facts()
+  const steps=resolve(p)
+  if(!steps){stop(p,'Condition left no action');return}
+  if(p.index===steps.length){
+   if(p.round>=p.repeats){stop(p,'Plan complete');return}
+   p.start+=7;p.round++;p.index=0;p.anchors=[];p.status='Next round · day '+p.start;return
+  }
+  const a=steps[p.index]
+  const type=types.find(t=>t.key===a?.kind)
+  if(!type||!Number.isInteger(a.count)||a.count<1||a.count>type.limit){stop(p,'Invalid objective');return}
+  const response=Delegation132.chat(d,'',{kind:a.kind,count:a.count})
+  const job=Delegation132.list().find(o=>!o.closed&&o.leader===d.id)
+  if(!job){stop(p,response||'Plan declined');return}
+  p.child=job.id;p.status='Step '+(p.index+1)+' · '+Delegation132.report(job)
+ }
+ function tick(){for(const p of s.plans134||[])if(!p.closed)advance(p)}
+ function panel(){
+  return (s.plans134||[]).slice(0,6).map(p=>'<details><summary>'+sheetText(p.name+' · '+p.status)+'</summary><p>'+sheetText(describe(p))+'</p><p>Day '+p.start+' · Round '+p.round+'/'+p.repeats+' · '+p.total+' completed</p>'+(!p.closed?'<button data-plan134="'+p.lead+'">Cancel plan</button>':'')+'</details>').join('')
+ }
+ return {catalog,types,costs,facts,snapshot,record,learn,advice,request,parse,resolve,describe,tick,panel,active,stop,drafts}
+})()
+
+</script><script>
 "use strict"
 // Durable objectives hold references to normal settlement orders by tile and tag.
 // Production is counted only at completion, never inferred from changing stock.
 const Delegation132=(()=>{
- const catalog={Wood:[2,'wood'],Stone:[1,'stone'],Food:[0,'food'],Bed:[4,'beds'],Farm:[3,'fields'],Still:[5,'stills'],Forge:[6,'forges']}
+ const catalog=Unified134.catalog
  const list=()=>s.delegation132||[]
  const active=p=>!p.closed
  const workers=p=>Object.keys(p.jobs).map(Number).filter(i=>s.orders[i]?.lead132===p.id)
@@ -6882,23 +7227,23 @@ const Delegation132=(()=>{
    if(s.orders[i]===o)delete o.lead132
   }
   for(const w of s.folk)if(w.requestedJob!=null&&p.jobs[w.requestedJob]&&!s.orders[w.requestedJob])delete w.requestedJob
+  if(status==='Complete'||status==='Reassigning')Unified134.learn(resident(p.leader),p.kind,status==='Complete',p.id)
   p.jobs={};p.closed=true;stage(p,status,'',true)
  }
  function parse(q){
   const clean=q.toLowerCase().replace(/[.,!?]/g,' ').trim()
   if(!/^(?:(?:please|can you|could you|will you|would you|i need you to|i want you to|lets|have someone|organize a team to|delegate|objective:?)\s+)*(?:build|make|construct|set up|gather|collect|cut|chop|fell|mine|stockpile|secure|find|forage|plant|prepare|grow|get|harvest|supply|provide|ensure|i need|we need)\b/.test(clean)||/\b(not|dont|never|stop|cancel|without|unless|instead)\b/.test(clean))return
-  const types=[['Bed',/beds?|sleeping places?|places? to sleep/],['Farm',/farms?|fields?|farm plots?/],['Still',/stills?|breweries|brewery/],['Forge',/forges?|smithy/],['Wood',/wood|timber|logs?|trees?|firewood/],['Stone',/stone|rocks?/],['Food',/food|rations?|berries|meals?/]]
-  const hits=types.filter(([,r])=>new RegExp('\\b(?:'+r.source+')\\b').test(clean))
+  const hits=Unified134.types.filter(t=>t.terms.test(clean)).map(t=>[t.key])
   if(!hits.length)return
   if(hits.length>1||/\b(and|then|or)\b/.test(clean))return {error:'Give me one objective at a time. I’ll source any building materials myself.'}
   const kind=hits[0][0],n=clean.match(/\b(\d+|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|a dozen|a couple)\b/)?.[1]
   const count=/everyone|each resident|everybody/.test(clean)&&kind==='Bed'?Math.max(0,s.folk.length+childCount()-s.map.filter(c=>c==='B').length):
    n?Number(n)||({one:1,two:2,three:3,four:4,five:5,six:6,seven:7,eight:8,nine:9,ten:10,eleven:11,twelve:12,'a dozen':12,'a couple':2})[n]:catalog[kind][0]<3?5:1
-  const max=catalog[kind][0]<3?60:12
+  const max=Unified134.types.find(t=>t.key===kind).limit
   if(!count||count>max||!n&&/\b(thirteen|fourteen|fifteen|sixteen|twenty|hundred|fifty)\b/.test(clean))return {error:count===0?'Everyone already has a bed.':'Give me a quantity from 1 to '+max+' using digits.'}
   return {kind,count}
  }
- function chat(d,q){
+ function chat(d,q,approved){
   const council=Council133.chat(d,q);if(council)return council
   const p=list().find(p=>p.leader===d.id&&active(p)),last=p||list().find(p=>p.leader===d.id)
   if(/\b(progress|status report|report back|update|how is the project|how far|how much have|how many have|objective status|how is it going|how are things going)\b/.test(q))return last?report(last):'I have no delegated objectives yet.'
@@ -6906,14 +7251,14 @@ const Delegation132=(()=>{
    if(!p)return 'I have no active objective.'
    close(p,'Cancelled');return 'I’ve stood the crew down. Completed work stays in place.'
   }
-  const spec=parse(q)
+  const spec=approved||parse(q)
   if(!spec)return
   if(spec.error)return spec.error
   if(p)return 'I’m already responsible for '+report(p)+'. Ask for progress or say “cancel objective”.'
   if(!s.autonomy||!authority62()||confined(d)||s.recall||s.enemies.length)return 'I can’t organize a crew right now. Check autonomy, authority and current emergencies.'
   if(list().filter(active).length>=4)return 'Four projects are already underway. Let us finish one first.'
-  const [duty,care,drive,fear]=traits(d),urgent=spec.kind==='Food'&&foodCount95()<mouths95()*2
-  const decision=civicChoice(d,'delegation',{crew:58+drive*42+care*20+Number(urgent)*40+Math.min(20,spec.count*3),steady:64+duty*32+fear*16,decline:d.fatigue*.55+(100-trust49(d))*.48+(100-d.hp)*.4},
+  const [duty,care,drive,fear]=traits(d),stock=Unified134.facts(),urgent=spec.kind==='Food'&&stock.Food<stock.population*2
+  const decision=civicChoice(d,'delegation',{crew:58+Unified134.advice(d,spec.kind)+drive*42+care*20+Number(urgent)*40+Math.min(20,spec.count*3),steady:64+duty*32+fear*16,decline:d.fatigue*.55+(100-trust49(d))*.48+(100-d.hp)*.4},
    {objective:spec.kind,amount:spec.count,wood:s.stock.Wood,stone:s.stock.Stone,workers:s.folk.length},k=>'Objective · '+k+' · '+spec.count+' '+spec.kind)
   if(!decision||decision==='decline')return 'I can’t take responsibility for this today. Try a rested neighbor.'
   const plan=create(d,spec,decision)
@@ -6964,7 +7309,7 @@ const Delegation132=(()=>{
     for(const w of s.folk)if(w.requestedJob===+key&&s.orders[key]?.preferred!==w.id)delete w.requestedJob
     delete p.jobs[key]
    }
-   const k=catalog[p.kind][0],cost=tools[k]?.[2]||{},missing=Object.keys(cost).find(key=>s.stock[key]<cost[key])
+   const k=catalog[p.kind][0],cost=Unified134.costs(p.kind),missing=Object.keys(cost).find(key=>s.stock[key]<cost[key])
    const kind=missing||p.kind,live=workers(p)
    const queued=live.filter(i=>p.jobs[i]===p.kind).length*(p.kind==='Wood'?3:1)
    if(live.length<p.limit&&p.done+queued<p.count&&(!missing||!live.some(i=>p.jobs[i]===missing))&&
@@ -7009,7 +7354,10 @@ function objectives132(message=""){
  const agenda='<h3>Settlement council</h3><p>Residents meet automatically after the founding camp. Close this panel to let time advance.</p>'+
   (!council||council.closed?'<select id="topic133" aria-label="Council agenda"><option value="">Open agenda</option><option value="pantry">Food security</option><option value="shelter">Sleeping quarters</option><option value="industry">Forge and supplies</option></select> <button id="meet133">Call meeting</button>':'')+
   (typeof message==='string'?'<p role="status">'+esc(message)+'</p>':'')+minutes+'<h3>Work orders</h3>'
- modal('Delegated objectives',agenda+'<p>Speak or type in Talk with a nearby resident. Try “Gather 10 wood”, “Build two beds” or “Forage for 5 food”. Ask for a progress report anytime.</p>'+ (cards||'<p>No objectives assigned yet.</p>'))
+ modal('Delegated objectives','<h3>AMP plans</h3><p>Try “Gather 3 wood then build 2 beds” or “If food is below 10, forage 5 food, otherwise build a farm”. Review and confirm in Talk.</p>'+Unified134.panel()+agenda+'<p>Speak or type in Talk with a nearby resident. Try “Gather 10 wood”, “Build two beds” or “Forage for 5 food”. Ask for a progress report anytime.</p>'+ (cards||'<p>No objectives assigned yet.</p>'))
+ for(const b of $('panel').querySelectorAll('[data-plan134]'))b.onclick=()=>{
+  const p=Unified134.active({id:+b.dataset.plan134});if(p)Unified134.stop(p,'Plan cancelled');objectives132();update()
+ }
  if($('meet133'))$('meet133').onclick=()=>objectives132(Council133.request($('topic133').value||null))
  if($('end133'))$('end133').onclick=()=>{Council133.finish(council,'Cancelled');objectives132();update()}
  for(const button of $('panel').querySelectorAll('[data-stop132]'))button.onclick=()=>{
@@ -7058,7 +7406,7 @@ const Council133=(()=>{
   return request(/food|farm|pantry/.test(q)?'pantry':/forge|industry|supplies/.test(q)?'industry':/bed|sleep|housing|shelter/.test(q)?'shelter':null,d)
  }
  function needs(){
-  const n=mouths95(),beds=Math.max(0,n-count('B')),fields=count('F'),forge=count('K')
+  const n=Unified134.facts().population,beds=Math.max(0,n-count('B')),fields=count('F'),forge=count('K')
   return {shelter:beds?Math.min(95,35+60*beds/n):0,pantry:fields<Math.ceil(n/5)?(foodCount95()<2*n?98:50):0,industry:forge?0:42,beds}
  }
  function gather(c){
@@ -7080,10 +7428,10 @@ const Council133=(()=>{
  }
  function deliberate(c,d,round){
   const [duty,care,drive,fear]=traits(d),weights={},n=c.need
-  const injured=Minds130.model(d).facts.some(f=>f.hurt&&Minds130.confidence(f)>.4)
+  const injured=Unified134.snapshot(d).injuries
   const options=Object.keys(labels).filter(k=>n[k]||k===c.topic)
   if(!options.length){finish(c,'No outstanding needs');return}
-  for(const k of options)weights[k]=n[k]+(k===c.topic?70:0)+Math.round(k==='pantry'?care*24+d.hunger*.36+(d.role==='Farmer'?32:0):k==='shelter'?d.fatigue*.36+fear*20+(injured?25:0):drive*28+(['Miner','Smith'].includes(d.role)?38:0))
+  for(const k of options)weights[k]=n[k]+Unified134.advice(d,({shelter:'Bed',pantry:'Food',industry:'Forge'})[k])+(k===c.topic?70:0)+Math.round(k==='pantry'?care*24+d.hunger*.36+(d.role==='Farmer'?32:0):k==='shelter'?d.fatigue*.36+fear*20+(injured?25:0):drive*28+(['Miner','Smith'].includes(d.role)?38:0))
   const first=c.votes.find(v=>v.id===d.id)
   const allies=c.votes.filter(v=>v.k===c.choice&&v.id!==d.id).reduce((a,v)=>a+bound(d.bonds[v.id]||0,-10,10),0)
   const shortage=c.choice==='industry'?s.stock.Stone<5:s.stock.Wood<4
@@ -7242,6 +7590,8 @@ const Dialogue131=(()=>{
    memory,name:regnal101(s.world),intent,turn:a.turns.filter(t=>/^(hi|hello|hey|greetings)\b/i.test(t.text)).length%3})
  }
  function respond(d,text){
+  const plan134=Unified134.request(d,text)
+  if(plan134)return plan134
   const objective=Delegation132.chat(d,text.toLowerCase().trim())
   if(objective)return objective
   const a=state(d),b=Minds130.model(d),q=text.toLowerCase().replace(/[’']/g,'').trim(),origin=origin104(d)
@@ -7341,7 +7691,22 @@ function compose131(d,reply,refresh){
  const form=$('say131'),input=$('line131'),mic=$('mic131'),status=$('feedback131'),panel=$('panel')
  const Speech=window.SpeechRecognition||window.webkitSpeechRecognition
  let session
+ const controls=document.createElement('div')
+ form.after(controls)
  function history(){
+  const proposal=Unified134.drafts.get(d)
+  controls.replaceChildren()
+  if(proposal){
+   for(const label of ['Confirm plan','Edit','Cancel plan']){
+    const button=document.createElement('button')
+    button.textContent=label
+    button.onclick=()=>{
+     if(label==='Edit'){input.value=proposal.text;input.focus();controls.replaceChildren();Unified134.drafts.delete(d);return}
+     input.value=label;form.requestSubmit()
+    }
+    controls.append(button)
+   }
+  }
   $('history131').replaceChildren(...Dialogue131.state(d).turns.map(t=>{
    const p=document.createElement('p');p.textContent='You · '+t.text+'\n'+d.name+' · '+t.answer;return p
   }))
@@ -7954,6 +8319,7 @@ const Minds130=(()=>{
    (b.goal?'<p>'+e(b.goal.title)+' · '+b.goal.count+'/3 <progress max="3" value="'+b.goal.count+'"></progress></p>':'')+
    (mood?'<p>'+e(mood.name)+' · '+mood.strength+' / 100<br><small>'+e(mood.cause)+'</small></p>':'')+
    '<details><summary>World model · '+facts.length+' recent observations</summary>'+(rows||'No recent contacts')+'</details>'+
+   '<details><summary>Recent AMP decisions</summary>'+((d.decisions134||[]).map(x=>'<p>'+e(x.domain)+' · '+e(x.key)+' · turn '+x.t+'</p>').join('')||'No decisions recorded yet.')+'</details>'+
    '<details><summary>Intentions & learning</summary>'+(b.review?'<p>Last considered · '+e(BT122.kinds[b.review.act])+'<br>'+e(b.review.reason)+'</p>':'')+
    b.history.map(h=>'<p>'+ (h.ok?'✓ ':'× ')+e(h.text)+' · '+(s.t-h.at)+' turns ago</p>').join('')+
    Object.entries(BT122.kinds).map(([k,v])=>{const n=learnedBias(d,domain,k,65);return n?'<p>'+e(v)+' · '+(n>0?'+':'')+n+' preference</p>':''}).join('')+'</details></section>'
@@ -30639,7 +31005,7 @@ function mainMenu(page='home'){
  panel.innerHTML=`<div id="expedition"><div id="court">
  <canvas id="dusk" width="640" height="360" aria-hidden="true"></canvas>
  <div id="courtLayout"><div id="courtNav">
- <small>13.3 &nbsp; ◆ &nbsp; Collective Intelligence</small>
+ <small>13.4 &nbsp; ◆ &nbsp; AMP Unification</small>
  <h1>Degen<br>Dungeon</h1>
  <nav>${running?'<button id="livingWorld" onclick="livingPanel()">Living world</button><button id="continueGame">'+(s.over?'Inspect ruins · ':'Continue · ')+escapeTitle(s.title)+'</button>':''}
  <button id="beginDungeon">The Awakening <span>New game</span></button>
@@ -34147,7 +34513,7 @@ function* tickLocal59(){
  for(let d of s.folk){yield null;if(d.sailing100)continue;{yield null;lifeMind(d);}{yield null;vitals(d);}if(s.office62?.law){yield null;personalOrder62(d);}{yield null;(yield* needs59(d))}}
  {yield null;gatheringTick();}{yield null;prepareTalks();}{yield null;childhoodTick();}{yield null;routineTick();}{yield null;(yield* conversationTick59());}
  if(s.recall&&!s.enemies.length){if(s.living70){yield null;roster90();}if(s.depths89?.run){yield null;(yield* delve8959());}{yield null;recallCrew();}for(const d of s.folk){yield null;(yield* behaviorStep12259(d));}{yield null;(yield* casualties59());}if(s.t%120===0){yield null;(yield* dawn59());}return}
- {yield null;founding91();}Council133.tick();Delegation132.tick();{yield null;survivalTick95();}{yield null;cityTick();}
+ {yield null;founding91();}Council133.tick();Unified134.tick();Delegation132.tick();{yield null;survivalTick95();}{yield null;cityTick();}
  if(!s.frontier?.opening91||s.frontier.opening91.house!=null){yield null;pioneerTurn();}
  {yield null;(yield* initiative59());}
  {yield null;(yield* delve8959());}{yield null;(yield* survey8859());}
