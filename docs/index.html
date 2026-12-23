@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Degen Dungeon 12.3 — The Awakening</title>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Degen Dungeon 12.4 — The Awakening</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#101519;color:#eee2c4;font:14px "Segoe UI",sans-serif;overflow:hidden;--gold:#f5bf65;--line:#384044;--dark:#141b1f}button,select{font:inherit;color:inherit;background:#222b30;border:1px solid #424b4c;border-radius:5px;padding:7px 11px;cursor:pointer}button:hover,button.active{background:#443827;border-color:#db9d4c;color:#ffcf78}button:disabled{opacity:.45;cursor:default}header,footer,.row,#stocks,.group{display:flex;align-items:center;gap:8px}header,footer{height:72px;padding:0 20px;background:#151b1e;border-bottom:1px solid #554630;justify-content:space-between}h1,h2,h3,p{margin:0}h1,h2{font: bold 24px Georgia;color:#ffcf7c}h1{font-size:21px;letter-spacing:1px}small,h3{display:block;font:bold 10px "Segoe UI";letter-spacing:1.5px;text-transform:uppercase;color:#a9ada6}h3{color:#d8b477;font-size:11px;margin-bottom:12px}#stocks{gap:clamp(8px,2vw,38px)}#stocks b{font: bold 17px Georgia}canvas{image-rendering:pixelated}main{display:grid;grid-template-columns:1fr 302px;height:calc(100vh - 158px)}#field{position:relative;overflow:hidden}#map{display:block;width:100%;height:100%;cursor:crosshair;touch-action:none}aside{background:#161d21;overflow:auto;border-left:1px solid #554630;scrollbar-width:thin;scrollbar-color:#504a3f transparent}section{padding:17px 18px;border-bottom:1px solid var(--line)}p{line-height:1.5;color:#c1c7c3;margin-top:6px}.split{justify-content:space-between}.person{display:flex;width:100%;align-items:center;text-align:left;padding:4px;background:none;border:1px solid transparent;gap:9px}.person span{flex:1}.person em{font:12px "Segoe UI";color:#acbdbd}.meter{height:5px;background:#343c40;margin:10px 0 0}.meter div{background:#88b586;height:100%}.person i{width:7px;height:7px;background:#9ac581;border-radius:50%}#history p{font-size:13px}#history b{color:#cea66c;margin-right:7px}.float{position:absolute;background:#10171bee;padding:8px;box-shadow:0 4px 14px #0006;border:1px solid #635439;border-radius:6px}#depth{top:16px;left:16px}#where{bottom:12px;left:16px;color:#e2d7ba;pointer-events:none}#zoom{right:16px;top:16px}footer{height:86px;border-top:1px solid #554630;padding:0 16px}#bar{display:flex;gap:6px;flex:1}#bar button{position:relative;width:90px;padding:4px;font-size:12px}#bar canvas{display:block;margin:auto}kbd{position:absolute;top:4px;left:6px;color:#aaa;font-size:10px}#tip{width:24%;font-size:13px;color:#bfcbc7}dialog{color:inherit;background:#182025;border:1px solid #ba9054;border-radius:8px;width:min(500px,95vw);padding:24px}dialog::backdrop{background:#060a10aa}dialog button{margin-top:12px}dialog h3{margin-top:20px}#notice{position:absolute;bottom:52px;left:50%;transform:translateX(-50%);background:#101519ee;color:#ffd593;padding:9px;pointer-events:none}#notice:empty{display:none}strong{color:var(--gold)}@media(max-width:1150px){#tip,#brand small,#stocks small{display:none}main{grid-template-columns:1fr 250px}#bar button{flex:1}header{padding:0 8px}#stocks{gap:7px}h1{font-size:16px}}@media(max-width:800px){aside,#brand,#stocks canvas{display:none}main{grid-template-columns:1fr}button{padding:5px}footer{overflow:auto}#bar button{min-width:60px}#stocks small{display:block;font-size:8px}}
 dialog:has(#atlas){width:min(700px,96vw)}#atlas{display:block;width:100%;margin-top:14px;background:#102331}input{background:#0d151a;color:#ffcf7c;padding:9px;width:130px;border:1px solid #635439}.scroll{max-height:220px;overflow:auto}.warn{color:#ff9579}#raid{top:70px;left:16px;color:#ffba92}#raid[hidden]{display:none}@media(max-width:800px){aside{display:block;position:absolute;right:0;top:128px;max-height:42vh;width:210px}}#bar{min-width:0}#bar button{flex:1;max-width:90px}#bar{overflow-x:auto}#bar button{min-width:60px}#tip{padding-left:8px}@media(max-width:1080px){aside section button{padding:6px}} dialog:has(#blueprints){width:min(670px,96vw)}.bluecard{border-top:1px solid var(--line);margin:14px 0;padding:0 0 10px}.blueprint{display:grid;gap:2px;line-height:21px;font-family:monospace;text-align:center}.planbody{display:flex;gap:20px;flex-wrap:wrap;align-items:center;margin:15px 0}
@@ -1525,6 +1525,13 @@ section#profile91{display:block}
 #thoughts123 b{color:#82dfbc}
 #thoughts123 b.minus123{color:#ffa588}
 #thoughts123 small{color:#c6d8df;font:12px system-ui}
+
+#stores124 table{width:100%;font:13px system-ui;font-variant-numeric:tabular-nums;border-collapse:collapse}
+#stores124 :is(th,td){padding:7px 2px;text-align:center;border-bottom:1px solid #ffffff20;overflow-wrap:anywhere}
+#stores124 th:first-child{text-align:left}
+#stores124 td:last-child{color:#83e4c9;font-weight:bold}
+#stores124 :is(.scroll button,[data-trip]){display:block;width:100%;text-align:left;margin:4px 0;white-space:normal;min-height:44px}
+#stores124 button span{float:right;color:#83e4c9}
 </style><style>/* Evermoot drafting table */
 #panel:has(#studio85){width:min(1140px,96vw);max-height:94dvh;padding:14px 18px;box-sizing:border-box;background:#15252e}
 #panel:has(#studio85)>.row:first-child h2{margin:0;color:#ffe1ac;font:700 clamp(17px,2.2vw,25px) Georgia}
@@ -5745,7 +5752,7 @@ function harvestTile103(j,k,d){
  s.map[j]=','
 }
 function finish(d,o){let j=d.job,c=s.map[j],a=s.stock;
-const serial134=o.lead132?s.serial:0;
+const serial134=s.serial;
 if(o.k==10){
  if(s.items.some(o=>o.i===j)||s.piles[j]){order(j,9);log('Wall canceled and refunded. Tile in use.');return}
  if(o.district){
@@ -5763,6 +5770,7 @@ else if(o.k==12){if(!s.piles[j])zone(j,o.filter)}
 else if(o.k===1||o.k===2){
  if(o.lead132)o.units132=o.k===2?(hasDiscovery('Coppicing')?5:3):(hasDiscovery('Split wedges')?2:1);
  harvestTile103(j,o.k,d)
+ gatherLoad124(d,j,serial134,o.k===2?'Wood':'Stone')
 }
 else {s.map[j]=tools[o.k][3];if(o.k==8){s.map[j+N]='S';log('Stairs opened to Underground.')}}
 if(s.yard91?.[j]){
@@ -6444,8 +6452,9 @@ function zone(i,filter){
  if(fieldAt(i))return false;
  if(roomAt(i)||prisonAt(i)||parcelAt(i))return false;
  if(s.yardPart91?.[i]!=null||s.sealed&&Z(i)!==1||i==hub||!open(i)||[10,11].includes(s.orders[i]?.k))return false;
+ if(s.piles[i]===filter||filter==='Clear'&&!s.piles[i])return false;
  if(filter=='Clear')delete s.piles[i];else s.piles[i]=filter;
- for(let d of s.folk)if(d.load?.to===i)dropLoad(d);
+ for(let d of s.folk)if(d.load?.to===i&&!d.load.feed&&d.load.plot77==null&&!matches(i,d.load.k))dropLoad(d);
  for(let o of s.items)if(o.i==i&&o.stored&&!matches(i,o.k)){s.stock[o.k]--;o.stored=false}
  return true
 }
@@ -6473,6 +6482,37 @@ function fetchSite77(d){
   }
  }
  return false
+}
+function gatherLoad124(d,i,first,k,limit=6){
+ if(!k||d.load)return
+ const path=route(d.i,i)
+ if(!path)return
+ let to=storeFor(k,i)
+ if(to!=null&&!route(i,to))to=storeFor(k,i,flood(new Set(),i))
+ if(to==null)return
+ const batch=s.items.filter(o=>o.id>first&&o.k===k&&o.i===i&&!o.stored&&o.owner==null&&!o.offsite&&!o.freight).slice(0,Math.min(limit,room(to)))
+ if(!batch.length)return
+ for(const item of batch){item.owner=d.id;item.to=to}
+ d.load={k,from:i,to,n:batch.length}
+ d.path=path
+}
+function inventory124(){
+ const carriers=new Set(s.folk.filter(d=>d.carrying).map(d=>d.id))
+ const bins=new Map(),rows=new Map()
+ for(const o of s.items){
+  if(o.offsite||o.freight)continue
+  if(!rows.has(o.k))rows.set(o.k,[0,0,0,0])
+  const stage=o.stored?3:o.owner==null?0:carriers.has(o.owner)?2:1
+  rows.get(o.k)[stage]++
+  if(stage===2)continue
+  if(!bins.has(o.i))bins.set(o.i,new Map())
+  const bin=bins.get(o.i)
+  bin.set(o.k,(bin.get(o.k)||0)+1)
+ }
+ return {bins,rows}
+}
+function binLabel124(bin){
+ return bin?[...bin].map(([k,n])=>n+' '+k).join(' · '):'Empty'
 }
 function takeLoad(d,provisions=false){
  if(!provisions&&collectInputs(d))return true;
@@ -6512,6 +6552,14 @@ function takeLoad(d,provisions=false){
 function hauling(d){
  const h=d.load;d.action=(d.carrying?'Haul ':'Fetch ')+h.k;
  if(d.path.length){move(d);return}
+ if(d.i!==(d.carrying?h.to:h.from)){dropLoad(d);return}
+ if(!h.feed&&h.plot77==null){
+  const batch=s.items.filter(o=>o.owner===d.id)
+  if(!matches(h.to,h.k)||room(h.to)<0||batch.length!==h.n||
+     batch.some(o=>o.stored||o.k!==h.k||o.to!==h.to||!d.carrying&&o.i!==d.i)){
+   dropLoad(d);return
+  }
+ }
  if(!d.carrying){
   const p=route(d.i,h.to);if(!p){dropLoad(d);return}
   d.carrying=true;d.path=p;return
@@ -15343,14 +15391,7 @@ function wildFood95(kind){
   }
  }
 }
-function carryFood95(d,i,first){
- const to=storeFor('Food',i);
- if(to==null||!route(i,to))return;
- const batch=s.items.filter(o=>o.id>first&&o.k==='Food'&&o.i===i&&!o.stored&&o.owner==null).slice(0,Math.min(8,room(to)));
- if(!batch.length)return;
- for(const item of batch){item.owner=d.id;item.to=to}
- d.load={k:'Food',from:i,to,n:batch.length};d.path=[]
-}
+function carryFood95(d,i,first){gatherLoad124(d,i,first,'Food',8)}
 function gatherPatch103(i,forester=false){
  const patch=pantry95().patches.find(p=>p.i===i);
  if(!patch||patch.ready>day()||!foodLand95(i))return;
@@ -17629,12 +17670,7 @@ function finishSand99(d,i,o){
   const first=s.serial;
   produce('Sand',6,i);bed.ready=s.t+240;b.gathered+=6;
   // Bring the batch back on the return trip, just like gathered food.
-  const to=storeFor('Sand',i);
-  if(to!=null&&route(i,to)){
-   const cargo=s.items.filter(v=>v.id>first&&v.k==='Sand').slice(0,room(to));
-   for(const v of cargo){v.owner=d.id;v.to=to}
-   if(cargo.length){d.load={k:'Sand',from:i,to,n:cargo.length};d.path=[]}
-  }
+  gatherLoad124(d,i,first,'Sand')
   note99(d.name+' gathered 6 sand',i)
  }else{
   b.curing.push({i,ready:s.t+30});
@@ -23842,12 +23878,7 @@ function fieldYield(p,motor=false,worker){
  if(worker&&!worker.load&&worker.i===i){
   const loads=s.items.filter(o=>o.id>first);
   const k=loads.find(o=>o.k==='Food'&&s.stock.Food<s.folk.length||o.k==='Stone'&&s.stock.Stone<10)?.k||loads[0]?.k;
-  const to=storeFor(k,i);
-  if(to!=null&&route(i,to)){
-   const batch=loads.filter(o=>o.k===k).slice(0,Math.min(6,room(to)));
-   for(const o of batch){o.owner=worker.id;o.to=to}
-   worker.load={to,k,n:batch.length,from:i};worker.path=[]
-  }
+  gatherLoad124(worker,i,first,k)
  }
  resolveCrop(p,false);rotateField(p);p.progress=0;
  forecastCrop(p,resident(p.rotationBy)||worker||resident(p.actor),p.rotation||p.receipt);p.rounds++;p.harvest=day();l.cycles++;if(motor)l.motor++;
@@ -27348,14 +27379,21 @@ const ampSpeak131=(function makeVoice(focus){
 "use strict";
 let filter='All';
 function stores(){
- const free=loose(),carried=s.items.filter(o=>o.owner!=null);
- modal('Stockpiles',`
- <p>${free.length} loose · ${carried.length} reserved or carried · ${s.items.length-free.length-carried.length} stored</p>
- <p>Choose goods, then drag on open ground. Each tile holds 120 items.</p><details><summary>Storage rules</summary><p>Specific filters take priority. Clearing a pile releases its goods for hauling.</p></details>
- <select id="filter">${['All',...Object.keys(s.stock),'Clear'].map(k=>'<option '+(filter==k?'selected':'')+'>'+k+'</option>').join('')}</select> <button id="paint">Paint stockpile</button>
- <h3>Supplies</h3>${Object.keys(s.stock).map(k=>'<div class="stock56"><b>'+k+'</b><span>'+s.stock[k]+' stored</span><span>'+free.filter(o=>o.k==k).length+' loose</span></div>').join('')}
- <h3>Haulers</h3>${s.folk.filter(d=>d.load).map(d=>'<p>'+d.name+' · '+(d.carrying?'Carrying ':'Collecting ')+d.load.n+' '+d.load.k+'</p>').join('')||'No active trips'}
- <h3>Locations</h3><div class="scroll">${Object.entries(s.piles).map(([i,k])=>'<button onclick="locate('+i+')">'+k+' · '+X(i)+','+Y(i)+' · '+floorName(+i)+' · '+(pileCapacity82(+i)-room(+i))+'/'+pileCapacity82(+i)+'</button>').join(' ')}</div>`);
+ const {bins,rows}=inventory124()
+ const trips=s.folk.filter(d=>d.load)
+ const summary=[...rows].map(([k,counts])=>`<tr><th>${sheetText(k)}</th>${counts.map(n=>`<td>${n||'–'}</td>`).join('')}</tr>`).join('')
+ const piles=Object.entries(s.piles).map(([id,k])=>{
+  const i=+id,cap=pileCapacity82(i),space=room(i)
+  return `<button onclick="locate(${i})"><b>${i===hub?'Camp':sheetText(k)} · ${X(i)},${Y(i)} · ${floorName(i)}</b> <span>${space>0?space+' free':'Full'}</span><br>${sheetText(binLabel124(bins.get(i)))}</button>`
+ }).join('')
+ modal('Stockpiles',`<section id="stores124">
+ <p>Choose a resource and drag across open ground. Workers prefer matching piles, then use general storage. Only delivered goods are available.</p>
+ <label>Accept <select id="filter">${['All',...Object.keys(s.stock),'Clear'].map(k=>'<option '+(filter===k?'selected':'')+'>'+sheetText(k)+'</option>').join('')}</select></label> <button id="paint">Paint stockpile</button>
+ <p>Each new tile holds ${capacity} units. Clear releases goods for hauling. The camp pile stays in place.</p>
+ <h3>Supplies</h3><table><thead><tr><th>Goods</th><th>Loose</th><th>Awaiting pickup</th><th>Carried</th><th>Stored</th></tr></thead><tbody>${summary}</tbody></table>
+ <h3>Hauling · ${trips.length}</h3>${trips.map(d=>`<button data-trip="${d.id}">${sheetText(d.name)} · ${d.carrying?'Carrying':'Fetching'} ${d.load.n} ${sheetText(d.load.k)} → ${X(d.load.to)},${Y(d.load.to)}</button>`).join('')||'No active trips'}
+ <h3>Storage tiles · ${Object.keys(s.piles).length}</h3><div class="scroll">${piles}</div></section>`)
+ for(const b of $('stores124').querySelectorAll('[data-trip]'))b.onclick=()=>commandHUD.person(resident(+b.dataset.trip),true)
  $('paint').onclick=()=>{filter=$('filter').value;$('panel').close();select(12);tell('Paint '+filter+' · Esc to stop')}
 }
 function locate(i){$('panel').close();z=Z(i);cx=X(i)+.5;cy=Y(i)+.5;hover=i;draw()}
@@ -34086,6 +34124,7 @@ function dockMenu(name,index=null){
     update();tell(kind+' ordered.'+(speed?'':' Press Play to begin.'))
    })
   }
+  item('Stockpiles','Wood','Paint zones & track loads',stores);
   basic(1,'Mine','Rock & veins');basic(2,'Chop','Cut marked trees');
   special('Fish','Fish','~','Choose a river tile or clear bank','River or bank',0);
   special('Gather','Harvest','Food','Choose a ripe managed plot','Ready plots');
@@ -37152,7 +37191,7 @@ function inspect122(d){
   if(bonds.length>=2&&(d.partner==null||bonds[0].startsWith('Partners')))break
  }
  const values=[
-  ['Activity',d.action||d.plan||(d.path?.length?'Walking':tools[s.orders[d.job]?.k]?.[0])||'At ease'],
+  ['Activity',d.load?(d.carrying?'Carrying ':'Fetching ')+d.load.n+' '+d.load.k+' → '+X(d.load.to)+','+Y(d.load.to):d.action||d.plan||(d.path?.length?'Walking':tools[s.orders[d.job]?.k]?.[0])||'At ease'],
   ['Mood',moodCaption(d)],
   ['Skills',skills.join(' · ')||career(d)],
   ['Bonds',bonds.slice(0,2).join(' / ')||'No close ties yet'],
@@ -37230,6 +37269,13 @@ function inspect122(d){
   show(i,name+' · '+X(i)+', '+Y(i),floorTitles[z]+(o?' · Pending '+(tools[o.k]?.[0]||'work'):'')+
    (s.piles[i]?' · '+s.piles[i]+' stockpile':'')+fieldLabel(i)+waterLabel(i)+driveLabel(i)+finishLabel(i));
   function go(label,fn){button(label,()=>{dismiss();fn();draw()})}
+  if(!concealed(i)&&(s.piles[i]||s.items.some(o=>o.i===i))){
+   const bin=inventory124().bins.get(i);
+   if(bin||s.piles[i]){
+    $('tileDetail').textContent+=' · '+binLabel124(bin)+(s.piles[i]?' · '+room(i)+' free':'');
+    go('Stockpiles',stores)
+   }
+  }
   const fixture=placed95(i);
   if(fixture)go(fixture.o.k+' · '+fixture.o.label95,()=>inspect95(fixture.o.tile));
   const span=fixture?.r.spans91?.[i]||r?.spans91?.[i]||s.yard91?.[i];
@@ -42037,7 +42083,8 @@ window.ClayGame=(()=>{
    const item=meal?(drink?'mug':'food-pile-1'):({Wood:'wood',Stone:'stone',Steel:'steel',Ore:'iron',Gold:'gold',Food:'food',Ale:'ale',Fiber:'crops'})[d.load.k]+'-pile-1'
    const lift=meal?.81*head-.073*Math.sin((motionTime*.001+d.id*.863)*4):fantasy?.64:.91*head
    const reach=(fantasy?.315:meal?.39:.43)*scale*breadth*(colors.race?.reach||1)
-   if(stage.models.entries[item])stage.put(item,x+Math.sin(yaw)*reach,y+Math.cos(yaw)*reach,base+lift*scale*tall*(colors.race?.rise||1)-(seat?.34:0),yaw,(drink?.58:.37)*scale,1,0,0,0,1,{held:true})
+   const held124=stage.models.entries[item]?item:'crate'
+   if(stage.models.entries[held124])stage.put(held124,x+Math.sin(yaw)*reach,y+Math.cos(yaw)*reach,base+lift*scale*tall*(colors.race?.rise||1)-(seat?.34:0),yaw,(drink?.58:.37)*scale,1,0,0,0,1,{held:true})
   }
  }
  function refreshRooms(){
@@ -42296,8 +42343,8 @@ window.ClayGame=(()=>{
     const i=r.posts[0]
     if(r.open&&visible(i)&&wildTile88(i))glows.push([X(i)+.78,Y(i)+.2,'lantern'])
    }
-   const stacks=new Map()
-   for(let o of s.items)if(visible(o.i)&&o.owner==null&&!concealed(o.i)){
+   const stacks=new Map(),carriers124=new Set(s.folk.filter(d=>d.carrying).map(d=>d.id))
+   for(let o of s.items)if(visible(o.i)&&!o.offsite&&!o.freight&&!carriers124.has(o.owner)&&!concealed(o.i)){
     let p=stacks.get(o.i)||{k:o.k,n:0};p.n+=o.n||1;stacks.set(o.i,p)
    }
    for(let [i,v] of stacks){
