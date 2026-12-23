@@ -17298,6 +17298,9 @@ function propose80(c,free,zones,load){
 // A visit locks both sides of a service point until both residents arrive or either withdraws.
 function cancel70(d,success=false){
  const v=d.visit70;if(!v)return;
+ if(v.post90!=null&&PublicRooms136.session(site95(v.site)?.stations70?.[v.post90]||{})){
+  for(const visitor of s.folk)if(visitor.visit70?.speaker136===d.id)cancel70(visitor)
+ }
  if(v.study71!=null)endExperience(d,v.study71,Number(success),success?'Activity completed':'Visit interrupted');
  delete d.visit70;if(!d.plan&&!dutyActive(d))d.path=[];d.next70=s.t+22;
  const peer=v.peer!=null&&s.folk.find(a=>a.id===v.peer);
@@ -17340,7 +17343,7 @@ function ready70(p,e){
  if(e==='Cook')return s.stock.Food>1&&s.stock.Meal!=null;
  return e!=='Drink'||s.stock.Ale>0
 }
-function book70(r,n,who){
+function book70(r,n,who,approaching=false){
  const o=r.stations70[n],p=stationPlan95(r,o),effect=effect70(r,o);
  if(site95(r.i)!==r||!stationOpen82(r,o))return 'Finish the fixture and connect its work spots to an entrance';
  if(!ready70(p,effect))return 'Missing supplies';
@@ -17348,9 +17351,11 @@ function book70(r,n,who){
  if(o.pin90==='off')return 'Station closed';
  const points=[o.at,o.staff].filter(j=>j!=null);
  for(const d of s.folk)if(d.visit70&&(d.hp<=0||confined(d)||d.visit70.expires<s.t))cancel70(d);
+ const speaker=PublicRooms136.leader(r,o)
+ if(PublicRooms136.audience(o)&&(!speaker||speaker.visit70.closed136||activityAt(speaker)==='Lunch'))return 'Waiting for the session leader'
  const host=worker90(r,n);
  if(!host&&typeof o.pin90==='number')return 'Waiting for assigned worker';
- if(host&&(host.i!==o.staff||host.visit70.peer!=null||!host.visit70.staff))return 'Staff busy';
+ if(host&&(!approaching&&host.i!==o.staff||host.visit70.peer!=null||!host.visit70.staff))return 'Staff busy';
  if(s.folk.some(d=>d!==host&&d.visit70&&(points.includes(d.visit70.goal)||d.visit70.site===r.i&&(d.visit70.n===n||d.visit70.post90===n))))return 'In use';
  const free=s.folk.filter(available70),candidates=who?[who]:free.filter(a=>o.plan95||r.type||homeFor(a)?.i===r.anchor).sort((a,b)=>distance(a.i,o.at)-distance(b.i,o.at));
  const pick=(list,j,role)=>{for(const a of list.slice(0,6)){
@@ -17367,11 +17372,15 @@ function book70(r,n,who){
   const study71=beginExperience(v.a,'Venue',p.key+'/'+effect,staff?o.service:o.action,'chance',.75,null,p.name);
   v.a.visit70={study71,site:r.i,n,goal,peer:peer?.a.id,staff,expires};v.a.path=v.path
  }
- send(guest,worker,o.at,false);if(host)host.visit70.peer=guest.a.id;else if(worker)send(worker,guest,o.staff,true);
+ send(guest,worker,o.at,false);if(speaker)guest.a.visit70.speaker136=speaker.id;if(host)host.visit70.peer=guest.a.id;else if(worker)send(worker,guest,o.staff,true);
  return ''
 }
 function complete70(r,o,d,peer){
  const p=stationPlan95(r,o),e=effect70(r,o);
+ if(d.visit70?.speaker136!=null){
+  peer=PublicRooms136.leader(r,o)
+  if(peer?.id!==d.visit70.speaker136)return false
+ }
  if(!ready70(p,e)||!finish71(r,o,d,peer,e)){r.last70=o.action+' · missing supplies, target or payment';return false}
  if(e==='Make'){
   const goods=s.crafts70??={};
@@ -17388,6 +17397,8 @@ function complete70(r,o,d,peer){
  if(e==='Learn')practice(d,d.role,2);
  if(e==='Pray')d.grief=Math.max(0,(d.grief||0)-4);
  if(peer){
+  if(d.visit70?.speaker136!=null)peer.visit70.closed136=true
+  PublicRooms136.served(r,o,d,peer)
   practice(peer,peer.role);bond61(d,peer,2,peer.name+' helped me at '+p.name+'.');
   for(const f of [d,peer])f.lonely=Math.max(0,(f.lonely||0)-18)
  }
@@ -17407,6 +17418,8 @@ function step70(d){
     if(!household&&!o.plan95||!stationOpen82(r,o)||o.pin90==='off')return;
     const p=stationPlan95(r,o);
     const e=effect70(r,o);if(!ready70(p,e))return;
+    if(PublicRooms136.session(o)&&posts90(r).some(j=>j.main===n)||PublicRooms136.audience(o)&&!PublicRooms136.leader(r,o))return
+    if(o.staff!=null&&(!worker90(r,n)||PublicRooms136.score(d,r,o,e)<=0))return
     const score=activityScore71(d,r,o,e,block);
     if(score>15)opts.push({r,n,score:score-range71(d.i,o.at)*.7-(o.visits||0)%5})
    })
@@ -17416,12 +17429,15 @@ function step70(d){
  }
  const v=d.visit70,r=site95(v.site),o=r?.stations70?.[v.n],peer=v.peer!=null&&resident(v.peer);
  if(!o||!stationOpen82(r,o)||s.t>v.expires||d.plan||dutyActive(d)||s.recall||d.hunger>105||d.thirst>105||activityAt(d)==='Sleep'||v.peer!=null&&(peer?.visit70?.peer!==d.id||peer.hp<=0||confined(peer))){cancel70(d);return false}
+ const speaker=v.speaker136==null?null:PublicRooms136.leader(r,o)
+ if(v.speaker136!=null&&speaker?.id!==v.speaker136){cancel70(d);return false}
+ if(speaker&&activityAt(speaker)==='Lunch'){if(v.until!=null)v.until++;v.expires++;d.action='Lunch break';return true}
  d.action=v.staff?o.service:o.action;
  if(d.i!==v.goal){
   if(!d.path.length||!edges(d.i).includes(d.path.at(-1))||waterDepth(d.path.at(-1))>=40){cancel70(d);return false}
   move(d);return true
  }
- if(v.staff||peer&&peer.i!==o.staff)return true;
+ if(v.staff||peer&&peer.i!==o.staff||speaker&&speaker.i!==speaker.visit70.goal)return true;
  if(peer&&peer.visit70.expires<s.t){cancel70(d);return false}
  v.until??=s.t+(work71.has(effect70(r,o))?6:4);
  if(s.t>=v.until)cancel70(d,complete70(r,o,d,peer))
@@ -17524,7 +17540,7 @@ function inspect70(r,i,msg=''){
  }
  modal(sheetText([r.sign90||p.name,tier71(r)].filter(Boolean).join(' · ')),(r.levels71?'<div>'+parts.map((v,j)=>'<button data-floor71="'+j+'" '+(r===v?'disabled':'')+'>'+floorTitles[Z(v.i)]+'</button>').join(' ')+'</div>':'')+'<p>'+sheetText([p.family,p.event,r.built?'Open · '+p.rooms.length+' rooms':'Building '+Math.round(100*jobProgress(order))+'%',talker(r.designer)?.name,r.reason].filter(Boolean).join(' · '))+'</p>'+
  '<canvas id="map70" width="640" height="344" aria-label="Floor plan. Select a room on the plan or from the list below." style="width:100%;max-height:26vh;object-fit:contain;cursor:pointer"></canvas><div class="key84"><span>● '+present.length+' on floor</span><span>▣ Usable</span>'+(order?.team80?'<span>■ In progress</span>':'')+'</div><div><button id="visitHouse">Locate</button> <button id="copy70">Blueprint</button></div>'+
- rota90(r)+controls72(r)+'<p>'+sheetText(msg||r.last70||(order?.team80?'Tap a room on the plan for activities. Dim tiles are unfinished.':'Select an activity to invite an available resident.'))+'</p>'+
+ PublicRooms136.panel(r)+rota90(r)+controls72(r)+'<p>'+sheetText(msg||r.last70||(order?.team80?'Tap a room on the plan for activities. Dim tiles are unfinished.':'Select an activity to invite an available resident.'))+'</p>'+
  (r.regional98?'<p>'+sheetText(buildingName98(r))+'</p>':'')+
  (p.production?'<p>'+sheetText(p.production.inputs.join(' + ')+' → '+p.production.output+' · '+(s.stock[({tools:'Tools',...materials70})[p.production.output]]??s.crafts70?.[p.production.output]??0)+' in craft stores')+'</p>':'')+
  p.rooms.map((roomName,j)=>'<details class="room84" data-room84="'+j+'" '+(selected===j?'open':'')+'><summary>'+sheetText(roomName.replace(/-(\d+)$/,(_,k)=>+k?' '+(+k+1):''))+'<small>'+roomStatus82(r,j)+' · '+guests[j].length+' here</small></summary>'+guests[j].map(d=>'<button data-guest84="'+d.id+'">'+sheetText(d.name)+'</button>').join(' ')+r.stations70.map((o,k)=>{
@@ -17543,7 +17559,8 @@ function inspect70(r,i,msg=''){
   const places=added.map(o=>[local95(o.tile),o.id,o.k,null,local95(o.at),o.action,o.staff==null?null:local95(o.staff),o.service,o.room]);
   drawing70({...p,g:grid.join(''),places:p.places.concat(places)},n,r.levels71,r.floor71,r)
  }else drawing70(p,n,r.levels71,r.floor71,r);
- wire72(r,i);wireRota90(r,i);
+ wire72(r,i); if($('refresh136'))$('refresh136').onclick=()=>inspect70(r,i)
+ wireRota90(r,i);
  const map=$('map70'),g=map.getContext('2d'),unit=Math.min((map.width-26)/p.w,(map.height-26)/p.h);
  g.save();
  function point(j){
@@ -17627,9 +17644,11 @@ function posts90(r){
  const find=action=>stations.findIndex(o=>!o.plan95&&o.action===action);
  for(const [n,o] of stations.entries()){
   if(o.plan95||o.staff==null||!o.service)continue;
-  const title={'Pour drinks':'Barkeep','Manage reception':'Innkeeper','Sell bread':'Bread seller','Serve customer':'Shopkeeper','Plate the meal':'Server','Attend patient':'Nurse','Receive patient':'Receptionist','Dispense order':'Apothecary','Check tickets':'Usher','Deal cards':'Dealer'}[o.service];
-  if(title&&!posts.some(v=>v.title===title))add(title,profiles71[p.family]?.[4]||'Hauler',n,[],true)
+  const title={'Pour drinks':'Barkeep','Manage reception':'Innkeeper','Sell bread':'Bread seller','Serve customer':'Shopkeeper','Plate the meal':'Server','Attend patient':'Nurse','Receive patient':'Receptionist','Dispense order':'Apothecary','Check tickets':'Usher','Deal cards':'Dealer'}[o.service]||PublicRooms136.titles[o.service]||o.service;
+  if(!posts.some(v=>v.main===n))add(title,profiles71[p.family]?.[4]||'Hauler',n,[],true)
  }
+ for(const [n,o] of stations.entries())if(!o.plan95&&PublicRooms136.session(o)&&stations.some(a=>PublicRooms136.audience(a)===o.action)&&!posts.some(j=>j.main===n))
+  add(o.action==='Teach'?'Teacher':'Musician','Builder',n)
  if(p.production){
   const n=stations.findIndex(o=>!o.plan95&&effect70(r,o)==='Make');
   const route=({blacksmith:['Heat iron'],weaponsmith:['Heat iron'],armorsmith:['Heat iron'],toolsmith:['Heat iron'],carpenter:['Stack timber'],sawmill:['Stack timber'],cabinetmaker:['Assemble joinery'],weaver:['Spin yarn'],tailor:['Cut patterns','Stitch garments']})[p.key];
@@ -17649,7 +17668,7 @@ function occupied90(r,n,except){
 function worker90(r,n){return s.folk.find(d=>d.visit70?.site===r.i&&d.visit70.post90===n)}
 function shift90(d,post){
  const block=activityAt(d);
- return block==='Work'||(post.service&&block==='Leisure'&&s.t%120<76)
+ return block==='Work'||((post.service||post.title==='Musician')&&['Breakfast','Lunch','Leisure'].includes(block))
 }
 function supply90(r,job){
  const o=r.stations70[job.main],e=effect70(r,o);
@@ -17676,21 +17695,28 @@ function roster90(){
  for(const d of s.folk)if(d.visit70?.post90!=null&&(suspended||d.hp<=0||confined(d)||inParty89(d)||s.trails88?.scout===d.id))cancel70(d);
  if(suspended)return;
  const floors=floors95().filter(r=>r.ever70&&inService82(r)&&(!s.sealed||Z(r.i)===1));
- const queues=[],pinned=new Set();
+ const queues=[],pinned=new Set();let pool;
  for(const r of floors)for(const job of posts90(r)){
   const o=r.stations70[job.main];
   if(typeof o.pin90==='number'&&!resident(o.pin90))delete o.pin90;
   if(o.pin90==='off'||worker90(r,job.main)||!stationOpen82(r,o))continue;
   const named=typeof o.pin90==='number';
   if(named)pinned.add(o.pin90);
-  if(!named&&(!s.autonomy||s.t%4!==r.i%4))continue;
+  if(!named&&(!s.autonomy||s.t%4!==r.i%4&&!(job.service&&[0,1,30,31,55,56].includes(s.t%120))))continue;
   if(occupied90(r,job.main)||!job.service&&!supply90(r,job))continue;
-  queues.push({r,job,o,named})
+  let demand=0
+  if(!named&&job.service){
+   const effect=effect70(r,o)
+   if(!ready70(stationPlan95(r,o),effect))continue
+   pool??=s.folk.filter(available90)
+   for(const a of pool)demand=Math.max(demand,PublicRooms136.score(a,r,o,effect))
+  }
+  queues.push({r,job,o,named,demand})
  }
  if(!queues.length)return;
  let room=Math.max(1,Math.floor(s.folk.length*.4))-s.folk.filter(d=>d.visit70?.post90!=null).length;
- const candidates=s.folk.filter(available90);
- for(const {r,job,o,named} of queues.sort((a,b)=>Number(b.named)-Number(a.named)||(a.o.turn90||0)-(b.o.turn90||0))){
+ const candidates=pool??s.folk.filter(available90);
+ for(const {r,job,o,named} of queues.sort((a,b)=>Number(b.named)-Number(a.named)||b.demand-a.demand||(a.o.turn90||0)-(b.o.turn90||0))){
   if(!named&&room<=0||!job.service&&o.lastBatch90!=null&&s.t-o.lastBatch90<6)continue;
   const n=job.stops.find(k=>k===job.main||stationOpen82(r,r.stations70[k])&&!occupied90(r,k)),first=r.stations70[n];
   const goal=job.service?o.staff:first.at;
@@ -17700,7 +17726,9 @@ function roster90(){
    const path=route(d.i,goal);if(!path||path.some(i=>waterDepth(i)>=40))continue;
    d.path=path;d.visit70={site:r.i,n,post90:job.main,goal,staff:job.service,expires:s.t+120};
    if(!named&&postWeight93(d,job)>0)report93(d,bid93(d),job.title);
-   o.regular90=d.id;o.turn90=s.t;room--;break
+   o.regular90=d.id;o.turn90=s.t;room--
+   if(!named&&(job.service||n===job.main&&PublicRooms136.session(o)))PublicRooms136.invite(d,r,o,true,pinned)
+   break
   }
  }
 }
@@ -17713,21 +17741,22 @@ function dutyStep90(d){
  if(lunch){if(v.until!=null)v.until++;d.action='Lunch break';return true}
  const serving=v.peer!=null&&resident(v.peer)?.visit70?.peer===d.id;
  if(!serving)delete v.peer;
+ if((job.service||v.n===job.main&&PublicRooms136.session(o))&&!serving&&d.i!==v.goal)PublicRooms136.invite(d,r,o)
  d.action=job.title+' · '+(d.i!==v.goal?'Going to '+o.k:job.service&&!serving?'On duty':v.staff?o.service:o.action==='Cook'?'Cooking':o.action);
  if(d.i!==v.goal){
   if(!d.path.length||!edges(d.i).includes(d.path.at(-1))||waterDepth(d.path.at(-1))>=40){cancel70(d);return false}
   move(d);return true
  }
  if(job.service){
-  if(!serving&&s.autonomy&&s.t%4===d.id%4&&s.t>=(v.nextGuest||0)){
-   const e=effect70(r,o);
-   const need=a=>({Drink:a.thirst,Eat:a.hunger,Lodging:a.fatigue,Care:100-a.hp,Trade:a.hunger,Games:100-a.mood})[e]||0;
-   const guest=s.folk.filter(a=>available90(a)&&need(a)>=30&&range71(a.i,o.at)<24).sort((a,b)=>need(b)-need(a))[0];
-   if(guest)book70(r,v.n,guest)
-  }
+  if(!serving)PublicRooms136.invite(d,r,o)
   return true
  }
  if(!supply90(r,job)){cancel70(d);return false}
+ if(v.n===job.main&&PublicRooms136.session(o)){
+  v.until??=s.t+15
+  if(s.t+5<v.until)PublicRooms136.invite(d,r,o)
+  if(s.folk.some(a=>a.visit70?.speaker136===d.id))return true
+ }
  v.until??=s.t+(v.n===job.main?4:2);
  if(s.t<v.until)return true;
  if(v.n===job.main){
@@ -17763,6 +17792,79 @@ function wireRota90(r,i){
  }
 }
 
+
+// Evermoot EIS staff/visitor sockets and group activities use the same
+// reservation as manual bookings. Never teleport a visitor or invent stock.
+const PublicRooms136=(()=>{
+ const titles={'Return repairs':'Repairer','Check pass':'Gatekeeper','Register petition':'Clerk',Preside:'Magistrate','Supervise visit':'Warden','Issue towel':'Bath attendant','Attend first bed':'Nurse','Attend second bed':'Nurse','Issue tokens':'Cashier','Count out chips':'Cashier','Score the roll':'Referee','Arrange the pieces':'Games host','Host dice game':'Dice host','Deal the final hand':'Dealer','Draw a ticket':'Lottery clerk','Spin the wheel':'Croupier'}
+ function audience(o){
+  return o.action==='Attend lesson'?'Teach':/^Watch performance|^Watch from rear/.test(o.action)?'Play music':null
+ }
+ function session(o){return o.action==='Teach'||o.action==='Play music'}
+ function leader(r,o){
+  const action=audience(o)
+  if(!action)return
+  const hosts=s.folk.filter(a=>{
+   const v=a.visit70,h=v?.site===r.i&&r.stations70[v.post90]
+   return h&&v.n===v.post90&&h.action===action&&a.hp>0&&stationOpen82(r,h)
+  })
+  return hosts.find(a=>r.stations70[a.visit70.n].room===o.room)||hosts[0]
+ }
+ function score(a,r,o,e){
+  if(a.next70>s.t||a.resumeJob!=null||a.sailing100||a.meal||a.visit70||a.nextPlan||a.attended136?.site===r.i&&s.t-a.attended136.at<32)return 0
+  const block=activityAt(a)
+  if(block==='Work'&&!['Care','Lesson','Council','Records','Trade'].includes(e))return 0
+  if(block==='Sleep'||range71(a.i,o.at)>45)return 0
+  if((e==='Trade'||e==='Games')&&balance(account(a))<1)return 0
+  const urge=({Drink:a.thirst,Eat:a.hunger,Lodging:a.fatigue,Care:(100-a.hp)*4,Games:100-a.mood+a.lonely*.5,Music:a.lonely+15,Lesson:44,Trade:32,Council:25})[e]??(a.lonely+10)
+  if(urge<20)return 0
+  const familiar=o.regular90!=null?(a.bonds?.[o.regular90]||0):0
+  return Math.max(0,urge+bound(familiar,-12,12)+learnedBias(a,'Venue',stationPlan95(r,o).key+'/'+e,16)-range71(a.i,o.at)*.65)
+ }
+ function invite(d,r,o,opening=false,pinned=null){
+  const v=d.visit70
+  if(!s.autonomy||v.closed136||v.peer!=null||s.t<(v.nextGuest||0)||!opening&&s.t%3!==d.id%3)return
+  const group=session(o)
+  const seats=group?r.stations70.filter(p=>audience(p)===o.action&&leader(r,p)===d):[o]
+  const free=s.folk.filter(a=>!pinned?.has(a.id)&&available90(a))
+  for(const seat of seats){
+   const n=r.stations70.indexOf(seat),e=effect70(r,seat)
+   if(!stationOpen82(r,seat)||!ready70(stationPlan95(r,seat),e)||occupied90(r,n,d))continue
+   const choices=free.map(a=>({a,w:score(a,r,seat,e)})).filter(x=>x.w>0).sort((a,b)=>b.w-a.w)
+   for(const {a} of choices.slice(0,3)){
+    if(!book70(r,n,a,true))break
+   }
+   if(!group)break
+  }
+ }
+ function served(r,o,a,host){
+  const staff=host?.name
+  if(!staff)return
+  a.attended136={at:s.t,site:r.i}
+  if(r.service136?.day!==day())r.service136={day:day(),count:0,recent:[]}
+  const log=r.service136
+  log.count++
+  log.recent.unshift({who:a.name,staff,action:o.action,time:clockText()})
+  log.recent.length=Math.min(4,log.recent.length)
+ }
+ function panel(r){
+  const e=sheetText,log=r.service136?.day===day()?r.service136:null
+  const people=s.folk.filter(a=>a.visit70?.site===r.i)
+  const team=people.filter(a=>a.visit70.staff||a.visit70.post90!=null)
+  const guests=people.filter(a=>!team.includes(a))
+  if(!team.length&&!guests.length&&!log&&!posts90(r).length)return ''
+  const row=(a,work)=>{
+   const v=a.visit70,o=r.stations70[v.n]
+   const title=work?posts90(r).find(j=>j.main===v.post90)?.title||o?.service:o?.action
+   return '<div>'+e(a.name)+' · '+e(title||'Visit')+' · '+(a.i!==v.goal?'On the way':work?v.peer!=null?'Serving':'Working':'Attending')+'</div>'
+  }
+  return '<section class="mind130 service136"><h3>On this floor</h3><b>'+team.length+' staff · '+guests.length+(guests.length===1?' visitor · ':' visitors · ')+(log?.count||0)+' served today</b>'+
+   team.slice(0,3).map(a=>row(a,true)).join('')+guests.slice(0,3).map(a=>row(a,false)).join('')+
+   '<details><summary>Visitors and recent service</summary>'+team.slice(3).map(a=>row(a,true)).join('')+guests.slice(3).map(a=>row(a,false)).join('')+
+   (log?.recent.map(t=>'<div>'+e(t.time+' · '+t.who+' · '+t.action+' · '+t.staff)+'</div>').join('')||'No completed service today.')+'</details><button id="refresh136">Refresh</button></section>'
+ }
+ return {titles,invite,score,served,panel,session,leader,audience}
+})()
 
 </script><script>
 "use strict";
@@ -33058,7 +33160,7 @@ function prepareTalks(){
 function walkInterval(d,from=d.i){
  if(waterDepth(from)>5)return 4;
  if(d.wounds.leg)return 3;
- if(s.orders[d.job]?.team80)return 1;
+ if(s.orders[d.job]?.team80||d.visit70&&site95(d.visit70.site)?.mask70?.[from]!=null)return 1;
  return roadAt(from)&&(s.city.roads[from].condition??100)>40?1:2
 }
 function pauseForTalk(d){
