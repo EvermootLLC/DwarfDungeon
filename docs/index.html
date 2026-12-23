@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Degen Dungeon 12.11 — The Awakening</title>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Degen Dungeon 12.12 — The Awakening</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#101519;color:#eee2c4;font:14px "Segoe UI",sans-serif;overflow:hidden;--gold:#f5bf65;--line:#384044;--dark:#141b1f}button,select{font:inherit;color:inherit;background:#222b30;border:1px solid #424b4c;border-radius:5px;padding:7px 11px;cursor:pointer}button:hover,button.active{background:#443827;border-color:#db9d4c;color:#ffcf78}button:disabled{opacity:.45;cursor:default}header,footer,.row,#stocks,.group{display:flex;align-items:center;gap:8px}header,footer{height:72px;padding:0 20px;background:#151b1e;border-bottom:1px solid #554630;justify-content:space-between}h1,h2,h3,p{margin:0}h1,h2{font: bold 24px Georgia;color:#ffcf7c}h1{font-size:21px;letter-spacing:1px}small,h3{display:block;font:bold 10px "Segoe UI";letter-spacing:1.5px;text-transform:uppercase;color:#a9ada6}h3{color:#d8b477;font-size:11px;margin-bottom:12px}#stocks{gap:clamp(8px,2vw,38px)}#stocks b{font: bold 17px Georgia}canvas{image-rendering:pixelated}main{display:grid;grid-template-columns:1fr 302px;height:calc(100vh - 158px)}#field{position:relative;overflow:hidden}#map{display:block;width:100%;height:100%;cursor:crosshair;touch-action:none}aside{background:#161d21;overflow:auto;border-left:1px solid #554630;scrollbar-width:thin;scrollbar-color:#504a3f transparent}section{padding:17px 18px;border-bottom:1px solid var(--line)}p{line-height:1.5;color:#c1c7c3;margin-top:6px}.split{justify-content:space-between}.person{display:flex;width:100%;align-items:center;text-align:left;padding:4px;background:none;border:1px solid transparent;gap:9px}.person span{flex:1}.person em{font:12px "Segoe UI";color:#acbdbd}.meter{height:5px;background:#343c40;margin:10px 0 0}.meter div{background:#88b586;height:100%}.person i{width:7px;height:7px;background:#9ac581;border-radius:50%}#history p{font-size:13px}#history b{color:#cea66c;margin-right:7px}.float{position:absolute;background:#10171bee;padding:8px;box-shadow:0 4px 14px #0006;border:1px solid #635439;border-radius:6px}#depth{top:16px;left:16px}#where{bottom:12px;left:16px;color:#e2d7ba;pointer-events:none}#zoom{right:16px;top:16px}footer{height:86px;border-top:1px solid #554630;padding:0 16px}#bar{display:flex;gap:6px;flex:1}#bar button{position:relative;width:90px;padding:4px;font-size:12px}#bar canvas{display:block;margin:auto}kbd{position:absolute;top:4px;left:6px;color:#aaa;font-size:10px}#tip{width:24%;font-size:13px;color:#bfcbc7}dialog{color:inherit;background:#182025;border:1px solid #ba9054;border-radius:8px;width:min(500px,95vw);padding:24px}dialog::backdrop{background:#060a10aa}dialog button{margin-top:12px}dialog h3{margin-top:20px}#notice{position:absolute;bottom:52px;left:50%;transform:translateX(-50%);background:#101519ee;color:#ffd593;padding:9px;pointer-events:none}#notice:empty{display:none}strong{color:var(--gold)}@media(max-width:1150px){#tip,#brand small,#stocks small{display:none}main{grid-template-columns:1fr 250px}#bar button{flex:1}header{padding:0 8px}#stocks{gap:7px}h1{font-size:16px}}@media(max-width:800px){aside,#brand,#stocks canvas{display:none}main{grid-template-columns:1fr}button{padding:5px}footer{overflow:auto}#bar button{min-width:60px}#stocks small{display:block;font-size:8px}}
 dialog:has(#atlas){width:min(700px,96vw)}#atlas{display:block;width:100%;margin-top:14px;background:#102331}input{background:#0d151a;color:#ffcf7c;padding:9px;width:130px;border:1px solid #635439}.scroll{max-height:220px;overflow:auto}.warn{color:#ff9579}#raid{top:70px;left:16px;color:#ffba92}#raid[hidden]{display:none}@media(max-width:800px){aside{display:block;position:absolute;right:0;top:128px;max-height:42vh;width:210px}}#bar{min-width:0}#bar button{flex:1;max-width:90px}#bar{overflow-x:auto}#bar button{min-width:60px}#tip{padding-left:8px}@media(max-width:1080px){aside section button{padding:6px}} dialog:has(#blueprints){width:min(670px,96vw)}.bluecard{border-top:1px solid var(--line);margin:14px 0;padding:0 0 10px}.blueprint{display:grid;gap:2px;line-height:21px;font-family:monospace;text-align:center}.planbody{display:flex;gap:20px;flex-wrap:wrap;align-items:center;margin:15px 0}
@@ -13460,7 +13460,7 @@ function events110(sites=[]){
  for(const v of visitors129())if(v.petition1210&&gate129())add('settle1210',v.id,68,v.name+' wants to settle','I’ve come back because this feels like home. Could I stay and work as a '+profession1210(v)+'?',{p:v,due:v.until,i:v.i,thread:'road129'})
  const invite=s.director110?.road129?.invite
  if(invite&&invite.due>s.t&&gate129()&&resident(invite.host))add('hospitality',invite.day,51,invite.title,invite.body,{p:invite,due:invite.due,actors:[invite.host],thread:'road129'})
- for(const v of visitors129())if(v.phase==='Visiting')add('visitor',v.id,v.role==='Healer'?72:v.role==='Trader'&&foodCount95()<mouths95()*2?62:26,v.role+' · '+v.name,v.say,{p:v,due:v.until,i:v.i,thread:'road129'})
+ for(const v of visitors129())if(v.phase==='Visiting')add('visitor',v.id,v.role==='Healer'?72:v.role==='Trader'&&foodCount95()<mouths95()*2?62:26,(v.merchant1212?'Traveling merchant':v.role)+' · '+v.name,v.say,{p:v,due:v.until,i:v.i,thread:'road129'})
  const alert={category:'Alerts'};
  if(s.enemies.length)add('raid',0,110,'Raid in progress',s.enemies.length+' enemies inside the settlement.',{...alert,i:s.enemies[0].i});
  if(s.hydro?.alert)add('flood',0,104,'Flood warning','Check water levels, drainage and pump crews.',alert);
@@ -13650,6 +13650,9 @@ function directorPanel110(key,message=''){
   },'Build trust without spending supplies.',!active)
   if(p.refuge)html+='<p>Low stores · '+foodCount95()+' rations for '+mouths95()+' residents. The supplier will trade six food for one wood.</p>'
   if(p.greeting)html+='<blockquote>'+esc(p.greeting)+'</blockquote>'
+  for(const b of shopping1212(p)){
+   actions+=btn('Sell '+b.qty+' '+b.good+' · '+b.gold+' gold',()=>{if(order1212(p,b)){$('panel').close();update();tell(p.name+' · Shopping at '+b.name)}else finish(false)},b.name+' · '+resident(b.host).name+' · treasury pays '+b.marks+' marks',!active,'choice110')
+  }
   for(const b of choices1211(p)){
    const label=({Room:'Rent room until dawn',Show:'Watch performance',Games:'Play games',Meal:'Order a meal',Ale:'Order ale'})[b.kind]
    actions+=btn(label,()=>{if(reserve1211(p,b.kind)){$('panel').close();update();tell(p.name+' · '+label)}else finish(false)},b.name+' · '+rates1211[b.kind]+' gold on service'+(['Ale','Meal'].includes(b.kind)?' · uses 1 '+b.kind:''),!active,'choice110')
@@ -13764,7 +13767,11 @@ function arrive129(r){
  if(r.referral&&role!=='Healer')role='Trader'
  const book=contacts1210(),a=attraction1210()
  const flexible=role!=='Healer'&&!r.referral
- if(flexible&&a.score&&n%3===1&&!(r.market&&r.policyDay===day()))role='Patron'
+ if(flexible&&(a.taverns||a.shows||a.inns1211)&&n%3===1&&!(r.market&&r.policyDay===day()))role='Patron'
+ const interest1212=draw1212(r,a)
+ const merchant1212=flexible&&n>=4&&role!=='Guest'&&interest1212>0&&n%4!==0&&((n*7+day()*3+s.world.seed)>>>0)%20<interest1212&&!r.list.some(x=>x.merchant1212&&x.phase!=='Leaving')
+ if(merchant1212)role='Trader'
+ else if(flexible&&a.shops1212&&n%4===3)role='Shopper'
  const returning=n%5===0&&flexible?null:Object.values(book).filter(c=>c.role===role&&c.last<day()&&c.trust>0&&!r.list.some(v=>v.id===c.id)).sort((x,y)=>x.last-y.last||y.trust-x.trust)[0]
  const target=stop129(role==='Healer'?'Guest':role)
  const near=new Set([hub])
@@ -13793,6 +13800,10 @@ function arrive129(r){
   const supply=low?'Food':stock.Ale<mouths95()*2?'Ale':stock.Wood<6?'Wood':'Stone'
   v.say=low?'I heard your stores were running low. I can spare some provisions.':'I brought a pack of supplies. What can you trade?'
   v.offers=[['Gold',1,supply,6],[supply===wood?'Ale':wood,2,supply,4]]
+  if(merchant1212){
+   v.merchant1212=true;v.say='Your market drew me here. I buy local wares and carry tools and steel.'
+   v.offers.push(['Gold',2,'Tools',2+Math.floor(interest1212/6)],['Gold',3,'Steel',3+Math.floor(interest1212/5)])
+  }
   if(r.referral){v.say=r.referral+' told me how you helped. I can offer better terms.';v.offers[1]=['Wood',1,'Food',6];delete r.referral}
  }else if(role==='Guest'){
   v.say='I’ve walked since dawn. Could I stay by your fire until morning?'
@@ -13900,9 +13911,10 @@ function roadTick129(){
   r.next=s.t+interval1210(r,attraction1210())
  }
  for(const v of [...r.list]){
+  if(v.sale1212&&safe){shopStep1212(v);continue}
   if(v.booking1211&&safe&&!v.booking1211.paid){service1211(v);continue}
   if(v.phase!=='Leaving'&&(!safe||s.t>=v.until)){
-   delete v.petition1210;delete v.booking1211
+   delete v.petition1210;delete v.booking1211;delete v.sale1212
    if(v.phase==='Visiting'||v.phase==='Arriving')close129(v,safe?'Left without a deal.':'Left because the road became unsafe.')
    else{v.phase='Leaving';v.path=route(v.i,v.start)||[];v.until=s.t+v.path.length+12}
   }
@@ -13926,6 +13938,11 @@ function roadTick129(){
     cue(host,'Talk',6,v);cue(v,'Talk',6,host)
    }
   }
+  if(r.auto1212&&!(v.retry1211>s.t)&&v.saleCheck1212!==v.until&&(v.role==='Shopper'||v.merchant1212)){
+   v.saleCheck1212=v.until
+   const offer=shopping1212(v,true)[0]
+   if(offer&&order1212(v,offer))continue
+  }
   if(!r.manual1211&&!v.visit70&&!(v.retry1211>s.t)&&v.until-s.t<=45&&['Guest','Patron','Shopper'].includes(v.role)&&!v.refuge){
    const order=v.role==='Guest'?['Room']:v.id%2?['Show','Games']:['Games','Show']
    const options=choices1211(v,true)
@@ -13941,13 +13958,14 @@ function roadTick129(){
 function panel129(){
  const r=road129(),esc=sheetText
  modal('Visitors',`<section id="road129"><h3>${r.list.length} on the map · ${r.earned} gold earned</h3>
- ${summary1210(r)}${hospitality1211(r)}
+ ${summary1210(r)}${market1212(r)}${hospitality1211(r)}
  <p>Travelers arrive during daylight. Welcoming them attracts more visitors. Select a visitor to see their offer or locate them.</p>
  <label><input type="checkbox" id="auto129" ${r.auto?'checked':''} ${authority62()?'':'disabled'}> Sell surplus to patrons and shoppers</label>
  <p>Keep one meal and one ale per resident, and six units each of wood and stone.</p>
- ${r.list.map(v=>`<button data-visitor129="${v.id}">${esc(v.name)} · ${v.role}<span>${v.petition1210?'Wants to join':v.phase} · Visit ${contact1210(v).visits} · ${esc(v.place)}</span></button>`).join('')||'<p>No travelers here yet.</p>'}
+ ${r.list.map(v=>`<button data-visitor129="${v.id}">${esc(v.name)} · ${v.merchant1212?'Traveling merchant':v.role}<span>${v.petition1210?'Wants to join':v.phase} · Visit ${contact1210(v).visits} · ${esc(v.place)}</span></button>`).join('')||'<p>No travelers here yet.</p>'}
  <h3>Road contacts · ${r.referrals1210||0} referrals</h3>${regulars1210()}
  <h3>Recent encounters</h3>${timeline110('road129')||'<p>No visits recorded yet.</p>'}</section>`)
+ $('sell1212').onchange=e=>{if(authority62())r.auto1212=e.target.checked}
  $('host1211').onchange=e=>{if(authority62())r.manual1211=!e.target.checked}
  $('auto129').onchange=e=>{if(authority62())r.auto=e.target.checked}
  for(const b of $('road129').querySelectorAll('[data-visitor129]'))b.onclick=()=>{
@@ -13986,7 +14004,8 @@ function attraction1210(){
   if(services.some(k=>['Music','Games','Performance','Dance'].includes(k))||/theat|music|arena|entertain|playhouse/i.test(name))shows++
  }
  const buzz1211=(road129().buzzUntil1211||0)>s.t?1:0
- return {taverns,shows,inns1211,buzz1211,score:Math.min(8,2*taverns+3*shows+inns1211+buzz1211)}
+ const shops1212=outlets1212().length
+ return {taverns,shows,inns1211,buzz1211,shops1212,score:Math.min(8,2*taverns+3*shows+inns1211+buzz1211+Math.min(3,shops1212))}
 }
 function interval1210(r,a){
  if(r.policyDay===day())return r.market?7:30
@@ -14040,7 +14059,7 @@ function decide1210(v,accept){
 }
 function summary1210(r){
  const a=attraction1210(),rep=r.reputation1210||0
- return '<h3>Attraction '+a.score+'/8 · Reputation '+(rep>0?'+':'')+rep+'</h3><p>'+a.taverns+' open taverns or bars (+2 each) · '+a.shows+' entertainment venues (+3 each) · '+a.inns1211+' lodgings (+1 each) · recent hospitality +'+a.buzz1211+'. About one arrival every '+interval1210(r,a)+' daylight ticks while safe.</p><p>Successful visits earn trust and referrals. Refusals and danger hurt reputation. Regulars may ask to settle.'+(r.tip1210?' Next recommendation from '+sheetText(r.tip1210)+'.':'')+'</p>'
+ return '<h3>Attraction '+a.score+'/8 · Reputation '+(rep>0?'+':'')+rep+'</h3><p>'+a.taverns+' open taverns or bars (+2 each) · '+a.shows+' entertainment venues (+3 each) · '+a.inns1211+' lodgings (+1 each) · shops +'+Math.min(3,a.shops1212)+' · recent hospitality +'+a.buzz1211+'. About one arrival every '+interval1210(r,a)+' daylight ticks while safe.</p><p>Successful visits earn trust and referrals. Refusals and danger hurt reputation. Regulars may ask to settle.'+(r.tip1210?' Next recommendation from '+sheetText(r.tip1210)+'.':'')+'</p>'
 }
 function regulars1210(){
  return Object.values(contacts1210()).filter(c=>c.memories.length).sort((a,b)=>b.last-a.last||b.trust-a.trust).slice(0,16).map(c=>'<details><summary>'+sheetText(c.name)+' · '+c.visits+' visits · Trust '+c.trust+'</summary>'+c.memories.map(m=>'<p>'+sheetText(m)+'</p>').join('')+'</details>').join('')
@@ -14050,6 +14069,7 @@ function regulars1210(){
 const rates1211={Meal:3,Ale:2,Room:4,Games:2,Show:3}
 function reserved1211(r,n,except){
  const o=r.stations70[n]
+ if(visitors129().some(v=>v!==except&&v.sale1212?.at===o.at))return true
  return visitors129().some(v=>v!==except&&v.booking1211&&(v.booking1211.at===o.at||v.booking1211.site===r.i&&v.booking1211.n===n))
 }
 function venues1211(){
@@ -14149,6 +14169,108 @@ function hospitality1211(r){
  const counts={},stats=r.service1211||{}
  for(const b of venues1211())if(free1211(b)&&(!['Meal','Ale'].includes(b.kind)||s.stock[b.kind]>0))counts[b.kind]=(counts[b.kind]||0)+1
  return '<h3>Hospitality</h3><p>'+Object.entries(rates1211).map(([k,g])=>k+' · '+g+' gold · '+(counts[k]?'available':'unavailable')+' · '+(stats[k]||0)+' sold').join('<br>')+'</p><label><input id="host1211" type="checkbox" '+(r.manual1211?'':'checked')+(authority62()?'':' disabled')+'> Automatically book rooms, games and shows</label><p>Rooms last until dawn. Shows need a performer and staffed games need a dealer. Staffed table sales use the visitor’s trade price. Automatic food and drink orders use the surplus setting below.</p>'
+}
+
+// Visitors pay physical gold. Businesses receive existing treasury marks.
+const stock1212={Tools:[1,4],Steel:[1,4],Fiber:[2,3],Plank:[2,3],Sandstone:[2,3],Wood:[2,2],Stone:[2,2]}
+function outlets1212(){
+ const e=s.economy,out=[]
+ if(!e?.rules.open)return out
+ for(const f of e.firms)if(counterOpen(f)){
+  const at=retailTile(f),owner=resident(f.owner)
+  if(at!=null&&owner&&!owner.sailing100&&!owner.care128)out.push({key:'firm'+f.id,firm:f.id,name:f.kind+' #'+f.id,at,host:f.owner})
+ }
+ for(const r of s.rooms||[]){
+  if(!r.built||!r.ever70||!String(r.ever70).startsWith('Market/'))continue
+  for(const [n,o] of (r.stations70||[]).entries()){
+   if(o.service!=='Serve customer'||o.pin90==='off'||!stationOpen82(r,o))continue
+   const d=worker90(r,n)
+   if(!d||d.hp<=0||confined(d)||d.i!==o.staff||d.visit70.peer!=null||d.visit70.ticket138)continue
+   out.push({key:'stall'+r.i+'-'+n,site:r.i,n,at:o.at,host:d.id,name:planFor71(r).name})
+  }
+ }
+ return out
+}
+function draw1212(r,a){
+ return a.shops1212?bound(2+a.score+Math.trunc((r.reputation1210||0)/5),0,16):0
+}
+function lot1212(shop){
+ const e=s.economy
+ if(shop.firm){
+  const f=e.firms[shop.firm-1]
+  return f.inventory.filter(o=>!o.hold&&!o.lien&&!e.rules.bans[o.k]&&e.prices[o.k]&&o.k!=='Gold').map(o=>{
+   const marks=marketQuote(o.k)
+   return {item:propertyKey(o),good:o.k,qty:1,marks,gold:Math.max(1,Math.ceil(marks/5))}
+  }).filter(o=>Number.isSafeInteger(o.marks)&&o.marks>0)
+ }
+ return Object.entries(stock1212).filter(([k,[qty]])=>!e.rules.bans[k]&&s.stock[k]>=6+qty).map(([good,[qty,gold]])=>({good,qty,gold,marks:1}))
+}
+function shopping1212(v,auto=false){
+ if(!['Trader','Shopper'].includes(v.role)||v.phase!=='Visiting'||v.visit70||v.booking1211||v.sale1212)return []
+ const deals=[]
+ for(const shop of outlets1212()){
+  if(visitors129().some(a=>a.sale1212?.at===shop.at||a.booking1211?.at===shop.at))continue
+  const lots=lot1212(shop).filter(o=>balance(treasury())>=o.marks)
+  if(!lots.length)continue
+  const path=route(v.i,shop.at)
+  if(!path||path.some(i=>waterDepth(i)>=40))continue
+  for(const o of lots){
+   if(deals.some(x=>x.key===shop.key&&x.good===o.good))continue
+   deals.push({...shop,...o,path})
+   if(auto)return deals
+  }
+ }
+ return deals
+}
+function order1212(v,b){
+ if(!gate129()||!authority62()||!visitors129().includes(v))return false
+ const current=shopping1212(v).find(x=>x.key===b.key&&x.good===b.good&&x.item===b.item&&x.host===b.host&&x.gold===b.gold&&x.marks===b.marks)
+ if(!current)return false
+ v.path=current.path;delete current.path
+ v.sale1212=current;v.phase='Shopping';v.place=current.name;v.until=s.t+v.path.length+18
+ return true
+}
+function shopStep1212(v){
+ const b=v.sale1212,r=road129(),e=s.economy
+ function cancel(){
+  delete v.sale1212;v.path=[];v.phase='Visiting';v.until=s.t+24;v.retry1211=s.t+12
+  v.say='That sale fell through. What else is available?'
+ }
+ const shop=outlets1212().find(x=>x.key===b.key&&x.host===b.host&&x.at===b.at)
+ if(!shop||!gate129()||!authority62()||s.t>=v.until)return cancel()
+ if(v.i!==b.at){
+  if(!edges(v.i).includes(v.path.at(-1)))v.path=route(v.i,b.at)||[]
+  if(!v.path.length||waterDepth(v.path.at(-1))>=40)return cancel()
+  v.i=v.path.pop();return
+ }
+ const d=resident(b.host)
+ if(!b.ready){b.ready=s.t+3;cue(v,'Talk',3);if(!b.firm)cue(d,'Talk',3,v);return}
+ if(s.t<b.ready)return
+ if(!lot1212(shop).some(x=>x.good===b.good&&x.item===b.item&&x.marks===b.marks&&x.gold===b.gold))return cancel()
+ const f=b.firm&&e.firms[b.firm-1]
+ if(!transfer(treasury(),f?firmKey(f):account(d),b.marks,'Visitor sale',b.key))return cancel()
+ if(f){
+  f.inventory.splice(f.inventory.findIndex(x=>propertyKey(x)===b.item),1)
+  const tax=Math.min(b.marks,Math.round(b.marks*e.tax/100))
+  transfer(firmKey(f),treasury(),tax,'Tax',f.id);e.taxes+=tax
+  f.sales++;f.revenue+=b.marks;f.expenses+=tax;f.reputation=Math.min(100,(f.reputation??50)+1)
+  e.prices[b.good].volume++;noteTurnover(e,b.marks)
+ }else change(b.good,-b.qty)
+ change('Gold',b.gold);r.earned+=b.gold
+ const ledger=r.sales1212??={gold:0,marks:0,count:0}
+ ledger.gold+=b.gold;ledger.marks+=b.marks;ledger.count++
+ d.marketWork=(d.marketWork||0)+1
+ remember(d,'Sold '+b.good+' to '+v.name,2,'market1212',10)
+ v.host=d.id;delete v.sale1212;v.phase='Served';v.until=s.t+8
+ const text=d.name+' sold '+b.qty+' '+b.good+' at '+b.name+' for '+b.gold+' gold'
+ experience1210(v,true,text);note110('visitor-'+v.id,v.name,text,v.name,'road129');log(text)
+}
+function market1212(r){
+ const a=attraction1210(),l=r.sales1212||{},shops=outlets1212()
+ return '<h3>Shops & markets · '+shops.length+' open</h3><p>'+ (l.count||0)+' sales · '+(l.gold||0)+' gold earned · '+(l.marks||0)+' marks paid · Merchant interest '+draw1212(r,a)+'/16</p>'+
+ '<label><input id="sell1212" type="checkbox" '+(r.auto1212?'checked':'')+(authority62()?'':' disabled')+'> Automatically sell to visiting shoppers and merchants</label>'+
+ '<p>Treasury balance · '+balance(treasury())+' marks. The treasury pays firms their listed price in marks or stallkeepers one mark per sale. Stalls keep six of each good. More open shops, Attraction and Reputation draw merchants with extra cargo.</p>'+
+ (shops.map(b=>'<details><summary>'+sheetText(b.name+' · '+resident(b.host).name)+'</summary>'+ (lot1212(b).map(o=>o.qty+' '+sheetText(o.good)+' · '+o.gold+' gold / '+o.marks+' marks').join('<br>')||'No surplus or unreserved goods')+'</details>').join('')||'<p>Assign a Shopkeeper shift at a Market stall or General Store, or open a resident business.</p>')
 }
 
 </script><script>
@@ -33066,7 +33188,7 @@ function drawActors(){
   if(!d.enemy)shoppingArt(g,d,x,y);
   }
   if(d.visitor129&&d.phase!=='Leaving'&&!window.avatar56?.eye){
-   const label=size<27?'◆':d.booking1211?d.phase:d.role,top=y-size*(window.ClayGame?.active?.65:.24)
+   const label=size<27?'◆':d.sale1212||d.booking1211?d.phase:d.merchant1212?'Merchant':d.role,top=y-size*(window.ClayGame?.active?.65:.24)
    g.save();g.font='bold 11px system-ui';g.textAlign='center'
    const w=g.measureText(label).width+8
    g.fillStyle='#12212de8';g.fillRect(x+size/2-w/2,top-11,w,16)
