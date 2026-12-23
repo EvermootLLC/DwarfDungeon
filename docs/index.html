@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Degen Dungeon 12.10 — The Awakening</title>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Degen Dungeon 12.11 — The Awakening</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#101519;color:#eee2c4;font:14px "Segoe UI",sans-serif;overflow:hidden;--gold:#f5bf65;--line:#384044;--dark:#141b1f}button,select{font:inherit;color:inherit;background:#222b30;border:1px solid #424b4c;border-radius:5px;padding:7px 11px;cursor:pointer}button:hover,button.active{background:#443827;border-color:#db9d4c;color:#ffcf78}button:disabled{opacity:.45;cursor:default}header,footer,.row,#stocks,.group{display:flex;align-items:center;gap:8px}header,footer{height:72px;padding:0 20px;background:#151b1e;border-bottom:1px solid #554630;justify-content:space-between}h1,h2,h3,p{margin:0}h1,h2{font: bold 24px Georgia;color:#ffcf7c}h1{font-size:21px;letter-spacing:1px}small,h3{display:block;font:bold 10px "Segoe UI";letter-spacing:1.5px;text-transform:uppercase;color:#a9ada6}h3{color:#d8b477;font-size:11px;margin-bottom:12px}#stocks{gap:clamp(8px,2vw,38px)}#stocks b{font: bold 17px Georgia}canvas{image-rendering:pixelated}main{display:grid;grid-template-columns:1fr 302px;height:calc(100vh - 158px)}#field{position:relative;overflow:hidden}#map{display:block;width:100%;height:100%;cursor:crosshair;touch-action:none}aside{background:#161d21;overflow:auto;border-left:1px solid #554630;scrollbar-width:thin;scrollbar-color:#504a3f transparent}section{padding:17px 18px;border-bottom:1px solid var(--line)}p{line-height:1.5;color:#c1c7c3;margin-top:6px}.split{justify-content:space-between}.person{display:flex;width:100%;align-items:center;text-align:left;padding:4px;background:none;border:1px solid transparent;gap:9px}.person span{flex:1}.person em{font:12px "Segoe UI";color:#acbdbd}.meter{height:5px;background:#343c40;margin:10px 0 0}.meter div{background:#88b586;height:100%}.person i{width:7px;height:7px;background:#9ac581;border-radius:50%}#history p{font-size:13px}#history b{color:#cea66c;margin-right:7px}.float{position:absolute;background:#10171bee;padding:8px;box-shadow:0 4px 14px #0006;border:1px solid #635439;border-radius:6px}#depth{top:16px;left:16px}#where{bottom:12px;left:16px;color:#e2d7ba;pointer-events:none}#zoom{right:16px;top:16px}footer{height:86px;border-top:1px solid #554630;padding:0 16px}#bar{display:flex;gap:6px;flex:1}#bar button{position:relative;width:90px;padding:4px;font-size:12px}#bar canvas{display:block;margin:auto}kbd{position:absolute;top:4px;left:6px;color:#aaa;font-size:10px}#tip{width:24%;font-size:13px;color:#bfcbc7}dialog{color:inherit;background:#182025;border:1px solid #ba9054;border-radius:8px;width:min(500px,95vw);padding:24px}dialog::backdrop{background:#060a10aa}dialog button{margin-top:12px}dialog h3{margin-top:20px}#notice{position:absolute;bottom:52px;left:50%;transform:translateX(-50%);background:#101519ee;color:#ffd593;padding:9px;pointer-events:none}#notice:empty{display:none}strong{color:var(--gold)}@media(max-width:1150px){#tip,#brand small,#stocks small{display:none}main{grid-template-columns:1fr 250px}#bar button{flex:1}header{padding:0 8px}#stocks{gap:7px}h1{font-size:16px}}@media(max-width:800px){aside,#brand,#stocks canvas{display:none}main{grid-template-columns:1fr}button{padding:5px}footer{overflow:auto}#bar button{min-width:60px}#stocks small{display:block;font-size:8px}}
 dialog:has(#atlas){width:min(700px,96vw)}#atlas{display:block;width:100%;margin-top:14px;background:#102331}input{background:#0d151a;color:#ffcf7c;padding:9px;width:130px;border:1px solid #635439}.scroll{max-height:220px;overflow:auto}.warn{color:#ff9579}#raid{top:70px;left:16px;color:#ffba92}#raid[hidden]{display:none}@media(max-width:800px){aside{display:block;position:absolute;right:0;top:128px;max-height:42vh;width:210px}}#bar{min-width:0}#bar button{flex:1;max-width:90px}#bar{overflow-x:auto}#bar button{min-width:60px}#tip{padding-left:8px}@media(max-width:1080px){aside section button{padding:6px}} dialog:has(#blueprints){width:min(670px,96vw)}.bluecard{border-top:1px solid var(--line);margin:14px 0;padding:0 0 10px}.blueprint{display:grid;gap:2px;line-height:21px;font-family:monospace;text-align:center}.planbody{display:flex;gap:20px;flex-wrap:wrap;align-items:center;margin:15px 0}
@@ -13644,6 +13644,10 @@ function directorPanel110(key,message=''){
   },'Build trust without spending supplies.',!active)
   if(p.refuge)html+='<p>Low stores · '+foodCount95()+' rations for '+mouths95()+' residents. The supplier will trade six food for one wood.</p>'
   if(p.greeting)html+='<blockquote>'+esc(p.greeting)+'</blockquote>'
+  for(const b of choices1211(p)){
+   const label=({Room:'Rent room until dawn',Show:'Watch performance',Games:'Play games',Meal:'Order a meal',Ale:'Order ale'})[b.kind]
+   actions+=btn(label,()=>{if(reserve1211(p,b.kind)){$('panel').close();update();tell(p.name+' · '+label)}else finish(false)},b.name+' · '+rates1211[b.kind]+' gold on service'+(['Ale','Meal'].includes(b.kind)?' · uses 1 '+b.kind:''),!active,'choice110')
+  }
   for(const o of p.offers){
    const [cost,n,gain,qty]=o
    const reward=gain==='Referral'?'Share a ration · invite supplier':gain==='Care'?'Treat the most injured patient':'Receive '+qty+' '+gain
@@ -13821,6 +13825,11 @@ function serve129(v,o){
  const r=road129()
  if(!r.list.includes(v)||!v.offers.includes(o)||!can129(v,o))return false
  const [cost,n,gain,qty]=o
+ if(v.visit70?.server138!=null&&v.role==='Patron'){
+  const stats=r.service1211??={}
+  stats[cost]=(stats[cost]||0)+1;r.buzzUntil1211=s.t+120
+  v.host=v.visit70.server138
+ }
  change(cost,-n)
  let outcome
  if(gain==='Referral'){
@@ -13885,8 +13894,9 @@ function roadTick129(){
   r.next=s.t+interval1210(r,attraction1210())
  }
  for(const v of [...r.list]){
+  if(v.booking1211&&safe&&!v.booking1211.paid){service1211(v);continue}
   if(v.phase!=='Leaving'&&(!safe||s.t>=v.until)){
-   delete v.petition1210
+   delete v.petition1210;delete v.booking1211
    if(v.phase==='Visiting'||v.phase==='Arriving')close129(v,safe?'Left without a deal.':'Left because the road became unsafe.')
    else{v.phase='Leaving';v.path=route(v.i,v.start)||[];v.until=s.t+v.path.length+12}
   }
@@ -13910,22 +13920,29 @@ function roadTick129(){
     cue(host,'Talk',6,v);cue(v,'Talk',6,host)
    }
   }
-  if(r.auto&&['Patron','Shopper'].includes(v.role)){
+  if(!r.manual1211&&!v.visit70&&!(v.retry1211>s.t)&&v.until-s.t<=45&&['Guest','Patron','Shopper'].includes(v.role)&&!v.refuge){
+   const order=v.role==='Guest'?['Room']:v.id%2?['Show','Games']:['Games','Show']
+   const options=choices1211(v,true)
+   const kind=order.find(k=>options.some(b=>b.kind===k))
+   if(kind&&reserve1211(v,kind,true))continue
+  }
+  if(r.auto&&['Patron','Shopper'].includes(v.role)&&(!v.retry1211||v.retry1211<=s.t)){
    const deal=v.offers.find(o=>can129(v,o)&&s.stock[o[0]]-o[1]>=(o[0]==='Meal'||o[0]==='Ale'?mouths95():6))
-   if(deal&&!Dining138.road(v,deal))serve129(v,deal)
+   if(deal&&!Dining138.road(v,deal)&&!(v.role==='Patron'&&!(v.retry1211>s.t)&&reserve1211(v,deal[0],true)))serve129(v,deal)
   }
  }
 }
 function panel129(){
  const r=road129(),esc=sheetText
  modal('Visitors',`<section id="road129"><h3>${r.list.length} on the map · ${r.earned} gold earned</h3>
- ${summary1210(r)}
+ ${summary1210(r)}${hospitality1211(r)}
  <p>Travelers arrive during daylight. Welcoming them attracts more visitors. Select a visitor to see their offer or locate them.</p>
  <label><input type="checkbox" id="auto129" ${r.auto?'checked':''} ${authority62()?'':'disabled'}> Sell surplus to patrons and shoppers</label>
  <p>Keep one meal and one ale per resident, and six units each of wood and stone.</p>
  ${r.list.map(v=>`<button data-visitor129="${v.id}">${esc(v.name)} · ${v.role}<span>${v.petition1210?'Wants to join':v.phase} · Visit ${contact1210(v).visits} · ${esc(v.place)}</span></button>`).join('')||'<p>No travelers here yet.</p>'}
  <h3>Road contacts · ${r.referrals1210||0} referrals</h3>${regulars1210()}
  <h3>Recent encounters</h3>${timeline110('road129')||'<p>No visits recorded yet.</p>'}</section>`)
+ $('host1211').onchange=e=>{if(authority62())r.manual1211=!e.target.checked}
  $('auto129').onchange=e=>{if(authority62())r.auto=e.target.checked}
  for(const b of $('road129').querySelectorAll('[data-visitor129]'))b.onclick=()=>{
   const v=r.list.find(d=>d.id===+b.dataset.visitor129)
@@ -13945,10 +13962,11 @@ function contact1210(v){
  return book[v.id]??={id:v.id,name:v.name,people:v.people,trait:v.trait,role:v.role,seed:v.seed,age:v.age,attire:v.attire,visits:1,last:day(),trust:0,memories:[],hosts:{}}
 }
 function attraction1210(){
- let taverns=0,shows=0
+ let taverns=0,shows=0,inns1211=0
  for(const room of s.rooms||[]){
   if(!room.built||room.place54&&!open54(publicRoom54(room)))continue
   if(!room.ever70){
+   if(room.place54==='Inn'&&room.space54==='Guest room'&&station54(room)!=null)inns1211++
    if(room.place54==='Tavern'){
     if(room.space54==='Taproom')taverns++
     if(room.space54==='Music room'&&station54(room)!=null)shows++
@@ -13957,10 +13975,12 @@ function attraction1210(){
   }
   const services=(room.stations70||[]).filter(o=>stationOpen82(room,o)).map(o=>effect70(room,o))
   const name=planFor71(room)?.name||''
+  if(String(room.ever70).startsWith('Tavern/')&&room.stations70?.some(o=>o.k==='bed'&&o.pin90!=='off'&&stationOpen82(room,o)))inns1211++
   if(room.ever70.startsWith?.('Tavern/')||services.includes('Drink')||/tavern|alehouse|pub\b/i.test(name))taverns++
   if(services.some(k=>['Music','Games','Performance','Dance'].includes(k))||/theat|music|arena|entertain|playhouse/i.test(name))shows++
  }
- return {taverns,shows,score:Math.min(8,2*taverns+3*shows)}
+ const buzz1211=(road129().buzzUntil1211||0)>s.t?1:0
+ return {taverns,shows,inns1211,buzz1211,score:Math.min(8,2*taverns+3*shows+inns1211+buzz1211)}
 }
 function interval1210(r,a){
  if(r.policyDay===day())return r.market?7:30
@@ -13971,6 +13991,7 @@ function experience1210(v,good,reason){
  if(v.recorded1210)return
  v.recorded1210=true
  const host=resident(v.host)
+ if(good&&v.booking1211?.paid)r.buzzUntil1211=s.t+120
  const delta=good?(v.refuge?4:3):reason.includes('unsafe')?-2:reason.includes('declined')?-1:0
  c.trust=bound(c.trust+delta,-10,20)
  if(host&&good)c.hosts[host.id]=(c.hosts[host.id]||0)+1
@@ -14013,10 +14034,115 @@ function decide1210(v,accept){
 }
 function summary1210(r){
  const a=attraction1210(),rep=r.reputation1210||0
- return '<h3>Attraction '+a.score+'/8 · Reputation '+(rep>0?'+':'')+rep+'</h3><p>'+a.taverns+' open taverns or bars (+2 each) · '+a.shows+' entertainment venues (+3 each). About one arrival every '+interval1210(r,a)+' daylight ticks while safe.</p><p>Successful visits earn trust and referrals. Refusals and danger hurt reputation. Regulars may ask to settle.'+(r.tip1210?' Next recommendation from '+sheetText(r.tip1210)+'.':'')+'</p>'
+ return '<h3>Attraction '+a.score+'/8 · Reputation '+(rep>0?'+':'')+rep+'</h3><p>'+a.taverns+' open taverns or bars (+2 each) · '+a.shows+' entertainment venues (+3 each) · '+a.inns1211+' lodgings (+1 each) · recent hospitality +'+a.buzz1211+'. About one arrival every '+interval1210(r,a)+' daylight ticks while safe.</p><p>Successful visits earn trust and referrals. Refusals and danger hurt reputation. Regulars may ask to settle.'+(r.tip1210?' Next recommendation from '+sheetText(r.tip1210)+'.':'')+'</p>'
 }
 function regulars1210(){
  return Object.values(contacts1210()).filter(c=>c.memories.length).sort((a,b)=>b.last-a.last||b.trust-a.trust).slice(0,16).map(c=>'<details><summary>'+sheetText(c.name)+' · '+c.visits+' visits · Trust '+c.trust+'</summary>'+c.memories.map(m=>'<p>'+sheetText(m)+'</p>').join('')+'</details>').join('')
+}
+
+// Reservations use map positions and station indices so they survive a save.
+const rates1211={Meal:3,Ale:2,Room:4,Games:2,Show:3}
+function reserved1211(r,n,except){
+ const o=r.stations70[n]
+ return visitors129().some(v=>v!==except&&v.booking1211&&(v.booking1211.at===o.at||v.booking1211.site===r.i&&v.booking1211.n===n))
+}
+function venues1211(){
+ const out=[]
+ for(const r of s.rooms||[]){
+  if(!r.built||r.place54&&!open54(publicRoom54(r)))continue
+  if(!r.ever70){
+   if(r.place54==='Inn'&&r.space54==='Guest room'&&station54(r)!=null)
+    out.push({site:r.i,n:-1,at:r.i,kind:'Room',name:'Inn'})
+   continue
+  }
+  const p=planFor71(r),tavern=p?.family==='Tavern'||String(r.ever70).startsWith('Tavern/')
+  for(const [n,o] of (r.stations70||[]).entries()){
+   if(o.pin90==='off'||!stationOpen82(r,o)||o.at==null)continue
+   const e=effect70(r,o)
+   let kind,host
+   if(tavern&&(o.k==='bed'||o.action==='Rest overnight'))kind='Room'
+   else if(tavern&&o.action==='Eat')kind='Meal'
+   else if(tavern&&o.action==='Order drinks')kind='Ale'
+   else if(e==='Games'||/join dice|card game|choose a number/i.test(o.action)){
+    kind='Games';host=worker90(r,n)
+    if(o.staff!=null&&(!host||host.i!==o.staff||host.visit70.peer!=null||host.visit70.ticket138))continue
+   }else if(/^Watch performance|^Watch from rear|^Watch match|^Cheer from/.test(o.action)){
+    kind='Show';host=PublicRooms136.leader(r,o)
+    if(!host||host.i!==host.visit70.goal||host.visit70.closed136)continue
+   }else continue
+   if(kind==='Ale'){
+    host=worker90(r,n)
+    if(host&&(host.i!==o.staff||host.visit70.peer!=null||host.visit70.ticket138))continue
+   }
+   if(host&&(host.hp<=0||confined(host)))continue
+   out.push({site:r.i,n,at:o.at,room:o.room,kind,name:p?.name||'Hall',host:host?.id})
+  }
+ }
+ return out
+}
+function free1211(b,v){
+ if(visitors129().some(a=>a!==v&&a.booking1211&&(a.booking1211.at===b.at||
+  b.kind==='Room'&&a.booking1211.kind==='Room'&&a.booking1211.site===b.site&&a.booking1211.room===b.room)))return false
+ if(s.folk.some(d=>d.i===b.at||d.visit70?.goal===b.at||d.visit70?.site===b.site&&d.visit70.n===b.n&&d.id!==b.host))return false
+ return waterDepth(b.at)<40
+}
+function choices1211(v,auto=false){
+ if(v.visit70||v.booking1211||v.phase!=='Visiting'||v.refuge||!['Guest','Patron','Shopper'].includes(v.role))return []
+ const opts=new Map()
+ for(const b of venues1211()){
+  if(opts.has(b.kind)||b.kind==='Room'&&v.role!=='Guest'||!free1211(b,v))continue
+  if(['Meal','Ale'].includes(b.kind)&&(s.stock[b.kind]||0)<1+(auto?mouths95():0))continue
+  const path=route(v.i,b.at)
+  if(path&&!path.some(i=>waterDepth(i)>=40))opts.set(b.kind,{...b,path})
+ }
+ return [...opts.values()]
+}
+function reserve1211(v,kind,auto=false){
+ if(!authority62()||!gate129()||!visitors129().includes(v))return false
+ const b=choices1211(v,auto).find(x=>x.kind===kind)
+ if(!b)return false
+ v.path=b.path;delete b.path
+ v.booking1211={...b,auto,left:kind==='Show'?6:4}
+ v.until=s.t+v.path.length+24;v.phase='Heading to '+kind.toLowerCase();v.place=b.name
+ return true
+}
+function service1211(v){
+ const b=v.booking1211,r=road129(),k=b.kind
+ if(b.paid)return
+ const valid=venues1211().some(x=>x.site===b.site&&x.n===b.n&&x.kind===k&&x.host===b.host)
+ const stock=['Meal','Ale'].includes(k)
+ if(!valid||!free1211(b,v)||stock&&s.stock[k]<(b.auto?mouths95()+1:1)||!authority62()||s.t>=v.until){
+  delete v.booking1211;v.phase='Visiting';v.path=[];v.until=s.t+24;v.retry1211=s.t+12
+  v.say='My booking fell through. Is there another option?'
+  return
+ }
+ if(v.i!==b.at){
+  if(!edges(v.i).includes(v.path.at(-1)))v.path=route(v.i,b.at)||[]
+  if(v.path.length)v.i=v.path.pop()
+  return
+ }
+ v.phase=({Meal:'Eating',Ale:'Drinking',Games:'Playing games',Show:'Watching the show',Room:'Checking in'})[k]
+ cue(v,({Meal:'Eat',Ale:'Drink',Room:'Sleep'})[k]||'Celebrate',4)
+ if(--b.left>0)return
+ b.paid=true
+ if(stock)change(k,-1)
+ const gold=rates1211[k]
+ change('Gold',gold);r.earned+=gold
+ const stats=r.service1211??={}
+ stats[k]=(stats[k]||0)+1
+ if(b.host!=null)v.host=b.host
+ const text=k+' at '+b.name+' · paid '+gold+' gold'
+ v.phase=k==='Room'?'Staying overnight':'Served'
+ v.until=s.t+(k==='Room'?120-s.t%120:6)
+ if(k==='Room')cue(v,'Sleep',v.until-s.t)
+ experience1210(v,true,text)
+ if(k!=='Room')delete v.booking1211
+ note110('visitor-'+v.id,v.name,text,v.name,'road129');log(v.name+' · '+text)
+}
+function hospitality1211(r){
+ const counts={},stats=r.service1211||{}
+ for(const b of venues1211())if(free1211(b)&&(!['Meal','Ale'].includes(b.kind)||s.stock[b.kind]>0))counts[b.kind]=(counts[b.kind]||0)+1
+ return '<h3>Hospitality</h3><p>'+Object.entries(rates1211).map(([k,g])=>k+' · '+g+' gold · '+(counts[k]?'available':'unavailable')+' · '+(stats[k]||0)+' sold').join('<br>')+'</p><label><input id="host1211" type="checkbox" '+(r.manual1211?'':'checked')+(authority62()?'':' disabled')+'> Automatically book rooms, games and shows</label><p>Rooms last until dawn. Shows need a performer and staffed games need a dealer. Staffed table sales use the visitor’s trade price. Automatic food and drink orders use the surplus setting below.</p>'
 }
 
 </script><script>
@@ -17686,6 +17812,7 @@ function book70(r,n,who,approaching=false){
  if(site95(r.i)!==r||!stationOpen82(r,o))return 'Finish the fixture and connect its work spots to an entrance';
  if(!ready70(p,effect))return 'Missing supplies';
  if(r.piles70?.includes(o.at)&&o.accepts)return 'Haulers use this stockpile automatically · '+s.piles[o.at]+' · '+room(o.at)+' free';
+ if(reserved1211(r,n))return 'Reserved by a visitor';
  if(o.pin90==='off')return 'Station closed';
  if(typeof visitors129==='function'&&visitors129().some(a=>a.visit70?.site===r.i&&a.visit70.n===n))return 'In use'
  const points=[o.at,o.staff].filter(j=>j!=null);
@@ -18006,6 +18133,7 @@ function posts90(r){
  floorJobs90.set(r,{stations,posts});return posts
 }
 function occupied90(r,n,except){
+ if(reserved1211(r,n,except))return true
  const o=r.stations70[n];
  return s.folk.some(d=>d!==except&&d.visit70&&(d.visit70.site===r.i&&(d.visit70.n===n||d.visit70.post90===n)||d.visit70.goal===o.at||d.visit70.goal===o.staff))
 }
@@ -18104,6 +18232,7 @@ function dutyStep90(d){
   if(Venue137.signature(p,o,effect70(r,o)))d.action=job.title+' · '+Venue137.profile(p).title
   v.until??=s.t+15
   if(s.t+5<v.until)PublicRooms136.invite(d,r,o)
+  if(visitors129().some(a=>a.booking1211?.host===d.id&&a.booking1211.kind==='Show'))return true
   if(s.folk.some(a=>a.visit70?.speaker136===d.id))return true
  }
  v.until??=s.t+(v.n===job.main?4:2);
@@ -32857,7 +32986,7 @@ function drawActors(){
   if(!d.enemy)shoppingArt(g,d,x,y);
   }
   if(d.visitor129&&d.phase!=='Leaving'&&!window.avatar56?.eye){
-   const label=size<27?'◆':d.role,top=y-size*(window.ClayGame?.active?.65:.24)
+   const label=size<27?'◆':d.booking1211?d.phase:d.role,top=y-size*(window.ClayGame?.active?.65:.24)
    g.save();g.font='bold 11px system-ui';g.textAlign='center'
    const w=g.measureText(label).width+8
    g.fillStyle='#12212de8';g.fillRect(x+size/2-w/2,top-11,w,16)
