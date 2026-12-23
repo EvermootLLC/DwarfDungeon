@@ -32854,7 +32854,9 @@ function shiftLabels90(g,words){
 // The same mesh is used for a blueprint, a loose piece and its catalog portrait.
 const HearthProps=(()=>{
  const stock=('bed|chair|stool|bench|pew|table|desk|counter|chest|barrel|crate|shelf|lantern|candle|candles|torch|forge|anvil|craft|hearth|cook|work-campfire|work-embers|work-feast table|work-tool bench|work-anvil block|work-smith hearth|work-bread oven|work-cookstove|work-candle stand|work-bottle shelf|work-bread rack|work-cutting board|work-mixing bench|work-ale tap|work-guest ledger|work-medicine chest').split('|')
+ const specialists=new Set('arch|bale|bars|bell|bolts|brake|brush|bunker|churn|cleat|dais|dice tray|drawers|flail|fork|form|gauge|hoist|hopper|last|ledge|line|mirror|mold|net|peg|post|rail|rolls|scenic arch|scope|score|sieve|template|tray|trophy|vein|wc|winch'.split('|'))
  const extras='cot|couch|booth|basket|produce basket|brazier|beacon|stone saw|sign|board|roster|lute'.split('|')
+ extras.push(...specialists,'hitch rail','wool bale')
  for(const key of extras)stock.push('work-'+key)
  function install(lib){
   for(const key of extras)lib.entries['work-'+key]={id:'work-'+key,category:'Props',states:['Still']}
@@ -32937,7 +32939,475 @@ const HearthProps=(()=>{
    box(-.5,y+6,0,7.7,1.56,3.5,iron);box(-.5,y+7.48,0,7.98,.45,3.6,steel)
    for(let i=0;i<4;i++)box(3.66+.64*i,y+6.41+i*.22,0,.88,1.43-i*.22,2.94-i*.61,steel)
   }
-  if(k==='cot'||k==='couch'){
+  // Workpieces use the same rounded profiles as the other Hearthbrook props.
+  // All coordinates are in sixteenths of the single occupied tile.
+  function specialist(){
+   const flax=0xe2b45b,rope=0xc48747,silver=0xb7bfc5,slate=0x555362,
+    coal=0x302b39,cream=0xffedc9,jade=0x309488,indigo=0x49577f,sky=0x83c4d0,
+    clay=0xba6544,amber=0xe49632,berry=0xb2444d,malachite=0x337466
+   const {cos,sin,hypot}=Math
+   // Sweep a turned spindle or a square beam along a 3D segment. Rotate normals too.
+   function rod(a,b,r,c,t=r,square=false){
+    const [x,y,z]=a,u=b[0]-x,v=b[1]-y,w=b[2]-z,h=hypot(u,v,w),l=hypot(u,v)
+    const ca=l?v/l:1,sa=l?u/l:0,cb=l/h,sb=w/h
+    const start=data.length
+    if(square)box(0,0,0,2*r,h,2*r,c)
+    else disc(0,0,0,r,h,c,t)
+    for(let i=start;i<data.length;i+=10){
+     for(const j of [i,i+3]){
+      const X=data[j],Y=data[j+1]*cb-data[j+2]*sb,Z=data[j+1]*sb+data[j+2]*cb
+      data[j]=X*ca+Y*sa;data[j+1]=Y*ca-X*sa;data[j+2]=Z
+     }
+     data[i]+=x/16;data[i+1]+=y/16;data[i+2]+=z/16
+    }
+   }
+   const beam=(a,b,r,c)=>rod(a,b,r,c,r,true)
+   const oval=(x,y,z,w,h,d,c)=>lathe(x,y-h/2,z,w,d,[[0,.34,-.96],[h*.16,.79,-.59],[h*.48,1,0],[h*.81,.82,.54],[h,.33,.96]],c)
+   const stud=(x,y,z,r,c)=>rod([x,y,z],[x,y,z+.33],r,c)
+   // Open rings. Axis Y makes a level hoop, Z faces the viewer, X faces sideways.
+   function hoop(x,y,z,r,t,c,axis='y',stretch=1){
+    const n=16,m=6,base=data.length/10
+    const rgb=[c>>16,c>>8&255,c&255].map(v=>v/255)
+    for(let i=0;i<n;i++)for(let j=0;j<m;j++){
+     const a=i*tau/n,b=j*tau/m,U=cos(a),V=sin(a),R=r+t*cos(b)
+     const orient=(u,v,w)=>axis==='x'?[w,u,v]:axis==='z'?[u,v,w]:[u,w,-v]
+     const p=orient(R*U,R*V*stretch,t*sin(b)),q=orient(U*cos(b),V*cos(b)/stretch,sin(b))
+     data.push((x+p[0])/16,(y+p[1])/16,(z+p[2])/16,...q.map(k=>k/hypot(...q)),...rgb,0)
+     const A=base+i*m,B=base+(i+1)%n*m,k=(j+1)%m
+     idx.push(A+j,B+j,B+k,A+j,B+k,A+k)
+    }
+   }
+   function plinth(w,d,h=1){
+    box(0,0,0,w,h,d,heart);box(0,h*.76,0,w-.32,h*.38,d-.32,oak)
+   }
+   function frame(h,w=5.6){
+    for(const s of sides){
+     box(w*s,0,0,2.62,1.23,7.6,heart)
+     box(w*s,.81,0,1.54,h,1.7,wood)
+     for(const y of [1.27,h-1.38])box(w*s,y,0,1.83,.68,1.96,bronze)
+     stud(w*s,h+.43,.94,.4,brass)
+    }
+    box(0,h-.36,0,2*w+2.85,1.62,2.15,oak)
+   }
+   function reel(x,y,z,w,r,c){
+    const axle=(a,b,t,color)=>rod([x+a,y,z],[x+b,y,z],t,color)
+    axle(-w/2,w/2,r,c)
+    for(const s of sides)axle(s*w/2,s*(w/2+.65),r+.64,iron)
+    for(let i=-2;i<=2;i++)axle((i-.28)*w/5,(i+.28)*w/5,r+.09,rope)
+   }
+   function arch(theater){
+    const hue=theater?wine:slate
+    for(const s of sides){
+     box(s*5.95,0,0,3.6,1.91,5.92,hue)
+     box(s*5.95,1.86,0,2.51,8.62,3.62,theater?ruby:stone)
+     for(const y of [2.17,9.43])box(s*5.95,y,0,3.07,.92,4.05,theater?brass:plum)
+     if(theater){
+      for(let i=0;i<3;i++)lathe(s*(4.77+i),1.1,2.15,1.58,1.67,[[0,1,-.5],[5,.58,0,s*.39],[10,1.2,0,-s*.43],[12,1,.8,-s*.72]],i===1?berry:wine)
+      box(s*6.05,5.72,2.35,3.3,.84,1.58,brass)
+     }else{
+      box(s*5.95,4.03,1.95,2.09,4.82,.45,ruby)
+      stud(s*5.95,7.4,2.18,.63,brass)
+     }
+    }
+    const at=a=>[5.96*cos(a),10+5.74*sin(a),0]
+    for(let i=0;i<9;i++){
+     const a=tau*i/18,b=tau*(i+1)/18
+     beam(at(a-.022),at(b+.022),i===4?1.7:1.38,theater?(i%2?brass:honey):i%2?stone:0x947b82)
+    }
+    stud(0,15.46,1.67,1.21,brass);stud(0,15.46,1.97,.75,theater?berry:jade)
+    if(theater)for(let i=-2;i<=2;i++)oval(i*2.08,12.71+.18*i*i,1.32,3.29,3.96,2,i%2?ruby:berry)
+   }
+   function orePile(y,glints){
+    for(let i=-1;i<=1;i++)for(let j=-1;j<=1;j++){
+     const v=(i+1)*3+j+1
+     oval(i*3.2+.2*j,y+Math.cos(v*3.7)*.48,j*2.36,3.45,2.58,2.98,[coal,slate,iron][v%3])
+    }
+    if(glints)for(const a of [-1,0,1])disc(a*2.82,y+.7,a%2,1,.52,0xdf5826,.7)
+   }
+   switch(k){
+    case 'arch':arch(false);break
+    case 'scenic arch':arch(true);break
+    case 'bale':
+    case 'wool bale':{
+     const wool=k==='wool bale'
+     for(let j=0;j<3;j++){
+      box(0,j*2.59,0,12.98-j*.21,2.88,8.94,wool?[linen,cream,linen][j]:[rope,flax,0xce9340][j])
+      for(let i=-2;i<=2;i++)box(i*2.3,j*2.59+.62+(i%2)*.28,4.42,1.85,.26,.32,wool?cream:honey)
+     }
+     for(const a of sides){
+      box(a*3.41,7.69,0,.74,.57,9,heart)
+      for(const b of sides)box(a*3.41,.06,b*4.47,.77,7.94,.54,heart)
+     }
+     if(wool)for(const s of [-1,0,1])oval(s*2.23,8.14,.12,2.66,1.84,3.81,cream)
+     else for(let i=-2;i<=2;i++)rod([-2.9,8,-1+i*.43],[4.92,8.53,1+i*.49],.2,flax)
+     break
+    }
+    case 'bars':
+     plinth(13.83,10.43)
+     for(let j=0;j<3;j++)for(let i=0;i<3-j;i++){
+      const z=(i-1+.5*j)*2.96
+      lathe(.21*j,1.14+j*2.15,z,10.26,2.88,[[0,.95,-.8],[.47,1,0],[1.92,.84,.31],[2.2,.71,.92]],(i+j)%2?steel:slate,true)
+      box(.21*j,3.26+j*2.15,z,1.21,.18,1.21,silver,.785)
+     }
+     break
+    case 'bell':
+     frame(14,5.96);disc(0,10.87,0,.75,3.55,iron)
+     lathe(0,4.97,0,9.55,9.55,[[0,1,-.8],[.84,.94,.37],[1.8,.71,.34],[5.28,.56,.13],[6.54,.38,.84],[6.71,.11,1]],bronze)
+     hoop(0,5.31,0,4.53,.38,brass);hoop(0,9.83,0,2.8,.19,brass)
+     oval(0,4.69,0,1.69,2.12,1.69,iron);stud(0,8,3.22,.81,brass)
+     rod([0,4.09,0],[.48,1.14,.88],.2,rope);disc(.48,.62,.88,.39,1.15,ruby)
+     break
+    case 'bolts':
+     plinth(13.62,10.63)
+     for(let i=0;i<4;i++){
+      const x=(i-1.5)*2.99,h=[9,12,10,8][i]
+      box(x,1.1,0,2.97,h,7.98,[indigo,berry,jade,flax][i])
+      box(x,3+i*.57,0,3.05,1.05,8.08,linen)
+      box(x,h+1.08,0,1.17,.4,6.41,heart)
+      stud(x,3.57+i*.57,4.04,.33,brass)
+     }
+     break
+    case 'brake':
+     plinth(12.51,9.65);box(0,1.04,0,9.24,5.34,4.3,wood)
+     stud(0,5.15,2.05,3.47,iron);hoop(0,5.15,2.41,2.68,.42,bronze,'z')
+     beam([2,2,2.76],[-4.41,12.37,2.76],.62,steel)
+     rod([-3.6,11,2.76],[-5.42,14.24,2.76],.94,ruby)
+     stud(0,5.15,3.38,.81,brass)
+     for(let i=0;i<4;i++)box(2.47+i*.85,1.1,3.6,.47,1.63,.66,steel)
+     break
+    case 'brush':
+     for(let i=-3;i<=3;i++)box(0,0,i*.87,11.65-.26*Math.abs(i),2.69,.86,i%2?flax:rope)
+     box(0,2.41,0,12.74,1.84,7.41,wood)
+     for(const s of sides)box(s*3.49,4,0,1.49,2.46,2.36,bronze)
+     box(0,5.82,0,8.22,1.66,2.43,heart)
+     for(const s of sides)stud(s*3.46,4.95,1.24,.45,brass)
+     break
+    case 'bunker':
+     plinth(13.8,11.4)
+     for(let i=0;i<3;i++){
+      box(0,1+i*2,-4.91,13.21,1.83,1.12,wood)
+      for(const s of sides)box(s*6,1+i*2,0,1.23,1.83,10.28,wood)
+     }
+     box(0,1,4.78,12.01,2.54,1.09,heart)
+     for(const x of sides)for(const z of sides)box(x*6.21,.28,z*4.86,1.28,z>0?4.66:7,1.26,iron)
+     box(0,2.32,0,11.2,1.25,8.93,coal);orePile(4,false)
+     for(const x of sides)oval(x*1.86,5.61,-1.61,4.23,3.1,4.26,coal)
+     break
+    case 'churn':
+     lathe(0,0,0,8.85,8.85,[[0,.88,-.8],[.42,1,0],[9,.69,.06],[9.55,.61,.97]],oak)
+     for(const y of [1.3,7.62])hoop(0,y,0,4.26-y*.14,.42,iron)
+     disc(0,9.39,0,3.61,.8,honey);disc(0,10.1,0,.61,5.15,wood)
+     box(0,14.62,0,5.47,1.17,1.67,heart)
+     break
+    case 'cleat':
+     plinth(13.9,8.64)
+     for(const a of sides){
+      rod([a*2.16,1,0],[a*3,4.46,0],1.1,iron)
+      rod([0,4.22,0],[a*6.73,5.63,0],1.48,steel,.67)
+      for(const b of sides)disc(a*5.7,1.06,b*2.77,.45,.37,bronze)
+     }
+     for(let i=0;i<3;i++)hoop(0,1.68+i*.76,0,4.58,.41,rope,'y',.53)
+     break
+    case 'dais':
+     for(let i=0;i<3;i++)disc(0,i*1.58,0,7.43-i,1.6,[plum,stone,bronze][i])
+     disc(0,4.68,0,5.12,.51,wine);hoop(0,5.13,0,4.32,.21,brass)
+     for(const a of [0,.785])box(0,5.15,0,3.58,.13,3.58,flax,a)
+     break
+    case 'dice tray':
+     plinth(14.2,11.95);box(0,1.1,0,13,.41,10.81,malachite)
+     for(const s of sides){box(0,1,s*5.63,14.11,1.73,.87,wood);box(s*6.61,1,0,.91,1.73,11.67,wood)}
+     for(const a of sides){
+      const x=a*2.42,z=-a*1.27
+      box(x,1.51,z,3.76,3.73,3.76,cream)
+      for(const i of sides)for(const j of sides){
+       if(a>0||i===j)disc(x+i*.88,5.21,z+j*.88,.31,.14,iron)
+      }
+      if(a>0)disc(x,5.21,z,.32,.14,iron)
+      stud(x,3.32,z+1.82,.42,ruby)
+     }
+     break
+    case 'drawers':
+     box(0,.09,0,13.13,11.02,8.21,heart)
+     for(const y of [0,10.88])box(0,y,0,14.21,1.05,9.04,oak)
+     for(const x of sides)for(let j=0;j<3;j++){
+      box(x*3.08,1.26+j*3.18,4.17,5.86,2.83,1.22,j%2?oak:wood)
+      stud(x*3.08,2.68+j*3.18,4.83,.59,brass)
+     }
+     break
+    case 'flail':
+    case 'fork':{
+     const fork=k==='fork'
+     plinth(10.78,6.8);box(0,.96,-1,1.61,6.3,1.71,heart)
+     box(0,6,-.34,8.91,1.26,2.84,wood)
+     if(fork){
+      rod([0,1,1],[0,11,1],.56,oak)
+      disc(0,9.41,1,.78,1.66,bronze);box(0,10.72,1,7.46,1.19,1.13,steel)
+      for(const x of [-3.24,-1.08,1.08,3.24])rod([x,11,1],[x*1.16,16.95,2.15],.51,steel,.13)
+     }else{
+      rod([-3.71,1.06,.96],[.22,15.62,.96],.59,oak)
+      rod([-.17,14.26,.96],[.23,15.74,.96],.73,iron)
+      hoop(1.23,15.37,.97,1.04,.29,bronze,'z')
+      rod([2.05,15.07,.98],[5.04,7.53,1],.89,wood,1.13)
+      for(let i=0;i<3;i++)rod([2.04+i*.5,15-i*1.27,.98],[2.25+i*.5,14.5-i*1.27,.98],1.05,iron)
+     }
+     break
+    }
+    case 'form':
+     disc(0,0,0,4.67,1.26,wood,3.61);disc(0,1,0,.61,14,heart)
+     lathe(0,4.28,0,8.66,5.57,[[0,.86,-.93],[1,1,0],[4,.61,0],[6,.89,0],[8,1,.16],[9,.46,.8],[10,.32,.12]],linen)
+     lathe(0,7.25,0,6.25,4.16,[[0,1,-.4],[.43,.96,0],[1.13,.92,.37]],ruby)
+     for(const y of [5.46,9,10.33,11.63])stud(0,y,y<6?2.54:y<10?1.8:2.32,.19,bronze)
+     disc(0,14.24,0,1.61,.72,wood);oval(0,15.44,0,1.77,1.63,1.79,bronze)
+     break
+    case 'gauge':
+     plinth(13.54,9.68)
+     for(let j=0;j<2;j++)box(-.55,1.1+1.78*j,0,8.58,1.76,6.47,stone)
+     box(0,8.27,0,14,.97,1.4,brass)
+     for(const x of [-5.4,4.17]){
+      box(x,3.03,0,1.09,6.97,1.82,steel);box(x,7.22,0,1.83,2.24,2.24,bronze)
+      stud(x,8.45,1.11,.47,brass)
+     }
+     for(let i=-3;i<=3;i++)box(i,9.14,0,.22,.14,i%2?.69:1.23,iron)
+     break
+    case 'hoist':
+     plinth(12,9.23)
+     box(-3.71,1,0,2.15,14.87,2.36,wood)
+     beam([-3.71,7,.05],[2.54,14.61,0],.73,oak)
+     box(.61,14.14,0,13.4,1.94,2.23,oak)
+     for(const y of [2.46,6.11,13.8])box(-3.71,y,0,2.5,.81,2.76,iron)
+     stud(4.91,14.43,1.07,1.48,iron);stud(4.91,14.43,1.38,.63,brass)
+     for(const x of [3.49,6.33])rod([x,14.56,1.22],[4.91,7.42,1.22],.23,rope)
+     disc(4.91,6.38,1.22,.83,1.7,bronze)
+     hoop(4.91,5.32,1.22,1.27,.36,steel,'z')
+     reel(-3.64,4.13,2.43,3.76,1.47,heart)
+     break
+    case 'hopper':
+     for(const a of sides)for(const b of sides)box(a*4.96,0,b*3.71,1.22,10.05,1.32,wood)
+     lathe(0,2.42,0,13.27,10.52,[[0,.3,-.9],[1.7,.32,-.2],[7.54,1,-.52],[8.67,1,.54]],oak,true)
+     box(0,3.25,0,5.37,1.19,4.31,iron);box(0,10.91,0,11.83,.44,9.08,heart)
+     for(const a of sides){
+      box(0,10.24,a*5.34,14,.88,1.01,honey)
+      box(a*6.43,10.24,0,1,.88,10.95,honey)
+     }
+     oval(0,11.26,0,10.51,2.71,8.15,rope)
+     for(let i=0;i<10;i++)oval(3.48*cos(i*2.4),12.27,2.56*sin(i*2.4),1.31,.86,.71,flax)
+     break
+    case 'last':
+     plinth(13.77,8.43)
+     for(const s of sides){
+      disc(s*3,1.06,-1,.72,3.41,steel)
+      oval(s*3,4.35,0,4.73,2,10.3,heart)
+      oval(s*3,5.26,.92,4.6,3.14,8.74,honey)
+      lathe(s*3,4.85,-2.55,4.33,4.91,[[0,1,-.7],[1.74,.96,.27],[3.96,.73,.21],[4.2,.59,.91]],oak)
+      disc(s*3,9,-2.55,.62,.38,iron)
+     }
+     break
+    case 'ledge':
+     for(let i=0;i<3;i++){
+      box(-i*.75,i*2.24,-i*1.52,14.5-i*2,2.44,11.59-i*3.19,[plum,stone,0xa28f85][i],i*.043)
+      for(let j=-1;j<=1;j++)box(j*3.45-i*.73,i*2.24,5.76-i*3.13,.24,1.87,.28,slate)
+     }
+     rod([-3.24,4.67,.84],[3.62,5.18,2.99],.38,oak)
+     rod([3.02,5.26,.84],[2.18,5.26,4.37],.85,steel)
+     break
+    case 'line':
+     frame(12,6.2)
+     for(const s of sides)rod([s*6,10.83,1],[0,10,1],.15,rope)
+     for(const s of [-1,0,1]){
+      const x=s*3.85,y=10.05+Math.abs(s)*.54,h=[6.7,8.16,5.43][s+1]
+      box(x,y-h,1.09,3.57,h,.62,[indigo,linen,malachite][s+1])
+      box(x,y-h+.62,1.13,3.56,.42,.69,s?flax:berry)
+      for(const a of sides)box(x+a*1.06,y-.56,1.26,.47,1.51,.69,oak)
+     }
+     break
+    case 'mirror':
+     for(const s of sides){
+      box(s*5,0,0,2.32,1.24,7.12,heart)
+      box(s*5,1,0,1.24,9.17,1.54,oak)
+      rod([s*4.21,8.63,0],[s*5.91,8.63,0],.62,brass)
+     }
+     box(0,1.05,0,10.34,1.09,1.81,wood)
+     oval(0,9,0,9.19,13.42,1.56,sky)
+     hoop(0,9,0,4.26,.59,bronze,'z',1.53)
+     for(const x of [-.72,.31])rod([x-1.15,7.52,.76],[x+1.25,11.3,.76],x>0?.13:.29,cream)
+     disc(0,15.41,0,.81,1.01,brass)
+     break
+    case 'mold':
+     for(const s of sides){
+      const z=s*2.93
+      box(0,0,z,13.21,3.28,5.46,slate)
+      box(0,3.19,z,10.5,.31,3.33,coal)
+      box(-.49,3.42,z,8.62,.19,2.21,s>0?clay:iron)
+      if(s>0)box(-.89,3.59,z,7.53,.12,1.31,amber)
+      for(const x of sides)box(x*5.65,2.87,z,1.07,1.01,4.88,steel)
+     }
+     break
+    case 'net':
+     for(const s of sides){
+      disc(s*5.97,0,0,1.47,1.04,wood)
+      disc(s*5.97,.91,0,.65,11.31,oak)
+      hoop(s*5.97,10.31,0,.83,.36,rope)
+     }
+     for(let i=-3;i<=3;i++){
+      const x=i*1.92,h=8.36+.23*i*i
+      rod([x,h-6,.44],[x,h,.44],.15,linen)
+      oval(x,h,.44,.99,.99,.99,i%2?clay:linen)
+     }
+     for(let i=0;i<5;i++)for(const s of sides)
+      rod([s*5.84,10.51-i*1.5,.47],[0,8.39-i*1.5,.47],.15,rope)
+     for(const s of sides){
+      oval(s*2.27,5.1+s,.91,3.52,1.64,1.07,s<0?jade:sky)
+      for(const j of sides)rod([s*2.27-1.29,5.1+s,1],[s*2.27-2.29,5.1+s+j*.65,1],.23,blue,.44)
+      stud(s*2.27+.94,5.34+s,1.29,.2,iron)
+     }
+     break
+    case 'peg':
+     disc(0,0,0,6.61,.89,wood)
+     disc(0,.82,0,5.87,.62,honey)
+     for(const i of [-1,0,1]){
+      const x=i*3.48,z=i?1.59:-2,h=i?5.42:8.21,c=[ruby,indigo,jade][i+1]
+      disc(x,1.4,z,.69,h,heart)
+      oval(x,h+1.39,z,1.91,1.91,1.91,c)
+      hoop(x,1.88,z,1.86,.45,c)
+     }
+     break
+    case 'post':
+     disc(0,0,0,4.15,1.31,plum);disc(0,1.18,0,2.62,1.76,stone)
+     box(0,2.72,0,1.77,12.69,1.83,wood)
+     box(0,12.15,0,11.67,1.34,1.52,oak)
+     box(0,5.05,1.18,8.76,7.26,.68,blue)
+     box(0,4.11,1.16,5.86,2,.69,indigo)
+     stud(0,8.94,1.55,2.48,bronze);stud(0,8.94,1.88,1.87,slate)
+     stud(0,8.94,2.19,.81,brass)
+     disc(0,15.1,0,1.24,2.2,brass,.16)
+     break
+    case 'rail':
+    case 'hitch rail':{
+     const hitch=k==='hitch rail'
+     frame(hitch?7:13,5.75)
+     if(hitch){
+      for(const x of [-3.2,3.2]){
+       hoop(x,6.62,1.3,1.11,.31,bronze,'z')
+       rod([x,5.62,1.35],[x*.57,1.85,2.18],.28,rope)
+      }
+      hoop(0,1.02,2.18,2.46,.37,rope)
+     }else for(const a of [-1,0,1]){
+      const x=a*3.43,c=[jade,wine,indigo][a+1]
+      hoop(x,12.12,0,.98,.21,brass,'x')
+      lathe(x,3,0,3.55,5.71,[[0,1,-.8],[2,.89,.16],[5,.6,.1],[7,.92,.21],[7.88,.39,.76]],c,true)
+      box(x,6.67,0,2.72,.49,4.44,rope)
+     }
+     break
+    }
+    case 'rolls':
+     plinth(13.77,10.31)
+     for(let j=0;j<3;j++)for(let i=0;i<3-j;i++){
+      const x=(i-1+j*.5)*4.09,y=3.18+3.54*j
+      rod([x,y,-5.17],[x,y,5.17],2.08,[ruby,jade,indigo,clay,flax,malachite][j*3-j*(j-1)/2+i])
+      rod([x,y,-.61],[x,y,.61],2.16,linen);stud(x,y,5.16,.94,heart);stud(x,y,5.47,.47,dark)
+     }
+     break
+    case 'scope':{
+     for(const i of [0,1,2])rod([5.48*sin(i*tau/3),.19,5.48*cos(i*tau/3)],[0,9.81,0],.67,wood,.52)
+     disc(0,9,0,1.62,2.12,bronze);oval(0,11.73,0,2.52,2.94,2.53,iron)
+     const at=t=>[t*.86,13.16+t*.32,t*.41]
+     for(const [a,b,r,c] of [[-7,-4,1.1,iron],[-4,1,1.59,bronze],[1,6,2.09,wood],[5.42,6.88,2.46,brass],[6.88,7.1,1.98,blue],[7.1,7.31,1.53,sky],[-4.41,-3.68,1.72,brass],[.78,1.61,2.19,brass]])
+      rod(at(a),at(b),r,c)
+     break
+    }
+    case 'score':
+     disc(0,0,0,4.61,1.32,wood,3.24);disc(0,1,0,.63,10,bronze)
+     box(0,7.95,0,13.33,8.11,.96,heart)
+     box(0,7.43,.64,14.19,1.25,2.62,oak)
+     for(const s of sides){
+      box(s*3.02,8.51,.71,5.79,6.99,.49,linen)
+      for(let i=0;i<5;i++)box(s*3.02,10.12+i*.79,1.01,4.94,.16,.13,rope)
+      for(const j of [-1,1]){
+       const x=s*3+j*1.01,y=11+s*j*.78
+       stud(x,y,1.11,.47,iron);box(x+.37,y,1.26,.21,2.12,.21,iron)
+      }
+     }
+     break
+    case 'sieve':
+     disc(0,0,0,5.71,2.27,wood,6.18);disc(0,2.19,0,5.69,.29,heart)
+     hoop(0,2.76,0,5.93,.49,honey)
+     for(let i=-4;i<=4;i++){
+      const r=Math.sqrt(30-i*i)
+      rod([-r,2.55,i],[r,2.55,i],.13,linen);rod([i,2.74,-r],[i,2.74,r],.13,rope)
+     }
+     for(const s of sides)box(s*6.66,1.11,0,2.47,1.08,3.04,oak)
+     oval(.14,2.88,-1.48,6.19,2.12,4.01,cream)
+     break
+    case 'template':
+     box(0,0,0,13.3,2.68,10.56,stone)
+     box(-4.54,2.52,0,1.57,.79,9.91,honey)
+     box(0,2.56,4.15,11.9,.79,1.63,honey)
+     beam([-4.14,2.96,-4.05],[5.63,2.96,4.01],.44,bronze)
+     for(let i=0;i<7;i++)box(-1.91+i,3.34,4.35,.19,.15,i%2?.61:1.09,heart)
+     disc(-4.51,3.29,4.05,.41,.24,iron)
+     rod([1.41,2.96,-3.01],[5,2.96,.08],.29,cream)
+     break
+    case 'tray':
+     box(0,0,0,12.48,1.33,10.27,iron)
+     for(const s of sides){
+      box(0,.76,s*4.94,12.55,1.93,.88,steel)
+      box(s*5.96,.73,0,.83,1.93,10.27,steel)
+      hoop(s*6.48,1.82,0,1.14,.32,bronze,'y',1.94)
+     }
+     orePile(1.92,true)
+     break
+    case 'trophy':
+     box(0,0,0,11.36,1.37,9.31,heart)
+     box(0,1.33,0,8.66,4.15,6.54,wood);box(0,5.32,0,10.54,.71,8.34,brass)
+     box(0,5.89,0,10.3,1.93,8.52,wine);box(0,2.43,3.23,4.08,1.77,.57,brass)
+     oval(0,9.86,0,6.06,5.12,6.11,ruby);disc(0,7.57,0,3.27,2.38,bronze,3.82)
+     hoop(0,8.23,0,3.54,.39,brass)
+     for(let i=0;i<7;i++){
+      const a=tau*i/7,x=sin(a),z=cos(a)
+      rod([x*3.11,9.54,z*3.11],[x*4.41,12.52,z*4.41],1.41,brass,.2)
+      oval(x*4.41,12.53,z*4.41,.93,1.01,.93,i%2?jade:brass)
+     }
+     stud(0,9.34,3.69,.78,jade)
+     break
+    case 'vein':
+     for(const [x,z,w,h] of [[0,-1.6,8.76,10.54],[-3.64,.09,6.39,6.36],[3.14,.98,6.42,7.62],[-.94,3.28,7.54,4.24]])
+      lathe(x,0,z,w,w*.87,[[0,.98,-.5],[h*.46,1,.13],[h*.91,.67,.41,.61],[h,.42,.93,.71]],z<0?slate:stone,true,x)
+     for(let j=-2;j<=2;j++){
+      const v=Math.abs(j)
+      rod([j*1.72,5.47-v,1.43],[j*2.76,10.81-v*1.41,3.63],1.32,j%2?amber:brass,.52)
+      oval(j*2.23,3.46,4.64-v,1.54,1.46,1.96,bronze)
+     }
+     break
+    case 'wc':
+     plinth(12.54,11.8)
+     for(let i=-2;i<=2;i++)box(i*2.43,1,-5.26,2.38,11.48-.72*Math.abs(i),1.07,wood)
+     box(0,1.1,.23,10.44,3.72,8.77,heart)
+     box(0,4.52,.3,11.42,1.14,9.05,oak)
+     disc(0,5.61,.56,3.19,.23,dark)
+     hoop(0,5.88,.56,3.48,.51,honey)
+     box(0,8.84,-4.63,2.31,2.31,.38,heart,.12)
+     stud(.42,10.34,-4.38,1.31,wood)
+     rod([5.11,5.92,-3.54],[5.11,10.69,-3.54],.24,rope)
+     oval(5.11,5.89,-3.54,1.21,1.31,1.18,brass)
+     break
+    case 'winch':
+     plinth(13,8.31)
+     for(const a of sides){
+      box(a*4.31,1.08,0,1.72,7.96,4.15,wood)
+      box(a*4.31,8.48,0,1.86,.92,4.42,iron)
+     }
+     reel(0,6.71,0,6.1,2.49,heart)
+     rod([-5.77,6.71,0],[5.84,6.71,0],.81,steel)
+     hoop(5.47,6.71,0,4.67,.55,bronze,'x')
+     for(let i=0;i<6;i++)rod([5.47,6.71,0],[5.47,6.71+4.65*sin(tau*i/6),4.65*cos(tau*i/6)],.3,honey)
+     rod([5.44,6.71,4.67],[7.81,6.71,4.67],.55,wood)
+     rod([0,6.71,2.64],[0,1.16,3.52],.29,rope)
+     break
+    default: throw Error('Missing specialist mesh '+k)
+   }
+  }
+  if(specialists.has(k)||k==='hitch rail'||k==='wool bale')specialist()
+  else if(k==='cot'||k==='couch'){
    const cot=k==='cot',w=cot?10.3:14.4,d=cot?14.2:8.6
    for(const x of sides)for(const z of sides)box(x*(w/2-.76),0,z*(d/2-.76),1.41,4.5,1.41,wood)
    box(0,2.6,0,w,1.21,d,heart)
@@ -33131,6 +33601,8 @@ const HearthProps=(()=>{
  }
  const decor={lamp:'lantern',flower:'flowers',star:'rug',feast:'work-feast table',board:'bookshelf',book:'books',lute:'stool'}
  function model(key,o,base){
+  if(o?.k==='rail'&&/hitch/i.test(o.action))return 'work-hitch rail'
+  if(o?.k==='bale'&&/wool/i.test(o.action))return 'work-wool bale'
   if(extras.includes(o?.k||key))return 'work-'+(o?.k||key)
   const joinery=Joinery90.tile(o,key)
   if(joinery)return 'work-'+joinery
@@ -33138,7 +33610,7 @@ const HearthProps=(()=>{
  }
  const light={'work-brazier':.63,'work-beacon':.91,lantern:.25,torch:.94,candle:.33,candles:.33,'work-candle stand':.86,
   forge:.24,hearth:.24,cook:.24,'work-smith hearth':.24,'work-bread oven':.24,'work-cookstove':.24}
- return {mesh,names,model,light,install}
+ return {mesh,names,model,light,install,specialists}
 })()
 
 </script><script>
@@ -33220,7 +33692,7 @@ const PropCatalog=(()=>{
  }
  function dataset(list=rows()){
   const entries=ClayRender.models().entries
-  return list.map(({key,group,core,choices})=>({key,group,core,choices:choices.map(({kind,action,model,span,cost,note,o})=>{
+  return list.map(({key,group,core,choices})=>({key,group,core,specialist:HearthProps.specialists.has(key),choices:choices.map(({kind,action,model,span,cost,note,o})=>{
    const missing=!entries[model]&&model!=='wall-lamp'
    const id=missing?'crate':model
    const source=missing?'Fallback crate':HearthProps.names.has(id)?'Hearthbrook':id==='wall-lamp'?'Masonry':id.startsWith('work-')?'Joinery':FANTASY_DATA.props[id]?'Fantasy':'Clayworks'
@@ -33262,7 +33734,7 @@ const PropCatalog=(()=>{
   <div id="propBook"><div class="filters">
   <input id="propFind" type="search" placeholder="Search pieces or activities" aria-label="Search pieces or activities">
   <select id="propGroup" aria-label="Room or category"><option value="">All categories</option></select>
-  <select id="propScope" aria-label="Collection"><option value="Core">Core pieces</option><option value="All">Full catalog</option><option>Fixture</option><option>Furniture</option><option>Automatic</option></select>
+  <select id="propScope" aria-label="Collection"><option value="Core">Core pieces</option><option value="Specialist">Specialist fixtures</option><option value="All">Full catalog</option><option>Fixture</option><option>Furniture</option><option>Automatic</option></select>
   </div><div class="spreads"><div><div class="squares" id="propTiles"></div>
   <div class="line"><button id="propBack">‹ Prev</button><small role="status" id="propStatus"></small><button id="propNext">Next ›</button></div>
   </div><section id="propDetail">
@@ -33324,8 +33796,9 @@ const PropCatalog=(()=>{
    for(const row of list){
     if(cat.value&&cat.value!==row.group)continue
     if(scope.value==='Core'&&!term&&!row.core)continue
+    if(scope.value==='Specialist'&&!HearthProps.specialists.has(row.key))continue
     const match=(row.key+' '+row.group).toLowerCase().includes(term)
-    const choices=row.choices.filter(c=>(scope.value==='Core'||scope.value==='All'||c.kind===scope.value)&&
+    const choices=row.choices.filter(c=>(scope.value==='Core'||scope.value==='All'||scope.value==='Specialist'||c.kind===scope.value)&&
      (match||(c.action+' '+c.note+' '+(c.o?.service||'')).toLowerCase().includes(term)))
     if(choices.length)visible.push({...row,choices})
    }
