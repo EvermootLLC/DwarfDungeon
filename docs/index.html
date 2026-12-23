@@ -24643,6 +24643,153 @@ function organizeUW(r,officials,occupied){
  if(second!==r.members[1])logUW(resident(r.members[1]).name+' became deputy of '+r.name+'.')
  r.paused=r.members.slice(0,2).some(id=>pendingCase(resident(id),s))
 }
+// Site-specific ledgers and geography. All economic effects go through transfer().
+const turfColors=['#ffab57','#59dce5','#cf9bff','#9bdd72','#f17c95','#8eaaff']
+const turfColor=r=>turfColors[(r.id-1)%turfColors.length]
+const turfFund=r=>'crew-'+s.slot+'-'+r.id
+const turfTrades=['Dice den','Night market','Unlicensed tavern']
+function turfSiteFree(i){
+ return Number.isInteger(i)&&i>=0&&i<3*N&&['.',','].includes(s.map[i])&&waterDepth(i)<15&&!s.orders[i]&&!s.piles[i]&&!roomAt(i)&&!prisonAt(i)
+}
+function turfBase(r,used){
+ const boss=resident(r.members[0])
+ if(!boss)return
+ const old=r.baseUW
+ if(old&&turfSiteFree(old.i)&&turfSiteFree(old.shop)&&!used.has(old.i)&&!used.has(old.shop)&&route(boss.i,old.i)&&route(old.i,old.shop)){
+  used.add(old.i);used.add(old.shop);return
+ }
+ const center=boss.i
+ const choices=[]
+ for(let dy=-8;dy<=8;dy++)for(let dx=-8;dx<=8;dx++){
+  const x=X(center)+dx,y=Y(center)+dy
+  if(x<1||y<1||x>=W-1||y>=H-1)continue
+  const i=at(x,y,Z(center))
+  if(i!==hub&&!used.has(i)&&turfSiteFree(i))choices.push(i)
+ }
+ const home=sectorUW(boss)
+ const occupied=[center,...used].filter(k=>Z(k)===Z(center))
+ const cost=i=>distance(center,i)+occupied.reduce((n,k)=>n+Math.max(0,4-distance(i,k))*5,0)+(sectorUW({i})===home?0:12)
+ choices.sort((a,b)=>cost(a)-cost(b)||a-b)
+ const i=choices.find(k=>route(center,k))
+ const shop=i!=null?choices.find(k=>k!==i&&distance(i,k)>=4&&sectorUW({i:k})===sectorUW({i})&&route(i,k))??
+  choices.find(k=>k!==i&&route(i,k)):null
+ if(shop==null){delete r.baseUW;return}
+ r.baseUW={i,shop,trade:old?.trade||turfTrades[(r.id-1)%3],since:day()}
+ used.add(i);used.add(shop)
+ logUW(r.name+' opened a '+r.baseUW.trade.toLowerCase()+' in '+sectorNamesUW[sectorUW({i:shop})]+'.')
+}
+function turfPact(a,b){
+ if(!a||!b||a===b)return
+ return s.economy.justice.pactsUW?.[Math.min(a.id,b.id)+'-'+Math.max(a.id,b.id)]
+}
+function turfAllied(a,b){return turfPact(a,b)?.state==='Alliance'}
+function turfDiplomacy(a,b,t){
+ const j=s.economy.justice, key=Math.min(a.id,b.id)+'-'+Math.max(a.id,b.id)
+ const p=j.pactsUW[key]??={left:a.id,right:b.id,state:'Rivalry',since:day(),battles:0}
+ p.sector=t.id;p.last=day()
+ if(p.turn===day())return p
+ p.turn=day()
+ const l=resident(a.members[0]),r=resident(b.members[0])
+ const trust=Math.min(impression(l,r)?.trust||0,impression(r,l)?.trust||0)
+ const wants=(d,f)=>{
+  const [duty,care,drive,fear]=traits(d)
+  const regard=impression(d,f)?.trust||0
+  if(regard>=12||regard>=0&&care+fear>drive+1)return 'Alliance'
+  if(regard< -18||drive>care+.22&&regard<0)return 'War'
+  return 'Rivalry'
+ }
+ const x=wants(l,r),y=wants(r,l),before=p.state
+ if(before==='Truce'&&day()<p.until)return p
+ if(before==='War'&&day()-p.since>=3){p.state='Truce';p.until=day()+3}
+ else if(x==='Alliance'&&y==='Alliance')p.state='Alliance'
+ else if(x==='War'||y==='War'||trust< -12)p.state='War'
+ else if(before!=='War')p.state='Rivalry'
+ if(before!==p.state){
+  p.since=day()
+  logUW(p.state+' · '+a.name+' and '+b.name+' in '+t.name+'.')
+  if(p.state==='Alliance')for(const [d,f] of [[l,r],[r,l]])bond61(d,f,4,'Agreed to share business income')
+ }
+ return p
+}
+function turfBattle(p,t,left,right){
+ if(p.battleDay===day()||p.state!=='War'||s.enemies.length||s.recall)return
+ const j=s.economy.justice
+ const fighters=r=>r.members.map(resident).filter(d=>grown61(d)&&d.hp>40&&!d.sailing100&&sectorUW(d)===t.id&&!inParty89(d)&&d.turfDay!==day())
+ const sides=[left,right].map(bid=>{
+  const ring=j.rings[bid.ring-1],team=fighters(ring)
+  return {bid,ring,team}
+ })
+ if(sides.some(v=>!v.team.length))return
+ const meeting=sides[0].team.map(d=>[d,sides[1].team.find(f=>distance(d.i,f.i)<=3&&withinEarshot(d,f))]).find(v=>v[1])
+ t.front=meeting?.[0]?.i??sides[0].team[0].i
+ if(!meeting)return
+ sides.forEach((v,i)=>v.champion=meeting[i])
+ for(const v of sides){
+  v.team.forEach(d=>d.turfDay=day())
+  const spent=balance(turfFund(v.ring))>=1&&transfer(turfFund(v.ring),treasury(),1,'Turf repairs',v.ring.id)
+  v.strength=v.bid.score+Number(spent)+v.team.reduce((n,d)=>n+traits(d)[2]+d.hp/100,0)
+ }
+ sides.sort((a,b)=>b.strength-a.strength||a.ring.id-b.ring.id)
+ const [winner,loser]=sides
+ const hit=loser.champion,foe=winner.champion
+ hit.hp=Math.max(1,hit.hp-7);foe.hp=Math.max(1,foe.hp-2)
+ hit.flash=foe.flash=s.t+3
+ bond61(hit,foe,-8,'Lost a district clash in '+t.name)
+ bond61(foe,hit,-5,'Fought over '+t.name)
+ p.battles++;p.battleDay=day();p.winner=winner.ring.id
+ t.clash={i:hit.i,day:day(),winner:p.winner,loser:loser.ring.id}
+ winner.bid.score=Math.max(winner.bid.score,loser.bid.score+1)
+ loser.ring.closedUW=day()
+ const text=winner.ring.name+' won in '+t.name+'. '+loser.ring.name+' shut shop for the day.'
+ logUW(text);landmark('Turf war',text,[foe,hit])
+}
+function turfDay(active){
+ const j=s.economy.justice
+ for(const p of Object.values(j.pactsUW)){
+  const l=j.rings[p.left-1],r=j.rings[p.right-1]
+  if(l.end||r.end||day()-p.last>2){p.state='Dormant';continue}
+  if(p.state==='War'&&p.last!==day()){p.state='Truce';p.until=day()+3;p.since=day()}
+ }
+ for(const r of active){
+  r.salesUW=0;r.sharedUW=0
+  const base=r.baseUW
+  if(!base||r.paused||r.closedUW===day()||s.enemies.length||s.recall)continue
+  const sector=sectorUW({i:base.shop}),owner=j.rings[j.districtsUW[sector].owner-1]
+  if(owner&&owner!==r&&!turfAllied(owner,r))continue
+  const ally=active.find(v=>!v.paused&&turfAllied(r,v))
+  const customers=s.folk.filter(d=>grown61(d)&&!d.sailing100&&!inParty89(d)&&!crewUW(d)&&d.patronUW!==day()&&
+   balance(account(d))>6&&d.hunger<90&&sectorUW(d)===sector&&Z(d.i)===Z(base.shop)&&distance(d.i,base.shop)<=12)
+  customers.sort((a,b)=>distance(a.i,base.shop)-distance(b.i,base.shop))
+  for(const d of customers.slice(0,4)){
+   const [duty,care,drive,fear]=traits(d)
+   if(duty+fear>1.45&&d.lonely<50||!route(d.i,base.shop))continue
+   const amount=base.trade==='Night market'?3:2
+   if(!transfer(account(d),turfFund(r),amount,base.trade,r.id))continue
+   d.patronUW=day();r.salesUW+=amount;r.grossUW=(r.grossUW||0)+amount
+   d.lonely=Math.max(0,d.lonely-6)
+   if(ally&&transfer(turfFund(r),turfFund(ally),1,'Alliance share',r.id))r.sharedUW++
+   if(r.salesUW>=4)break
+  }
+  if(r.salesUW)logUW(r.name+' · '+base.trade+' earned '+r.salesUW+' marks'+(r.sharedUW?' and shared '+r.sharedUW+' with '+ally.name:'')+'.')
+ }
+}
+function turfVisit(d){
+ if(!s.economy?.justice||s.enemies.length||s.recall||s.front||s.community?.pauseVisits||d.minor||d.hunger>80||d.thirst>80||d.fatigue>85||d.turfVisit===day())return false
+ const r=crewUW(d)
+ if(!r?.baseUW||r.paused||d.path?.length||d.routine&&!d.routine.done)return false
+ const rally=s.economy.justice.districtsUW.find(t=>t.front!=null&&t.bids.some(v=>v.ring===r.id))
+ const goal=rally?.front??(d.id===r.members[0]||r.closedUW===day()?r.baseUW.i:r.baseUW.shop)
+ if(rally?!open(goal):!turfSiteFree(goal))return false
+ const steps=route(d.i,goal)
+ if(!steps||steps.length>blockLeft(d))return false
+ d.action=rally?'Contesting '+rally.name:goal===r.baseUW.i?'Visiting '+r.name+' hideout':'Working at '+r.baseUW.trade
+ if(steps.length)d.i=steps.pop()
+ else{d.turfVisit=day();remember(d,d.action,1)}
+ return true
+}
+
+
+
 function competeUW(rings){
  const j=s.economy.justice,prior=j.districtsUW||[]
  const blocks=sectorNamesUW.map((name,id)=>({name,id,bids:[]}))
@@ -24661,12 +24808,18 @@ function competeUW(rings){
  }
  for(const t of blocks){
   t.bids.sort((a,b)=>b.score-a.score||a.ring-b.ring)
+  if(t.bids.length>1){
+   const [a,b]=t.bids
+   const pact=turfDiplomacy(j.rings[a.ring-1],j.rings[b.ring-1],t)
+   turfBattle(pact,t,a,b)
+   t.bids.sort((x,y)=>y.score-x.score||x.ring-y.ring)
+  }
   const [first,second]=t.bids
   t.owner=first&&first.score!==second?.score?first.ring:null
   if(t.owner)j.rings[t.owner-1].control.push(t.id)
   if(second){
    const left=j.rings[first.ring-1],right=j.rings[second.ring-1]
-   if(prior[t.id]?.owner!==t.owner||prior[t.id]?.bids.length<2){
+   if(!['Alliance','Truce'].includes(turfPact(left,right)?.state)&&(prior[t.id]?.owner!==t.owner||prior[t.id]?.bids.length<2)){
     logUW(left.name+' and '+right.name+' contested '+t.name+'. '+(t.owner?left.name+' took control.':'Neither side prevailed.'))
     for(const [r,f] of [[left,right],[right,left]])bond61(resident(r.members[0]),resident(f.members[0]),-5,'Rival claims in '+t.name)
    }
@@ -24677,7 +24830,7 @@ function competeUW(rings){
 // A crew can attempt a protection payment only where it has a presence.
 function reachUW(r,d){
  const block=s.economy.justice.districtsUW?.[sectorUW(d)]
- return !!block?.bids.some(b=>b.ring===r.id)&&(!block.owner||block.owner===r.id)
+ return !!block?.bids.some(b=>b.ring===r.id)&&(!block.owner||block.owner===r.id||turfAllied(r,s.economy.justice.rings[block.owner-1]))
 }
 
 function syndicateDay(){
@@ -24703,10 +24856,15 @@ function syndicateDay(){
   }
  }
  const active=j.rings.filter(r=>!r.end)
+ j.pactsUW??={}
+ const used=new Set()
+ for(const r of active)turfBase(r,used)
+ for(const r of j.rings)if(r.end&&balance(turfFund(r)))transfer(turfFund(r),treasury(),balance(turfFund(r)),'Dissolved crew',r.id)
  competeUW(active)
+ turfDay(active)
  for(const ring of active)if(!ring.paused&&(day()%4===0||ring.plotting)){
   const [boss,partner]=ring.members.map(resident);
-  const victim=s.folk.filter(d=>eligible(d)&&!ring.members.includes(d.id)&&balance(account(d))>=4&&(active.length===1||reachUW(ring,d)))
+  const victim=s.folk.filter(d=>eligible(d)&&!ring.members.includes(d.id)&&!turfAllied(ring,crewUW(d))&&balance(account(d))>=4&&(active.length===1||reachUW(ring,d)))
    .sort((a,b)=>balance(account(b))-balance(account(a)))[0];
   const official=officials.find(d=>eligible(d)&&d!==victim&&!corrupt(d));
   const session=victim?consult('ring-'+ring.id,'Conspiracy',ring.name,{target:victim.name,stake:4,official:official?.name,patrol:e.rules.patrol},
@@ -27879,13 +28037,25 @@ function campaignsPanel(){
  '<h3>Balance of power</h3>'+summary+'<h3>Military chronicle</h3>'+((r.chronicle||[]).map(e=>'<p>Day '+e.day+' · '+e.text+'</p>').join('')||'No campaigns yet.')
 }
 
+function turfPanelUW(j,rings){
+ const links=Object.values(j.pactsUW||{}).filter(p=>p.state!=='Dormant'&&rings.some(r=>r.id===p.left)&&rings.some(r=>r.id===p.right))
+ return '<div class="uwbar"><button id="mapUW">View territory map ↗</button>'+
+  (j.showTurf?'<button id="clearUW">Hide overlay</button>':'')+'</div>'+
+  '<div class="blocks" style="grid-template-columns:repeat(auto-fit,minmax(146px,1fr))">'+rings.map(r=>{
+   const b=r.baseUW
+   return '<button data-hideout="'+r.id+'" style="border-color:'+turfColor(r)+'"><strong style="color:'+turfColor(r)+'">'+sheetText(r.name)+'</strong><small>Hideout '+r.id+(b?' · '+sectorNamesUW[sectorUW(b)]+' ↗':' · seeking site')+'</small>'+
+    (b?b.trade:'No shop')+(r.paused?' · paused':r.closedUW===day()?' · closed':'')+'<small>Today '+(r.salesUW||0)+' · Shared '+(r.sharedUW||0)+'<br>Sales '+(r.grossUW||0)+' · Fund '+balance(turfFund(r))+' marks</small></button>'
+  }).join('')+'</div>'+
+  links.map(p=>'<p style="margin:5px 0"><strong>'+p.state+'</strong> · '+sheetText(j.rings[p.left-1].name)+' ↔ '+sheetText(j.rings[p.right-1].name)+'<small>'+sectorNamesUW[p.sector]+' · '+p.battles+' clashes'+(p.state==='Truce'?' · until day '+p.until:'')+'</small></p>').join('')
+}
+
 function underworldPanelUW(focus,filter='All',page=0){
  const j=s.economy.justice,rings=j.rings.filter(r=>!r.end),people=s.folk.filter(d=>!d.minor&&d.hp>0)
  const offices=officesUW(),esc=sheetText
  const d=people.find(v=>v.id===focus)||resident(rings[0]?.members[0])||people[0]
  if(!d)return modal('Underworld','<p>No adult residents here.</p>')
  const r=crewUW(d),territories=j.districtsUW||[]
- const colors={Crew:'#f3bf6e',Rival:'#fa8677',Payoff:'#70d5c0',Personal:'#da9de7',Social:'#93b8e5'}
+ const colors={Crew:'#f3bf6e',Rival:'#fa8677',Ally:'#a6d96d',Payoff:'#70d5c0',Personal:'#da9de7',Social:'#93b8e5'}
  const links=[]
  function add(peer,kind,label){
   if(peer&&peer!==d&&people.includes(peer)&&!links.some(v=>v.peer===peer&&v.label===label))links.push({peer,kind,label})
@@ -27896,7 +28066,11 @@ function underworldPanelUW(focus,filter='All',page=0){
   else add(resident(d.id===deputy?boss:deputy),'Crew','Reports to')
   if(d.id===deputy)for(const id of members)add(resident(id),'Crew','Direct report')
   if(d.id===boss)for(const t of territories.filter(t=>t.bids.some(b=>b.ring===r.id)))
-   for(const bid of t.bids)if(bid.ring!==r.id)add(resident(j.rings[bid.ring-1]?.members[0]),'Rival',t.name+' rivalry')
+   for(const bid of t.bids)if(bid.ring!==r.id){
+    const other=j.rings[bid.ring-1],state=turfPact(r,other)?.state||'Rivalry'
+    add(resident(other?.members[0]),state==='Alliance'?'Ally':'Rival',t.name+' · '+state)
+   }
+  if(d.id===boss)for(const other of rings)if(turfAllied(r,other))add(resident(other.members[0]),'Ally','Shared proceeds')
  }
  for(const v of j.bribes){
   const state=v.exposed?'Exposed':v.until<=day()?'Expired':'Active'
@@ -27955,7 +28129,7 @@ function underworldPanelUW(focus,filter='All',page=0){
  <small>${r?esc(r.name)+' · '+r.take+' marks collected'+(r.paused?' · paused':''):'No active crew'}${corrupt(d)?' · compromised':''}</small>
  ${batch.map(f=>'<button data-node="'+f.id+'">'+names(f)+shown.filter(v=>v.peer===f).map(v=>'<small style="color:'+colors[v.kind]+'">'+esc(v.label)+'</small>').join('')+'</button>').join('')||'<p>No known ties in this layer.</p>'}
  <button id="inspectUW">Open resident record ↗</button></div></div>
- <h3>Territory</h3><small>Districts relative to the settlement center. Scores reflect presence, control and official backing.</small>
+ <h3>Territory</h3>${turfPanelUW(j,rings)}<small>Districts relative to the settlement center. Scores reflect presence, control and official backing.</small>
  <div class="blocks">${sectorNamesUW.map((name,i)=>{
   const t=territories[i],owner=t?.owner&&j.rings[t.owner-1]
   return '<button '+(owner?'data-node="'+owner.members[0]+'"':'disabled')+'><strong>'+name+'</strong><br>'+(owner?esc(owner.name):t?.bids.length?'Contested':'Unclaimed')+'<small>'+(t?.bids||[]).map(v=>esc(j.rings[v.ring-1].name)+' · '+v.score).join('<br>')+'</small></button>'
@@ -27966,6 +28140,9 @@ function underworldPanelUW(focus,filter='All',page=0){
  $('uw').onclick=ev=>{
   const btn=ev.target.closest('button');if(!btn)return
   const v=btn.dataset
+  if(btn.id==='mapUW')return openTurfMap()
+  if(v.hideout!=null)return openTurfMap(j.rings[+v.hideout-1])
+  if(btn.id==='clearUW'){j.showTurf=false;draw();return underworldPanelUW(d.id,filter,page)}
   if(v.node!=null)return underworldPanelUW(+v.node)
   if(v.layer)return underworldPanelUW(d.id,v.layer)
   if(v.pageuw)return underworldPanelUW(d.id,filter,page+Number(v.pageuw))
@@ -31538,6 +31715,82 @@ function walkerPose(d){
  const stride=progress+(d.wounds?.leg?.038:0)*Math.sin(2*Math.PI*progress);
  return {x:X(w.from)+w.dx*stride,y:Y(w.from)+w.dy*stride,dx:w.dx,dy:w.dy,progress,moving:progress<1}
 }
+function openTurfMap(r){
+ if(window.avatar56?.firstPerson)avatar56.leave(false)
+ window.commandHUD?.detach()
+ const target=r?.baseUW?.i??hub
+ z=Z(target);cx=X(target)+.5;cy=Y(target)+.5
+ size=map.clientWidth<600?21:28
+ s.economy.justice.showTurf=true
+ $('panel').close();draw()
+}
+function drawTurfUW(g){
+ const j=s.economy?.justice
+ if(!j?.showTurf||window.avatar56?.firstPerson)return
+ const w=map.width,h=map.height,sy=size*rowScale
+ const x=v=>ox+v*size,y=v=>(oy+v*size)*rowScale
+ const splitX=X(hub),splitY=Y(hub)
+ g.save()
+ g.textBaseline='middle';g.textAlign='center'
+ function label(text,px,py,ink){
+  g.font='bold 11px "Segoe UI",sans-serif'
+  const width=Math.ceil(g.measureText(text).width)+16
+  g.fillStyle='#101a23ef';g.strokeStyle=ink;g.lineWidth=1
+  g.beginPath();g.roundRect(px-width/2,py-10,width,20,5);g.fill();g.stroke()
+  g.fillStyle=ink;g.fillText(text,px,py)
+ }
+ for(const t of j.districtsUW||[]){
+  const r=j.rings[t.owner-1],ink=r?turfColor(r):'#cfcbc4'
+  const l=x(t.id%2?splitX:0),top=y(t.id>=2?splitY:0)
+  const right=x(t.id%2?W:splitX),bottom=y(t.id>=2?H:splitY)
+  if(right<0||l>w||bottom<0||top>h)continue
+  g.fillStyle=ink+(r?'28':'0a');g.fillRect(l,top,right-l,bottom-top)
+  g.strokeStyle=ink;g.lineWidth=2;g.setLineDash([8,4]);g.strokeRect(l+2,top+2,right-l-4,bottom-top-4);g.setLineDash([])
+  const x1=Math.max(l,58),x2=Math.min(right,w-6),y1=Math.max(top,50),y2=Math.min(bottom,h-64)
+  if(x2-x1>92&&y2-y1>58)label(r?r.name:t.bids.length?'Contested':t.name,(x1+x2)/2,t.id>=2?y2-18:y1+18,ink)
+ }
+ const banners=j.rings.filter(r=>!r.end&&r.baseUW).flatMap(r=>[r.baseUW.i,r.baseUW.shop]).filter(i=>Z(i)===z).map(i=>({x:x(X(i)+.5),y:y(Y(i)+.5),icon:true}))
+ for(const r of j.rings){
+  if(r.end||!r.baseUW)continue
+  const base=r.baseUW,ink=turfColor(r)
+  for(const i of [base.i,base.shop]){
+   if(Z(i)!==z)continue
+   const px=x(X(i)+.5),py=y(Y(i)+.5)
+   if(px<0||py<0||px>w||py>h)continue
+   const home=i===base.i
+   g.save();g.translate(px,py)
+   g.fillStyle='#121c27';g.strokeStyle=ink;g.lineWidth=2
+   g.beginPath();g.arc(0,0,13,0,Math.PI*2);g.fill();g.stroke()
+   g.fillStyle=ink
+   if(home){
+    g.beginPath();g.moveTo(-9,0);g.lineTo(0,-8);g.lineTo(9,0);g.closePath();g.fill()
+    g.fillRect(-6,0,12,7);g.fillStyle='#121c27';g.fillRect(-2,2,4,5)
+   }else{
+    g.fillRect(-7,-7,14,4);g.fillRect(-7,-1,2,6);g.fillRect(5,-1,2,6);g.fillRect(-7,4,14,3)
+   }
+   g.restore()
+   const title=home?'Hideout '+r.id:base.trade+(r.closedUW===day()?' · Shut':'')
+   const tx=bound(px,w<600?131:74,w-74)
+   for(const off of [-29,29,-59,59,-86,86,-114,114]){
+    const ty=py+off
+    if(ty<18||ty>h-20||banners.some(b=>Math.abs(b.x-tx)<(b.icon?65:116)&&Math.abs(b.y-ty)<26))continue
+    banners.push({x:tx,y:ty});label(title,tx,ty,ink);break
+   }
+  }
+ }
+ for(const t of j.districtsUW||[]){
+  const clash=t.clash
+  if(!clash||clash.day!==day()||Z(clash.i)!==z)continue
+  const px=x(X(clash.i)+.5),py=y(Y(clash.i)+.5)
+  g.strokeStyle='#ff775d';g.lineWidth=3
+  g.beginPath();g.arc(px,py,17+5*Math.sin(readingTime/270),0,Math.PI*2);g.stroke()
+  label('Turf war · '+j.rings[clash.winner-1].name,bound(px,w<600?145:90,w-90),bound(py+105,50,h-60),'#ff987d')
+ }
+ g.restore()
+}
+
+
+
 function drawActors(){
  window.performance59?.frame();
  if(!s)return;
@@ -31574,7 +31827,7 @@ function drawActors(){
  }
  g.save();g.scale(1,rowScale);window.avatar56?.hands.paint(g);g.restore();
  drawHuman102(g);
- paintDaylight(g);skyLayer(g);
+ paintDaylight(g);skyLayer(g);drawTurfUW(g);
  if(size>=29&&s.living70&&!window.avatar56?.eye&&typeof shiftLabels90==='function')shiftLabels90(g,anchors);
  drawWords(g,anchors);
 }
@@ -32494,6 +32747,7 @@ function shiftStep(d){
  if(diningPause(d))return true;
  if(block==='Leisure'&&d.errand&&shoppingStep(d,block))return true;
  if(personalTime(d))return true;
+ if(block==='Leisure'&&turfVisit(d))return true;
  if(block==='Leisure'&&libraryVisit(d))return true;
  if(block==='Leisure'&&attendActivity(d))return true;
  if(block==='Leisure'&&routineStep(d))return true;
@@ -35136,6 +35390,7 @@ function* shiftStep59(d){
  if(diningPause(d))return true;
  if(block==='Leisure'&&d.errand&&shoppingStep(d,block))return true;
  if(personalTime(d))return true;
+ if(block==='Leisure'&&turfVisit(d))return true;
  if(block==='Leisure'&&libraryVisit(d))return true;
  if(block==='Leisure'&&attendActivity(d))return true;
  if(block==='Leisure'&&routineStep(d))return true;
