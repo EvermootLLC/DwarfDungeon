@@ -10155,7 +10155,12 @@ function previewBuilding(i,survey=surveyBuilding76(i)){
  const {rooms,work,reason}=survey;if(!rooms)return;
  const good=!reason;
  ctx.save();ctx.globalAlpha=.72;
- for(const r of rooms.filter(v=>Z(v.i)===Z(i)))for(const j of roomTiles(r))paintPlanCell(ctx,r,j,ox+X(j)*size,oy+Y(j)*size,size);
+ for(const r of rooms.filter(v=>Z(v.i)===Z(i)))for(const j of roomTiles(r)){
+  if(!window.ClayGame?.active)paintPlanCell(ctx,r,j,ox+X(j)*size,oy+Y(j)*size,size)
+  else if('WHJ'.includes(structuralTile(r,j))){
+   ctx.fillStyle=good?'#84ffc55c':'#ff6b665c';ctx.fillRect(ox+X(j)*size,oy+Y(j)*size,size,size)
+  }
+ }
  if(good)for(const j of work.cuts){
   ctx.fillStyle=s.map[j]==='T'?'#ffbd45':'#9ee1ff';
   ctx.fillRect(ox+(X(j)+.34)*size,oy+(Y(j)+.34)*size,size*.32,size*.32)
@@ -10229,12 +10234,13 @@ function previewFurniture(i){
  if(length91(key)>1){
   const r=roomAt(i),span=fitsInside91(r,i,key,true);
   if(span&&!r.cover91?.[i]&&!r.furniture[i]&&/^[A-Z]$/.test(r.mask70[i])&&!r.stairs[i]&&!r.stations70.some(a=>a.at===i||a.staff===i)){
-   paintSpan91(ctx,span,ox+span.x*size,oy+span.y*size,size,key,r,i);
+   if(!window.ClayGame?.active)paintSpan91(ctx,span,ox+span.x*size,oy+span.y*size,size,key,r,i);
    ctx.strokeStyle='#75ffbc';ctx.strokeRect(ox+span.x*size,oy+span.y*size,span.w*size,span.h*size)
   }else{ctx.fillStyle='#ec534a';ctx.fillRect(ox+X(i)*size,oy+Y(i)*size,size,size)}
   ctx.restore();return
  }
- roomArt(ctx,roomAt(i)?.type||0,12,ox+X(i)*size,oy+Y(i)*size,size,false,key,s.finishChoice>=0?s.finishChoice:roomCulture(roomAt(i)||{},i));ctx.restore()
+ if(window.ClayGame?.active){ctx.strokeStyle="#75ffbc";ctx.strokeRect(ox+X(i)*size,oy+Y(i)*size,size,size)}
+ else roomArt(ctx,roomAt(i)?.type||0,12,ox+X(i)*size,oy+Y(i)*size,size,false,key,s.finishChoice>=0?s.finishChoice:roomCulture(roomAt(i)||{},i));ctx.restore()
 }
 function placePiece(i){
  if(decorChoice==='fixture95')return place95(i);
@@ -10507,7 +10513,7 @@ function preview95(i){
  if(!fit){ctx.fillStyle='#ec534a';ctx.fillRect(ox+X(i)*size,oy+Y(i)*size,size,size)}
  else{
   const {span,at,staff}=fit,x=ox+span.x*size,y=oy+span.y*size
-  paintSpan91(ctx,span,x,y,size,furnishing70(choice95.k),{type:4,stations70:[{...choice95,tile:i}],culture:s.finishChoice>=0?s.finishChoice:fit.r?.culture??s.polity.people},i)
+  if(!window.ClayGame?.active)paintSpan91(ctx,span,x,y,size,furnishing70(choice95.k),{type:4,stations70:[{...choice95,tile:i}],culture:s.finishChoice>=0?s.finishChoice:fit.r?.culture??s.polity.people},i)
   ctx.strokeStyle='#75ffbc';ctx.strokeRect(x,y,span.w*size,span.h*size)
   ctx.fillStyle='#68ccff99'
   for(const j of [at,staff])if(j!=null)ctx.fillRect(ox+X(j)*size+2,oy+Y(j)*size+2,size-4,size-4)
@@ -23822,7 +23828,7 @@ function paintWorks(g,unit,left,top,overlay){
  for(const l of s.city.works.lines){
   g.strokeStyle=l.live?worksColors[l.kind]:'#bd574a';g.lineWidth=Math.max(2,unit*.14);
   const offset=l.kind==='Sewer'?.67:.34;
-  if(l.kind==='Bridge'&&z===0){
+  if(l.kind==='Bridge'&&z===0&&!window.ClayGame?.active){
    for(const i of l.path){
     const x=left+X(i)*unit,y=top+Y(i)*unit;
     g.fillStyle='#275967';g.fillRect(x,y,unit,unit);
@@ -23839,7 +23845,7 @@ function paintWorks(g,unit,left,top,overlay){
    }
    g.stroke()
   }
-  const i=l.end;if(Z(i)!==z||l.kind==='Bridge')continue;
+  const i=l.end;if(Z(i)!==z||l.kind==='Bridge'||window.ClayGame?.active)continue;
   g.save();g.translate(left+X(i)*unit,top+Y(i)*unit);g.scale(unit/16,unit/16);
   g.fillStyle='#1a292d';g.fillRect(1,4,14,11);g.fillStyle=g.strokeStyle;
   if(l.kind==='Well'){
@@ -38213,7 +38219,8 @@ if(!clayView)for(const [key,span] of Object.entries(s.yard91||{})){
  const a=+key;if(Z(a)!==z||s.orders[a])continue;
  paintSpan91(ctx,span,ox+span.x*size,oy+span.y*size,size,s.map[a]==='B'?'bed':s.map[a]==='A'?'brewing vat':'smith hearth',null,a)
 }
-paintCity();if(!clayView){paintWater(ctx,size,ox,oy);paintFields(ctx,size,ox,oy);}paintDrives(ctx,size,ox,oy,false,clayView);
+if(!clayView||s.city?.overlay)paintCity();if(!clayView){paintWater(ctx,size,ox,oy);paintFields(ctx,size,ox,oy);}paintDrives(ctx,size,ox,oy,false,clayView);
+if(!clayView){
 for(const plan of activePlans()){
  if(!footprint(plan).some(i=>Z(i)===z))continue;
  ctx.save();ctx.strokeStyle=['#77d9ff','#eeafec','#aade82'][(plan.id-1)%3];ctx.setLineDash([5,4]);ctx.lineWidth=2;
@@ -38249,10 +38256,8 @@ for(const p of s.economy?.parcels||[]){
  }
 }
 ctx.restore();
-if(!clayView){
 const seen=new Set();for(let o of s.items){let i=o.i;if(Z(i)!=z||seen.has(i)||o.owner!=null&&s.folk.find(d=>d.id==o.owner)?.carrying)continue;seen.add(i);let x=ox+X(i)*size,y=oy+Y(i)*size;ctx.drawImage(sprite(o.k),x+size*.22,y+size*.22,size*.56,size*.56)}
 cityRoofs();drawShips100();
-}
 for(const f of s.economy?.firms||[])if(f.cart?.day===day()&&Z(f.cart.tile)===z&&counterOpen(f)){
  const j=f.cart.tile;paintStall(ctx,f,ox+X(j)*size,oy+Y(j)*size,size,true)
 }
@@ -38264,7 +38269,8 @@ if(gather?.bundles&&gather.stage!=='Shelter'&&Z(gather.fire)===z){
  ctx.fillStyle='#ffd98a';ctx.textAlign='center';ctx.font='bold '+Math.round(size*.65)+'px Georgia';
  ctx.fillText('♨',x,y+size*.21);ctx.restore()
 }
-drawTrails88(clayView);drawVaults89(clayView);collectLights();drawWorkMeters();drawActors();
+}
+drawTrails88(clayView);drawVaults89(clayView);collectLights();if(!clayView)drawWorkMeters();drawActors();
 const quest=s.hall47?.active;
 if(quest){
  const i=quest.stage===2?quest.base:quest.target;
@@ -38782,12 +38788,12 @@ function inspect122(d){
     if([4,5,6].includes(tool)){
      const key=({4:'bed',5:'brewing vat',6:'smith hearth'})[tool],span=outdoor91(i,tool===6?'forge':key,true);
      if(span){
-      ctx.save();ctx.globalAlpha=.78;paintSpan91(ctx,span,ox+span.x*size,oy+span.y*size,size,key,null,i);ctx.restore();
+      ctx.save();ctx.globalAlpha=.78;if(!window.ClayGame?.active)paintSpan91(ctx,span,ox+span.x*size,oy+span.y*size,size,key,null,i);ctx.restore();
       for(const j of span.cells)mark(j,plan.confirm.disabled?'#ff796d':'#80efb4');
       continue
      }
     }
-    if(tool!==9){
+    if(tool!==9&&!window.ClayGame?.active){
      const tile=plan.finish?tools[plan.finish[2]]?.[3]:tools[tool][3];
      ctx.save();ctx.globalAlpha=.7;
      if(tile)ctx.drawImage(sprite(tile),x,y,size,size);
@@ -38934,6 +38940,23 @@ const Joinery90=(()=>{
    for(let y of [1,7,13])box(0,0,y,13.5,6,1.2,trim)
   }
   switch(kind){
+   case 'cell-bars':
+    for(const y of [0,10])box(0,-5,y,16,1.6,1.6,iron)
+    for(let x=-7;x<=7;x+=3.5)round(x,-5,1,.55,10,steel)
+    box(4,-4,4,2,1,2,gold);break
+   case 'market-awning':
+    for(const x of [-6,6])box(x,0,0,1.2,2,15,oak)
+    for(let x=-6;x<=6;x+=3){box(x,0,14,3,12,1.1,x%2?red:milk);box(x,5.7,12,3,1,2,x%2?red:milk)}
+    box(0,3,0,14,6,6,oak);box(0,3,6,15,7,1,trim)
+    loaf(-3,3,7);bottle(3,3,7,blue);break
+   case 'stone-well':
+    round(0,0,0,7,6,stone);round(0,0,6,5,.2,blue)
+    for(const x of [-6,6])box(x,0,6,1.2,1.6,8,oak)
+    box(0,0,13,14,2,1.4,trim);box(0,0,6,.4,.4,7,gold);break
+   case 'utility-grate':
+    box(0,0,0,12,10,.45,iron)
+    for(let x=-5;x<=5;x+=2)box(x,0,.45,.85,10,.55,steel)
+    break
    case 'held137-pick':case 'held137-hoe':case 'held137-axe':
     box(0,0,-6,1.35,1.35,17,oak);box(0,0,8,1.65,1.65,2,gold)
     if(kind==='held137-pick'){
@@ -39184,7 +39207,7 @@ const Joinery90=(()=>{
   return {data:new Float32Array(v),idx:new Uint32Array(idx)}
  }
  function install(lib){
-  for(const k of [...carried137,...joineryKeys90,'brush125','campfire','embers','pier','Skiff','Cog','Corsair','sand-bed','sand-press','sand-blocks','sand-course','first-stone'])lib.entries['work-'+k]={id:'work-'+k,category:'Props',states:['Still'],work90:k}
+  for(const k of ['cell-bars','market-awning','stone-well','utility-grate',...carried137,...joineryKeys90,'brush125','campfire','embers','pier','Skiff','Cog','Corsair','sand-bed','sand-press','sand-blocks','sand-course','first-stone'])lib.entries['work-'+k]={id:'work-'+k,category:'Props',states:['Still'],work90:k}
  }
  return {tile,sprite,bake,install}
 })();
@@ -43580,6 +43603,26 @@ window.ClayGame=(()=>{
    if(lastWorld!==s){chunks.clear();lastWorld=s}
   }
  }
+ // Floor meshes span one tile. Stop each exposed face just past the
+ // wall centerline, inside even the thinnest door or timber jamb (±.155).
+ const paving139={Planks:'boards',Flagstone:'flagstone',Mosaic:'inlay'}
+ function looseFloor(i){
+  const near=j=>Z(j)===z&&Math.abs(X(i)-X(j))<=1&&paving139[s.finishes?.[j]]
+  for(const j of [-W,1,W,-1])if(near(i+j))return near(i+j)
+  for(const h of [-1,1])for(const v of [-W,W]){
+   if('WHJ'.includes(s.map[i+h])&&'WHJ'.includes(s.map[i+v])&&near(i+h+v))return near(i+h+v)
+  }
+ }
+ function floorEdge(r,i,x,y){
+  const inset=.47
+  const outside=j=>r?lookup.get(j)!==r:Z(j)!==z||!('WHJ'.includes(s.map[j])||paving139[s.finishes?.[j]])
+  const west=X(i)===0||outside(i-1)?inset:0
+  const east=X(i)===W-1||outside(i+1)?inset:0
+  const north=outside(i-W)?inset:0
+  const south=outside(i+W)?inset:0
+  if(!(west||east||north||south))return
+  return [x+(west-east)/2,y+(north-south)/2,[1-west-east,1,1-north-south]]
+ }
  function mask(i,set,invert=false){
   let m=0
   for(let [n,d] of [-W,1,W,-1].entries()){
@@ -43688,7 +43731,7 @@ window.ClayGame=(()=>{
    else if(human)approach(human.x,human.y)
    const cut=lookup.get(hover),season=weatherAt().season,snow=season===3
    Wildlands87.begin(season)
-   const overlay=[],glows=[];hits.length=0
+   const glows=[];hits.length=0
    for(let cy0=top&~7;cy0<bottom;cy0+=8)for(let cx0=left&~7;cx0<right;cx0+=8)
    for(const {a,b,i,n} of chunk(cx0,cy0)){
     if(a<left||a>=right||b<top||b>=bottom)continue
@@ -43698,18 +43741,23 @@ window.ClayGame=(()=>{
      if(!inView59(dx,dy))continue
     }
     const put=(id,yaw=0,k=1,h=.03,tone=1,state=0)=>stage.put(id,x,y,h,yaw,k,tone,state)
-    if(c===' '&&!r&&!s.orders[i])continue
+    if(c===' '&&(!r&&!s.orders[i]||z===2&&r&&!r.built&&!r.laid80?.[i]))continue
     if(concealed(i)){put('cliff',0,1,0,.72);continue}
-    if(s.orders[i]||s.piles[i]||r&&!r.built)overlay.push(i)
 
     const wild=Wildlands87.sample(a,b,i),biome=wild.b,ground=z===1||c===','?'stone':snow?'snow':biome===1?'sand':biome===4?'snow':'grass'
-    const floor=({Planks:'boards',Flagstone:'flagstone',Mosaic:'inlay'})[f]||((r?.built||placed)&&!r.court55?['boards','brick','inlay','flagstone','cobble'][r.floor52]||'boards':roadAt(i)?s.city.roads[i].kind73==='Skybridge'?'boards':'cobble':field||c==='F'?'farmland':ground)
+    const manual=!r&&'WHJ'.includes(c)&&(paving139[f]||looseFloor(i))
+    const floor=manual||paving139[f]||((r?.built||placed)&&!r.court55?['boards','brick','inlay','flagstone','cobble'][r.floor52]||'boards':roadAt(i)?s.city.roads[i].kind73==='Skybridge'?'boards':'cobble':field||c==='F'?'farmland':ground)
     const solid='#ogr'.includes(c),water=c==='~'||c==='=',natural=solid||water||floor===ground
     const {rock,stream}=natural?Terrain57.profile(a,b):{rock:0,stream:0}
-    if(natural){
+    const edge=manual||r&&(r.built||placed)&&'WHJ'.includes(c)?floorEdge(r,i,x,y):null
+    if(natural||edge&&z!==2){
      const material=ground==='sand'?1:ground==='snow'?2:ground==='stone'?3:0;
      stage.put(stream?'stream57':rock?'ridge57':'ground57',x,y,0,0,1,wild.phase,material,rock,stream,1,wild.colors)
-    }else put(floor,0,1,0,.967+(n%9)*.008)
+    }
+    if(!natural){
+     if(edge)stage.put(floor,edge[0],edge[1],0,0,edge[2],.967+(n%9)*.008)
+     else put(floor,0,1,0,.967+(n%9)*.008)
+    }
     if(s.sand99&&i<N&&c==='.'&&!r){
      const model=s.orders[i]?.sand99==='Press'?'sand-press':s.sand99.curing.some(v=>v.i===i)?'sand-blocks':
       s.sand99.beds.some(v=>v.i===i&&v.ready<=s.t)?'sand-bed':null
@@ -43742,7 +43790,12 @@ window.ClayGame=(()=>{
      if(r&&!r.built&&z===1&&constructionOrder(r)?.dig72?.left){
       if(c==='S')put('stairs')
       else if(around(i).some(k=>rock72(k)))put('stakes')
-     }else if(progress<.1)put('stakes')
+     }else if(progress<.1){
+      // Survey pegs mark turns, entries and long runs. Leave the interior clear.
+      const endX=lookup.get(i-1)!==r||lookup.get(i+1)!==r
+      const endY=lookup.get(i-W)!==r||lookup.get(i+W)!==r
+      if(!r||r.doors?.includes(i)||endX&&endY||endX&&b%4===0||endY&&a%4===0)put('stakes')
+     }
      else if(r&&!roomEdge(r,i))put('boards',0,1,.025)
      else{
       put('low-wall',0,[1,Math.min(1.8,progress*2),1])
@@ -43812,7 +43865,7 @@ window.ClayGame=(()=>{
       }
      }else if(natural&&(c==='.'||c===',')&&!r&&!f&&!s.piles[i]&&!s.orders[i]&&!occupied.has(i)&&!s.drive?.parts[i]&&!s.hydro?.plants[i]&&!waterDepth(i)){
      Wildlands87.scatter(stage,x,y,n,wild,stream,rock,eye)
-    }else if(!r&&!piece&&!['.',',',' ','u','q'].includes(c))overlay.push(i)
+     }
     }
     if(!eye&&roof!=='Cut'&&!tool&&r?.built&&!r.court55&&!r.deck55?.includes(i)&&z!==1&&r!==cut&&!(cut&&cut.anchor!=null&&cut.anchor===r.anchor)&&!(z===0&&lookup.get(i+2*N)?.built))
      roofTile(r,i,x,y,inside.has(r)?.21:roof==='Fade'?.42:1)
@@ -43822,6 +43875,15 @@ window.ClayGame=(()=>{
     if(pos&&visible(at(Math.round(pos.x),Math.round(pos.y))))
      stage.put('work-'+v.kind,pos.x+.5,pos.y+.5,.15+Math.sin(s.t*.13+v.id)*.036,pos.yaw,1.09)
    }
+   // City features belong to the depth-tested world, below characters and roofs.
+   const civic=(i,model,scale=1)=>{
+    if(i==null||!visible(i)||concealed(i)||'WHJ'.includes(s.map[i]))return
+    stage.put('work-'+model,X(i)+.5,Y(i)+.5,.035,0,scale)
+   }
+   for(const cell of s.economy?.justice?.cells||[])civic(cell.tile,'cell-bars')
+   for(const p of s.economy?.parcels||[])if(p.business)civic(p.tiles[0],'market-awning')
+   for(const f of s.economy?.firms||[])if(f.cart?.day===day()&&counterOpen(f))civic(f.cart.tile,'market-awning',.8)
+   for(const line of s.city?.works?.lines||[])if(line.kind!=='Bridge')civic(line.end,line.kind==='Well'?'stone-well':'utility-grate')
    trailModels88(stage,visible,eye,occupied)
    vaultModels89(stage,visible)
    for(const v of s.depths89?.list||[])for(const r of v.rooms){
@@ -43866,13 +43928,6 @@ window.ClayGame=(()=>{
     ctx.fillStyle=light;ctx.fillRect(u-a,v-a,a*2,a*2)
    }
    ctx.restore()
-   for(let i of overlay){
-    const x=ox+X(i)*size,y=oy+Y(i)*size,r=lookup.get(i)
-    if(r&&!r.built&&r.laid80?.[i]!==2){ctx.strokeStyle='#ffbd58';ctx.strokeRect(x+1,y+1,size-2,size-2)}
-    if(s.piles[i]){ctx.strokeStyle='#7ce9cc';ctx.strokeRect(x+1,y+1,size-2,size-2)}
-    if(s.orders[i]){ctx.strokeStyle='#ffbd58';ctx.strokeRect(x+1,y+1,size-2,size-2)}
-    else if(!r&&!s.piles[i])ctx.drawImage(sprite(s.map[i]),x,y,size,size)
-   }
    active=true;return true
   }catch(e){
    rowScale=1;oy=Math.round(h/2-cy*size);ctx.resetTransform()
