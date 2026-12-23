@@ -32953,6 +32953,80 @@ function drawTurfUW(g){
 
 
 
+// Transient lid positions shared by Clay and the pixel map. Only a vertical
+// route or a confirmed floor change can open a hatch, never ordinary traffic.
+const HatchMotion=(()=>{
+ let world,tick,previous=new WeakMap()
+ const lids=new Map(),manual=new Map()
+ const smooth=x=>x<=0?0:x>=1?1:x*x*(3-2*x)
+ function phase(event,now){
+  const elapsed=now-event.start
+  return elapsed<290?event.from+(1-event.from)*smooth(elapsed/290):1-smooth((now-event.until)/410)
+ }
+ function trigger(map,i,now){
+  const old=map.get(i)
+  if(old&&now<=old.until){old.until=now+690;return}
+  map.set(i,{start:now,until:now+690,from:old?phase(old,now):0})
+ }
+ function crossing(a,b){
+  if(Math.abs(a-b)!==N||s.map[a]!=='S'||s.map[b]!=='S')return
+  trigger(lids,Math.min(a,b),motionTime)
+ }
+ function observe(){
+  if(world!==s||tick>s.t){
+   world=s;tick=undefined;previous=new WeakMap();lids.clear();manual.clear()
+  }
+  if(tick===s.t)return
+  const continuous=tick===s.t-1
+  tick=s.t
+  for(const [i,event] of lids)if(motionTime>=event.until+410||s.map[i]!=='S')lids.delete(i)
+  function track(d){
+   const i=d.i
+   if(continuous&&s.map[i]==='S'){
+    crossing(previous.get(d),i)
+    if(!s.sealed&&d.path?.length)crossing(i,d.path[d.path.length-1])
+   }
+   previous.set(d,i)
+  }
+  for(const group of [s.folk,s.enemies,childrenOf(),guardians89(),visitors129()])group.forEach(track)
+ }
+ function lift(i){
+  const a=lids.get(i),b=manual.get(i)
+  return Math.max(a?phase(a,motionTime):0,b?phase(b,performance.now()):0)
+ }
+ function enter(i){
+  trigger(manual,i,performance.now())
+  if(manual.size===1&&!running){running=true;requestAnimationFrame(frame)}
+ }
+ let running=false
+ function frame(now){
+  if(s!==world)manual.clear()
+  for(const [i,event] of manual)if(now>=event.until+410)manual.delete(i)
+  if(s===world&&z===0&&!document.hidden&&(!speed||!window.avatar56?.eye))draw()
+  running=manual.size>0
+  if(running)requestAnimationFrame(frame)
+ }
+ function paint(g){
+  if(z!==0||window.ClayGame?.active)return
+  function lid(i){
+   const t=lift(i)
+   if(!t||s.map[i]!=='S')return
+   const x=ox+size*X(i),y=oy+size*Y(i)
+   g.save();g.translate(x,y);g.scale(size/16,size/16)
+   g.fillStyle='#20181e';g.fillRect(2,2,12,12)
+   g.fillStyle='#98603e'
+   for(const rung of [4,8,12])g.fillRect(4,rung,8,1)
+   const h=12*Math.cos(t*1.49),rise=6*Math.sin(t*1.49)
+   g.drawImage(sprite('hatch'),2,2,12,12,2,2,12,h)
+   g.fillStyle='#683d2c';g.fillRect(2,2+h-rise,12,rise)
+   g.fillStyle='#c8874c';g.fillRect(2,2+h-rise,12,t)
+   g.restore()
+  }
+  lids.forEach((_,i)=>lid(i))
+  manual.forEach((_,i)=>{if(!lids.has(i))lid(i)})
+ }
+ return {observe,lift,enter,paint}
+})()
 function drawActors(){
  window.performance59?.frame();
  if(!s)return;
@@ -32961,7 +33035,7 @@ function drawActors(){
  const layer=$('actors');
  if(layer.width!==map.width||layer.height!==map.height){layer.width=map.width;layer.height=map.height}
  const g=layer.getContext('2d');g.clearRect(0,0,layer.width,layer.height);g.imageSmoothingEnabled=false;
- g.save();g.scale(1,rowScale);wildLayer(g);g.restore();
+ g.save();g.scale(1,rowScale);HatchMotion.paint(g);wildLayer(g);g.restore();
  for(const d of [...s.folk,...s.enemies,...childrenOf(),...guardians89(),...visitors129()]){
   if(d.sailing100||Z(d.i)!==z)continue;
   const walk=walkerPose(d);
@@ -38168,7 +38242,7 @@ function zoom(d){size=Math.max(16,Math.min(window.ClayGame?.active?120:64,size+d
 function region(i,j){let a=[];if(i<0||j<0)return a;for(let x=Math.min(X(i),X(j));x<=Math.max(X(i),X(j));x++)for(let y=Math.min(Y(i),Y(j));y<=Math.max(Y(i),Y(j));y++)a.push(at(x,y,z));return a}
 function draw(){
 if(!s)return;
-window.avatar56?.check();window.commandHUD?.track();
+window.avatar56?.check();window.commandHUD?.track();HatchMotion.observe();
 let w=map.clientWidth,h=map.clientHeight;if(map.width!=w||map.height!=h){map.width=w;map.height=h}
 ctx.imageSmoothingEnabled=false;ctx.fillStyle='#10151a';ctx.fillRect(0,0,w,h);
 rowScale=1;ox=Math.round(w/2-cx*size);oy=Math.round(h/2-cy*size);
@@ -39958,13 +40032,18 @@ const HearthProps=(()=>{
       box(side*3.6,1.22,-6,2.1,.55,2,iron)
       rod([side*3.6-1.3,1.78,-6],[side*3.6+1.3,1.78,-6],.5,steel)
      }
-     for(let j=-2;j<=2;j++)box(2.44*j,.55,0,2.39,.85,12,[wood,oak,0xa35e32,oak,wood][j+2])
+     // The shaft stays fixed. Joint 21 swings around the rear hinge.
+     for(const side of sides)box(side*4,.64,0,.66,.17,11,heart)
+     for(const z of [-4,0,4])box(0,.65,z,8.5,.17,.66,bronze)
+     joint=21
+     for(let j=-2;j<=2;j++)box(2.44*j,.84,0,2.39,.85,12,[wood,oak,0xa35e32,oak,wood][j+2])
      for(const z of [-4,2]){
-      box(0,1.38,z,12,.46,1.45,iron)
-      for(const x of [-5,-2,2,5])disc(x,1.82,z,.32,.21,brass)
+      box(0,1.67,z,12,.46,1.45,iron)
+      for(const x of [-5,-2,2,5])disc(x,2.11,z,.32,.21,brass)
      }
-     box(0,1.78,2,2.2,.7,1.35,bronze)
-     hoop(0,2.13,3.78,1.7,.39,brass)
+     box(0,2.07,2,2.2,.7,1.35,bronze)
+     hoop(0,2.42,3.78,1.7,.39,brass)
+     joint=0
      break
     }
     case 'spinning wheel':
@@ -43861,7 +43940,11 @@ window.ClayGame=(()=>{
        stage.put(piece,left+w/2,top+h/2,.041,yaw,[along?h:w,1.14,along?w:h])
       }else{
        if(!field&&c!=='F')stage.shadow(x,y,.96)
-       put(piece,piece==='bed'||piece==='work-cot'?0:r?.yaw70?.[i]??seatYaw.get(i)??0,occupied.has(i)&&!['bed','work-cot','work-couch','stairs','work-hatch','rug','chair','bench','stool','pew','throne'].includes(piece)?.68:occupied.has(i-W)&&piece==='forge'?[1,.48,1]:1,.041)
+       if(piece==='work-hatch'){
+        const angle=HatchMotion.lift(i)*1.49
+        const pivot=[0,1.78,-6];pivot.held=true
+        stage.put(piece,x,y,.041,0,1,1,91,-angle,0,1,pivot)
+       }else put(piece,piece==='bed'||piece==='work-cot'?0:r?.yaw70?.[i]??seatYaw.get(i)??0,occupied.has(i)&&!['bed','work-cot','work-couch','stairs','work-hatch','rug','chair','bench','stool','pew','throne'].includes(piece)?.68:occupied.has(i-W)&&piece==='forge'?[1,.48,1]:1,.041)
       }
      }else if(natural&&(c==='.'||c===',')&&!r&&!f&&!s.piles[i]&&!s.orders[i]&&!occupied.has(i)&&!s.drive?.parts[i]&&!s.hydro?.plants[i]&&!waterDepth(i)){
      Wildlands87.scatter(stage,x,y,n,wild,stream,rock,eye)
@@ -45556,6 +45639,7 @@ window.avatar56=(()=>{
   if(eye){eye.vx=0;eye.vy=0}stride=undefined;keys.clear();dragLook=null;stickId=null;ax=ay=0;last=0;stick.firstChild.style.transform=''
  }
  function leave(redraw=true){
+  hatchTrip=null;
   if(!eye)return;
   if(eye.human)hands.leave();
   if(eye.human&&eye.world===s)size=oldZoom;
@@ -45636,9 +45720,20 @@ window.avatar56=(()=>{
   cross.hidden=other==null;
   if(other!=null)cross.textContent='E · Go to '+floorTitles[Z(other)]
  }
+ let hatchTrip=null
  function travel(){
   if(!eye)return;
-  status();if(other==null)return;
+  status();if(other==null||hatchTrip)return;
+  if(!reduced.matches&&s.map[index()]==='S'&&Math.abs(other-index())===N){
+   HatchMotion.enter(Math.min(index(),other))
+   if(z===0){
+    hatchTrip={eye,from:index(),to:other,at:performance.now()+340}
+    reset();return
+   }
+  }
+  crossLevel()
+ }
+ function crossLevel(){
   z=Z(other);eye.x=X(other)+.5;eye.y=Y(other)+.5;eye.level=z;reset();faceLead88(eye);sync();status();draw()
  }
  async function enter(){
@@ -45689,6 +45784,13 @@ window.avatar56=(()=>{
   if(document.hidden||$('panel').open){reset();return}
   check();if(!eye)return;
   const dt=last?Math.min(.06,(now-last)/1000):0;last=now;
+  if(hatchTrip){
+   const trip=hatchTrip
+   if(now<trip.at)return
+   hatchTrip=null;status()
+   if(eye===trip.eye&&index()===trip.from&&other===trip.to)crossLevel()
+   return
+  }
   const key=k=>Number(keys.has(k));
   const side=ax+key('d')-key('a')+(overhead?key('arrowright')-key('arrowleft'):0),ahead=ay+key('w')-key('s')+(overhead?key('arrowup')-key('arrowdown'):0);
   const pace=(key('shift')?4.1:2.45)/Math.max(1,Math.hypot(side,ahead));
