@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Degen Dungeon 10.6 — Character Shader Studio</title>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Degen Dungeon 11.0 — The Living Director</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#101519;color:#eee2c4;font:14px "Segoe UI",sans-serif;overflow:hidden;--gold:#f5bf65;--line:#384044;--dark:#141b1f}button,select{font:inherit;color:inherit;background:#222b30;border:1px solid #424b4c;border-radius:5px;padding:7px 11px;cursor:pointer}button:hover,button.active{background:#443827;border-color:#db9d4c;color:#ffcf78}button:disabled{opacity:.45;cursor:default}header,footer,.row,#stocks,.group{display:flex;align-items:center;gap:8px}header,footer{height:72px;padding:0 20px;background:#151b1e;border-bottom:1px solid #554630;justify-content:space-between}h1,h2,h3,p{margin:0}h1,h2{font: bold 24px Georgia;color:#ffcf7c}h1{font-size:21px;letter-spacing:1px}small,h3{display:block;font:bold 10px "Segoe UI";letter-spacing:1.5px;text-transform:uppercase;color:#a9ada6}h3{color:#d8b477;font-size:11px;margin-bottom:12px}#stocks{gap:clamp(8px,2vw,38px)}#stocks b{font: bold 17px Georgia}canvas{image-rendering:pixelated}main{display:grid;grid-template-columns:1fr 302px;height:calc(100vh - 158px)}#field{position:relative;overflow:hidden}#map{display:block;width:100%;height:100%;cursor:crosshair;touch-action:none}aside{background:#161d21;overflow:auto;border-left:1px solid #554630;scrollbar-width:thin;scrollbar-color:#504a3f transparent}section{padding:17px 18px;border-bottom:1px solid var(--line)}p{line-height:1.5;color:#c1c7c3;margin-top:6px}.split{justify-content:space-between}.person{display:flex;width:100%;align-items:center;text-align:left;padding:4px;background:none;border:1px solid transparent;gap:9px}.person span{flex:1}.person em{font:12px "Segoe UI";color:#acbdbd}.meter{height:5px;background:#343c40;margin:10px 0 0}.meter div{background:#88b586;height:100%}.person i{width:7px;height:7px;background:#9ac581;border-radius:50%}#history p{font-size:13px}#history b{color:#cea66c;margin-right:7px}.float{position:absolute;background:#10171bee;padding:8px;box-shadow:0 4px 14px #0006;border:1px solid #635439;border-radius:6px}#depth{top:16px;left:16px}#where{bottom:12px;left:16px;color:#e2d7ba;pointer-events:none}#zoom{right:16px;top:16px}footer{height:86px;border-top:1px solid #554630;padding:0 16px}#bar{display:flex;gap:6px;flex:1}#bar button{position:relative;width:90px;padding:4px;font-size:12px}#bar canvas{display:block;margin:auto}kbd{position:absolute;top:4px;left:6px;color:#aaa;font-size:10px}#tip{width:24%;font-size:13px;color:#bfcbc7}dialog{color:inherit;background:#182025;border:1px solid #ba9054;border-radius:8px;width:min(500px,95vw);padding:24px}dialog::backdrop{background:#060a10aa}dialog button{margin-top:12px}dialog h3{margin-top:20px}#notice{position:absolute;bottom:52px;left:50%;transform:translateX(-50%);background:#101519ee;color:#ffd593;padding:9px;pointer-events:none}#notice:empty{display:none}strong{color:var(--gold)}@media(max-width:1150px){#tip,#brand small,#stocks small{display:none}main{grid-template-columns:1fr 250px}#bar button{flex:1}header{padding:0 8px}#stocks{gap:7px}h1{font-size:16px}}@media(max-width:800px){aside,#brand,#stocks canvas{display:none}main{grid-template-columns:1fr}button{padding:5px}footer{overflow:auto}#bar button{min-width:60px}#stocks small{display:block;font-size:8px}}
 dialog:has(#atlas){width:min(700px,96vw)}#atlas{display:block;width:100%;margin-top:14px;background:#102331}input{background:#0d151a;color:#ffcf7c;padding:9px;width:130px;border:1px solid #635439}.scroll{max-height:220px;overflow:auto}.warn{color:#ff9579}#raid{top:70px;left:16px;color:#ffba92}#raid[hidden]{display:none}@media(max-width:800px){aside{display:block;position:absolute;right:0;top:128px;max-height:42vh;width:210px}}#bar{min-width:0}#bar button{flex:1;max-width:90px}#bar{overflow-x:auto}#bar button{min-width:60px}#tip{padding-left:8px}@media(max-width:1080px){aside section button{padding:6px}} dialog:has(#blueprints){width:min(670px,96vw)}.bluecard{border-top:1px solid var(--line);margin:14px 0;padding:0 0 10px}.blueprint{display:grid;gap:2px;line-height:21px;font-family:monospace;text-align:center}.planbody{display:flex;gap:20px;flex-wrap:wrap;align-items:center;margin:15px 0}
@@ -1081,6 +1081,30 @@ footer #commands:not([hidden]){display:block;padding:0 10px 9px;scroll-padding-t
  #commands summary small,#commands small{font-size:11px}
 }
 @media(max-width:365px){#commands summary small{display:none}}
+/* Living Director */
+#desk62 #journal60{text-align:left;line-height:1.3}
+#journal60 small,#event110 small{display:block;text-transform:uppercase;letter-spacing:.1em;font:700 10px/1.5 system-ui;color:#93d6d6}
+#journal60.danger110,#inbox56 button.Critical{color:#ffd6be;background:#3f201f;border-color:#ec805e}
+#journal60.danger110 small{color:#ffab85}
+#inbox56>button{margin:5px 3px 5px 0;font-size:12px;min-height:42px}
+#panel:has(#event110){width:min(490px,96vw);max-height:90dvh;overflow:auto;box-sizing:border-box}
+#event110{color:#e8e4da;font:14px/1.42 system-ui;text-align:left;overflow-wrap:anywhere}
+#event110 .title110{font:700 23px/1.2 Georgia;color:#ffdda1;margin:4px 0}
+#event110 p{margin:7px 0 12px;white-space:pre-line}
+#event110 :is(button,select){display:block;box-sizing:border-box;min-height:44px;width:100%;margin:6px 0;padding:10px 12px;font:600 14px/1.3 system-ui;white-space:normal;text-align:left;background:#24343e;color:#f1edf0;border:1px solid #445e69;border-radius:8px;touch-action:manipulation}
+#event110 button.choice110{background:#312c22;color:#ffda95;border-color:#8a7045}
+#event110 button span{display:block;margin-top:3px;color:#c8d6dd;font:400 13px/1.35 system-ui}
+#event110 button[aria-pressed=true],#event110 button.delegate110{background:#183635;color:#9aede3;border-color:#417875}
+#event110 button:enabled:is(:hover,:focus-visible){border-color:#f6cb80;filter:brightness(1.16)}
+#event110 button:disabled{opacity:.6}
+#event110 strong{float:right}
+#event110 summary{cursor:pointer;padding:11px 0;color:#afd1e2}
+#event110 article{padding:10px 12px;margin:8px 0;background:#16232c;border-left:2px solid #6b9f9d}
+#event110 article b{display:block;color:#ffda95;margin:3px 0}
+#event110 .tools110{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin-top:12px}
+#event110 .tools110 button{margin:0;text-align:center;font-size:13px}
+#event110 .fate110{color:#b5c9d2;font-size:13px}
+#event110 [role=status]{color:#ffbb91}
 </style><style>/* 8.4 • Hold information at the edges of the map. */
 body>header{background:linear-gradient(#192932,#101b22);gap:9px;padding:6px 10px;border-bottom:1px solid #465963}
 body>footer{background:#101b22;border-top:1px solid #465963}
@@ -2554,6 +2578,7 @@ function pledge105(d){
 function settle105(d,kept){
  const b=d.belief105,v=b.vow;
  const reason=(kept?'You kept your word':'You broke your word')+' · '+expectations105[v.value].task;
+ note110('vow-'+d.id+'-'+v.until,'Your word to '+d.name,reason,d.name);
  delete b.vow;b.last=day();
  shift105(d,kept?10:-14-(temper105[origin104(d).trait].broken||0),reason);
  remember(d,reason,kept?5:-7);
@@ -8085,6 +8110,8 @@ function finishBuilding(i){
   r.built=day();r.crew=s.orders[i]?.crew;
   if(s.orders[i]?.sandstone99)r.sandstone99=s.orders[i].sandstone99
  }
+ const approved=parts.find(r=>r.sponsor94);
+ if(approved)note110('build-'+approved.sponsor94.petition,catalog70[approved.ever70]?.name||'Construction','Construction finished. The building is open.','Builders');
  if(parts[0].link53)connect53(parts[0]);
  if(parts[0].ever70){for(const part of parts)open70(part);return true}
  start54(parts[0]);assignHomes();household53(parts[0]);settleHome(parts[0]);log('Completed a building with '+parts.length+' rooms.');return true
@@ -10624,6 +10651,7 @@ function stage50(a,stage,people){
 function close50(a,outcome,text,delta){
  const g=assembly50(),crowd=members50(a);
  const id=log50(outcome,text,crowd,a);
+ note110('movement-'+a.id+'-'+a.stage,outcome,text,'Residents','movement-'+a.id);
  for(const d of crowd){
   react49(d,delta,text,id);
   remember(d,text,Math.sign(delta)*4);
@@ -10720,6 +10748,7 @@ function answer50(id,stage,choice){
  const row={record,choice:names[choice],title:demand,day:day(),place:s.title,principle,support:choice===2?others.length:votes,dissent:choice===2?votes:others.length,note:choice===1?votes+' for the petition · '+others.length+' against':text};
  infer49({options},options[choice],principle,row);
  const history=charter48().history;history.unshift(row);history.length=Math.min(history.length,24);
+ note110('movement-'+id+'-'+stage,group,text+' '+row.note,'Overseer','movement-'+id);
  a.answered=stage;
  if(choice===0){
   pay(cost);
@@ -10875,7 +10904,7 @@ function chain49(){
 }
 function ruling49(p,index,row){
  const b=bench48(),x=p.options[index].effect;
- infer49(p,p.options[index],row.principle,row);
+ if(!row.delegate110)infer49(p,p.options[index],row.principle,row);
  const a=b.chain49;
  let adjustment=0;
  if(!a){
@@ -10919,6 +10948,7 @@ function audit49(a,permanent){
  }
  const text=(permanent?'Charter':'Trial')+' · '+(a.promise||a.name)+' · '+(aid?kept?'Food distributed':'Pantry empty':crew?kept?output==='Rest'?'Relief shift completed':'Produced '+yieldCount+' '+output:input==='Fatigue'?'Crew too tired':'Insufficient '+input:kept?'Reserve intact':'Reserve below one ration each');
  const e=landmark('Stewardship',text,[],{cause:a.last,root:a.root,kept});
+ note110('review-'+e.id,kept?'Council promise kept':'Council promise missed',text,'Steward','council-'+a.root);
  public105(kept?'kept':'broken',a.promise||a.name||'Council agreement');
  for(const d of workers){
   const [duty,care,drive,fear]=traits(d);
@@ -11071,7 +11101,7 @@ function petition48(){
  b.pending=p;b.round++;if(!b.chain49)b.last=p.topic;
  return p
 }
-function ruling48(id,index,principle){
+function ruling48(id,index,principle,delegate){
  const b=bench48(),p=b.pending,o=p?.options[index];
  if(selfRule50()||!p||id!==p.id||!o||!Number.isInteger(principle)||!principles48[principle]||!available48(o))return;
  const c=charter48(),x=o.effect,why=principles48[principle];
@@ -11080,7 +11110,7 @@ function ruling48(id,index,principle){
  if(x.watch)hall47().strainUntil=Math.max(hall47().strainUntil||0,day()+x.watch);
  if(x.meal||x.supper)change('Food',-(x.meal||x.supper));
  const diners=x.meal?[...s.folk].sort((a,b)=>b.hunger-a.hunger).slice(0,x.meal):[];
- const text=p.title+' · '+o.name+'. The overseer’s reason was to '+why[1].toLowerCase()+'.';
+ const text=p.title+' · '+o.name+(delegate?'. '+delegate.name+' voted to ':'. The overseer’s reason was to ')+ why[1].toLowerCase()+'.';
  const witnesses=[];let support=0,dissent=0;
  for(const d of s.folk){
   if(x.supper||diners.includes(d))d.hunger=Math.max(0,d.hunger-(x.supper?12:30));
@@ -11096,12 +11126,15 @@ function ruling48(id,index,principle){
   episode(d,'Ruling',text,agreed?'Hope':'Fear',8);
   learnOutlook(d,why[2],agreed||resonance?1:-1,p.title);witnesses.push(d)
  }
- profile49();c.counts[principle]++;
+ profile49();if(!delegate)c.counts[principle]++;
  const e=landmark('Ruling',text,witnesses,{petition:p.id,cause:b.chain49?.last,principle:signals[principle],support,dissent});
  const row={id:p.id,day:day(),place:s.title,title:p.title,choice:o.name,note:o.note,principle,support,dissent,record:e.id};
+ if(delegate)row.delegate110=delegate.name;
  if(x.later){row.due=day()+1;b.delivery={due:row.due,goods:x.later,record:e.id}}
  c.history.unshift(row);c.history.length=Math.min(24,c.history.length);
- delete b.pending;b.next=s.t+480;ruling49(p,index,row);caucus50();log(text);return row
+ delete b.pending;b.next=s.t+480;ruling49(p,index,row);caucus50();log(text);
+ note110('vote-'+p.id,p.title,o.name+' · '+support+' in favor, '+dissent+' opposed. '+o.note,delegate?.name||'Overseer','council-'+row.root);
+ return row
 }
 function petitionsTick48(){
  const b=s.bench48;
@@ -11113,7 +11146,8 @@ function petitionsTick48(){
   const text=Object.entries(shipment.goods).map(([k,n])=>n+' '+k).join(', ')+' delivered under the overseer’s ruling.';
   landmark('Relief',text,[],{cause:shipment.record});log(text);
   const row=charter48().history.find(v=>v.record===shipment.record);
-  if(row)row.arrival=day();delete b.delivery
+  if(row)row.arrival=day();
+  note110('delivery-'+shipment.record,'Shipment received',text,'Caravan','council-'+(row?.root||shipment.record));delete b.delivery
  }
 }
 
@@ -11300,6 +11334,7 @@ function followup60(b,d,a){
  influence62(met?4:-3,met?'Promise kept':'Promise missed');
  const reason=a.choice+' · '+report+'. '+result;
  const cause=entry60(b,d.name+' · '+reason,[d],'Outcome',a.record);
+ note110('task-'+a.record,met?'Promise kept':'Promise missed',reason+' · '+(met?'+4':'−3')+' influence',d.name,a.thread110||'task-'+a.record);
  react49(d,met?4:-3,reason,cause);episode(d,'Promise',reason,met?'Hope':'Fear',9);
  const options=met?[
   option60('friend','Hold a toast','Spend 2 ale. Everyone gains 3 morale. The first toast starts a weekly gathering.',{Ale:2}),
@@ -11330,12 +11365,14 @@ function storyTick60(){
   const d=resident(p.who);
   if(!d){
    entry60(b,p.name+' left before the request could be settled.',[],'Closed',p.record||p.cause);
+   note110(b.active?'task-'+p.record:'story-'+p.id,p.title||p.choice,p.name+' left before the request could be settled.',s.title,p.thread110||p.prior?.thread110);
    delete b.pending;delete b.active;b.next=s.t+80;return
   }
   if(b.pending){
    if(s.t-b.pending.tick>=240){
     const text=d.name+' withdrew “'+p.title+'”.';
     entry60(b,text,[d],'Closed',p.cause);
+    note110('story-'+p.id,p.title,text,d.name,p.prior?.thread110);
     episode(d,'Overseer',text,'Fear',3);
     delete b.pending;b.next=s.t+65
    }
@@ -11347,14 +11384,14 @@ function storyTick60(){
  if(selfRule50()||s.enemies.length||s.hydro?.alert||s.assembly50?.active||s.events.slice(0,3).filter(e=>e[0]===day()&&/died|killed|collapsed/i.test(e[1])).length>=2){b.next=s.t+20;return}
  cast60(b);if(!b.pending)b.next=s.t+30
 }
-function decide60(id,i){
+function decide60(id,i,delegate){
  const b=book60(),p=b.pending,d=p&&resident(p.who),o=p?.options[i];
  if(!d||p.id!==id||!o||selfRule50()||!available48(o))return false;
  const met=p.result,prior=p.prior,peer=resident(p.peer),agrees=p.voice.pick===i;
- const text=d.name+' · '+o.name;
+ const text=(delegate?delegate.name+' decided for ':'')+d.name+' · '+o.name;
  const record=entry60(b,text,[d],'Decision',p.cause);
  for(const [k,n] of Object.entries(o.effect.cost))change(k,-n);
- infer49(p,o,goals60[o.k][3],{record,choice:o.name});
+ if(!delegate)infer49(p,o,goals60[o.k][3],{record,choice:o.name});
  react49(d,agrees?3:-1,text,record);remember(d,text,agrees?3:-1);
  episode(d,'Overseer',text,agrees?'Hope':'Fear',8);
  learnOutlook(d,principles48[goals60[o.k][3]][2],agrees?1:-1,text);
@@ -11389,6 +11426,9 @@ function decide60(id,i){
   react49(d,met?[0,4,1][i]:[prior.extended?0:-2,3,-3][i],o.name,record);
   if(!b.active)b.next=s.t+(s.t<1200?65:160)+(approval49()<40?30:0)+(met?0:25)
  }
+ const thread=p.prior?.thread110||'story-'+p.id;
+ if(b.active)b.active.thread110=thread;
+ note110('story-'+p.id,p.title,o.name+' · '+d.name+(agrees?' agreed.':' disagreed.')+' '+o.note,delegate?.name||'Overseer',thread);
  b.quietUntil=s.t+24;return true
 }
 
@@ -11429,6 +11469,267 @@ function stories60(){
   update();stories60()
  };
  if($('place60'))$('place60').onclick=()=>{$('panel').close();commandHUD.detach();select(goals60[a.k][2]);tell(tools[tool][1]);draw()}
+}
+
+</script><script>
+"use strict";
+// The owning simulation retains its case, deadline and consequences. Only
+// scheduling metadata and immutable snapshots go into the settlement save.
+const desks110={story:'Personal requests',vote:'Council rulings',case:'Disputes',build:'Building petitions'};
+function director110(){
+ return s.director110??={open:{},history:[],policy:{},serial:0,next:0}
+}
+function note110(key,title,text,who='Residents',thread=key){
+ const d=director110();
+ delete d.open[key];
+ d.history.unshift({id:++d.serial,day:day(),tick:s.t,key,title,text,who,thread});
+ d.history.length=Math.min(96,d.history.length)
+}
+function events110(sites=[]){
+ const list=[],open=s.director110?.open||{},n=s.folk.length;
+ function add(kind,id,rank,title,body,extra={}){
+  const key=kind+'-'+id,m=open[key],left=(extra.due??Infinity)-s.t;
+  const critical=rank>=90,soon=left<=30;
+  const favorite=extra.actors?.some(id=>id!=null&&resident(id)?.favorite60);
+  const age=Math.max(0,s.t-(m?.born??s.t));
+  const score=rank+(critical?100:0)+(soon?24:left<=60?12:0)+(favorite?7:0)+Math.min(18,Math.floor(age/20));
+  const muted=!critical&&!soon&&m?.until>s.t;
+  list.push({kind,key,thread:key,title,body,score,critical,soon,favorite,muted,category:'Decisions',...extra})
+ }
+ const alert={category:'Alerts'};
+ if(s.enemies.length)add('raid',0,110,'Raid in progress',s.enemies.length+' enemies inside the settlement.',{...alert,i:s.enemies[0].i});
+ if(s.hydro?.alert)add('flood',0,104,'Flood warning','Check water levels, drainage and pump crews.',alert);
+ if(s.occupation||s.front)add('front',0,90,s.occupation?'Under occupation':'Military campaign','Review the campaign and your forces.',alert);
+ const plot=warning67(),royal=movement68(),f=s.assembly50?.active;
+ if(plot)add('plot',plot.warned,99,plot.kind+' warning',memberName(plot.target)+' is the target. A warning is not a conviction.',{due:plot.due,p:plot,actors:[plot.target]});
+ if(royal&&!royal.peace)add('court',royal.start,royal.war?101:78,royal.kind,'Rival claims threaten the crown.',{due:royal.due,actors:[royal.head,royal.rival]});
+ if(f){
+  const demand=demands50[f.group];
+  add('movement',f.id+'-'+f.stage,f.war?103:f.stage==='Petition'?65:85,f.war?'Civil war':f.stage+' · '+demand[0],
+   f.leader+' · '+charters44[f.group].group+' · '+f.ids.length+' supporters. '+demand[1],
+   {p:f,thread:'movement-'+f.id,due:f.war?undefined:(f.due-1)*120,category:f.answered===f.stage?'Alerts':'Decisions'})
+ }
+ const b=s.stories60,p=b?.pending,a=b?.active,v=s.bench48?.pending,c=s.circle61?.case;
+ if(p)add('story',p.id,p.prior?72:61,p.title,p.name+' · '+p.body,{p,due:p.tick+240,actors:[p.who],thread:p.prior?.thread110||'story-'+p.id});
+ if(a)add('task',a.record,52,goals60[a.k][1],a.name+' is counting on you. '+a.choice+'.',{...alert,p:a,actors:[a.who],due:a.due,thread:a.thread110||'task-'+a.record});
+ if(v)add('vote',v.id,56,v.title,v.body,{p:v,thread:s.bench48.chain49?'council-'+s.bench48.chain49.root:'vote-'+v.id});
+ if(c&&!c.response)add('case',c.record,66,c.kind,c.text,{p:c,actors:[c.a,c.b],due:c.due});
+ for(const r of due94())add('build',r.id,47,catalog70[r.blueprint]?.name||r.family,r.house+' · Zone '+r.zone+' · '+r.goal+'. '+r.why,{p:r,i:r.i,actors:[r.head]});
+ for(const d of s.folk){
+  const w=d.belief105?.vow;
+  if(w)add('vow',d.id+'-'+w.until,58,'Your word to '+d.name,vowText105(w),{...alert,actors:[d.id],due:w.until*120})
+ }
+ const q=s.hall47?.active;
+ if(q)add('quest',q.id,36,q.title,(q.hero!=null?memberName(q.hero):'Awaiting a hero')+' · '+q.work+' of '+q.need+' work done.',{...alert,due:(q.due-1)*120,actors:[q.hero]});
+ for(const k of ['Food','Ale']){
+  const stock=k==='Food'?foodCount95():s.stock.Ale;
+  if(stock<n)add(k,0,k==='Food'?(stock<=0?96:67):20,k+' running low',stock+' left for '+n+' residents.',alert)
+ }
+ for(const r of sites)if(r.short.length)add('supply',r.i,28,r.name+' · Supplies needed',r.short.join(' · '),{...alert,i:r.i});
+ return list.sort((a,b)=>a.muted-b.muted||b.score-a.score||a.key.localeCompare(b.key))
+}
+function timing110(e){
+ const t=e.due==null?'':Math.max(0,Math.ceil((e.due-s.t)/5))+'h left';
+ return [e.critical?'Emergency':e.muted?'Later':e.soon?'Due soon':desks110[e.kind]||e.category,t,e.favorite?'★':''].filter(Boolean).join(' · ')
+}
+function officer110(e){
+ const can=d=>grown61(d)&&!e.actors?.includes(d.id);
+ const head=steward();
+ return can(head)?head:s.folk.find(can)
+}
+function defer110(e){
+ const m=director110().open[e.key]??={born:s.t,title:e.title,kind:e.kind,thread:e.thread};
+ if(!e.critical&&!e.soon)m.until=s.t+30
+}
+function site110(a){
+ const k=goals60[a.k][2];
+ if(!k||!afford(buildCost86(tools[k][2]))||Object.values(s.orders).some(o=>o.k===k))return;
+ const places=[];
+ for(let x=-9;x<=9;x++)for(let y=-9;y<=9;y++){
+  const i=hub+x+y*W;
+  if(Math.abs(X(i)-X(hub))>9||Z(i)!==Z(hub)||!yardClear91(i)||fieldAt(i))continue;
+  const rank=yardScore91(i,k)+distance(i,hub);
+  if(Number.isFinite(rank))places.push({rank,i})
+ }
+ for(const {i} of places.sort((a,b)=>a.rank-b.rank)){
+  if(order(i,k,true)&&route(hub,i)&&order(i,k)){
+   a.order110=i;
+   note110('order-'+a.record,goals60[a.k][1],'Work ordered near camp. Completion depends on the crew.','Builders',a.thread110);
+   return true
+  }
+ }
+}
+function delegate110(key){
+ const e=events110().find(r=>r.key===key);
+ if(!e||!desks110[e.kind]||!authority62()||e.due<=s.t)return false;
+ const d=officer110(e),p=e.p;
+ if(!d)return false;
+ let ok=false;
+ if(e.kind==='story'||e.kind==='vote'){
+  const voice=p.votes?.find(v=>v.id===d.id)||opinion48(d,p);
+  const weights={};
+  p.options.forEach((o,i)=>{
+   const x=o.effect,food=(x.cost?.Food||0)+(x.meal||x.supper||0);
+   const tool=e.kind==='story'&&!p.prior&&goals60[o.k][2];
+   if(tool&&!Object.values(s.orders).some(r=>r.k===tool)&&!afford(buildCost86(tools[tool][2])))return;
+   if(!available48(o)||food&&foodCount95()-food<s.folk.length&&!x.meal)return;
+   const backing=p.votes?.length?p.votes.filter(v=>v.pick===i).length/p.votes.length:Number(p.voice?.pick===i);
+   weights[['first','second','third'][i]]=20+(voice.pick===i?32:0)+backing*(20+30*traits(d)[1])
+  });
+  if(!Object.keys(weights).length)return false;
+  const pick=localChoice61(d,'delegated '+e.kind,weights,{population:s.folk.length,food:foodCount95(),topic:p.topic,trust:trust49(d)});
+  const i=['first','second','third'].indexOf(pick);
+  if(!weights[pick])return false;
+  ok=e.kind==='story'?decide60(p.id,i,d):!!ruling48(p.id,i,voice.signal,d);
+  if(ok&&e.kind==='story'&&s.stories60.active)site110(s.stories60.active)
+ }else if(e.kind==='case'){
+  const meal=s.stock.Food>=s.folk.length+2&&localChoice61(d,'mediation',{share:24+50*traits(d)[1],wait:34+22*traits(d)[3]},{incident:p.kind,food:s.stock.Food})==='share';
+  ok=decide61(p.record,meal?1:3,d)
+ }else{
+  const pick=localChoice61(d,'construction review',{approve:42+25*traits(d)[0]+(p.family==='House'?12:0),wait:18+traits(d)[3]*26+(foodCount95()<s.folk.length?28:0)},{family:p.family,projects:s.city.plans.length,food:foodCount95()});
+  if(pick==='approve')decide94(p.id,'approve',d);
+  ok=!pending94().includes(p);
+  if(!ok){
+   note110(key,e.title,'Review postponed for six hours. The survey remains open.',d.name);
+   defer110(e);return true
+  }
+ }
+ if(ok)remember(d,'I handled '+e.title+' for the settlement.',1);
+ return !!ok
+}
+function directorTick110(){
+ if(s.over||s.t%5)return;
+ const d=director110();
+ // A delegated council still convenes when another settlement has focus.
+ if(d.policy.vote&&s.t>=Math.max(s.bench48?.next??55,s.stories60?.quietUntil||0)&&!s.bench48?.pending&&!s.enemies.length&&!s.hydro?.alert&&authority62())petition48();
+ const events=events110(),live=new Set();
+ for(const e of events){
+  live.add(e.key);
+  d.open[e.key]??={born:s.t,title:e.title,thread:e.thread,kind:e.kind}
+ }
+ for(const [key,m] of Object.entries(d.open))if(!live.has(key)){
+  if(['Food','Ale','raid','flood','front'].includes(m.kind))
+   note110(key,m.title,m.kind==='Food'||m.kind==='Ale'?'Stores recovered to at least one per resident.':'The emergency has ended.',s.title);
+  else delete d.open[key]
+ }
+ if(s.t<d.next||events.some(e=>e.critical)||!authority62())return;
+ const e=events.find(e=>d.policy[e.kind]&&!e.muted&&s.t-d.open[e.key].born>=20&&officer110(e));
+ if(e){
+  d.next=s.t+10;
+  if(!delegate110(e.key))d.open[e.key].until=s.t+30
+ }
+}
+
+// Event cards always re-read the source before committing. The save never
+// contains callbacks, DOM state, actor objects or copies of a live petition.
+function inbox110(){
+ $('panel').close();window.hud56.inbox110()
+}
+function timeline110(thread){
+ return (s.director110?.history||[]).filter(h=>h.thread===thread).map(h=>
+  '<article><small>Day '+h.day+' · '+sheetText(h.who)+'</small><b>'+sheetText(h.title)+'</b>'+sheetText(h.text)+'</article>').join('')
+}
+function history110(thread){
+ modal('Decision history','<section id="event110">'+timeline110(thread)+'<button onclick="inbox110()">← All events</button></section>')
+}
+function policy110(){
+ const d=director110();
+ modal('Delegation','<section id="event110"><small>'+sheetText(s.title)+' · Standing orders</small><p>Give a steward four game hours to review new cases. If unavailable or personally involved, another adult decides. Emergencies suspend automatic decisions.</p>'+
+  Object.entries(desks110).map(([k,title])=>'<button data-policy="'+k+'" aria-pressed="'+!!d.policy[k]+'">'+title+'<strong>'+(d.policy[k]?'✓ Delegate':'Review')+'</strong></button>').join('')+
+  '<p>Review leaves cases in your hands until their normal deadline. Residents still settle disputes, withdraw requests and judge promises. Military orders and political crises stay with you.</p><button onclick="inbox110()">← All events</button></section>');
+ for(const b of $('event110').querySelectorAll('[data-policy]'))b.onclick=()=>{
+  const k=b.dataset.policy;
+  d.policy[k]=!d.policy[k];policy110();update()
+ }
+}
+function source110(key){
+ return events110(key.startsWith('supply-')?[...sites80(),...(s.city?.plans||[]).filter(p=>p.plan?.ever70)].map(project84):[]).find(e=>e.key===key)
+}
+function directorPanel110(key,message=''){
+ const e=source110(key);
+ if(!e){tell('This event has already closed.');inbox110();return}
+ const {kind:k,p}=e,esc=sheetText,town=s,ops=[],d=director110();
+ function btn(label,fn,hint='',disabled=false,style=''){
+  const index=ops.push(fn)-1;
+  return '<button class="'+style+'" data-act="'+index+'" '+(disabled?'disabled':'')+'>'+esc(label)+(hint?'<span>'+esc(hint)+'</span>':'')+'</button>'
+ }
+ function finish(ok,error){
+  if(!ok&&source110(key)){directorPanel110(key,error||'Conditions changed. Review supplies and local authority.');return}
+  const h=d.history.find(h=>h.key===key);
+  $('panel').close();update();tell(h?h.who+' · '+h.text:error||'Event closed.')
+ }
+ let html='<small>'+esc(timing110(e))+'</small><div class="title110">'+esc(e.title)+'</div><p>'+esc(e.body)+'</p>';
+ if(message)html+='<p role="status">'+esc(message)+'</p>';
+ const active=authority62();
+ let expiry='',report,detail='',actions='';
+ if(k==='story'||k==='vote'){
+  const vote=k==='vote';
+  report=vote?()=>counsel48():()=>stories60();
+  expiry=vote?'The council will wait for a ruling.':'The resident will withdraw the request when time runs out.';
+  if(vote)html+='<label>Reason for your ruling<select id="principle110">'+principles48.map((r,i)=>'<option value="'+i+'">'+esc(r[1])+'</option>').join('')+'</select></label>';
+  p.options.forEach((o,i)=>{
+   const extra=vote?p.votes.filter(v=>v.pick===i).length+' votes · ':p.voice.pick===i?p.name+' favors this · ':'';
+   actions+=btn(o.name,()=>finish(vote?ruling48(p.id,i,+$('principle110').value):decide60(p.id,i)),extra+o.note+(!available48(o)?' · Unavailable':''),!active||!available48(o),'choice110')
+  });
+  detail=vote?p.votes.slice(0,10).map(v=>v.name+' · '+v.belief+' · '+p.options[v.pick]?.name).join('\n'):[p.role,p.voice.belief,p.goal].filter(Boolean).join(' · ')
+ }else if(k==='case'){
+  report=()=>circlesPanel61();
+  expiry='The residents will try to settle it themselves.';
+  for(const [i,title,hint] of [[1,'Share a meal','2 food · Encourage reconciliation'],[2,'Back '+memberName(p.b),'Risk alienating '+memberName(p.a)],[3,'Let them settle it','Check back in twelve hours']])
+   actions+=btn(title,()=>finish(decide61(p.record,i)),hint,!active||i===1&&s.stock.Food<2,'choice110')
+ }else if(k==='build'){
+  report=()=>petitions94(p.id);
+  expiry='The survey stays open while the need and the site remain valid.';
+  for(const [action,title,hint] of [['approve','Commission building','Reserve the site and queue a crew'],['deny','Decline','Pause requests of this type for five days']])
+   actions+=btn(title,()=>{const result=decide94(p.id,action);finish(!source110(key),result)},hint,!active,'choice110')
+ }else if(k==='plot'){
+  expiry='The plot will proceed without additional guards.';
+  actions+=btn('Assign protection',()=>finish(intervene67(p.warned,true)),'8 influence',office62().points<8,'choice110')+btn('Stay out of it',()=>finish(intervene67(p.warned,false)));
+  report=()=>officePanel62()
+ }else if(k==='movement'){
+  report=()=>factions50();
+  if(!p.war&&p.answered!==p.stage){
+   expiry='Ignoring the demand risks escalation.';
+   ['Grant demand','Hold a public vote','Reject demand'].forEach((title,i)=>{
+    actions+=btn(title,()=>finish(answer50(p.id,p.stage,i)),['','The majority decides','Risk unrest'][i],!i&&!afford(demands50[p.group][2]),'choice110')
+   })
+  }
+ }else if(k==='task'){
+  const tool=goals60[p.k][2];
+  if(tool){
+   actions+=btn('Place work order',()=>{$('panel').close();select(tool)},'Choose a site on the map',!active,'choice110');
+   if(p.order110==null)actions+=btn('Let builders choose a site',()=>{if(site110(p))finish(true,'Work order placed near camp.');else directorPanel110(key,'Check existing work orders, supplies and free space near camp.')},'Uses normal construction costs.',!active);
+   else actions+=btn('Show site',()=>locate70(p.order110))
+  }
+  expiry='The resident will judge the result when the deadline arrives.';
+  report=()=>stories60()
+ }else{
+  const target={Food:['Open food stores',()=>foodPanel95()],Ale:['Visit market',()=>economicPanel('Market')],raid:['Mobilize forces',()=>forces()],flood:['Manage water',()=>communityPanel('Water')],front:['Review campaign',()=>realmPanel()],court:['Review royal court',()=>officePanel62()],quest:['Open quest',()=>quests47()],vow:['Inspect resident',()=>citizenById(e.actors[0])],supply:['Review materials',()=>sitesPanel82()]}[k];
+  if(target)actions+=btn(target[0],target[1],'',false,'choice110')
+ }
+ const auto=desks110[k]&&d.policy[k]&&active;
+ const officer=desks110[k]&&officer110(e);
+ html+='<div class="actions110">'+actions+'</div>';
+ if(auto)html+='<p>Delegated · A local review is scheduled when conditions permit.</p>';
+ if(expiry)html+='<p class="fate110">'+esc(expiry)+'</p>';
+ if(officer&&active)html+=btn('Delegate now · '+officer.name,()=>finish(delegate110(key)),'Decide using local needs and values.',false,'delegate110');
+ if(detail)html+='<details><summary>Resident perspectives</summary><p>'+esc(detail)+'</p></details>';
+ const past=timeline110(e.thread);
+ if(past)html+='<details><summary>Earlier decisions</summary>'+past+'</details>';
+ html+='<div class="tools110">';
+ if(report)html+=btn(k==='build'?'View plans':'Full report',report);
+ const i=e.i??resident(e.actors?.[0])?.i;
+ if(Number.isInteger(i))html+=btn('Show on map',()=>locate70(i));
+ if(!e.critical&&!e.soon)html+=btn(e.muted?'Bring back':'Later · '+Math.min(6,Math.ceil(((e.due??Infinity)-s.t-30)/5))+'h',()=>{
+  if(e.muted)delete d.open[key].until;else defer110(e);
+  $('panel').close();update()
+ });
+ html+=btn('← All events',inbox110)+'</div>';
+ modal('Living Director','<section id="event110">'+html+'</section>');
+ for(const b of $('event110').querySelectorAll('[data-act]'))b.onclick=()=>{
+  if(s!==town||!b.isConnected||!source110(key)){inbox110();return}
+  ops[+b.dataset.act]()
+ }
 }
 
 </script><script>
@@ -11631,7 +11932,7 @@ function enact61(a,b,k){
  }
 }
 
-function decide61(id,k){
+function decide61(id,k,delegate){
  const c=circle61(),p=c.case;
  if(!p||p.record!==id||p.response||selfRule50()||![1,2,3].includes(k)||k===1&&s.stock.Food<2)return;
  const a=resident(p.a),b=resident(p.b);
@@ -11640,6 +11941,7 @@ function decide61(id,k){
  if(k===1)change('Food',-2);
  const text=['','Offered a shared meal','Backed '+b.name,'Left the dispute to the residents'][k];
  p.decision=entry60(book60(),text,[a,b],'Intervention',id);
+ note110('case-'+id,p.kind,text+' · '+a.name+' and '+b.name,delegate?.name||'Overseer');
  react49(a,[0,3,-5,0][k],text,p.decision);react49(b,[0,2,5,-1][k],text,p.decision);
  return true
 }
@@ -11662,6 +11964,8 @@ function consequences61(c){
    if(peace&&p.response)influence62(3,'Mediated a dispute');
    entry60(book60(),text,[a,b],peace?'Reconciliation':'Feud',p.decision||p.record)
   }
+  const outcome=book60().entries.find(v=>v.cause===(p.decision||p.record)||v.kind==='Hearing'&&v.cause===p.record);
+  note110('case-'+p.record,p.kind,outcome?.text||'The dispute closed after a change in circumstances.','Residents')
  }
  for(const plot of c.plots.slice()){
   if(plot.due>s.t)continue;
@@ -12885,7 +13189,8 @@ function setReview94(mode){
  if(!authority62()||!Object.hasOwn(modes94,mode))return false;
  const c=cityState();c.reviewMode94=mode;c.review79=0;return true
 }
-function record94(c,p,result){
+function record94(c,p,result,delegate){
+ note110('build-'+p.id,catalog70[p.blueprint]?.name||p.family,result+' · '+p.house+' · Zone '+p.zone,delegate?.name||(['Approved','Declined'].includes(result)?'Overseer':'Settlement'));
  const q=properties78().find(v=>v.id===p.zone);
  if(q)delete q.review79;
  c.petitions94=c.petitions94.filter(v=>v!==p);
@@ -12942,7 +13247,7 @@ function petition94(c,sponsor,q,id,levels,owner,why,survey,receipt){
  delete q.review79;
  return true
 }
-function decide94(id,action){
+function decide94(id,action,delegate){
  const c=cityState();
  if(!authority62())return 'The Overseer has no authority here.';
  sweep94(c);
@@ -12952,8 +13257,8 @@ function decide94(id,action){
   p.until=s.t+120;return 'Deferred for one day. You can still decide earlier.'
  }
  if(action==='deny'){
-  record94(c,p,'Declined');
-  public105('deny',{head:p.head,name:catalog70[p.blueprint].name});
+  record94(c,p,'Declined',delegate);
+  if(!delegate)public105('deny',{head:p.head,name:catalog70[p.blueprint].name});
   (c.denied94??={})[p.family]=s.t+600;
   const q=properties78().find(q=>q.id===p.zone);
   q.after94=s.t+120;
@@ -12984,8 +13289,8 @@ function decide94(id,action){
   return 'The original site is no longer usable. A new site was found in the same zone. Review it before approving.'
  }
  job.receipt=p.receipt;job.sponsor94={line:h.key,head:head.id,petition:p.id};
- record94(c,p,'Approved');
- public105('approve',{head:p.head,name:blue.name});
+ record94(c,p,'Approved',delegate);
+ if(!delegate)public105('approve',{head:p.head,name:blue.name});
  return 'Approved · '+blue.name+' in Zone #'+q.id+' has joined city construction.'
 }
 function petitionLabel94(){
@@ -13573,6 +13878,7 @@ function warningCard67(){
 function intervene67(id,guard){
  const p=warning67();if(!p||id!==p.warned||guard&&office62().points<8)return false;
  p.choice=guard?'guard':'abstain';
+ note110('plot-'+id,p.kind,guard?'Assigned protection · −8 influence':'Declined protection','Overseer');
  if(guard)influence62(-8,'Protect '+memberName(p.target));
  return true
 }
@@ -13614,6 +13920,7 @@ function resolve67(p){
   text=target.name+' was assassinated. '+a.name+' sent condolences with remarkable punctuality.';
   target.hp=0;standing66(h,-10,'Assassination')
  }
+ if(p.warned)note110('plot-'+p.warned,p.kind,text,'Royal court');
  const record=entry60(book60(),text,[a,b,target],success?p.kind:'Plot foiled',p.warned);
  courtNote67(a,target,p.kind,text);courtNote67(b,a,p.kind,text);
  bond61(target,a,-25,text);quarrel66(a,target,text);
@@ -13755,6 +14062,7 @@ function royalSupport68(p,d,head,rival){
 }
 function finish68(p,win,reason){
  const c=s.civic,head=resident(p.head),rival=resident(p.rival);
+ note110('court-'+p.start,p.kind,reason,'Royal court');
  delete c.movement68;
  if(p.kind==='Coronation'){
   if(win)seat68(head,reason,p.last);
@@ -16927,6 +17235,7 @@ function settle47(q,d){
   text=q.title+' went unanswered. Extra watches will tire workers for two days.'
  }
  q.closed=day();q.result=landmark(d?'Heroism':'Setback',text,d?[d]:[],{cause:q.id,relic:q.relic}).id;
+ note110('quest-'+q.id,q.title,text,'Adventurers');
  log(text);delete q.route;h.past.unshift(q);h.past.length=Math.min(12,h.past.length);
  delete h.active;h.next=day()+3+q.seed%3
 }
@@ -17033,6 +17342,9 @@ function worldWatch47(){
    const target=hungry.find(t=>t.stock.Food<t.folk.length*2);
    if(target&&s.stock.Food>=s.folk.length*2+2){
     change('Food',-2);atFort(target,()=>change('Food',2));
+    const from=s.title;
+    note110('omen-'+e.id,title,'Sent 2 food to '+target.title+'.',from);
+    atFort(target,()=>note110('omen-'+e.id,title,s.title+' received 2 food from '+from+'.','Caravan'));
     landmark('Relief',s.title+' sent two food to '+target.title+'.',[],{cause:e.id})
    }
   }else if(kind===2)h.strainUntil=Math.max(h.strainUntil||0,day()+1);
@@ -24420,7 +24732,7 @@ function tick(){
   for(const f of all){
    focusFort(f);
    if(f.over){markRuins(f);f.t++;continue}
-   tickLocal();storyTick60();personalTick61();markRuins(f)
+   tickLocal();storyTick60();personalTick61();directorTick110();markRuins(f)
   }
   focusFort(capital);
   if(capital.t%120===0){
@@ -26845,7 +27157,7 @@ function mainMenu(page='home'){
  panel.innerHTML=`<div id="expedition"><div id="court">
  <canvas id="dusk" width="640" height="360" aria-hidden="true"></canvas>
  <div id="courtLayout"><div id="courtNav">
- <small>10.6 &nbsp; ◆ &nbsp; Character Shader Studio</small>
+ <small>11.0 &nbsp; ◆ &nbsp; The Living Director</small>
  <h1>Degen<br>Dungeon</h1>
  <nav>${running?'<button id="livingWorld" onclick="livingPanel()">Living world</button><button id="continueGame">'+(s.over?'Inspect ruins · ':'Continue · ')+escapeTitle(s.title)+'</button>':''}
  <button id="beginDungeon">Create character <span>New game</span></button>
@@ -29785,7 +30097,7 @@ function* tick59(){
   for(const f of all){yield null;
    {yield null;focusFort(f);}
    if(f.over){{yield null;markRuins(f);}f.t++;continue}
-   {yield null;(yield* tickLocal59());}{yield null;storyTick60();}{yield null;(yield* personalTick6159());}{yield null;markRuins(f)}
+   {yield null;(yield* tickLocal59());}{yield null;storyTick60();}{yield null;(yield* personalTick6159());}{yield null;directorTick110();}{yield null;markRuins(f)}
   }
   {yield null;focusFort(capital);}
   if(capital.t%120===0){
@@ -38636,7 +38948,7 @@ window.hud56=(()=>{
  undo:'M9 4L2 11l7 7M3 11h10q8 0 8 9',clock:'M2 12a10 10 0 1 0 20 0 10 10 0 1 0-20 0M12 6v6l5 3',
  save:'M3 3h14l4 4v14H3zM7 3v6h9V3M7 21v-8h10v8',add:'M12 3v18M3 12h18',close:'M5 5l14 14M5 19L19 5'
  };
- const svg=k=>'<svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="'+paths[k]+'"/></svg>';
+ const svg=k=>'<svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="'+(paths[k]||paths[k==='Alerts'?'Critical':'clock'])+'"/></svg>';
  const drawer=$('fortPanel'),actions=$('hudActions'),field=$('field');
  const legacy=document.createElement('div');
  legacy.hidden=true;legacy.append(...drawer.children);
@@ -38770,24 +39082,13 @@ window.hud56=(()=>{
  search.oninput=()=>list(search.value);
  const dashboard=overview84();
  let sites=[];
- function collect(){
+ function collect(queue){
   const rows=[],seen=new Set(s.read56||[]);
   function issue(kind,text,id,fn){rows.push({kind,text,ids:[id],fn})}
-  if(s.enemies.length)issue('Critical','Raid · '+s.enemies.length+' enemies','raid',()=>forces());
-  if(s.hydro?.alert)issue('Critical','Flood warning','water',()=>communityPanel('Water'));
-  if(s.assembly50?.active?.war)issue('Critical','Civil war','war',()=>factions50());
-  if(s.front||s.occupation)issue('Critical','Campaign in progress','front',()=>realmPanel());
-  const incident=s.circle61?.case;
-  if(incident&&!incident.response)issue('Decisions',incident.kind+' · Mediate','mediation-'+incident.record,circlesPanel61);
-  const request=s.stories60?.pending;
-  if(request)issue('Decisions',request.name+' · '+request.title,'story60-'+request.id,stories60);
-  if(s.bench48?.pending)issue('Decisions','Overseer ruling due','ruling',()=>counsel48());
-  const requests94=due94();
-  if(requests94.length)issue('Decisions',petitionLabel94(),'construction94-'+requests94.map(p=>p.id).join('-'),()=>petitions94());
-  if(s.assembly50?.active&&!s.assembly50.active.war)issue('Decisions',$('overseer48').textContent,'assembly',()=>factions50());
-  for(const k of ['Food','Ale'])if(s.stock[k]<s.folk.length)issue('Warnings',k+' low · '+s.stock[k]+' left',k,()=>k==='Food'?foodPanel95():economicPanel('Market'));
-  for(const p of sites)if(p.short.length)issue('Warnings',p.name+' · Needs '+p.short.join(' · '),'supply-'+p.i,()=>sitesPanel82());
-  if(warning67()||movement68()&&!movement68().peace)issue('Decisions','Court crisis · Review','court84',()=>officePanel62());
+  for(const e of queue){
+   issue(e.category,timing110(e)+' · '+e.title,e.key,()=>directorPanel110(e.key));
+   rows.at(-1).critical=e.critical
+  }
   const live=rows.length,stories=new Map();
   for(const [day,msg,id] of s.events){
    const key=day+' · '+msg;
@@ -38795,15 +39096,16 @@ window.hud56=(()=>{
    stories.get(key).ids.push(id??key)
   }
   rows.push(...stories.values());
+  for(const h of s.director110?.history||[])issue('History','Day '+h.day+' · '+h.title+' · '+h.who,'history-'+h.id,()=>history110(h.thread));
   for(const r of rows)r.unread=r.ids.some(id=>!seen.has(id));
   return {rows,live}
  }
- function refresh(){
-  const {rows,live}=collect();
+ function refresh(queue=events110(sites)){
+  const {rows,live}=collect(queue);
   // A new emergency of the same type must become unread after the previous one clears.
-  if(s.read56?.length)s.read56=s.read56.filter(id=>typeof id!=='string'||id.includes(' · ')||rows.slice(0,live).some(r=>r.ids[0]===id));
+  if(s.read56?.length)s.read56=s.read56.filter(id=>typeof id!=='string'||id.includes(' · ')||rows.some(r=>r.ids[0]===id));
   const count=rows.filter(r=>r.unread).length;
-  const urgent=rows.some(r=>r.kind==='Critical');
+  const urgent=rows.some(r=>r.critical);
   bell.lastChild.textContent=live||count||'';bell.classList.toggle('urgent',urgent);bell.classList.toggle('pending84',!!live&&!urgent);
   bell.title=live+' actionable · '+count+' unread';
   bell.setAttribute('aria-label','Notifications · '+bell.title);
@@ -38813,22 +39115,24 @@ window.hud56=(()=>{
   signature=key;
   const pos=drawer.scrollTop;
   const mark=ids=>{s.read56=[...new Set([...(s.read56||[]),...ids])].filter(id=>rows.some(r=>r.ids.includes(id)));signature='';refresh()};
-  alerts.innerHTML='<div class="filter56"></div><button>Mark all read</button><div></div>';
+  alerts.innerHTML='<div class="filter56"></div><button>Mark all read</button><button id="rules110">⚖ Delegation</button><button id="stories110">Living Stories</button><div></div>';
   const out=alerts.lastChild;alerts.children[1].onclick=()=>mark(rows.flatMap(r=>r.ids));
-  for(const kind of ['Critical','Decisions','Warnings','Stories']){
+  $('rules110').onclick=()=>{hide();policy110()};
+  $('stories110').onclick=()=>{hide();stories60()};
+  for(const kind of ['Decisions','Alerts','Stories','History']){
    const set=rows.filter(r=>r.kind===kind);
    const f=link(alerts.firstChild,kind+' '+set.length,kind,null);
    f.setAttribute('aria-pressed',category===kind);f.onclick=()=>{category=category===kind?'':kind;refresh();drawer.scrollTop=0};
    if(category&&category!==kind)continue;
    let target=out;
-   if(kind==='Stories'&&live&&!category&&set.length){
-    const group=document.createElement('details');group.innerHTML='<summary>Journal · '+set.length+' entries</summary><div></div>';
+   if((kind==='Stories'||kind==='History')&&!category&&set.length){
+    const group=document.createElement('details');group.innerHTML='<summary>'+kind+' · '+set.length+(set.length===1?' entry':' entries')+'</summary><div></div>';
     out.append(group);target=group.lastChild
    }
    for(const r of set){
     const b=link(target,r.text+(r.ids.length>1?' ×'+r.ids.length:''),kind,r.fn);
     if(r.fn){const arrow=document.createElement('strong');arrow.textContent='›';b.append(arrow)}
-    b.className=kind+(r.unread?' unread':'');b.title=r.fn?'Open report':'Mark read';
+    b.className=kind+(r.critical?' Critical':'')+(r.unread?' unread':'');b.title=r.fn?'Open report':'Mark read';
     b.onclick=()=>{mark(r.ids);if(r.fn){hide();r.fn()}}
    }
   }
@@ -38911,7 +39215,7 @@ window.hud56=(()=>{
  const desk=document.createElement('div'),crown=document.createElement('button');
  desk.id='desk62';crown.id='crown62';crown.innerHTML='<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M3 6l5 5 4-8 4 8 5-5-2 11H5Z M6 21h12"/></svg><span></span>';
  crown.onclick=()=>{hide();officePanel62()};
- story.onclick=()=>{hide();stories60()};desk.append(crown,story);field.append(desk);
+ story.onclick=()=>{hide();if(story.dataset.event)directorPanel110(story.dataset.event);else stories60()};desk.append(crown,story);field.append(desk);
  function update(){
   sites=dashboard();
   const b=s.stories60,q=b?.pending,a=b?.active;
@@ -38923,14 +39227,19 @@ window.hud56=(()=>{
   crown.classList.toggle('waiting62',issue||waiting>0);
   crown.title=(s.world.player101?regnal101(s.world):'Overseer')+' · '+crown.lastChild.textContent+' influence'+(waiting?' · '+petitionLabel94():issue?' · Decisions waiting':'');
   crown.setAttribute('aria-label',crown.title);
-  story.classList.toggle('due60',!!q);
-  story.lastChild.textContent=q?q.name+' · '+q.title:b?.flash>s.t?'◆ '+b.marks.at(-1).name:a?goals60[a.k][1]:'Living Stories';
-  story.title='Living Stories · '+story.lastChild.textContent;
+  const queue=events110(sites),top=queue.find(e=>!e.muted);
+  story.classList.toggle('due60',!!top);
+  story.classList.toggle('danger110',!!top?.critical);
+  story.dataset.event=top?.key||'';
+  const title=top?top.title:b?.flash>s.t?'◆ '+b.marks.at(-1).name:'Living Stories';
+  const label=top?timing110(top):'';
+  story.lastChild.innerHTML=(top?'<small>'+sheetText(label)+'</small>':'')+sheetText(title);
+  story.title=(label?label+' · ':'')+title;
   portraits();
   if(lastWorld!==s){hide();lastWorld=s;signature=''}
   time.lastChild.textContent='D'+day()+' · '+clockText();
   time.title=$('schedule').textContent;
-  refresh()
+  refresh(queue)
  }
  function compact(){
   hide();
@@ -38938,7 +39247,7 @@ window.hud56=(()=>{
  }
  if(s)update();
  requestAnimationFrame(draw);
- return {update,compact,firstPage(){offset=0;portraits()},rosterVisible:()=>active===fort&&!roster.hidden}
+ return {update,compact,inbox110(){open(bell)},firstPage(){offset=0;portraits()},rosterVisible:()=>active===fort&&!roster.hidden}
 })();
 
 </script><script>
