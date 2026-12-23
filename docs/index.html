@@ -1488,8 +1488,13 @@ body.walking56:has(#panel[open]) #walk56 button{visibility:hidden}
  #harbor100 .yard100 button{width:auto;padding:6px 10px}
 }
 
+#filter121{grid-column:1/-1;display:flex;gap:6px}
+#filter121 input{flex:1;min-width:0;width:0;padding:8px;border:1px solid #53716d;border-radius:7px;color:#fff;background:#112426;font:16px system-ui}
+#pages56 #filter121 button{width:auto;min-width:98px}
+#pages56 #filter121 button[aria-pressed=true]{background:#63402b;color:#ffdbac;border-color:#ecb579}
+#people121>p,#pages56 #extras #saveGame121{grid-column:1/-1}
 #people121>div{grid-column:1/-1;display:grid;gap:5px}
-#pages56 #people121>div button{display:flex;align-items:center;justify-content:space-between;gap:8px;text-align:left;padding:10px;min-height:52px}
+#pages56 #people121>div button{display:flex;align-items:center;justify-content:space-between;gap:8px;text-align:left;padding:5px 8px;min-height:48px}
 #people121 span{min-width:0;overflow-wrap:anywhere}
 #people121 small{display:block;color:#b8cfca;margin-top:3px;font:12px/1.4 system-ui}
 #people121 em{font:600 12px/1.35 system-ui;color:#efc17f;text-align:right;max-width:38%;flex:none}
@@ -1842,7 +1847,7 @@ section#profile91{display:block}
 #talk102 summary{cursor:pointer}
 #history131{max-height:200px;overflow:auto;white-space:pre-wrap}
 #history131 p{border-top:1px solid #365158;padding-top:8px}
-</style><style>#pages56 #openBT122{grid-column:1/-1}
+</style><style>
 #panel:has(#bt122){width:min(960px,97vw)!important;max-width:none!important;max-height:94dvh!important;height:auto!important;inset:0!important;margin:auto!important;padding:0!important;border:1px solid #9c845d;border-radius:14px;background:#121f25;color:#f1e9d4;overflow:auto;box-shadow:0 18px 70px #07090db0}
 #bt122{font:14px/1.42 system-ui,sans-serif;color:#e6ebe7;--edge:#344950;--gold:#f4ce91;--aqua:#91e0cd;text-align:left}
 #bt122 *{box-sizing:border-box;min-width:0}
@@ -1929,7 +1934,7 @@ section#profile91{display:block}
  #btPath{top:44px}
 }
 </style></head><body>
-<header><div class="row" id="brand"><span id="logo"></span><div><h1>DEGEN DUNGEON</h1><small>Fortress chronicles</small></div></div><div id="stocks"></div><div class="group" id="speed"></div><div id="hudActions"><button id="sideToggle" aria-controls="fortPanel">Fortress</button><button id="more" aria-controls="extras">More</button><div id="extras"><button id="mainMenu" onclick="visitMenu()">Menu</button> <button id="newDungeon" onclick="save();worldOpening()">New Dungeon</button> <button onclick="save(true)">Save</button> <button onclick="guide()">Guide</button></div></div></header>
+<header><div class="row" id="brand"><span id="logo"></span><div><h1>DEGEN DUNGEON</h1><small>Fortress chronicles</small></div></div><div id="stocks"></div><div class="group" id="speed"></div><div id="hudActions"><button id="sideToggle" aria-controls="fortPanel">Fortress</button><button id="more" aria-controls="extras">More</button><div id="extras"><button id="saveGame121" onclick="save(true)">Save game</button> <button id="mainMenu" onclick="visitMenu()">Main menu</button> <button id="newDungeon" onclick="visitMenu(true)">New dungeon</button> <button onclick="guide()">Guide</button></div></div></header>
 <main><div id="field"><canvas id="map"></canvas><canvas id="actors" aria-hidden="true" style="position:absolute;inset:0;width:100%;height:100%;pointer-events:none"></canvas>
 <div class="float row" id="depth"><button aria-label="Level up" onclick="level(-1)">▲</button><b id="floor"></b><button aria-label="Level down" onclick="level(1)">▼</button><button id="upper" onclick="upperPanel()">Upper story</button><button id="summit" onclick="summitPanel()">Summit</button></div>
 <div class="float row" id="zoom"><button id="bubbleToggle" title="Toggle spoken dialogue" onclick="cycleBubbles()">Speech</button><button onclick="zoom(-1)">−</button><button onclick="home()">Center</button><button onclick="zoom(1)">+</button></div>
@@ -2112,7 +2117,7 @@ function arrival101(review=false){
  const leave=()=>{
   panel.oncancel=null;
   if(review){speed=was;officePanel62();update()}
-  else{panel.close();update();draw();tell('Paused · Use Play or Space when you’re ready.')}
+  else{panel.close();update();draw();tell('Paused · Press ▶ 1× to start.')}
  };
  panel.oncancel=e=>{e.preventDefault();leave()};$('free101').onclick=leave;
  $('walk102').onclick=()=>{panel.oncancel=null;panel.close();speed=was;avatar56.enter();update()};
@@ -31217,10 +31222,19 @@ async function restoreDungeon(id,slot,play=true){
   return false
  }finally{loadingRealm=false}
 }
-async function visitMenu(){
+let leavingDungeon=false;
+async function visitMenu(create=false){
+ if(leavingDungeon)return;
+ leavingDungeon=true;
+ const previous=speed;
+ try{
  speed=0;
- if(s&&!await save(false,'',true)){tell(vaultNotice);return}
- mainMenu()
+ if(s&&!await save(false,'',true)){
+  speed=previous;update();tell(vaultNotice||'Could not save. Your dungeon is still open.');return
+ }
+ if(create===true)return await worldOpening();
+ return await mainMenu()
+ }finally{leavingDungeon=false}
 }
 async function archiveWorld(w,selected){
  const label=await archiveDialog('Name this world map',w.name);if(!label)return;
@@ -36719,7 +36733,7 @@ function switchFort(slot){
 speed=0;
 $('logo').append(icon('logo',0,42));
 for(let k of ['Food','Ale','Wood','Stone','Ore','Steel','Gold']){let el=document.createElement('div');el.className='row';el.innerHTML='<div><small>'+k+'</small><b id="'+k+'"></b></div>';el.prepend(icon(k,0,26));$('stocks').append(el)}
-for(let v of [0,1,2,5]){let el=document.createElement('button');el.textContent=v?v+'×':'Ⅱ';el.onclick=()=>{speed=v;update()};$('speed').append(el)}
+for(let v of [0,1,2,5]){let el=document.createElement('button');el.textContent=v===1?'▶ 1×':v?v+'×':'Ⅱ';el.title=v?'Play at '+v+'×':'Pause';el.setAttribute('aria-label',el.title);el.onclick=()=>{speed=v;update()};$('speed').append(el)}
 let surveying=null,jailSite=null;
 function select(k){
  stopZone78();
@@ -36870,7 +36884,7 @@ if(!s)return;
  $('realm').textContent=s.front?'Realm ⚔':s.occupation?'Realm ⚑':'Realm';
 $('hold').textContent=s.sealed?'Sealed':'Hold';$('council').textContent='Projects · '+(s.autonomy?'Auto':'Manual');
 for(let k of Object.keys(s.stock).slice(0,7))$(k).textContent=s.stock[k];
-[...$('speed').children].forEach((b,j)=>b.classList.toggle('active',[0,1,2,5][j]==speed));
+[...$('speed').children].forEach((b,j)=>{const selected=[0,1,2,5][j]==speed;b.classList.toggle('active',selected);b.setAttribute('aria-pressed',String(selected))});
 $('schedule').textContent=skyPhase()+' '+clockText()+' · '+dayBlock()[2]+' · Schedule';
 $('date').textContent=seasonNames[seasonIndex(day())]+' · Day '+day()+' · '+(speed?'Year '+(1+Math.floor((day()-1)/28)):'Paused');
 const localSky=weatherAt();$('climate39').textContent=localSky.sky+' · '+localSky.temp+'°C · Field guide';
@@ -36955,7 +36969,7 @@ map.onwheel=e=>{
  }
  step()
 };
-window.onkeydown=e=>{if($('panel').open)return;let k=e.key.toLowerCase();
+window.onkeydown=e=>{if($('panel').open||e.target.isContentEditable||e.target.matches?.('input,textarea,select')||(e.key===' '&&e.repeat))return;let k=e.key.toLowerCase();
  if((e.ctrlKey||e.metaKey)&&k==='z'){e.preventDefault();commandHUD.undo();return}
  if(e.ctrlKey||e.metaKey||e.altKey)return;
  if(k==='m'){commandHUD.toggle();return}
@@ -43531,12 +43545,26 @@ window.hud56=(()=>{
  link(peoplePage,'Objectives','Stories',objectives132).id='objectives132';
  link(peoplePage,'Schedule','clock',()=>showSchedule());
  link(peoplePage,'Behavior Designer','Decisions',()=>designer122()).id='openBT122';
- const rows=document.createElement('div');peoplePage.append(rows);
+ peoplePage.insertAdjacentHTML('beforeend','<section id="filter121"><input type="search" placeholder="Find by name or job" aria-label="Find followers by name or job"><button aria-pressed="false" title="Show only hungry, thirsty or exhausted followers">Urgent</button></section>');
+ const finder=$('filter121').firstChild,urgent=finder.nextSibling;
+ const rows=document.createElement('div'),empty=document.createElement('p');peoplePage.append(rows,empty);
+ empty.setAttribute('role','status');
+ finder.oninput=showPeople;
+ urgent.onclick=()=>{urgent.setAttribute('aria-pressed',String(urgent.getAttribute('aria-pressed')!=='true'));showPeople()};
  function needs(d){
   return [d.hunger>=75?'Hungry':'',d.thirst>=75?'Thirsty':'',d.fatigue>=75?'Exhausted':''].filter(Boolean).join(' · ')
  }
  function showPeople(){
-  const list=s.folk.filter(d=>d.hp>0);
+  const q=finder.value.trim().toLowerCase(),only=urgent.getAttribute('aria-pressed')==='true';
+  const matches=s.folk.filter(d=>d.hp>0&&(!q||(d.name+' '+d.role).toLowerCase().includes(q)));
+  const flagged=matches.filter(needs),list=only?flagged:matches;
+  const label='Urgent · '+flagged.length;
+  if(urgent.textContent!==label)urgent.textContent=label;
+  empty.hidden=!!list.length;
+  if(!list.length){
+   const message=only&&matches.length?'No urgent needs.':'No matching followers.';
+   if(empty.textContent!==message)empty.textContent=message
+  }
   for(const [i,d] of list.entries()){
    let row=rows.children[i];
    if(!row){
@@ -43544,7 +43572,8 @@ window.hud56=(()=>{
     row.innerHTML='<canvas width="24" height="24" aria-hidden="true"></canvas><span><b></b><small></small></span><em></em>';
     rows.append(row)
    }
-   const status=d.role+' · '+(d.action||activity(d)),warning=needs(d);
+   const task=(d.action||activity(d)||'').trim(),warning=needs(d);
+   const status=task&&task.toLowerCase()!==d.role.trim().toLowerCase()?d.role+' · '+task:d.role;
    const put=(el,value)=>{if(el.textContent!==value)el.textContent=value};
    const art=kinSprite(peopleOf(d),d),face=row.firstChild;
    if(face.art122!==art.artKey){
@@ -43573,7 +43602,7 @@ window.hud56=(()=>{
  $('name').title='Switch fortress';
  $('speed').firstChild.setAttribute('aria-label','Pause');
  $('undoOrder').innerHTML=svg('undo')+'Undo';$('bar').append($('sideToggle'),$('undoOrder'));
- [...$('extras').children].forEach((b,i)=>b.insertAdjacentHTML('afterbegin',svg(['Settlement','add','save','Stories','clock'][i])));
+ [...$('extras').children].forEach((b,i)=>b.insertAdjacentHTML('afterbegin',svg(['save','Settlement','add','Stories','clock'][i])));
  function hide(focus=false){
   if(!active)return;
   active.hidden=true;drawer.classList.remove('revealed');trigger.setAttribute('aria-expanded','false');
@@ -43584,7 +43613,7 @@ window.hud56=(()=>{
   const {p,title}=buttons.get(b);active=p;trigger=b;b.setAttribute('aria-expanded','true');
   head.firstChild.textContent=title;drawer.setAttribute('aria-label',title);
   p.hidden=false;drawer.classList.add('revealed');drawer.scrollTop=0;
-  if(p===peoplePage)showPeople();
+  if(p===peoplePage){finder.value='';urgent.setAttribute('aria-pressed','false');showPeople()}
   if(p===alerts){category='';signature='';refresh()}
   if(p===fort){search.value='';list('')}
   head.lastChild.focus({preventScroll:true})
@@ -43597,8 +43626,12 @@ window.hud56=(()=>{
  },true);
  window.addEventListener('keydown',e=>{
   if($('panel').open)return;
-  if(e.key==='Escape'){hide(true);closeDock();return}
-  if(e.target===search)e.stopImmediatePropagation()
+  if(e.key==='Escape'&&active){
+   e.preventDefault();e.stopImmediatePropagation();
+   if((e.target===finder||e.target===search)&&e.target.value){e.target.value='';e.target.dispatchEvent(new Event('input'));return}
+   hide(true);closeDock();return
+  }
+  if(e.target===search||e.target===finder)e.stopImmediatePropagation()
  },true);
  drawer.addEventListener('click',e=>{
   if(e.target.closest('#extras button,#miniToggle')||$('panel').open)hide()
@@ -43639,9 +43672,9 @@ window.hud56=(()=>{
   }
   const tools=document.createElement('details');tools.innerHTML='<summary>'+svg('view')+'Map &amp; tools</summary><div></div>';
   const target=tools.lastChild;
-  for(const name of ['Build','Work','Structure'])if(!q||name.toLowerCase().includes(q))link(target,name,'Settlement',onMap(()=>dockMenu(name)));
-  for(const [label,button] of [['View & zoom',view],['Supplies',inventory],['Notifications',bell],['Settings & saves',$('more')]]){
-   if(!q||label.toLowerCase().includes(q))link(target,label,'menu',onMap(()=>open(button)))
+  for(const [name,title] of [['Build','Build'],['Work','Orders'],['Structure','Structures']])if(!q||(name+' '+title).toLowerCase().includes(q))link(target,title,'Settlement',onMap(()=>dockMenu(name)));
+  for(const [label,button,aliases=''] of [['Followers',peopleButton,'people residents'],['View & zoom',view],['Supplies',inventory],['Notifications',bell],['Game menu & saves',$('more'),'settings guide performance new dungeon']]){
+   if(!q||(label+' '+aliases).toLowerCase().includes(q))link(target,label,'menu',onMap(()=>open(button)))
   }
   if(q.length>=2){
    const index=[],known=new Set([...links.querySelectorAll('button')].map(b=>b.textContent));
@@ -43653,10 +43686,11 @@ window.hud56=(()=>{
   }
   if(target.childElementCount){links.append(tools);tools.open=!!q}
   if(q){
-   const people=s.folk.filter(d=>(d.name+' '+d.role).toLowerCase().includes(q));
+   const people=s.folk.filter(d=>d.hp>0&&(d.name+' '+d.role).toLowerCase().includes(q));
    if(people.length){
     const box=document.createElement('details');box.open=true;
     box.innerHTML='<summary>'+svg('People')+'Residents · '+people.length+'</summary><div></div>';links.append(box);
+    if(people.length>12)link(box.lastChild,'Show all '+people.length,'People',()=>{open(peopleButton);finder.value=q;showPeople()});
     for(const d of people.slice(0,12))link(box.lastChild,d.name+' · '+d.role,'People',()=>{if(s.folk.includes(d))commandHUD.person(d,true)})
    }
   }
