@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Degen Dungeon 12.7 — The Awakening</title>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Degen Dungeon 12.8 — The Awakening</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#101519;color:#eee2c4;font:14px "Segoe UI",sans-serif;overflow:hidden;--gold:#f5bf65;--line:#384044;--dark:#141b1f}button,select{font:inherit;color:inherit;background:#222b30;border:1px solid #424b4c;border-radius:5px;padding:7px 11px;cursor:pointer}button:hover,button.active{background:#443827;border-color:#db9d4c;color:#ffcf78}button:disabled{opacity:.45;cursor:default}header,footer,.row,#stocks,.group{display:flex;align-items:center;gap:8px}header,footer{height:72px;padding:0 20px;background:#151b1e;border-bottom:1px solid #554630;justify-content:space-between}h1,h2,h3,p{margin:0}h1,h2{font: bold 24px Georgia;color:#ffcf7c}h1{font-size:21px;letter-spacing:1px}small,h3{display:block;font:bold 10px "Segoe UI";letter-spacing:1.5px;text-transform:uppercase;color:#a9ada6}h3{color:#d8b477;font-size:11px;margin-bottom:12px}#stocks{gap:clamp(8px,2vw,38px)}#stocks b{font: bold 17px Georgia}canvas{image-rendering:pixelated}main{display:grid;grid-template-columns:1fr 302px;height:calc(100vh - 158px)}#field{position:relative;overflow:hidden}#map{display:block;width:100%;height:100%;cursor:crosshair;touch-action:none}aside{background:#161d21;overflow:auto;border-left:1px solid #554630;scrollbar-width:thin;scrollbar-color:#504a3f transparent}section{padding:17px 18px;border-bottom:1px solid var(--line)}p{line-height:1.5;color:#c1c7c3;margin-top:6px}.split{justify-content:space-between}.person{display:flex;width:100%;align-items:center;text-align:left;padding:4px;background:none;border:1px solid transparent;gap:9px}.person span{flex:1}.person em{font:12px "Segoe UI";color:#acbdbd}.meter{height:5px;background:#343c40;margin:10px 0 0}.meter div{background:#88b586;height:100%}.person i{width:7px;height:7px;background:#9ac581;border-radius:50%}#history p{font-size:13px}#history b{color:#cea66c;margin-right:7px}.float{position:absolute;background:#10171bee;padding:8px;box-shadow:0 4px 14px #0006;border:1px solid #635439;border-radius:6px}#depth{top:16px;left:16px}#where{bottom:12px;left:16px;color:#e2d7ba;pointer-events:none}#zoom{right:16px;top:16px}footer{height:86px;border-top:1px solid #554630;padding:0 16px}#bar{display:flex;gap:6px;flex:1}#bar button{position:relative;width:90px;padding:4px;font-size:12px}#bar canvas{display:block;margin:auto}kbd{position:absolute;top:4px;left:6px;color:#aaa;font-size:10px}#tip{width:24%;font-size:13px;color:#bfcbc7}dialog{color:inherit;background:#182025;border:1px solid #ba9054;border-radius:8px;width:min(500px,95vw);padding:24px}dialog::backdrop{background:#060a10aa}dialog button{margin-top:12px}dialog h3{margin-top:20px}#notice{position:absolute;bottom:52px;left:50%;transform:translateX(-50%);background:#101519ee;color:#ffd593;padding:9px;pointer-events:none}#notice:empty{display:none}strong{color:var(--gold)}@media(max-width:1150px){#tip,#brand small,#stocks small{display:none}main{grid-template-columns:1fr 250px}#bar button{flex:1}header{padding:0 8px}#stocks{gap:7px}h1{font-size:16px}}@media(max-width:800px){aside,#brand,#stocks canvas{display:none}main{grid-template-columns:1fr}button{padding:5px}footer{overflow:auto}#bar button{min-width:60px}#stocks small{display:block;font-size:8px}}
 dialog:has(#atlas){width:min(700px,96vw)}#atlas{display:block;width:100%;margin-top:14px;background:#102331}input{background:#0d151a;color:#ffcf7c;padding:9px;width:130px;border:1px solid #635439}.scroll{max-height:220px;overflow:auto}.warn{color:#ff9579}#raid{top:70px;left:16px;color:#ffba92}#raid[hidden]{display:none}@media(max-width:800px){aside{display:block;position:absolute;right:0;top:128px;max-height:42vh;width:210px}}#bar{min-width:0}#bar button{flex:1;max-width:90px}#bar{overflow-x:auto}#bar button{min-width:60px}#tip{padding-left:8px}@media(max-width:1080px){aside section button{padding:6px}} dialog:has(#blueprints){width:min(670px,96vw)}.bluecard{border-top:1px solid var(--line);margin:14px 0;padding:0 0 10px}.blueprint{display:grid;gap:2px;line-height:21px;font-family:monospace;text-align:center}.planbody{display:flex;gap:20px;flex-wrap:wrap;align-items:center;margin:15px 0}
@@ -1547,6 +1547,10 @@ section#profile91{display:block}
 #shared127 article p{color:#c6dcdc;font:italic 15px/1.4 Georgia;margin:6px 0}
 #shared127 article b{color:#f1ca88;font-size:13px}
 #shared127 summary{cursor:pointer;padding:10px 0}
+
+#medical128 article{background:#1b3036;border-left:3px solid #e19576;border-radius:6px;padding:10px;margin:8px 0}
+#medical128 article p{margin:6px 0;color:#d8e8e5}
+#medical128 article button{width:100%;min-height:42px;text-align:left;color:#ffdcaa}
 </style><style>/* Evermoot drafting table */
 #panel:has(#studio85){width:min(1140px,96vw);max-height:94dvh;padding:14px 18px;box-sizing:border-box;background:#15252e}
 #panel:has(#studio85)>.row:first-child h2{margin:0;color:#ffe1ac;font:700 clamp(17px,2.2vw,25px) Georgia}
@@ -6238,7 +6242,7 @@ function personalTime(d){
   const sheltered=covered125(d.i);
   d.fatigue=sheltered?Math.min(d.fatigue,10):bed?0:Math.min(d.fatigue,28);
   if(d.hunger<110&&d.thirst<110){
-   d.hp=Math.min(100,d.hp+(sheltered?9:bed?16:4)+(s.folk.some(f=>f.role=='Healer')?6:0));
+   d.hp=Math.min(100,d.hp+(sheltered?9:bed?16:4));
    if(bed)recover(d)
   }
   remember(d,sheltered?'Slept under a brush shelter':bed?'Slept in a warm bed':'Slept on the ground',sheltered?2:bed?5:-12,'sleep',12)
@@ -6351,7 +6355,7 @@ function tickLocal(){
  if(s.mountain?.climber!=null&&(s.recall||s.enemies.length||!resident(s.mountain.climber)||confined(resident(s.mountain.climber))))delete s.mountain.climber;
  if(s.autoClose&&s.t%12===0)provisionHold();
  for(let d of s.folk){if(d.sailing100)continue;lifeMind(d);vitals(d);if(s.office62?.law)personalOrder62(d);needs(d)}
- gatheringTick();prepareTalks();childhoodTick();routineTick();conversationTick();
+ careTick128();gatheringTick();prepareTalks();childhoodTick();routineTick();conversationTick();
  if(s.recall&&!s.enemies.length){if(s.living70)roster90();if(s.depths89?.run)delve89();recallCrew();for(const d of s.folk)behaviorStep122(d);casualties();if(s.t%120===0)dawn();return}
  founding91();Council133.tick();Unified134.tick();Delegation132.tick();survivalTick95();cityTick();
  if(!s.frontier?.opening91||s.frontier.opening91.house!=null)pioneerTurn();
@@ -6635,6 +6639,7 @@ function anatomy(d){
 }
 function injure(d,part,hit){
  anatomy(d);
+ if(d.care128){delete d.care128.treated;d.care128.progress=0}
  const organ=pick(bodyParts[part]),severity=Math.min(3,(d.damage[organ]?.severity||0)+(hit>=17?2:1));
  d.damage[organ]={region:part,severity,bleed:hit>=15?3:0};
  d.wounds[part]=true;
@@ -6653,16 +6658,148 @@ function vitals(d){
  if(d.blood<70)d.hp-=2;
  if(d.damage['left lung']||d.damage['right lung'])d.fatigue+=2
 }
-function recover(d){
+function recover(d,medic){
  anatomy(d);
- const medic=s.folk.find(f=>f.role=='Healer');if(medic)practice(medic,'Healer',2);
+ if(medic)practice(medic,'Healer',2);
  for(let [organ,wound] of Object.entries(d.damage)){
-  wound.bleed=0;wound.severity-=medic?2+craftBonus(medic,'Healer'):1;
+  wound.bleed=0;wound.severity-=medic?.role==='Healer'?2+craftBonus(medic,'Healer'):1;
   if(wound.severity<=0)delete d.damage[organ];
   if(!medic)break
  }
  d.wounds={};for(let w of Object.values(d.damage))d.wounds[w.region]=true;
  d.blood=Math.min(100,d.blood+10)
+}
+
+function health128(d){
+ const m=d.care128
+ if(d.hp<=0)return ''
+ if(m?.carried)return 'Being carried'
+ if(m?.treated)return m.fever?'Fever · treated':'Recovering'
+ if(d.hp<=30||d.blood<65)return 'Downed'
+ if(m?.fever)return 'Fever'
+ if(m)return 'Needs care'
+ if(d.hp<70||Object.keys(d.damage||{}).length)return 'Injured'
+ return ''
+}
+function available128(d){
+ return d.hp>0&&!d.sailing100&&!inParty89(d)&&!confined(d)
+}
+function pause128(d){
+ if(d.visit70)cancel70(d)
+ release(d)
+ delete d.nextPlan;delete d.chatPause;delete d.scheduledRest
+}
+function careTick128(){
+ const patients=[]
+ for(const d of s.folk){
+  delete d.helping128
+  if(!available128(d))continue
+  const stress=d.hunger>=100||d.thirst>=100||d.fatigue>=110
+  if(stress||d.strain128)d.strain128=stress?(d.strain128||0)+1:Math.max(0,d.strain128-2)
+  if(d.strain128>=24&&!d.care128?.fever&&!(d.immune128>s.t)){
+   ;(d.care128??={}).fever=60
+   d.strain128=0
+   log(d.name+' developed a fever after prolonged exhaustion or deprivation.')
+   remember(d,'Fever and chills',-6,'illness',12)
+  }
+  if(!d.care128&&!health128(d))continue
+  const m=d.care128??={}
+  if(m.since==null){
+   pause128(d);m.since=s.t
+   log(d.name+' needs medical care.')
+  }
+  if(d.job!=null||d.load||d.visit70||d.plan)pause128(d)
+  m.down=d.hp<=30||d.blood<65
+  patients.push(d)
+ }
+ if(!patients.length)return
+ patients.sort((a,b)=>Number(b.care128.down)-Number(a.care128.down)||a.hp-b.hp)
+ const helpers=s.folk.filter(d=>available128(d)&&!d.care128&&d.hunger<105&&d.thirst<105&&d.fatigue<115&&!d.carrying)
+ for(const d of patients){
+  const m=d.care128
+  const bed=i=>s.map[i]==='B'&&open(i)&&waterDepth(i)<15
+  if(!bed(m.bed)||d.i!==m.bed&&!route(d.i,m.bed)){
+   delete m.bed
+   if(s.t>=(m.retry||0)){
+    const i=sleepSpot(d)
+    if(bed(i)&&!patients.some(f=>f!==d&&f.care128?.bed===i))m.bed=i
+    m.retry=s.t+10
+   }
+  }
+  d.destination=m.bed
+  let settled=m.bed==null||m.bed===d.i
+  let helper
+  if(!m.treated&&!s.recall&&!s.enemies.length){
+   const score=f=>(m.helper===f.id?-100000:0)+(f.role==='Healer'?-12:0)+distance(f.i,d.i)
+   helper=helpers.filter(f=>f.helping128==null&&(f.id===m.helper||m.down||!dutyActive(f)&&!f.plan&&!f.visit70))
+    .sort((a,b)=>score(a)-score(b)).find(f=>route(f.i,d.i))
+  }
+  if(helper){
+   if(helper.id!==m.helper){pause128(helper);m.helper=helper.id;m.progress=0}
+   helper.helping128=d.id
+   delete m.carried
+   if(helper.i!==d.i){
+    helper.action='Going to help '+d.name
+    helper.i=route(helper.i,d.i).pop()
+   }else if(!settled){
+    for(const wound of Object.values(d.damage))wound.bleed=0
+    helper.action='Carrying '+d.name
+    d.i=helper.i=route(d.i,m.bed).pop()
+    m.carried=true
+   }else{
+    helper.action='Treating '+d.name
+    const trained=helper.role==='Healer'
+    if(++m.progress>=(trained?2:4)){
+     m.treated=helper.name
+     recover(d,helper)
+     d.hp=Math.min(100,d.hp+(trained?15:8))
+     remember(d,helper.name+' cared for me',6,'care',24)
+     remember(helper,'Helped '+d.name+' recover',3,'caregiven',12)
+     const before=relation(d,helper),prior=d.bonds[helper.id]||0
+     d.bonds[helper.id]=Math.min(100,prior+2)
+     const where=bed(d.i)?covered125(d.i)?'Brush shelter':'Bedside':'Field care'
+     moment127(d,helper,helper.name+' treated me',where,before,prior,0)
+     moment127(helper,d,'Treated '+d.name,where,before,helper.bonds[d.id]||0,0)
+     log(helper.name+' treated '+d.name+'.')
+    }
+   }
+  }else{
+   delete m.helper;delete m.carried
+   if(!settled&&!m.down)d.i=route(d.i,m.bed).pop()
+   if(m.down&&!settled){
+    // A stranded patient can stabilize in place until someone is available.
+    delete m.bed;delete d.destination;settled=true
+   }
+  }
+  d.action=m.carried?'Being carried by '+helper.name:m.down&&!m.treated?(helper?.i===d.i?'Receiving first aid':'Awaiting rescue'):settled?'Resting for recovery':'Seeking a bed'
+  if(settled&&!m.carried){
+   const comfort=bed(d.i)?covered125(d.i)?2:3:1
+   d.fatigue=Math.max(0,d.fatigue-1-comfort)
+   if(m.fever)m.fever=Math.max(0,m.fever-(m.treated?3:1))
+   if((s.t-m.since)%8===7&&d.hunger<110&&d.thirst<110){
+    d.hp=Math.min(100,d.hp+comfort+(m.treated?6:0))
+    if((s.t-m.since)%24===23)recover(d)
+   }
+  }
+  if(d.hp>=85&&d.blood>=75&&!m.fever&&!Object.keys(d.damage).length&&!m.carried){
+   delete d.care128;delete d.destination;d.action='Back on my feet';d.immune128=s.t+120;d.strain128=0
+   remember(d,'Back on my feet',4,'illness',12);log(d.name+' recovered and can work again.')
+  }
+ }
+}
+function healthPanel128(){
+ const patients=s.folk.filter(d=>health128(d))
+ const rows=patients.map(d=>{
+  const m=d.care128||{},helper=resident(m.helper)
+  const wounds=Object.entries(d.damage||{}).map(([part,w])=>part+' · '+['','minor','serious','severe'][w.severity]+(w.bleed?' · bleeding':''))
+  return `<article><button data-patient128="${d.id}">${sheetText(d.name)} · ${health128(d)} ↗</button>
+  <p>Health ${Math.round(d.hp)} · Blood ${Math.round(d.blood??100)}%${m.fever?' · Fever':''}</p>
+  ${wounds.length?'<p>'+sheetText(wounds.join(', '))+'</p>':''}
+  <p>${sheetText(m.treated?'Treated by '+m.treated:helper?helper.action:'Waiting for help')} · ${m.bed==null?'Field care':covered125(m.bed)?'Brush shelter':'Bed'}</p></article>`
+ }).join('')
+ modal('Medical care',`<section id="medical128"><h3>${patients.length} needing care</h3><p>Downed followers get help first. Healers treat faster. A bed, food and drink help patients recover. Without a bed, helpers treat them in place.</p>${rows||'<p>Everyone is fit for duty.</p>'}<button id="refresh128">Refresh</button></section>`)
+ for(const b of $('medical128').querySelectorAll('[data-patient128]'))b.onclick=()=>commandHUD.person(resident(+b.dataset.patient128),true)
+ $('refresh128').onclick=healthPanel128
 }
 
 </script><script id="engine59">
@@ -8202,7 +8339,7 @@ const BT122=(()=>{
   if(k==='visit'||k==='aid'){
    if(!other||!current||distance(d.i,other.i)>1||other.plan==='Resting')return cancel()
    if(k==='aid'){
-    if(other.hp>=70||other.aid122===day())return cancel()
+    if(other.care128||other.hp>=70||other.aid122===day())return cancel()
     other.aid122=day();other.hp=Math.min(100,other.hp+(d.role==='Healer'?12:5));remember(other,d.name+' gave first aid',5)
    }else{
     if(other.chatPause)return cancel()
@@ -8247,6 +8384,7 @@ function defend122(d,live,m){
  }
 }
 function behaviorStep122(d,live=null){
+ if((d.care128||d.helping128!=null)&&available128(d)&&waterDepth(d.i)<40)return;
  const v=BT122.begin(),m=BT122.scan(d,v),trace={},root=BT122.tree(d),flow=BT122.tick(root,trace)
  const active=result=>result?'running':'failure'
  if(!d.sailing100&&d.hp>0)Minds130.observe(d,m)
@@ -10400,7 +10538,7 @@ function inspect95(i,message=''){
 // Pair the least recently heard residents first. Dialogue is local to a fortress.
 function talker(id){return resident(id)||childrenOf().find(c=>c.id===id&&c.hp>0)}
 function canChat(d){
- return d&&d.hp>0&&!inParty89(d)&&!confined(d)&&d.action!=='Sleeping'&&d.plan!=='Resting'&&d.hunger<110&&d.thirst<110
+ return d&&d.hp>0&&!d.care128&&d.helping128==null&&!inParty89(d)&&!confined(d)&&d.action!=='Sleeping'&&d.plan!=='Resting'&&d.hunger<110&&d.thirst<110
 }
 function withinEarshot(a,b){
  if(distance(a.i,b.i)>5)return false;
@@ -34337,7 +34475,7 @@ function founding91(){
  if(s.city?.properties78?.length||s.rooms?.some(r=>r.ever70&&!r.type)||s.city?.plans.some(p=>!p.type&&!p.first91)){
   delete s.frontier.opening91;return
  }
- const free=s.folk.filter(d=>d.hp>0&&!confined(d)&&!inParty89(d));
+ const free=s.folk.filter(d=>!d.care128&&d.helping128==null&&d.hp>0&&!confined(d)&&!inParty89(d));
  if(!free.length)return;
  if(c.fire==null){
   if(c.retry>s.t)return;
@@ -35168,7 +35306,7 @@ function* tickLocal59(){
  if(s.mountain?.climber!=null&&(s.recall||s.enemies.length||!resident(s.mountain.climber)||confined(resident(s.mountain.climber))))delete s.mountain.climber;
  if(s.autoClose&&s.t%12===0){yield null;provisionHold();}
  for(let d of s.folk){yield null;if(d.sailing100)continue;{yield null;lifeMind(d);}{yield null;vitals(d);}if(s.office62?.law){yield null;personalOrder62(d);}{yield null;(yield* needs59(d))}}
- {yield null;gatheringTick();}{yield null;prepareTalks();}{yield null;childhoodTick();}{yield null;routineTick();}{yield null;(yield* conversationTick59());}
+ {yield null;careTick128();}{yield null;gatheringTick();}{yield null;prepareTalks();}{yield null;childhoodTick();}{yield null;routineTick();}{yield null;(yield* conversationTick59());}
  if(s.recall&&!s.enemies.length){if(s.living70){yield null;roster90();}if(s.depths89?.run){yield null;(yield* delve8959());}{yield null;recallCrew();}for(const d of s.folk){yield null;(yield* behaviorStep12259(d));}{yield null;(yield* casualties59());}if(s.t%120===0){yield null;(yield* dawn59());}return}
  {yield null;founding91();}Council133.tick();Unified134.tick();Delegation132.tick();{yield null;survivalTick95();}{yield null;cityTick();}
  if(!s.frontier?.opening91||s.frontier.opening91.house!=null){yield null;pioneerTurn();}
@@ -35249,6 +35387,7 @@ function* battle59(){
  }
 }
 function* behaviorStep12259(d,live=null){
+ if((d.care128||d.helping128!=null)&&available128(d)&&waterDepth(d.i)<40)return;
  const v=BT122.begin(),m=BT122.scan(d,v),trace={},root=BT122.tree(d),flow=BT122.tick(root,trace)
  const active=result=>result?'running':'failure'
  if(!d.sailing100&&d.hp>0)Minds130.observe(d,m)
@@ -37419,6 +37558,7 @@ function inspect122(d){
  }
  const values=[
   ['Activity',d.load?(d.carrying?'Carrying ':'Fetching ')+d.load.n+' '+d.load.k+' → '+X(d.load.to)+','+Y(d.load.to):d.action||d.plan||(d.path?.length?'Walking':tools[s.orders[d.job]?.k]?.[0])||'At ease'],
+  ...(health128(d)?[['Care',health128(d)+' · Blood '+Math.round(d.blood??100)+'%']]:[]),
   ['Mood',moodCaption(d)],
   ['Skills',skills.join(' · ')||career(d)],
   ['Bonds',bonds.slice(0,2).join(' / ')||'No close ties yet'],
@@ -37471,6 +37611,7 @@ function inspect122(d){
   }
   selected91=d;refreshPerson91();
   if(!d.minor)button('Work & hours',()=>{dismiss();editHours(d.id)});
+  if(!d.minor&&health128(d))button('Medical care',()=>{dismiss();healthPanel128()});
   if(!d.minor)button('Bonds',()=>citizen(d,'Relationships'));
   if(!d.minor)button('Thoughts',()=>citizen(d,'Mind'));
   if(!d.minor)button('◎ Follow',()=>follow(d.id));
@@ -43825,18 +43966,19 @@ window.hud56=(()=>{
  bell.id='bell56';bell.innerHTML=svg('bell')+'<b></b>';actions.prepend(bell);
  const peoplePage=page('people121'),peopleButton=control(document.createElement('button'),'People','People',peoplePage,'Followers');
  peopleButton.id='people121Button';$('bar').append(peopleButton);
+ link(peoplePage,'Medical care','People',healthPanel128).id='care128';
  link(peoplePage,'Jobs','Settlement',()=>communityPanel('Jobs'));
  link(peoplePage,'Objectives','Stories',objectives132).id='objectives132';
  link(peoplePage,'Work & hours','clock',()=>showSchedule()).id='work126';
  link(peoplePage,'Behavior Designer','Decisions',()=>designer122()).id='openBT122';
- peoplePage.insertAdjacentHTML('beforeend','<section id="filter121"><input type="search" placeholder="Find by name or job" aria-label="Find followers by name or job"><button aria-pressed="false" title="Show only hungry, thirsty or exhausted followers">Urgent</button></section>');
+ peoplePage.insertAdjacentHTML('beforeend','<section id="filter121"><input type="search" placeholder="Find by name or job" aria-label="Find followers by name or job"><button aria-pressed="false" title="Show followers who need medical care, food, drink or rest">Urgent</button></section>');
  const finder=$('filter121').firstChild,urgent=finder.nextSibling;
  const rows=document.createElement('div'),empty=document.createElement('p');peoplePage.append(rows,empty);
  empty.setAttribute('role','status');
  finder.oninput=showPeople;
  urgent.onclick=()=>{urgent.setAttribute('aria-pressed',String(urgent.getAttribute('aria-pressed')!=='true'));showPeople()};
  function needs(d){
-  return [d.hunger>=75?'Hungry':'',d.thirst>=75?'Thirsty':'',d.fatigue>=75?'Exhausted':''].filter(Boolean).join(' · ')
+  return [health128(d),d.hunger>=75?'Hungry':'',d.thirst>=75?'Thirsty':'',d.fatigue>=75?'Exhausted':''].filter(Boolean).join(' · ')
  }
  function showPeople(){
   const q=finder.value.trim().toLowerCase(),only=urgent.getAttribute('aria-pressed')==='true';
@@ -44144,7 +44286,7 @@ window.hud56=(()=>{
   const caption=urgent?'People '+urgent:'People';
   if(peopleButton.lastChild.textContent!==caption)peopleButton.lastChild.textContent=caption;
   peopleButton.classList.toggle('urgent121',urgent>0);
-  peopleButton.title=urgent?urgent+' need food, drink or rest':'Manage followers';
+  peopleButton.title=urgent?urgent+' need care, food, drink or rest':'Manage followers';
   peopleButton.setAttribute('aria-label',caption+' · '+peopleButton.title);
   if(active===peoplePage)showPeople();
   refresh(queue)
