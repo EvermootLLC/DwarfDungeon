@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Degen Dungeon 12.8 — The Awakening</title>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Degen Dungeon 12.9 — The Awakening</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#101519;color:#eee2c4;font:14px "Segoe UI",sans-serif;overflow:hidden;--gold:#f5bf65;--line:#384044;--dark:#141b1f}button,select{font:inherit;color:inherit;background:#222b30;border:1px solid #424b4c;border-radius:5px;padding:7px 11px;cursor:pointer}button:hover,button.active{background:#443827;border-color:#db9d4c;color:#ffcf78}button:disabled{opacity:.45;cursor:default}header,footer,.row,#stocks,.group{display:flex;align-items:center;gap:8px}header,footer{height:72px;padding:0 20px;background:#151b1e;border-bottom:1px solid #554630;justify-content:space-between}h1,h2,h3,p{margin:0}h1,h2{font: bold 24px Georgia;color:#ffcf7c}h1{font-size:21px;letter-spacing:1px}small,h3{display:block;font:bold 10px "Segoe UI";letter-spacing:1.5px;text-transform:uppercase;color:#a9ada6}h3{color:#d8b477;font-size:11px;margin-bottom:12px}#stocks{gap:clamp(8px,2vw,38px)}#stocks b{font: bold 17px Georgia}canvas{image-rendering:pixelated}main{display:grid;grid-template-columns:1fr 302px;height:calc(100vh - 158px)}#field{position:relative;overflow:hidden}#map{display:block;width:100%;height:100%;cursor:crosshair;touch-action:none}aside{background:#161d21;overflow:auto;border-left:1px solid #554630;scrollbar-width:thin;scrollbar-color:#504a3f transparent}section{padding:17px 18px;border-bottom:1px solid var(--line)}p{line-height:1.5;color:#c1c7c3;margin-top:6px}.split{justify-content:space-between}.person{display:flex;width:100%;align-items:center;text-align:left;padding:4px;background:none;border:1px solid transparent;gap:9px}.person span{flex:1}.person em{font:12px "Segoe UI";color:#acbdbd}.meter{height:5px;background:#343c40;margin:10px 0 0}.meter div{background:#88b586;height:100%}.person i{width:7px;height:7px;background:#9ac581;border-radius:50%}#history p{font-size:13px}#history b{color:#cea66c;margin-right:7px}.float{position:absolute;background:#10171bee;padding:8px;box-shadow:0 4px 14px #0006;border:1px solid #635439;border-radius:6px}#depth{top:16px;left:16px}#where{bottom:12px;left:16px;color:#e2d7ba;pointer-events:none}#zoom{right:16px;top:16px}footer{height:86px;border-top:1px solid #554630;padding:0 16px}#bar{display:flex;gap:6px;flex:1}#bar button{position:relative;width:90px;padding:4px;font-size:12px}#bar canvas{display:block;margin:auto}kbd{position:absolute;top:4px;left:6px;color:#aaa;font-size:10px}#tip{width:24%;font-size:13px;color:#bfcbc7}dialog{color:inherit;background:#182025;border:1px solid #ba9054;border-radius:8px;width:min(500px,95vw);padding:24px}dialog::backdrop{background:#060a10aa}dialog button{margin-top:12px}dialog h3{margin-top:20px}#notice{position:absolute;bottom:52px;left:50%;transform:translateX(-50%);background:#101519ee;color:#ffd593;padding:9px;pointer-events:none}#notice:empty{display:none}strong{color:var(--gold)}@media(max-width:1150px){#tip,#brand small,#stocks small{display:none}main{grid-template-columns:1fr 250px}#bar button{flex:1}header{padding:0 8px}#stocks{gap:7px}h1{font-size:16px}}@media(max-width:800px){aside,#brand,#stocks canvas{display:none}main{grid-template-columns:1fr}button{padding:5px}footer{overflow:auto}#bar button{min-width:60px}#stocks small{display:block;font-size:8px}}
 dialog:has(#atlas){width:min(700px,96vw)}#atlas{display:block;width:100%;margin-top:14px;background:#102331}input{background:#0d151a;color:#ffcf7c;padding:9px;width:130px;border:1px solid #635439}.scroll{max-height:220px;overflow:auto}.warn{color:#ff9579}#raid{top:70px;left:16px;color:#ffba92}#raid[hidden]{display:none}@media(max-width:800px){aside{display:block;position:absolute;right:0;top:128px;max-height:42vh;width:210px}}#bar{min-width:0}#bar button{flex:1;max-width:90px}#bar{overflow-x:auto}#bar button{min-width:60px}#tip{padding-left:8px}@media(max-width:1080px){aside section button{padding:6px}} dialog:has(#blueprints){width:min(670px,96vw)}.bluecard{border-top:1px solid var(--line);margin:14px 0;padding:0 0 10px}.blueprint{display:grid;gap:2px;line-height:21px;font-family:monospace;text-align:center}.planbody{display:flex;gap:20px;flex-wrap:wrap;align-items:center;margin:15px 0}
@@ -1551,6 +1551,11 @@ section#profile91{display:block}
 #medical128 article{background:#1b3036;border-left:3px solid #e19576;border-radius:6px;padding:10px;margin:8px 0}
 #medical128 article p{margin:6px 0;color:#d8e8e5}
 #medical128 article button{width:100%;min-height:42px;text-align:left;color:#ffdcaa}
+
+#road129 button[data-visitor129]{display:block;text-align:left;width:100%;padding:10px;margin:6px 0;color:#ffda91;white-space:normal}
+#road129 button span{display:block;font:13px system-ui;color:#c8e5e2}
+#road129 label{display:flex;gap:10px;align-items:center;background:#20383e;padding:10px}
+#road129 input{width:20px;height:20px;accent-color:#e8bd79}
 </style><style>/* Evermoot drafting table */
 #panel:has(#studio85){width:min(1140px,96vw);max-height:94dvh;padding:14px 18px;box-sizing:border-box;background:#15252e}
 #panel:has(#studio85)>.row:first-child h2{margin:0;color:#ffe1ac;font:700 clamp(17px,2.2vw,25px) Georgia}
@@ -2176,7 +2181,7 @@ function visibleHuman102(){
  return place?.level===z&&!s.over?place:null
 }
 function speakingRange102(d,place=human102()){
- if(!place||s.over||place.slot!==s.slot||!s.folk.includes(d)||d.hp<=0||d.sailing100||inParty89(d)||s.trails88?.scout===d.id||Z(d.i)!==place.level)return false;
+ if(!place||s.over||place.slot!==s.slot||!(s.folk.includes(d)||d.visitor129&&visitors129().includes(d))||d.hp<=0||d.sailing100||inParty89(d)||s.trails88?.scout===d.id||Z(d.i)!==place.level)return false;
  const dx=X(d.i)+.5-place.x,dy=Y(d.i)+.5-place.y,r=Math.hypot(dx,dy);
  if(r>2.55)return false;
  // Sample the intervening tiles, including both sides of a corner.
@@ -2375,7 +2380,7 @@ function deliver103(drop=false){
   }else left++;
   s.items.push(item);return false
  });
- if(food)public105('food');
+ if(food){public105('food');road129().giftDay=day()}
  return [stored&&stored+' stored',left&&left+' left for haulers'].filter(Boolean).join(' · ')
 }
 function packItems103(items){
@@ -6355,7 +6360,7 @@ function tickLocal(){
  if(s.mountain?.climber!=null&&(s.recall||s.enemies.length||!resident(s.mountain.climber)||confined(resident(s.mountain.climber))))delete s.mountain.climber;
  if(s.autoClose&&s.t%12===0)provisionHold();
  for(let d of s.folk){if(d.sailing100)continue;lifeMind(d);vitals(d);if(s.office62?.law)personalOrder62(d);needs(d)}
- careTick128();gatheringTick();prepareTalks();childhoodTick();routineTick();conversationTick();
+ careTick128();roadTick129();gatheringTick();prepareTalks();childhoodTick();routineTick();conversationTick();
  if(s.recall&&!s.enemies.length){if(s.living70)roster90();if(s.depths89?.run)delve89();recallCrew();for(const d of s.folk)behaviorStep122(d);casualties();if(s.t%120===0)dawn();return}
  founding91();Council133.tick();Unified134.tick();Delegation132.tick();survivalTick95();cityTick();
  if(!s.frontier?.opening91||s.frontier.opening91.house!=null)pioneerTurn();
@@ -13446,6 +13451,9 @@ function events110(sites=[]){
   const muted=!critical&&!soon&&m?.until>s.t;
   list.push({kind,key,thread:key,title,body,score,critical,soon,favorite,muted,category:'Decisions',...extra})
  }
+ const invite=s.director110?.road129?.invite
+ if(invite&&invite.due>s.t&&gate129()&&resident(invite.host))add('hospitality',invite.day,51,invite.title,invite.body,{p:invite,due:invite.due,actors:[invite.host],thread:'road129'})
+ for(const v of visitors129())if(v.phase==='Visiting')add('visitor',v.id,v.role==='Healer'?72:v.role==='Trader'&&foodCount95()<mouths95()*2?62:26,v.role+' · '+v.name,v.say,{p:v,due:v.until,i:v.i,thread:'road129'})
  const alert={category:'Alerts'};
  if(s.enemies.length)add('raid',0,110,'Raid in progress',s.enemies.length+' enemies inside the settlement.',{...alert,i:s.enemies[0].i});
  if(s.hydro?.alert)add('flood',0,104,'Flood warning','Check water levels, drainage and pump crews.',alert);
@@ -13612,7 +13620,23 @@ function directorPanel110(key,message=''){
  if(message)html+='<p role="status">'+esc(message)+'</p>';
  const active=authority62();
  let expiry='',report,detail='',actions='';
- if(k==='story'||k==='vote'){
+ if(k==='hospitality'){
+  actions+=btn('Hold a market',()=>finish(hostDay129(p,true)),'Spend 2 food and 1 ale. Attract extra shoppers and patrons until dusk.',!active||s.stock.Food<2||s.stock.Ale<1,'choice110')
+  actions+=btn('Keep camp quiet',()=>finish(hostDay129(p,false)),'Space out arrivals until dusk. No supplies spent.',!active,'choice110')
+  expiry='If you wait, travelers will arrive at the usual pace.'
+ }else if(k==='visitor'){
+  html+='<p>'+esc(p.place)+' · '+esc(peopleOf(p).name)+'</p>'
+  if(p.refuge)html+='<p>Low stores · '+foodCount95()+' rations for '+mouths95()+' residents. The supplier will trade six food for one wood.</p>'
+  if(p.greeting)html+='<blockquote>'+esc(p.greeting)+'</blockquote>'
+  for(const o of p.offers){
+   const [cost,n,gain,qty]=o
+   const reward=gain==='Referral'?'Share a ration · invite supplier':gain==='Care'?'Treat the most injured patient':'Receive '+qty+' '+gain
+   actions+=btn(reward,()=>finish(serve129(p,o)),'Give '+n+' '+cost+' · '+s.stock[cost]+' stored',!can129(p,o),'choice110')
+  }
+  actions+=btn('Decline',()=>{if(!authority62())return;close129(p,'The Overseer declined.');finish(true)},'',!active)
+  expiry=p.role==='Guest'?'A hosted guest stays until dawn.':'The visitor leaves when the offer expires.'
+  report=panel129
+ }else if(k==='story'||k==='vote'){
   const vote=k==='vote';
   report=vote?()=>counsel48():()=>stories60();
   expiry=vote?'The council will wait for a ruling.':'The resident will withdraw the request when time runs out.';
@@ -13680,6 +13704,197 @@ function directorPanel110(key,message=''){
   if(s!==town||!b.isConnected||!source110(key)){inbox110();return}
   ops[+b.dataset.act]()
  }
+}
+
+function road129(){
+ return director110().road129??={list:[],next:10,count:0,welcome:0,earned:0}
+}
+function visitors129(){return s?.director110?.road129?.list||[]}
+function gate129(){
+ return !!(s.frontier&&!s.sealed&&!s.recall&&!s.front&&!s.occupation&&!s.enemies.length&&!s.hydro?.alert)
+}
+function stop129(role){
+ const used=new Set(visitors129().map(v=>v.goal))
+ const effects={Patron:['Eat','Drink','Music'],Shopper:['Trade'],Guest:['Lodging'],Trader:['Trade']}[role]
+ for(const r of s.rooms||[]){
+  if(!r.built||!r.ever70||!r.stations70?.length||r.place54&&!open54(publicRoom54(r)))continue
+  for(const o of r.stations70){
+   if(!effects.includes(effect70(r,o))||!stationOpen82(r,o))continue
+   const goal=around(o.at).find(i=>!used.has(i)&&open(i)&&route(hub,i))
+   if(goal!=null)return {goal,site:r.i,place:planFor71(r).name||'Public hall'}
+  }
+ }
+ const center=s.frontier.fire91??hub
+ const goal=[...around(center),...around(hub),...around(center).flatMap(i=>around(i))].find(i=>!used.has(i)&&open(i)&&waterDepth(i)<12&&route(hub,i))
+ return {goal:goal??hub,place:center===hub?'Camp':'Campfire'}
+}
+function arrive129(r){
+ const n=r.count,low=foodCount95()<mouths95()*2,sick=s.folk.some(d=>d.care128)
+ const roles=['Trader','Guest','Patron','Shopper']
+ let role=roles[n%4]
+ if(sick&&!r.list.some(v=>v.role==='Healer')&&r.healerDay!==day()){role='Healer';r.healerDay=day()}
+ else if(n>=4&&n%4===0&&r.giftDay===day()&&!low)role='Patron'
+ if(r.policyDay===day()&&r.market&&role!=='Healer')role=n%2?'Shopper':'Patron'
+ if(r.referral&&role!=='Healer')role='Trader'
+ const target=stop129(role==='Healer'?'Guest':role)
+ const near=new Set([hub])
+ for(const i of near)if(distance(i,hub)<13)for(const j of edges(i))if(Z(j)===0)near.add(j)
+ const edge=[...near].filter(i=>Z(i)===0&&distance(i,hub)>=8&&distance(i,hub)<=13&&s.map[i]==='.'&&waterDepth(i)<12)
+ if(!edge.length)return
+ const seed=(s.world.seed+Math.imul(n+1,7919)+s.slot*73)>>>0
+ const start=edge[seed%edge.length],path=route(start,target.goal)
+ if(!path)return
+ const people=seed%Math.min(5,s.world.peoples.length)
+ const name=kinName(s.world.peoples[people],(seed>>>5)%8)+' '+['Oakstep','Redcap','Reed','Ashfall','Cloudsong','Flint','Westwind','Thistle','Ember','Bracken','Farsight'][n%11]
+ const v={...target,id:90000000+(++r.count),visitor129:true,role,name,people,seed,age:22+seed%37,hp:100,i:start,start,path,phase:'Arriving',until:s.t+path.length+45,attire:{outfit:1,dye:1+seed%5}}
+ initPerson(v)
+ const stock=s.stock,wood=stock.Wood>=stock.Stone?'Wood':'Stone'
+ if(role==='Trader'){
+  const supply=low?'Food':stock.Ale<mouths95()*2?'Ale':stock.Wood<6?'Wood':'Stone'
+  v.say=low?'I heard your stores were running low. I can spare some provisions.':'I brought a pack of supplies. What can you trade?'
+  v.offers=[['Gold',1,supply,6],[supply===wood?'Ale':wood,2,supply,4]]
+  if(r.referral){v.say=r.referral+' told me how you helped. I can offer better terms.';v.offers[1]=['Wood',1,'Food',6];delete r.referral}
+ }else if(role==='Guest'){
+  v.say='I’ve walked since dawn. Could I stay by your fire until morning?'
+  v.offers=[['Food',1,'Gold',1],['Meal',1,'Gold',2]]
+  if(low&&r.refugeDay!==day()){
+   r.refugeDay=day();v.refuge=true
+   v.say='I lost my pack on the road. Could you spare a ration and a place by the fire? I can send a supplier your way.'
+   v.offers=[['Food',1,'Referral',1],['Meal',1,'Referral',1]]
+  }
+ }else if(role==='Patron'){
+  v.say=r.giftDay===day()?'Word is the Godking brings in provisions personally. May I try the local fare?':'What are you serving? I’d like a hot supper or a mug of ale.'
+  v.offers=[['Meal',1,'Gold',2],['Ale',1,'Gold',1]]
+ }else if(role==='Shopper'){
+  v.say='My wagon needs repairs. Can you sell me some materials?'
+  v.offers=[[wood,2,'Gold',2],[wood==='Wood'?'Stone':'Wood',2,'Gold',1]]
+ }else{
+  v.say='I can help your sick and wounded. I’ll need supplies for my journey.'
+  v.offers=[['Food',2,'Care',1],['Gold',1,'Care',1]]
+ }
+ r.list.push(v)
+}
+function can129(v,o){
+ return v.phase==='Visiting'&&gate129()&&authority62()&&s.stock[o[0]]>=o[1]&&(o[2]!=='Care'||s.folk.some(d=>d.care128&&d.hp>0))
+}
+function close129(v,reason){
+ v.phase='Leaving';v.path=route(v.i,v.start)||[];v.until=s.t+v.path.length+12
+ note110('visitor-'+v.id,v.role+' · '+v.name,reason,v.name,'road129')
+}
+function serve129(v,o){
+ const r=road129()
+ if(!r.list.includes(v)||!v.offers.includes(o)||!can129(v,o))return false
+ const [cost,n,gain,qty]=o
+ change(cost,-n)
+ let outcome
+ if(gain==='Referral'){
+  r.referral=v.name;outcome='Offered shelter. A supplier will offer six food for one wood.'
+ }else if(gain==='Care'){
+  const d=s.folk.filter(d=>d.care128&&d.hp>0).sort((a,b)=>a.hp-b.hp)[0]
+  recover(d);d.hp=Math.min(100,d.hp+20);d.care128.fever=0
+  outcome=v.name+' tended '+d.name
+  remember(d,v.name+' came to my aid',4,'care',18)
+ }else{
+  change(gain,qty)
+  if(gain==='Gold')r.earned+=qty
+  outcome='Received '+qty+' '+gain+' for '+n+' '+cost
+ }
+ r.welcome=Math.min(6,r.welcome+1)
+ const host=resident(v.host)
+ if(host&&host.hp>0){
+  if(v.refuge&&host.trait==='Resolute'&&foodCount95()<mouths95())remember(host,'Shared our last rations with a stranger',-4,'stores129',12)
+  remember(host,host.trait==='Solitary'?'Crowds at camp':'Welcomed '+v.name,host.trait==='Solitary'?-1:host.trait==='Sociable'?4:2,'visitors',8)
+  host.lonely=Math.max(0,host.lonely-12)
+ }
+ if(v.role==='Guest'){
+  v.phase='Staying';v.until=s.t+120-s.t%120
+ }else{v.phase='Served';v.until=s.t+8}
+ note110('visitor-'+v.id,v.role+' · '+v.name,outcome,v.name,'road129')
+ log(v.name+' · '+outcome)
+ return true
+}
+function hostDay129(invite,market){
+ const r=road129(),d=resident(invite.host)
+ if(!d||r.invite!==invite||!gate129()||!authority62()||invite.due<=s.t)return false
+ if(market){
+  if(s.stock.Food<2||s.stock.Ale<1)return false
+  change('Food',-2);change('Ale',-1)
+ }
+ r.market=market;r.policyDay=day();r.next=s.t+(market?1:30)
+ delete r.invite
+ const text=market?'Opened the camp for market day.':'Kept the camp quiet until dusk.'
+ for(const f of s.folk)if(f.trait==='Solitary'||f.trait==='Sociable'||f===d){
+  const pleased=f===d?market===invite.favorsMarket:market===(f.trait==='Sociable')
+  remember(f,text,pleased?4:-2,'market129',10)
+ }
+ note110('hospitality-'+invite.day,invite.title,text,d.name,'road129')
+ return true
+}
+function roadTick129(){
+ if(!s.frontier||!s.folk.length)return
+ const r=road129(),safe=gate129()
+ if(r.invite&&s.t>=r.invite.due)delete r.invite
+ if(safe&&day()<=5&&s.t%120===25&&r.count){
+  const candidates=s.folk.filter(d=>canChat(d)&&!d.sailing100&&!d.care128)
+  const d=candidates.find(a=>a.trait===(day()%2?'Sociable':'Solitary'))||candidates[day()%candidates.length]
+  if(d){
+   const favorsMarket=d.trait==='Sociable'||d.trait!=='Solitary'&&foodCount95()>=mouths95()*2
+   const view=favorsMarket?'Let’s invite the caravans. We could sell our surplus.':d.trait==='Solitary'?'All this foot traffic is wearing me out. Can we keep a quiet camp?':'Let’s save our provisions until the stores fill up.'
+   r.invite={day:day(),host:d.id,due:s.t+30,favorsMarket,title:d.name+' · '+(favorsMarket?'Market day':'A quieter camp'),body:view+' We have '+s.stock.Food+' raw food and '+s.stock.Ale+' ale.'}
+  }
+ }
+ if(safe&&s.t>=r.next&&s.t%120<80&&r.list.length<8){
+  arrive129(r)
+  r.next=s.t+(r.policyDay===day()?(r.market?7:30):Math.max(10,18-r.welcome-(s.rooms?.some(a=>a.built&&a.ever70)?3:0)))
+ }
+ for(const v of [...r.list]){
+  if(v.phase!=='Leaving'&&(!safe||s.t>=v.until)){
+   if(v.phase==='Visiting'||v.phase==='Arriving')close129(v,safe?'Left without a deal.':'Left because the road became unsafe.')
+   else{v.phase='Leaving';v.path=route(v.i,v.start)||[];v.until=s.t+v.path.length+12}
+  }
+  if(v.phase==='Leaving'&&(v.i===v.start||s.t>=v.until)){r.list.splice(r.list.indexOf(v),1);continue}
+  if(v.phase==='Arriving'||v.phase==='Leaving'){
+   const goal=v.phase==='Leaving'?v.start:v.goal
+   if(v.i!==goal){
+    if(!edges(v.i).includes(v.path.at(-1)))v.path=route(v.i,goal)||[]
+    if(v.path.length)v.i=v.path.pop()
+    continue
+   }
+   v.phase='Visiting';v.until=s.t+45
+   log(v.name+' · '+v.role+' visiting '+v.place)
+  }
+  if(v.phase!=='Visiting')continue
+  if(v.host==null){
+   const host=s.folk.filter(d=>canChat(d)&&!d.sailing100&&distance(d.i,v.i)<=3&&withinEarshot(d,v)).sort((a,b)=>Number(b.trait==='Sociable')-Number(a.trait==='Sociable')||b.lonely-a.lonely)[0]
+   if(host){
+    v.host=host.id
+    v.greeting=host.name+' · '+(host.trait==='Solitary'?'I hope they won’t stay long.':host.trait==='Sociable'?'Stay awhile! Tell us what’s happening on the road.':foodCount95()<mouths95()*2?'We should keep enough food for our own people.':'Welcome to '+s.title+'.')
+    cue(host,'Talk',6,v);cue(v,'Talk',6,host)
+   }
+  }
+  if(r.auto&&['Patron','Shopper'].includes(v.role)){
+   const deal=v.offers.find(o=>can129(v,o)&&s.stock[o[0]]-o[1]>=(o[0]==='Meal'||o[0]==='Ale'?mouths95():6))
+   if(deal)serve129(v,deal)
+  }
+ }
+}
+function panel129(){
+ const r=road129(),esc=sheetText
+ modal('Visitors',`<section id="road129"><h3>${r.list.length} on the map · ${r.earned} gold earned</h3>
+ <p>Travelers arrive during daylight. Welcoming them attracts more visitors. Select a visitor to see their offer or locate them.</p>
+ <label><input type="checkbox" id="auto129" ${r.auto?'checked':''} ${authority62()?'':'disabled'}> Sell surplus to patrons and shoppers</label>
+ <p>Keep one meal and one ale per resident, and six units each of wood and stone.</p>
+ ${r.list.map(v=>`<button data-visitor129="${v.id}">${esc(v.name)} · ${v.role}<span>${v.phase} · ${esc(v.place)}</span></button>`).join('')||'<p>No travelers here yet.</p>'}
+ <h3>Recent encounters</h3>${timeline110('road129')||'<p>No visits recorded yet.</p>'}</section>`)
+ $('auto129').onchange=e=>{if(authority62())r.auto=e.target.checked}
+ for(const b of $('road129').querySelectorAll('[data-visitor129]'))b.onclick=()=>{
+  const v=r.list.find(d=>d.id===+b.dataset.visitor129)
+  if(v)visit129(v)
+ }
+}
+function visit129(v){
+ if(v.phase==='Visiting')directorPanel110('visitor-'+v.id)
+ else locate70(v.i)
 }
 
 </script><script>
@@ -32297,7 +32512,7 @@ function drawActors(){
  if(layer.width!==map.width||layer.height!==map.height){layer.width=map.width;layer.height=map.height}
  const g=layer.getContext('2d');g.clearRect(0,0,layer.width,layer.height);g.imageSmoothingEnabled=false;
  g.save();g.scale(1,rowScale);wildLayer(g);g.restore();
- for(const d of [...s.folk,...s.enemies,...childrenOf(),...guardians89()]){
+ for(const d of [...s.folk,...s.enemies,...childrenOf(),...guardians89(),...visitors129()]){
   if(d.sailing100||Z(d.i)!==z)continue;
   const walk=walkerPose(d);
   const x=ox+size*walk.x,y=(oy+size*walk.y)*rowScale;
@@ -32318,6 +32533,13 @@ function drawActors(){
   else if(d.enemy)g.drawImage(sprite('enemy',d.id),x,y,size,size);
   else drawResident(g,d,x,y,motionTime,visibleTask(d),walk);
   if(!d.enemy)shoppingArt(g,d,x,y);
+  }
+  if(d.visitor129&&d.phase!=='Leaving'&&!window.avatar56?.eye){
+   const label=size<27?'◆':d.role,top=y-size*(window.ClayGame?.active?.65:.24)
+   g.save();g.font='bold 11px system-ui';g.textAlign='center'
+   const w=g.measureText(label).width+8
+   g.fillStyle='#12212de8';g.fillRect(x+size/2-w/2,top-11,w,16)
+   g.fillStyle=d.phase==='Visiting'?'#ffd481':'#b7d8ed';g.fillText(label,x+size/2,top+1);g.restore()
   }
   if(d.enemy||d.hp<100){g.fillStyle='#351719';g.fillRect(x,y,size,3);g.fillStyle=d.enemy?'#ff745e':'#91d08b';g.fillRect(x,y,size*d.hp/(d.enemy?(d.max89||(d.armor?55:36)):100),3)}
   if(d.flash>s.t){g.fillStyle='#ff685374';g.fillRect(x,y,size,size)}
@@ -35573,7 +35795,7 @@ function* tickLocal59(){
  if(s.mountain?.climber!=null&&(s.recall||s.enemies.length||!resident(s.mountain.climber)||confined(resident(s.mountain.climber))))delete s.mountain.climber;
  if(s.autoClose&&s.t%12===0){yield null;provisionHold();}
  for(let d of s.folk){yield null;if(d.sailing100)continue;{yield null;lifeMind(d);}{yield null;vitals(d);}if(s.office62?.law){yield null;personalOrder62(d);}{yield null;(yield* needs59(d))}}
- {yield null;careTick128();}{yield null;gatheringTick();}{yield null;prepareTalks();}{yield null;childhoodTick();}{yield null;routineTick();}{yield null;(yield* conversationTick59());}
+ {yield null;careTick128();}{yield null;roadTick129();}{yield null;gatheringTick();}{yield null;prepareTalks();}{yield null;childhoodTick();}{yield null;routineTick();}{yield null;(yield* conversationTick59());}
  if(s.recall&&!s.enemies.length){if(s.living70){yield null;roster90();}if(s.depths89?.run){yield null;(yield* delve8959());}{yield null;recallCrew();}for(const d of s.folk){yield null;(yield* behaviorStep12259(d));}{yield null;(yield* casualties59());}if(s.t%120===0){yield null;(yield* dawn59());}return}
  {yield null;founding91();}Council133.tick();Unified134.tick();Delegation132.tick();{yield null;survivalTick95();}{yield null;cityTick();}
  if(!s.frontier?.opening91||s.frontier.opening91.house!=null){yield null;pioneerTurn();}
@@ -37925,6 +38147,7 @@ function inspect122(d){
   if(trail&&!concealed(i))go('✦ '+trail.name+' · '+(trail.result?'Explored':goal88(trail)),()=>trailsPanel88(trail.id));
   const q=propertyAt78(i);
   if(q)go('Zone #'+q.id+' · '+useNames78(q.uses),()=>zones78(q));
+  for(const v of visitors129().filter(v=>v.i===i))go(v.role+' · '+v.name,()=>visit129(v));
   for(const d of s.folk.filter(d=>d.i===i)){
    go('◈ '+d.name,()=>person(d));go('◎ Follow '+d.name,()=>follow(d.id));
    go(d.favorite60?'★ Unpin':'☆ Pin resident',()=>{d.favorite60=!d.favorite60;window.hud56.firstPage();update()})
@@ -37975,6 +38198,7 @@ function inspect122(d){
    select(0);tell(k>=0?'Marker cleared':'Neighborhood marked');draw();return
   }
   if(!tool&&!frontierCursor&&!driveCursor&&!fieldCursor&&!waterCursor&&surveying!==s&&jailSite!==s){
+   const guest=visitors129().find(v=>v.i===i&&v.phase==='Visiting');if(guest)return visit129(guest);
    const d=s.folk.findLast(a=>a.i===i)||childrenOf().find(a=>a.i===i);
    return d?person(d):inspect(i)
   }
@@ -42883,7 +43107,7 @@ window.ClayGame=(()=>{
     return dx*dx+dy*dy<=306&&depth>=-2&&Math.abs(dx*fy-dy*fx)<2.3+slope59*(Math.max(0,depth)+Math.abs(Math.sin(eye.pitch))*3)
    }
    const visible=i=>(!eye||inView59(X(i)+.5-eye.x,Y(i)+.5-eye.y))&&Z(i)===z&&X(i)>=left&&X(i)<right&&Y(i)>=top&&Y(i)<bottom
-   const crowd=[...s.folk,...childrenOf(),...s.enemies,...guardians89()].filter(d=>!d.sailing100&&visible(d.i))
+   const crowd=[...s.folk,...childrenOf(),...s.enemies,...guardians89(),...visitors129()].filter(d=>!d.sailing100&&visible(d.i))
    const occupied=new Set(crowd.map(d=>d.i)),inside=new Set(crowd.map(d=>lookup.get(d.i)))
    const human=visibleHuman102()
    if(human){
@@ -44298,6 +44522,7 @@ window.hud56=(()=>{
  bell.id='bell56';bell.innerHTML=svg('bell')+'<b></b>';actions.prepend(bell);
  const peoplePage=page('people121'),peopleButton=control(document.createElement('button'),'People','People',peoplePage,'Followers');
  peopleButton.id='people121Button';$('bar').append(peopleButton);
+ link(peoplePage,'Visitors','World',panel129).id='guests129';
  link(peoplePage,'Medical care','People',healthPanel128).id='care128';
  link(peoplePage,'Jobs','Settlement',()=>communityPanel('Jobs'));
  link(peoplePage,'Objectives','Stories',objectives132).id='objectives132';
@@ -44602,6 +44827,7 @@ window.hud56=(()=>{
   crown.classList.toggle('waiting62',issue||waiting>0);
   crown.title=(s.world.player101?regnal101(s.world):'Overseer')+' · '+crown.lastChild.textContent+' influence'+(waiting?' · '+petitionLabel94():issue?' · Decisions waiting':'');
   crown.setAttribute('aria-label',crown.title);
+  $('guests129').lastChild.textContent='Visitors · '+visitors129().length;
   const queue=events110(sites),top=queue.find(e=>!e.muted);
   story.classList.toggle('due60',!!top);
   story.classList.toggle('danger110',!!top?.critical);
@@ -44735,7 +44961,7 @@ window.avatar56=(()=>{
  function focus(){
   let chosen=null,best=Infinity;
   const sin=Math.sin(eye.yaw),cos=Math.cos(eye.yaw);
-  for(const d of s.folk){
+  for(const d of [...s.folk,...visitors129().filter(v=>v.phase==='Visiting')]){
    if(d.sailing100||inParty89(d)||s.trails88?.scout===d.id||d.hp<=0)continue;
    if(Z(d.i)!==z||Math.abs(X(d.i)-eye.x)>5||Math.abs(Y(d.i)-eye.y)>5)continue;
    if(overhead){
@@ -44784,9 +45010,10 @@ window.avatar56=(()=>{
  }
  function meet(d){
   reset();
+  if(d.visitor129){if(speakingRange102(d))visit129(d);else tell('Walk closer to '+d.name);return}
   if(eye.human&&speakingRange102(d))talk102(d);else citizen(d)
  }
- inspect.onclick=()=>{if(eye?.lead88){reset();trailsPanel88(eye.lead88.id)}else if(eye?.focus&&s.folk.includes(eye.focus)){meet(eye.focus)}else if(eye?.interior70&&placed95(index())){reset();inspect95(index())}else if(eye?.interior70){reset();const r=eye.interior70;inspect70(r,r.stations70.find(v=>v.at===index()||v.staff===index())?.tile??index())}else if(eye?.vault89){reset();vaultPanel89(eye.vault89.id)}};
+ inspect.onclick=()=>{if(eye?.lead88){reset();trailsPanel88(eye.lead88.id)}else if(eye?.focus&&(s.folk.includes(eye.focus)||visitors129().includes(eye.focus))){meet(eye.focus)}else if(eye?.interior70&&placed95(index())){reset();inspect95(index())}else if(eye?.interior70){reset();const r=eye.interior70;inspect70(r,r.stations70.find(v=>v.at===index()||v.staff===index())?.tile??index())}else if(eye?.vault89){reset();vaultPanel89(eye.vault89.id)}};
  quiet.onclick=()=>{
   const on=document.body.classList.toggle('quiet58');
   quiet.setAttribute('aria-pressed',String(on));
@@ -44904,7 +45131,7 @@ window.avatar56=(()=>{
  look.onpointerdown=e=>{
   if(dragLook||e.button!==0)return;
   if(overhead){
-   const i=point(e),d=s.folk.find(a=>a.i===i&&!a.sailing100&&!inParty89(a));
+   const i=point(e),d=visitors129().find(v=>v.i===i&&v.phase==='Visiting')||s.folk.find(a=>a.i===i&&!a.sailing100&&!inParty89(a));
    if(d){if(speakingRange102(d))meet(d);else tell('Walk closer to '+d.name+' to talk.')}
    else hands.tap(i);
    return
