@@ -6177,6 +6177,7 @@ function release(d){
 function distance(a,b){return Math.abs(X(a)-X(b))+Math.abs(Y(a)-Y(b))+N*Math.abs(Z(a)-Z(b))}
 function move(d){
  if(!d.path.length)return;
+ if(!Privacy141.passage(d,d.path.at(-1)))return;
  // A wall, closed stair or stopped elevator can invalidate a saved step.
  if(!edges(d.i).includes(d.path.at(-1))){
   const path=route(d.i,d.path[0]);
@@ -10144,7 +10145,11 @@ function paintPlanCell(g,r,i,x,y,w){
   g.save();g.beginPath();g.rect(x,y,w,w);g.clip();
   paintSpan91(g,span,x+(span.x-X(i))*w,y+(span.y-Y(i))*w,w,furnitureAt(r,a),r,a);
   g.restore()
- }else roomArt(g,r.type,n,x,y,w,s.map[i]==='J',furnitureAt(r,i),roomCulture(r,i),i,r);
+ }else roomArt(g,r.type,n,x,y,w,s.map[i]==='J'&&!Privacy141.holder(i),furnitureAt(r,i),roomCulture(r,i),i,r);
+ if(tile==='H'&&Privacy141.holder(i)){
+  g.save();g.fillStyle='#77312a';g.fillRect(x+w*.3,y+w*.42,w*.4,w*.22)
+  g.fillStyle='#ffdf91';g.fillRect(x+w*.36,y+w*.5,w*.28,w*.055);g.restore()
+ }
  if(tile==='W'){facade(g,r,i,x,y,w);if(window55(r,i))glass55(g,r,i,x,y,w)}
  if(r.deck55||r.court55)outdoorArt55(g,r,i,x,y,w);
  if(tile==='U'||tile==='S'){
@@ -16910,10 +16915,14 @@ const generator85=(()=>{
   ['Common room',['table','Eat'],['bench','Sit'],['hearth','Warm up']]
  ];
  const capacity=n=>Math.floor((n-1)/5);
- function idOf({source,w,h,side,seed,extra}){return ['G85',source,w,h,side,seed,extra].join('|')}
+ function idOf({source,w,h,side,seed,extra,legacy141}){
+  const suffix=!legacy141&&catalog70[source]?.family==='House'?'|private':''
+  return ['G85',source,w,h,side,seed,extra].join('|')+suffix
+ }
  function parse(id){
   const [tag,source,x,y,side,n,e]=id.split('|'),q={source,w:+x,h:+y,side,seed:+n,extra:+e};
   const p=catalog70[source];
+  if(p?.family==='House'&&!id.endsWith('|private'))q.legacy141=true
   if(tag!=='G85'||!p||p.event||p.seq||!['N','E','S','W'].includes(side)||!Number.isInteger(q.seed)||q.seed<1||q.seed>999999||!extras[q.extra]||![q.w,q.h].every(k=>Number.isInteger(k)&&k>=11&&k<=26)||idOf(q)!==id)return;
   return q
  }
@@ -16984,14 +16993,25 @@ const generator85=(()=>{
   for(let j=w;j<w*(h-1);j++)if(grid[j]==='#'&&j%w&&j%w!==w-1){
    for(const d of [w,1])if(roomAt[j-d]>=0&&roomAt[j+d]>=0)links.push([j,roomAt[j-d],roomAt[j+d]])
   }
+  const degree=rooms.map(()=>0)
   const groups=rooms.map((_,k)=>k);
   for(const [j,a,b] of shuffle(links)){
    if(groups[a]===groups[b])continue;
    const old=groups[b];
    for(let i=0;i<groups.length;i++)if(groups[i]===old)groups[i]=groups[a];
-   door(j)
+   door(j);degree[a]++;degree[b]++
   }
   if(new Set(groups).size!==1)return;
+  // Put the private bathroom at a leaf, never between two other rooms.
+  const bath=!q.legacy141&&src.family==='House'?places.find(o=>o[2]==='wc')?.[8]:null
+  if(bath!=null&&degree[bath]!==1){
+   const leaf=degree.findIndex((n,i)=>i>0&&n===1)
+   if(leaf<0)return
+   for(let i=0;i<roomAt.length;i++)if(roomAt[i]===leaf||roomAt[i]===bath){
+    roomAt[i]=roomAt[i]===leaf?bath:leaf
+    grid[i]=String.fromCharCode(65+roomAt[i])
+   }
+  }
   const available=grid.flatMap((_,i)=>roomAt[i]<0?[]:[i]);
   const open=i=>grid[i]!=='#'&&grid[i]!=='*';
   function reachable(){
@@ -17681,6 +17701,19 @@ function ease140(p){
  const cost=cost70(p)
  return p.w*p.h+p.places.length*3+4*(Math.max(0,cost.Wood-s.stock.Wood)+Math.max(0,cost.Stone-s.stock.Stone))
 }
+// Keep legacy IDs and masks intact for existing saves. Extend the bedroom end of new cottages.
+for(const [id,p] of Object.entries(catalog70)){
+ if(p.family!=='House'||p.key!=='cottage'||p.places.some(q=>q[2]==='wc'))continue
+ const w=p.w,left=p.g.indexOf('#'),offset=4*w
+ const row=text=>' '.repeat(left)+text+' '.repeat(w-left-text.length)
+ const places=p.places.map(q=>q.map((v,i)=>[0,4,6].includes(i)&&v!=null?v+offset:v))
+ const wc=w+left+1,shower=w+left+4,door=left+2
+ places.push([wc,'Bath-0-toilet','wc','S',wc+w,'Use toilet',null,null,2,null,null],
+             [shower,'Bath-0-shower','shower','S',shower+w,'Shower',null,null,2,null,null])
+ const g=row('######')+row('#*CC*#')+row('#CCCC#').repeat(2)+p.g.slice(0,door)+'+'+p.g.slice(door+1)
+ catalog70[id.replace('/cottage/','/ensuite/')]={...p,key:'ensuite',h:p.h+4,entry:p.entry+offset,places,g,rooms:[...p.rooms,'Bath-0'],name:'En suite cottage',idea:'A private shower and toilet open off the bedroom.'}
+}
+function residential141(p){return p.family!=='House'||p.places.some(q=>q[2]==='wc')}
 const designs70=Object.keys(catalog70);
 function draft70(id,levels=1){
  const p=catalog70[id];
@@ -17826,7 +17859,7 @@ function options75(family,owner,need,sites,zone=null){
  const used=new Set(sites.map(r=>r.ever70)),value=leadingValue(owner);
  const variants=new Map();
  for(const id of designs70){
-  const p=catalog70[id];if(p.family!==family||p.event||!zone&&p.seq>=4)continue;
+  const p=catalog70[id];if(p.family!==family||!residential141(p)||p.event||!zone&&p.seq>=4)continue;
   if(zone&&!fitsZone79(p,zone))continue;
   const cost=cost70(p),beds=p.places.filter(q=>furnishing70(q[2])==='bed').length;
   let score=100-(sites.length?0:p.w*p.h*.2)-Math.abs(target-p.rooms.length)*9-Math.max(0,cost.Wood-s.stock.Wood)*.8-Math.max(0,cost.Stone-s.stock.Stone)*.6;
@@ -17996,6 +18029,11 @@ function book70(r,n,who,approaching=false){
   if(localChoice61(a,'construction',{operate:55+learnedBias(a,'Venue',p.key+'/'+effect,20)+((tasks71[effect]?.[2]||profiles71[p.family][4])===a.role?20:0)+Math.min(28,(appetite||0)/3)+(a.id===r.designer?12:0),wait:22+Math.min(50,path.length)},{venue:p.family,building:p.key,floor:floorTitles[Z(r.i)],activity:effect,station:o.k,action:role,trade:a.role,value:leadingValue(a),distance:path.length})==='operate')return {a,path}
  }};
  if(who&&!free.includes(who))return 'Resident is busy';
+ const bath141=Privacy141.room(r,o)
+ if(bath141){
+  if(Privacy141.line(bath141.key).length)return 'Bathroom occupied · household members wait their turn'
+  if(who&&homeFor(who)?.i!==r.anchor&&r.host!==who.id)return 'Private household bathroom'
+ }
  const guest=pick(['Trade','Games'].includes(effect)?candidates.filter(d=>balance(account(d))>0):candidates,o.at,o.action);if(!guest)return 'No available resident accepted';
  const worker=host?{a:host,path:[]}:o.staff==null?null:pick(free.filter(a=>a!==guest.a&&(o.pin90==null||a.id===o.pin90)).sort((a,b)=>Number(b.id===r.designer)-Number(a.id===r.designer)||distance(a.i,o.staff)-distance(b.i,o.staff)),o.staff,o.service);
  if(o.staff!=null&&!worker)return 'No staff available';
@@ -18004,7 +18042,9 @@ function book70(r,n,who,approaching=false){
   const study71=beginExperience(v.a,'Venue',p.key+'/'+effect,staff?o.service:o.action,'chance',.75,null,p.name);
   v.a.visit70={study71,site:r.i,n,goal,peer:peer?.a.id,staff,expires};v.a.path=v.path
  }
- send(guest,worker,o.at,false);if(!worker&&(effect==='Toilet'||effect==='Wash'))guest.a.visit70.san140=o.k;if(speaker)guest.a.visit70.speaker136=speaker.id;if(host)host.visit70.peer=guest.a.id;else if(worker)send(worker,guest,o.staff,true);
+ send(guest,worker,o.at,false);if(!worker&&(effect==='Toilet'||effect==='Wash')){
+  guest.a.visit70.san140=o.k;Privacy141.join(guest.a.visit70,r,o)
+ }if(speaker)guest.a.visit70.speaker136=speaker.id;if(host)host.visit70.peer=guest.a.id;else if(worker)send(worker,guest,o.staff,true);
  return ''
 }
 function complete70(r,o,d,peer){
@@ -18704,7 +18744,10 @@ const Sanitation140=(()=>{
  function find(d,toilet){
   const choices=[],home=homeFor(d)
   for(const r of floors95())for(const [n,o] of (r.stations70||[]).entries()){
-   if(!labels[o.k]||toilet!==(o.k==='wc')||o.pin90==='off'||!stationOpen82(r,o)||occupied90(r,n,d))continue
+   if(!labels[o.k]||toilet!==(o.k==='wc')||o.pin90==='off'||!stationOpen82(r,o))continue
+   const privateRoom=Privacy141.room(r,o)
+   if(privateRoom&&home?.i!==r.anchor&&r.host!==d.id)continue
+   if(!privateRoom&&occupied90(r,n,d))continue
    if(!o.plan95&&!r.type&&home?.i!==r.anchor&&r.owner!=null&&r.owner!==d.id)continue
    choices.push({site:r.i,n,goal:o.at,san140:o.k,score:range71(d.i,o.at)+(home&&home.i===r.anchor?-10:0)+(o.k==='well'?10:0)})
   }
@@ -18718,7 +18761,10 @@ const Sanitation140=(()=>{
     const path=route(d.i,v.goal)
     if(!path||path.some(i=>waterDepth(i)>=40))continue
     if(d.job!=null)release(d)
-    d.path=path;d.visit70={...v,expires:s.t+20+path.length*5};return true
+    d.path=path;d.visit70={...v,expires:s.t+20+path.length*5}
+    const r=v.n>=0&&site95(v.site)
+    if(r)Privacy141.join(d.visit70,r,r.stations70[v.n])
+    return true
    }
   }
   if(take())return true
@@ -18749,6 +18795,12 @@ const Sanitation140=(()=>{
     (v.n>=0?o?.k!==k||o.at!==v.goal||o.pin90==='off'||!stationOpen82(r,o):k==='river'?s.map[v.site]!=='~':!s.city?.works?.lines.some(l=>l.live&&l.i===v.site&&l.kind==='Well'))){
    cancel70(d);return false
   }
+  if(v.out141){
+   if(d.path.length){d.action='Leaving bathroom';move(d)}
+   else cancel70(d,true)
+   return true
+  }
+  if(Privacy141.wait(d,v,r,o))return true
   if(d.i!==v.goal){
    if(!d.path.length||!edges(d.i).includes(d.path.at(-1))||waterDepth(d.path.at(-1))>=40){cancel70(d);return false}
    d.action= k==='wc'?'Finding a toilet':'Going to wash';move(d);return true
@@ -18757,7 +18809,10 @@ const Sanitation140=(()=>{
   if(s.t>=v.until){
    finish(d,k)
    if(o){o.visits=(o.visits||0)+1;r.last70=d.name+' · '+labels[k]}
-   cancel70(d,true)
+   const bath=v.bath141&&Privacy141.room(r,o)
+   const exit=bath&&route(d.i,bath.hall[0])
+   if(exit?.length){v.out141=true;delete v.closed141;delete v.until;d.path=exit;v.expires=s.t+20+exit.length*5}
+   else cancel70(d,true)
   }
   return true
  }
@@ -18773,6 +18828,95 @@ const Sanitation140=(()=>{
  return {tick,step,finish,bathing,model}
 })()
 
+
+// Reserve the whole bathroom, including its second fixture and any double doors.
+// Only the visit is persisted. Door occupancy follows the current visit, even after loading.
+const Privacy141=(()=>{
+ function room(r,o){
+  if(!r?.ever70||r.type||!o||!['wc','shower','basin','pool'].includes(o.k))return
+  const letter=r.mask70[o.at]
+  if(!/^[A-Z]$/.test(letter||''))return
+  const inside=i=>r.mask70[i]===letter||r.stations70.some(a=>a.tile===i&&r.mask70[a.at]===letter)
+  const doors=r.doors.filter(i=>around(i).some(inside)&&!around(i).some(j=>!r.mask70[j]))
+  if(!doors.length||!r.stations70.some(a=>a.k==='wc'&&inside(a.at)))return
+  const hall=[...new Set(doors.flatMap(around).filter(i=>!inside(i)&&!doors.includes(i)&&open(i)&&r.mask70[i]))]
+  if(!hall.length)return
+  return {key:r.i+'/'+letter,inside,doors,hall}
+ }
+ function line(key){
+  return s.folk.filter(d=>d.hp>0&&d.visit70?.bath141===key&&d.visit70.expires>=s.t)
+   .sort((a,b)=>a.visit70.turn141-b.visit70.turn141||a.id-b.id)
+ }
+ function join(v,r,o){
+  const bath=room(r,o)
+  if(bath){v.bath141=bath.key;v.turn141=s.serial141=(s.serial141||0)+1;v.expires+=60}
+ }
+ const doorCache={byTile:new Map()}
+ function holder(i){
+  if(!'HJ'.includes(s.map[i]))return
+  if(doorCache.world!==s||doorCache.time!==s.t){
+   doorCache.world=s;doorCache.time=s.t;doorCache.byTile.clear()
+   for(const d of s.folk)for(const door of d.visit70?.closed141||[])doorCache.byTile.set(door,d)
+  }
+  const d=doorCache.byTile.get(i)
+  return d?.hp>0&&d.visit70?.closed141?.includes(i)&&d.visit70.until>s.t&&d.visit70.goal===d.i?d:null
+ }
+ function passage(d,i){
+  if(!'HJ'.includes(s.map[i]))return true
+  const occupant=holder(i)
+  if(!occupant||occupant===d||s.recall||s.enemies.length||waterDepth(d.i)>=40||d.hp<25||d.enemy)return true
+  const v=occupant.visit70,r=site95(v.site),bath=room(r,r?.stations70?.[v.n])
+  if(!bath||bath.inside(d.i))return true
+  d.action='Waiting for the bathroom door'
+  return false
+ }
+ function wait(d,v,r,o){
+  if(!v.bath141)return false
+  const bath=room(r,o)
+  if(!bath||bath.key!==v.bath141||bath.doors.some(i=>!'HJ'.includes(s.map[i]))){cancel70(d);return true}
+  const queue=line(bath.key),index=queue.indexOf(d)
+  if(index>0){
+   d.action='Waiting for bathroom · '+(index+1)+' in line'
+   if(!v.wait141){
+    const spots=bath.hall.filter(i=>!queue.some(a=>a.visit70.wait141===i))
+    for(const i of spots){
+     const path=route(d.i,i)
+     if(path&&!path.some(bath.inside)){v.wait141=i;d.path=path;break}
+    }
+    if(!v.wait141)d.path=[]
+   }
+   if(d.path.length)move(d)
+   return true
+  }
+  if(v.wait141!=null||d.i!==v.goal&&!d.path.length){
+   delete v.wait141
+   const path=route(d.i,v.goal)
+   if(!path){cancel70(d);return true}
+   d.path=path
+  }
+  if(d.i!==v.goal)return false
+  const others=s.folk.filter(a=>a!==d&&a.hp>0&&bath.inside(a.i))
+  if(!v.closed141){
+   if(others.length){d.action='Waiting for privacy';return true}
+   v.closed141=bath.doors
+   for(const door of bath.doors)doorCache.byTile.set(door,d)
+  }
+  if(others.length){
+   const a=others[0],toilet=v.san140==='wc'
+   const incident=a.name+' walked in while I was '+(toilet?'using the toilet':'washing')
+   remember(d,incident,d.trait==='Solitary'?-9:-5,'privacy:'+a.id,12)
+   remember(a,'Walked in on '+d.name+'. Should have knocked.',-3,'privacy:'+d.id,6)
+   if(!d.minor&&!a.minor)bond61(d,a,-3,'Ignored a closed bathroom door',true)
+   d.action='Startled · “Occupied!”';a.action='Embarrassed · backing out'
+   log(d.name+' called “Occupied!” '+a.name+' has rediscovered the purpose of doors.')
+   cancel70(d);d.next140=s.t+6
+   if(!a.plan&&!a.visit70&&a.job==null&&!a.load&&!a.path.length)a.path=route(a.i,bath.hall[0])||[]
+   return true
+  }
+  return false
+ }
+ return {room,line,join,holder,passage,wait}
+})()
 
 </script><script>
 "use strict";
@@ -19666,7 +19810,7 @@ function pose71(d){
 const Venue137=(()=>{
  const programs={
   School:['book','Study','village:Village arithmetic|parish:Copy sacred verses|town:Read a town charter|academy:Debate a theorem'],
-  House:['loaf','Kin','bunkhouse:Rest in a bunk|cottage:Share a hearth supper|commoner:Balance household stores|merchant:Review the family accounts|estate:Host a family feast'],
+  House:['loaf','Kin','bunkhouse:Rest in a bunk|ensuite:Gather for a family supper|cottage:Share a hearth supper|commoner:Balance household stores|merchant:Review the family accounts|estate:Host a family feast'],
   Office:['book','Audit','clerk:File deeds|counting:Balance ledgers|guild:Review guild dues|civic:Record a petition'],
   Church:['candle','Comfort','wayside:Light a votive|parishChurch:Hear a sermon|abbey:Keep silent vigil|cathedral:Sing the responses'],
   Castle:['banner','Guard','watchkeep:Check the gates|gatefort:Relay a patrol signal|ward:Inspect the watch|citadel:Muster the garrison'],
@@ -19687,7 +19831,7 @@ const Venue137=(()=>{
  }
  // Match the original action label, including mirrored EIS variants.
  const focus={
-  village:'Teach',parish:'Teach',town:'Teach',academy:'Teach',bunkhouse:'Sleep',washhouse:'Shower',cottage:'Eat',commoner:'Keep records',merchant:'Trade',estate:'Eat',
+  village:'Teach',parish:'Teach',town:'Teach',academy:'Teach',bunkhouse:'Sleep',ensuite:'Eat',washhouse:'Shower',cottage:'Eat',commoner:'Keep records',merchant:'Trade',estate:'Eat',
   clerk:'File records',counting:'Keep records',guild:'Discuss',civic:'Keep records',
   wayside:'Offer prayer',parishChurch:'Give sermon',abbey:'Offer prayer',cathedral:'Sing',
   watchkeep:'Raise portcullis',gatefort:'Signal patrol',ward:'Stand watch',citadel:'Stand watch',
@@ -35817,7 +35961,7 @@ function founding91(){
   if(plan){if(s.t%4===0)advancePlan(plan);return}
   if(c.retry>s.t)return;
   const lead=free.find(d=>d.role==='Builder')||free[0];
-  const homes=designs70.filter(id=>catalog70[id].family==='House'&&!catalog70[id].event)
+  const homes=designs70.filter(id=>catalog70[id].family==='House'&&residential141(catalog70[id])&&!catalog70[id].event)
    .sort((a,b)=>ease140(catalog70[a])-ease140(catalog70[b]));
   const survey={first91:true},sizes=new Set();
   for(const id of homes){
@@ -44143,7 +44287,10 @@ window.ClayGame=(()=>{
      const style=f==='Palisade'?'plank':['plank','rough','finished','timber','rough'][r?.wall52]||'finished'
      const scale=eye?[1,1.85,1]:1
      if(c==='W')put(r&&window55(r,i)?'window':style+'-'+m,r&&window55(r,i)?yaw:0,scale)
-     else put(f==='Gate'?'reinforced':'door',yaw,scale,.024,c==='J'?.72:1,doors.get(i)||0)
+     else {
+      const shut=Privacy141.holder(i)
+      put(f==='Gate'?'reinforced':'door',yaw,scale,.024,!shut&&c==='J'?.72:1,shut?0:doors.get(i)||0)
+     }
      // A light on the left jamb marks working entrances, even with roofs cut away.
      if(c==='W'&&(m&2)&&'HJ'.includes(s.map[i+1])&&!(r&&window55(r,i))){
       const h=eye?1.5:.846
