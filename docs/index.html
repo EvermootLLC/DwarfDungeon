@@ -21155,7 +21155,7 @@ function driveClick(i){
  tell(driveNames[kind]+' ordered');if(!['East','North','Gear','Belt','Elevator'].includes(kind))select(0);
  update();draw()
 }
-function paintDrives(g,unit,left,top,mini=false){
+function paintDrives(g,unit,left,top,mini=false,clay=false){
  if(!s.drive)return;
  const parts=driveMachines();
  g.save();
@@ -21163,8 +21163,12 @@ function paintDrives(g,unit,left,top,mini=false){
   if(Z(p.i)!==z||concealed(p.i))continue;
   g.save();g.translate(left+(X(p.i)+.5)*unit,top+(Y(p.i)+.5)*unit);g.scale(unit/16,unit/16);
   const status=p.off?'#94918d':p.speed>.01?'#8effb5':'#ff7355';
-  for(const j of driveLinks(p,parts))if(Z(j)===z){
+  for(const j of driveLinks(p,parts))if(Z(j)===z&&(!clay||driveCursor)){
    g.strokeStyle='#edb853';g.lineWidth=3;g.beginPath();g.moveTo(0,0);g.lineTo((X(j)-X(p.i))*8,(Y(j)-Y(p.i))*8);g.stroke()
+  }
+  if(clay&&WorkMotion.machines[p.kind]){
+   if(p.off||p.condition<=0||driveCursor){g.fillStyle=status;g.fillRect(4,-7,3,3)}
+   g.restore();continue
   }
   if(harvestMachines[p.kind])paintHarvester(g,p);else if(factoryKinds[p.kind])paintFactory(g,p);
   else if(p.kind==='East'||p.kind==='North'){
@@ -31901,7 +31905,7 @@ if(!clayView)for(const [key,span] of Object.entries(s.yard91||{})){
  const a=+key;if(Z(a)!==z||s.orders[a])continue;
  paintSpan91(ctx,span,ox+span.x*size,oy+span.y*size,size,s.map[a]==='B'?'bed':s.map[a]==='A'?'brewing vat':'smith hearth',null,a)
 }
-paintCity();if(!clayView){paintWater(ctx,size,ox,oy);paintFields(ctx,size,ox,oy);}paintDrives(ctx,size,ox,oy);
+paintCity();if(!clayView){paintWater(ctx,size,ox,oy);paintFields(ctx,size,ox,oy);}paintDrives(ctx,size,ox,oy,false,clayView);
 for(const plan of activePlans()){
  if(!footprint(plan).some(i=>Z(i)===z))continue;
  ctx.save();ctx.strokeStyle=['#77d9ff','#eeafec','#aade82'][(plan.id-1)%3];ctx.setLineDash([5,4]);ctx.lineWidth=2;
@@ -32856,7 +32860,8 @@ const HearthProps=(()=>{
  const stock=('bed|chair|stool|bench|pew|table|desk|counter|chest|barrel|crate|shelf|lantern|candle|candles|torch|forge|anvil|craft|hearth|cook|work-campfire|work-embers|work-feast table|work-tool bench|work-anvil block|work-smith hearth|work-bread oven|work-cookstove|work-candle stand|work-bottle shelf|work-bread rack|work-cutting board|work-mixing bench|work-ale tap|work-guest ledger|work-medicine chest').split('|')
  const specialists=new Set('arch|bale|bars|bell|bolts|brake|brush|bunker|churn|cleat|dais|dice tray|drawers|flail|fork|form|gauge|hoist|hopper|last|ledge|line|mirror|mold|net|peg|post|rail|rolls|scenic arch|scope|score|sieve|template|tray|trophy|vein|wc|winch'.split('|'))
  const extras='cot|couch|booth|basket|produce basket|brazier|beacon|stone saw|sign|board|roster|lute'.split('|')
- extras.push(...specialists,'hitch rail','wool bale')
+ const moving=new Set('sawhorse|loom|brewing vat|flour mill|wheel|press|grindstone|hand-maul|hand-knife|hand-pick|hand-tongs|hand-paddle|hand-peel|hand-spark|power-hammer|power-gear|power-wind|power-wheel|power-lift|power-belt|power-shaft|power-drill|power-reaper|power-pump|embroidery|wheel stand|saddle stand|carving|hand-needle|hand-iron|hand-billet|spinning wheel|quench tub|hand-crucible|hand-glass'.split('|'))
+ extras.push(...moving,...specialists,'hitch rail','wool bale')
  for(const key of extras)stock.push('work-'+key)
  function install(lib){
   for(const key of extras)lib.entries['work-'+key]={id:'work-'+key,category:'Props',states:['Still']}
@@ -32870,6 +32875,8 @@ const HearthProps=(()=>{
  function mesh(id){
   if(!names.has(id))return
   if(built.has(id))return built.get(id)
+  // Moving groups 21–23 turn about X/Y/Z, 24 slides, 25 pays out rope.
+  let joint=id.startsWith('work-hand-')?21:0
   const data=[],idx=[],k=id.replace(/^work-/,'')
   // Rolled rims, softened corners and a flat inset on the top of each part.
   function lathe(x,y,z,w,d,rings,col,angular=false,spin=0){
@@ -32882,7 +32889,7 @@ const HearthProps=(()=>{
      const a=i*tau/n,u=Math.sin(a),v=Math.cos(a),X=shape(u)*w*r*.5+dx,Z=shape(v)*d*r*.5
      let nx=(angular?u**3:u)*(1-Math.abs(up)),nz=(angular?v**3:v)*(1-Math.abs(up))
      const len=Math.hypot(nx,nz,up)||1,light=angular?1+.032*Math.sin(i*2.45+x+z):1
-     data.push((x+X*cs+Z*sn)/16,(y+h)/16,(z+Z*cs-X*sn)/16,(nx*cs+nz*sn)/len,up/len,(nz*cs-nx*sn)/len,...rgb.map(c=>c*light),0)
+     data.push((x+X*cs+Z*sn)/16,(y+h)/16,(z+Z*cs-X*sn)/16,(nx*cs+nz*sn)/len,up/len,(nz*cs-nx*sn)/len,...rgb.map(c=>c*light),joint)
      if(j){
       const p=first+(j-1)*n+i,q=first+(j-1)*n+(i+1)%n
       idx.push(p,q,p+n,q,q+n,p+n)
@@ -32972,7 +32979,7 @@ const HearthProps=(()=>{
      const a=i*tau/n,b=j*tau/m,U=cos(a),V=sin(a),R=r+t*cos(b)
      const orient=(u,v,w)=>axis==='x'?[w,u,v]:axis==='z'?[u,v,w]:[u,w,-v]
      const p=orient(R*U,R*V*stretch,t*sin(b)),q=orient(U*cos(b),V*cos(b)/stretch,sin(b))
-     data.push((x+p[0])/16,(y+p[1])/16,(z+p[2])/16,...q.map(k=>k/hypot(...q)),...rgb,0)
+     data.push((x+p[0])/16,(y+p[1])/16,(z+p[2])/16,...q.map(k=>k/hypot(...q)),...rgb,joint)
      const A=base+i*m,B=base+(i+1)%n*m,k=(j+1)%m
      idx.push(A+j,B+j,B+k,A+j,B+k,A+k)
     }
@@ -33025,6 +33032,212 @@ const HearthProps=(()=>{
     if(glints)for(const a of [-1,0,1])disc(a*2.82,y+.7,a%2,1,.52,0xdf5826,.7)
    }
    switch(k){
+    case 'spinning wheel':
+     plinth(15,7)
+     for(const x of [-2.39,5.73])box(x,1,-1.22,1.73,8.76,2.33,wood)
+     rod([5.73,9.6,-1.22],[5.73,9.6,3.73],.68,bronze)
+     rod([5.73,9.6,.24],[5.73,9.6,2.58],1.82,linen)
+     for(const s of sides)rod([-2.39,8+s*5.51,.22],[5.73,9.6+s*1.86,1.46],.13,flax)
+     joint=23
+     hoop(-2.39,8,.24,5.61,.69,wood,'z')
+     for(let j=0;j<8;j++)rod([-2.39,8,.24],[-2.39+5.61*cos(j*tau/8),8+5.61*sin(j*tau/8),.24],.33,honey)
+     rod([-2.39,8,0],[-2.39,8,2.21],1.09,bronze)
+     beam([-2.39,8,2.22],[.81,8,2.22],.43,iron)
+     rod([.81,8,2.22],[.81,8,5.05],.56,ruby)
+     break
+    case 'quench tub':
+     disc(0,0,0,5.23,7.36,wood,6.21)
+     for(const h of [1,6.71])hoop(0,h,0,5.13+.15*h,.52,iron)
+     disc(0,7.36,0,5.77,.19,blue);joint=22
+     for(let i=0;i<5;i++)oval(3.29*cos(i),7.56,3.29*sin(i),1.1,.18,.55,sky)
+     break
+    case 'hand-crucible':
+     rod([-4,0,0],[4,0,0],.49,iron);disc(0,-2,0,1.87,3.13,slate,2.61)
+     hoop(0,1.13,0,2.52,.31,bronze);disc(0,1.11,0,2.34,.18,flame)
+     break
+    case 'hand-glass':
+     rod([0,0,1],[0,0,-6.36],.32,iron)
+     oval(0,0,-6.43,2.83,2.74,3.17,jade)
+     hoop(0,0,-5.1,1,.23,honey,'z');break
+    case 'hand-needle':
+     rod([0,0,1],[0,0,-2.4],.21,silver)
+     oval(0,0,.93,.74,.74,.74,ruby);break
+    case 'hand-iron':
+     rod([0,0,1],[0,0,-3.4],.43,wood)
+     box(0,-.24,-4.8,1.28,.48,3.25,silver);break
+    case 'power-pump':
+     disc(0,0,0,4,7,bronze)
+     rod([0,5,1],[0,5,6],1.13,iron)
+     joint=24;disc(0,4,0,.91,7.5,steel);box(0,10.73,0,7.4,1.43,1.85,wood);break
+    case 'power-drill':
+     frame(14);box(0,10.7,0,7.28,2.22,6,bronze)
+     joint=22;disc(0,0,0,.33,11,steel,3.24)
+     for(let i=0;i<22;i++)oval((.6+i*.13)*cos(i),i*.46+1,(.6+i*.13)*sin(i),1.54,1.58,1.51,iron)
+     break
+    case 'power-reaper':
+     plinth(13,11);box(0,1,0,9.24,4.82,7,wood)
+     joint=21;rod([-7,4,4],[7,4,4],1.94,bronze)
+     for(let i=-6;i<7;i+=2)beam([i,4,1],[i,4,7],.41,steel)
+     break
+    case 'embroidery':
+     trestle(14,9,7.4);disc(0,8.44,0,4.02,.4,linen);hoop(0,8.77,0,4.11,.42,honey)
+     for(let i=0;i<5;i++)box(0,8.92,0,4.23,.16,.53,ruby,i*.63)
+     break
+    case 'wheel stand':
+     plinth(13,8);box(0,1,-1.82,2.11,8,2.21,wood)
+     hoop(0,8,0,6.31,.81,wood,'z')
+     for(let i=0;i<8;i++)rod([0,8,0],[6.31*sin(i*tau/8),8+6.31*cos(i*tau/8),0],.39,honey)
+     stud(0,8,.24,1.38,brass);break
+    case 'saddle stand':
+     trestle(13,8,6.61)
+     oval(0,8.21,0,12,4.28,9.54,heart)
+     oval(0,9.64,0,9.81,2.47,8,wood)
+     for(const s of sides)hoop(s*3.55,6.48,4.21,1.41,.36,brass,'z')
+     break
+    case 'carving':
+     plinth(12,10,3);disc(0,3,0,4.48,4.44,slate,3.39)
+     oval(0,9,0,7.47,7.31,6.38,stone)
+     box(0,10.8,0,8.61,1.35,7.25,slate)
+     box(0,8.76,3,1.58,2.14,1.48,stone);break
+    case 'hand-maul':
+    case 'hand-knife':
+    case 'hand-pick':
+     // The handle origin is the closed palm. The business end points into the bench.
+     rod([0,0,1.5],[0,0,-5],.47,wood)
+     rod([0,0,-2],[0,0,-2.6],.54,brass)
+     if(k==='hand-maul'){
+      box(0,-1.53,-4.8,2.24,3.06,2.29,iron)
+      for(const y of [-1.62,1.22])box(0,y,-4.8,2.38,.42,2.43,steel)
+     }else if(k==='hand-pick'){
+      for(const s of sides)rod([0,0,-4.8],[0,s*2.52,-4.36],.83,steel,.12)
+     }else box(0,-1.62,-4.16,.42,2.14,4.66,silver)
+     break
+    case 'hand-paddle':
+     rod([0,-6.4,0],[0,1.9,0],.45,wood)
+     oval(0,-5.55,0,1.91,3.66,.96,honey)
+     disc(0,1.28,0,.54,.41,brass)
+     break
+    case 'hand-peel':
+     rod([0,0,1.27],[0,0,-6.26],.45,wood)
+     box(0,-.18,-6.83,4,.42,4.47,oak);loaf(0,.24,-6.83)
+     break
+    case 'hand-tongs':
+     for(const s of sides)rod([s*.6,0,.98],[-s*.38,0,-5.2],.28,steel)
+     disc(0,-.31,-2.69,.45,.72,brass)
+     box(0,-.3,-6,1.12,.73,3.61,flame)
+     break
+    case 'hand-billet':
+     // Tongs carry the hot strip from the support hand to the hammer face.
+     for(const s of sides)rod([.58*s,0,1.14],[1.31-s*.35,0,-4.46],.27,steel)
+     disc(.79,-.32,-1.88,.45,.72,brass)
+     box(3.29,-.42,-4.65,5.34,.81,1.42,flame)
+     box(4.24,.34,-4.65,2.68,.12,1.17,glow)
+     break
+    case 'hand-spark':
+     oval(0,0,0,.53,.94,.53,glow);break
+    case 'sawhorse':
+     trestle(14.5,8.2,6.21)
+     rod([-7.89,8.52,1],[7.89,8.52,1],1.58,wood)
+     rod([7.78,8.52,1],[8,8.52,1],1.37,honey)
+     joint=24
+     box(2,10,-.34,.56,2.21,12.3,silver)
+     for(let z=-5;z<=5;z++)box(2,9.58,z,.59,.77,.41,iron)
+     box(2,10.14,6,1.06,3.08,2.28,ruby)
+     box(2,11.21,6.72,1.16,1.19,2.07,honey);break
+    case 'loom':
+     frame(15,6.43)
+     for(let x=-5;x<=5;x++)rod([x,3,0],[x,14,0],.15,linen)
+     for(let i=0;i<7;i++)box(0,3+i*.83,.56,10.61,.88,.73,i%3?moss:honey)
+     joint=24
+     box(0,9.16,1.58,8.26,1.07,1.43,oak)
+     for(let x=-1;x<=1;x++)box(x,9.09,1.58,.88,1.29,1.58,ruby)
+     for(const s of sides)rod([s*3,9.72,1.6],[s*3,9.72,3.61],.46,honey)
+     break
+    case 'brewing vat':
+     disc(0,0,0,5.14,10.47,oak,6.48)
+     for(const h of [1.4,8.55,10.23])hoop(0,h,0,5.23+.113*h,.5,iron)
+     disc(0,10.47,0,5.97,.42,amber)
+     box(0,4.5,6.06,1.97,1.17,3.07,bronze)
+     joint=22
+     for(let i=0;i<6;i++)oval(3*cos(i),10.83,3*sin(i),1.65,.67,1.51,linen)
+     break
+    case 'flour mill':
+    case 'wheel':
+     disc(0,0,0,5.34,5.8,wood,4.81);hoop(0,1,0,5.24,.46,iron)
+     disc(0,5.71,0,6.36,1.78,plum)
+     joint=22
+     disc(0,7.57,0,6.32,1.73,stone)
+     for(let i=0;i<8;i++)box(5.72*sin(i*tau/8),8.36,5.72*cos(i*tau/8),.42,.92,1.23,slate,i*tau/8)
+     if(k==='wheel'){
+      lathe(0,9.28,0,6.1,6.1,[[0,.63,-.7],[1,.72,.01],[3.1,1,0],[4.9,.67,.4],[5.6,.68,.9]],clay)
+      hoop(0,14.91,0,2.08,.31,amber);disc(0,14.93,0,1.8,.11,heart)
+      box(1.92,12.11,2.25,.73,.62,.74,honey)
+     }else{
+      disc(0,9.23,0,1.16,1.64,iron);box(1.24,10.62,0,4.02,1.11,1.46,honey)
+      disc(2.59,11.53,0,.66,3.35,heart);disc(2.59,14.66,0,.78,.48,brass)
+     }
+     break
+    case 'press':
+    case 'power-hammer':
+     plinth(14,10,2)
+     frame(15,5.48)
+     box(0,2,0,9,2.48,7,steel);box(0,4.48,0,5.64,.93,3.26,k==='press'?ruby:flame)
+     joint=24
+     box(0,5.42,0,8,2.42,6.2,iron)
+     disc(0,7.81,0,.98,8.31,bronze)
+     rod([-4,7,3.9],[4,7,3.9],.67,honey)
+     for(const s of sides)box(s*2,6,3,.98,1.62,1.71,steel)
+     break
+    case 'grindstone':
+    case 'power-wheel':
+     plinth(14,7)
+     for(const s of sides)box(s*5.51,1,0,1.61,7.45,3.28,wood)
+     joint=21
+     rod([-7.16,7.03,0],[7.16,7.03,0],.94,bronze)
+     if(k==='grindstone'){
+      rod([-3.64,7.03,0],[3.64,7.03,0],5.58,stone)
+      for(let i=0;i<8;i++)rod([3.68,7.03,0],[3.68,7.03+5.2*cos(i*tau/8),5.2*sin(i*tau/8)],.28,plum)
+     }else{
+      for(const s of sides)hoop(s*3.45,7.03,0,5.12,.56,iron,'x')
+      for(let i=0;i<10;i++){
+       const a=i*tau/10,y=7.03+5.56*cos(a),z=5.56*sin(a)
+       rod([-4,y,z],[4,y,z],.96,i%2?oak:wood,.96,true)
+       if(i%2)for(const x of [-3.42,3.42])rod([x,7.03,0],[x,y,z],.4,honey)
+      }
+     }
+     break
+    case 'power-wind':
+     disc(0,0,0,5.33,14,stone,2.68)
+     disc(0,13,0,4.21,4.87,ruby,.46)
+     joint=23
+     for(let i=0;i<4;i++){
+      const a=i*tau/4,u=cos(a),v=sin(a)
+      beam([0,12,4],[9*u,12+9*v,4],.43,wood)
+      beam([3.86*u,12+3.86*v,4],[8.64*u,12+8.64*v,4],1.34,linen)
+      beam([7.63*u,12+7.63*v,4],[8.47*u,12+8.47*v,4],1.4,ruby)
+     }
+     stud(0,12,5.23,1.44,brass);break
+    case 'power-gear':
+     plinth(12,12)
+     disc(0,1,0,1.47,5.12,iron)
+     joint=22
+     disc(0,3,0,5.62,1.64,bronze)
+     for(let i=0;i<10;i++)box(6*sin(i*tau/10),3,6*cos(i*tau/10),2.05,1.67,2.54,honey,i*tau/10)
+     box(0,4.66,0,9.53,.55,1.31,heart);break
+    case 'power-shaft':
+     for(const x of [-5,5])box(x,0,0,1.62,5,5.48,stone)
+     joint=21
+     rod([-8,4,0],[8,4,0],1.41,wood)
+     for(const x of [-5,5])rod([x-1,4,0],[x+1,4,0],1.81,iron)
+     box(0,5,0,7,.75,1.14,honey);break
+    case 'power-belt':
+     for(const x of sides)box(x*5.93,0,0,1.52,3.21,16,iron)
+     for(let j=-3;j<=3;j++)box(0,1.24,j*2.25,10.64,1.94,2.21,wood)
+     joint=24;box(0,3.18,0,10.53,.67,1.38,brass);break
+    case 'power-lift':
+     plinth(14,13);for(const s of sides)box(s*5.89,1,-4.3,1.41,16,1.42,iron)
+     box(0,15,-4.3,14,1.62,1.66,wood);disc(0,1,-4.3,.37,14,bronze)
+     joint=24;box(0,1,0,11.38,1.62,10.66,honey);break
     case 'arch':arch(false);break
     case 'scenic arch':arch(true);break
     case 'bale':
@@ -33052,10 +33265,11 @@ const HearthProps=(()=>{
      break
     case 'bell':
      frame(14,5.96);disc(0,10.87,0,.75,3.55,iron)
+     joint=23
      lathe(0,4.97,0,9.55,9.55,[[0,1,-.8],[.84,.94,.37],[1.8,.71,.34],[5.28,.56,.13],[6.54,.38,.84],[6.71,.11,1]],bronze)
      hoop(0,5.31,0,4.53,.38,brass);hoop(0,9.83,0,2.8,.19,brass)
      oval(0,4.69,0,1.69,2.12,1.69,iron);stud(0,8,3.22,.81,brass)
-     rod([0,4.09,0],[.48,1.14,.88],.2,rope);disc(.48,.62,.88,.39,1.15,ruby)
+     rod([0,4.09,0],[.48,6.61,5.27],.25,rope);disc(.48,6.13,5.27,.56,1.37,ruby)
      break
     case 'bolts':
      plinth(13.62,10.63)
@@ -33070,8 +33284,10 @@ const HearthProps=(()=>{
     case 'brake':
      plinth(12.51,9.65);box(0,1.04,0,9.24,5.34,4.3,wood)
      stud(0,5.15,2.05,3.47,iron);hoop(0,5.15,2.41,2.68,.42,bronze,'z')
+     joint=23
      beam([2,2,2.76],[-4.41,12.37,2.76],.62,steel)
      rod([-3.6,11,2.76],[-5.42,14.24,2.76],.94,ruby)
+     joint=0
      stud(0,5.15,3.38,.81,brass)
      for(let i=0;i<4;i++)box(2.47+i*.85,1.1,3.6,.47,1.63,.66,steel)
      break
@@ -33096,7 +33312,7 @@ const HearthProps=(()=>{
     case 'churn':
      lathe(0,0,0,8.85,8.85,[[0,.88,-.8],[.42,1,0],[9,.69,.06],[9.55,.61,.97]],oak)
      for(const y of [1.3,7.62])hoop(0,y,0,4.26-y*.14,.42,iron)
-     disc(0,9.39,0,3.61,.8,honey);disc(0,10.1,0,.61,5.15,wood)
+     disc(0,9.39,0,3.61,.8,honey);joint=24;disc(0,10.1,0,.61,5.15,wood)
      box(0,14.62,0,5.47,1.17,1.67,heart)
      break
     case 'cleat':
@@ -33164,9 +33380,11 @@ const HearthProps=(()=>{
      for(let j=0;j<2;j++)box(-.55,1.1+1.78*j,0,8.58,1.76,6.47,stone)
      box(0,8.27,0,14,.97,1.4,brass)
      for(const x of [-5.4,4.17]){
+      joint=x>0?24:0
       box(x,3.03,0,1.09,6.97,1.82,steel);box(x,7.22,0,1.83,2.24,2.24,bronze)
       stud(x,8.45,1.11,.47,brass)
      }
+     joint=0
      for(let i=-3;i<=3;i++)box(i,9.14,0,.22,.14,i%2?.69:1.23,iron)
      break
     case 'hoist':
@@ -33176,10 +33394,15 @@ const HearthProps=(()=>{
      box(.61,14.14,0,13.4,1.94,2.23,oak)
      for(const y of [2.46,6.11,13.8])box(-3.71,y,0,2.5,.81,2.76,iron)
      stud(4.91,14.43,1.07,1.48,iron);stud(4.91,14.43,1.38,.63,brass)
+     joint=25
      for(const x of [3.49,6.33])rod([x,14.56,1.22],[4.91,7.42,1.22],.23,rope)
+     joint=24
      disc(4.91,6.38,1.22,.83,1.7,bronze)
      hoop(4.91,5.32,1.22,1.27,.36,steel,'z')
-     reel(-3.64,4.13,2.43,3.76,1.47,heart)
+     joint=23
+     stud(-3.64,6.88,2.43,3.35,iron)
+     beam([-3.64,6.88,2.84],[-.64,6.88,2.84],.47,honey)
+     rod([-.64,6.88,2.84],[-.64,6.88,5.72],.63,bronze)
      break
     case 'hopper':
      for(const a of sides)for(const b of sides)box(a*4.96,0,b*3.71,1.22,10.05,1.32,wood)
@@ -33329,6 +33552,7 @@ const HearthProps=(()=>{
      }
      break
     case 'sieve':
+     joint=24
      disc(0,0,0,5.71,2.27,wood,6.18);disc(0,2.19,0,5.69,.29,heart)
      hoop(0,2.76,0,5.93,.49,honey)
      for(let i=-4;i<=4;i++){
@@ -33396,17 +33620,19 @@ const HearthProps=(()=>{
       box(a*4.31,1.08,0,1.72,7.96,4.15,wood)
       box(a*4.31,8.48,0,1.86,.92,4.42,iron)
      }
+     joint=21
      reel(0,6.71,0,6.1,2.49,heart)
      rod([-5.77,6.71,0],[5.84,6.71,0],.81,steel)
      hoop(5.47,6.71,0,4.67,.55,bronze,'x')
      for(let i=0;i<6;i++)rod([5.47,6.71,0],[5.47,6.71+4.65*sin(tau*i/6),4.65*cos(tau*i/6)],.3,honey)
      rod([5.44,6.71,4.67],[7.81,6.71,4.67],.55,wood)
+     joint=0
      rod([0,6.71,2.64],[0,1.16,3.52],.29,rope)
      break
     default: throw Error('Missing specialist mesh '+k)
    }
   }
-  if(specialists.has(k)||k==='hitch rail'||k==='wool bale')specialist()
+  if(moving.has(k)||specialists.has(k)||k==='hitch rail'||k==='wool bale')specialist()
   else if(k==='cot'||k==='couch'){
    const cot=k==='cot',w=cot?10.3:14.4,d=cot?14.2:8.6
    for(const x of sides)for(const z of sides)box(x*(w/2-.76),0,z*(d/2-.76),1.41,4.5,1.41,wood)
@@ -33459,8 +33685,12 @@ const HearthProps=(()=>{
    trestle(14.5,10.4,5.88)
    for(const i of sides)box(i*5.81,6.82,-1,1,6,1.23,heart)
    box(0,11.62,-1,13.72,1.38,1.59,wood)
+   joint=24
+   box(0,10,1.96,1.25,1.16,6.26,heart)
+   box(0,10,4.94,8.49,1.16,1.27,honey)
    box(0,8.96,-1,10.38,2.52,.63,steel)
    for(let j=-4;j<=4;j++)box(j,8.29,-1,.47,1.12,.64,steel)
+   joint=0
    box(0,6.96,1,8.48,1.51,5.31,stone)
   }else if(k==='bed'){
    box(0,1.62,0,11.65,1.62,14.86,heart)
@@ -33591,7 +33821,7 @@ const HearthProps=(()=>{
     }
    }else if(k==='guest ledger'||k==='desk'){book(0,8.51,1);wax(-5,8.51,-2,2.54);jug(5,8.51,-2,blue)}
    else if(k==='mixing bench'||k==='cutting board'){
-    box(0,8.5,1,9,.58,5.34,honey);loaf(-2,9.09,1)
+    box(0,8.5,1,9,.58,5.34,honey);joint=k==='mixing bench'?24:0;loaf(-2,9.09,1);joint=0
     if(k==='mixing bench'){disc(3,9.08,0,1.32,2.39,blue,2.49);disc(3,11.4,0,2,.19,linen)}
     else {box(2.67,9.09,.39,1,.4,3.22,steel);box(2.67,9.1,2.79,.64,.46,1.56,dark)}
    }
@@ -33603,6 +33833,19 @@ const HearthProps=(()=>{
  function model(key,o,base){
   if(o?.k==='rail'&&/hitch/i.test(o.action))return 'work-hitch rail'
   if(o?.k==='bale'&&/wool/i.test(o.action))return 'work-wool bale'
+  if(o?.k==='wheel'&&o.action==='Spin yarn')return 'work-spinning wheel'
+  if(o?.k==='wheel'&&o.action==='Polish setting')return 'work-grindstone'
+  if(o?.k==='wheel'&&o.service)return 'table'
+  if(o?.k==='oven'&&o.action==='Cool glassware')return 'work-smith hearth'
+  if(o?.k==='boiler')return 'work-cookstove'
+  if(o?.k==='trough'&&o.action==='Quench metal')return 'work-quench tub'
+  if(o?.k==='trough'&&o.action==='Rinse cloth')return 'work-brewing vat'
+  if(o?.k==='frame'||o?.action==='Stitch garments')return 'work-embroidery'
+  if(o?.action==='Cut patterns'||o?.action==='Clean catch')return 'work-cutting board'
+  if(o?.k==='plinth')return 'work-carving'
+  if(o?.k==='block')return 'work-cutting board'
+  if(o?.k==='bench'&&(/dress blocks|shape glass|set gems|split stone|assemble joinery|finish leather/i.test(o.action)||o.effect95==='Make'))return 'work-tool bench'
+  if(o?.k==='dye vat')return 'work-brewing vat'
   if(extras.includes(o?.k||key))return 'work-'+(o?.k||key)
   const joinery=Joinery90.tile(o,key)
   if(joinery)return 'work-'+joinery
@@ -33690,6 +33933,24 @@ const PropCatalog=(()=>{
   if(id==='work-campfire')stage.put('work-embers',0,0,.385,angle)
   stage.finish();g.clearRect(0,0,w,h);g.drawImage(stage.canvas,0,0)
  }
+ function demonstrate(canvas,id,angle,time,d,action){
+  if(!stage||stage.lost)stage=new ClayRender.Stage(document.createElement('canvas'),false,true)
+  const w=canvas.width,h=canvas.height,g=canvas.getContext('2d')
+  const yaw=angle+Math.PI/2-(id==='work-winch'?Math.PI/2:0)
+  const facing=angle+Math.PI/2
+  const x=-.37*Math.sin(facing),z=-.37*Math.cos(facing)
+  stage.measureProps=true
+  stage.begin(w,h,Math.min(w*.41,h*.55),0,-1.16,time,0,.46)
+  const pose=WorkMotion.work(stage,id,x,z,0,yaw,[1,1,1],time,action)
+  const {id:body,kit,colors}=ClayGame.appearance(peopleOf(d),d,21)
+  const [width,tall]=ClayGame.stature(body)
+  const [u,,v]=pose.origin
+  colors.grip=WorkMotion.bind(pose,0)
+  stage.shadow(x,z,.89,.005);stage.shadow(u,v,.83,.005)
+  stage.put(body,u,v,0,pose.yaw,[width*1.12,tall*.96,1.12],1,21,0,0,kit,colors)
+  stage.finish();g.clearRect(0,0,w,h);g.drawImage(stage.canvas,0,0)
+  return stage.g.getError()
+ }
  function dataset(list=rows()){
   const entries=ClayRender.models().entries
   return list.map(({key,group,core,choices})=>({key,group,core,specialist:HearthProps.specialists.has(key),choices:choices.map(({kind,action,model,span,cost,note,o})=>{
@@ -33739,6 +34000,7 @@ const PropCatalog=(()=>{
   <div class="line"><button id="propBack">‹ Prev</button><small role="status" id="propStatus"></small><button id="propNext">Next ›</button></div>
   </div><section id="propDetail">
   <canvas width="420" height="274" id="propHero"></canvas>
+  <div class="line" id="propDemo" hidden><button id="propWatch" aria-pressed="false">▶ Watch work</button><button id="propWorker" hidden>Next worker</button></div>
   <small id="propCategory"></small><h3 id="propName"></h3>
   <div class="line"><small id="propMeta"></small><button id="propTurn" aria-label="Rotate preview">↻ Turn</button></div>
   <select id="propAction" aria-label="Placement or activity"></select>
@@ -33752,6 +34014,10 @@ const PropCatalog=(()=>{
    if(!ready)return
    try{preview(canvas,c.model,angle)}catch(e){console.warn(e);unavailable()}
   }
+  const workers=s.folk.filter(d=>!d.enemy&&!d.minor&&d.hp>0)
+  let playing=false,frame=0,worker=0,elapsed=0
+  q('Watch').onclick=()=>{playing=!playing;detail()}
+  q('Worker').onclick=()=>{worker=(worker+1)%workers.length;detail()}
   function detail(){
    const c=current.choices[sel.selectedIndex]
    q('Meta').textContent=c.span+(c.cost?' · '+buildPrice86(c.cost):'')
@@ -33759,10 +34025,29 @@ const PropCatalog=(()=>{
    q('Place').hidden=c.kind==='Automatic'
    q('Place').textContent='Place '+current.key
    q('Place').onclick=()=>place(current.key,c)
-   paint(q('Hero'),c)
+   cancelAnimationFrame(frame)
+   const canPlay=ready&&workers.length&&!c.o?.accepts&&!c.o?.service&&WorkMotion.job(c.model)
+   q('Demo').hidden=!canPlay
+   playing=Boolean(playing&&canPlay)
+   q('Watch').textContent=playing?'■ Stop':'▶ Watch work'
+   q('Watch').setAttribute('aria-pressed',String(playing))
+   q('Worker').hidden=!playing||workers.length<2
+   if(!playing){paint(q('Hero'),c);return}
+   let last=0
+   const play=now=>{
+    if(!root.isConnected||!$('panel').open||q('Detail').hidden)return
+    if(!last||now-last>=33){
+     if(last)elapsed+=Math.min(.1,(now-last)/1000)
+     last=now
+     try{demonstrate(q('Hero'),c.model,angle,elapsed,workers[worker],c.o?.action)}
+     catch(e){console.warn(e);playing=false;detail();return}
+    }
+    frame=requestAnimationFrame(play)
+   }
+   play(performance.now())
   }
   function focus(row,index=0){
-   current=row;angle=.49
+   current=row;angle=.49;playing=false;elapsed=0
    for(const b of q('Tiles').children)b.setAttribute('aria-pressed',String(b.dataset.prop===row.key))
    q('Category').textContent=row.group;q('Name').textContent=title(row.key)
    sel.replaceChildren()
@@ -33823,7 +34108,7 @@ const PropCatalog=(()=>{
    show();if(prior&&!q('Detail').hidden)focus(prior,index)
   }).catch(unavailable)
  }
- return {open,rows,dataset,preview}
+ return {open,rows,dataset,preview,demonstrate}
 })()
 
 </script><script>
@@ -35042,6 +35327,193 @@ const KunaiShader=(()=>{
 
 
 </script><script>
+// Generated by Clay/workClips.cjs from Kunai Humanoid clips.
+const WorkClips={"saw":{"seconds":6.3333335,"stroke":[168,167,167,166,166,165,165,165,165,165,167,172,178,178,167,139,103,67,39,21,16,18,33,57,87,122,157,188,214,233,245,253,255,253,248,237,221,198,169,135,100,67,40,21,14,15,28,50,80,114,148,180,206,225,239,246,249,248,243,234,219,198,171,138,103,70,42,22,12,12,24,44,72,105,139,171,198,218,232,241,244,244,240,231,217,197,171,139,104,71,42,21,9,8,17,36,63,95,129,161,190,211,227,237,241,242,238,230,216,196,171,139,105,71,42,19,5,3,10,28,54,85,119,152,181,204,221,232,237,239,236,228,214,195,171,140,106,72,42,18,3,0,8,29,60,94,124,142,148,148,145,142,141],"bend":[150,159,167,175,183,190,197,203,209,214,220,224,229,233,236,239,242,244,246,248,249,250,251,251,250,250,249,247,245,243,241,238,234,231,226,221,216,211,205,198,192,185,177,170,162,154,147,138,130,122,114,106,98,90,82,74,66,59,52,45,38,32,27,22,17,13,10,7,5,3,1,0,0,0,0,1,3,4,7,9,12,15,19,23,27,32,37,42,48,54,60,66,73,80,87,95,102,110,118,126,135,143,151,159,167,175,182,190,197,204,210,216,222,227,232,237,241,245,248,250,252,254,255,255,255,253,252,250,248,246,243,240,237,233,229,225,220,215,210,204,198,192,185,178,170,162,154,145,136,126,116,105,94],"twist":[135,135,134,133,132,131,130,130,129,128,127,126,124,123,127,147,178,211,236,250,255,251,239,221,196,166,134,101,70,43,20,6,0,3,14,33,57,86,119,151,183,211,233,249,255,252,241,223,200,171,139,106,74,46,23,7,0,2,12,29,53,82,113,146,178,206,230,247,255,253,244,227,204,176,144,111,79,50,26,9,1,1,10,26,49,77,108,141,173,202,227,245,254,254,246,230,208,180,149,116,84,55,30,11,1,1,8,23,45,72,103,136,168,198,223,242,253,255,247,233,212,185,154,121,89,59,33,14,2,0,6,20,41,67,98,131,163,193,219,239,252,254,244,222,194,163,139,127,125,126,126,126,126]},"chop":{"seconds":0.9333334,"stroke":[76,31,0,98,210,255,239,240,255,222,177,107,50,33,33,37,41,46,54,61,68,73,76],"bend":[255,246,251,249,152,39,1,0,33,102,184,233,246,253,250,241,235,231,230,232,235,240,247],"twist":[222,209,157,104,50,15,2,0,12,42,88,137,180,219,240,247,252,255,255,253,249,242,233]},"strike":{"seconds":2.0000002,"stroke":[239,233,233,237,245,253,255,247,231,187,87,90,89,92,97,102,107,113,122,102,92,90,86,79,74,70,67,64,61,56,50,40,26,9,0,0,6,16,23,19,12,26,66,102,131,157,182,205,224],"bend":[102,100,95,88,80,69,56,43,30,20,14,10,6,2,0,0,2,6,14,27,48,73,100,125,148,172,196,219,239,251,255,250,239,224,209,196,185,173,161,149,139,130,122,116,111,107,104,103,102],"twist":[250,228,226,228,217,177,119,70,43,25,13,6,2,0,0,3,7,13,21,33,50,70,91,112,130,149,169,187,204,217,226,230,232,232,230,228,224,218,210,203,196,192,192,199,211,226,241,251,255]}}
+
+</script><script>
+// A single fixture-space pose drives both rigid parts and hand targets.
+// All contact points use HearthProps coordinates (16 units per tile, +Z front).
+const WorkMotion=(()=>{
+ const {sin,cos,PI}=Math
+ const tau=2*PI
+ const jobs={
+  'anvil block':'smith',anvil:'smith',craft:'fit','tool bench':'fit',last:'cobble',
+  'smith hearth':'heat',forge:'heat','bread oven':'bake',cookstove:'stir',cook:'stir',
+  'cutting board':'chop','mixing bench':'knead','brewing vat':'brew',
+  'flour mill':'grind','stone saw':'slab',sawhorse:'saw',loom:'weave',
+  wheel:'throw','spinning wheel':'spin','quench tub':'quench',gauge:'measure',mold:'cast',press:'press',churn:'pump',brake:'lever',winch:'winch',hoist:'hoist',
+  bell:'ring',grindstone:'sharpen',form:'sew',embroidery:'stitch',carving:'carve',
+  'wheel stand':'spokes','saddle stand':'leather',hopper:'feed',sieve:'sift',vein:'mine'
+ }
+ const job=id=>jobs[id.replace(/^work-/,'')]
+ // Kunai timing drives the stroke, trunk pitch and shoulder twist. Sample cyclically.
+ function sample(name,time){
+  const clip=WorkClips[name],f=(time/clip.seconds%1)*clip.stroke.length
+  const i=Math.floor(f),at=a=>(a[i]+(a[(i+1)%a.length]-a[i])*(f-i))/255
+  return [at(clip.stroke),at(clip.bend),at(clip.twist)]
+ }
+ function part(stage,id,x,z,y,yaw,scale,angle=0,pivot=[0,0,0],up=0,across=0){
+  const fields=[...pivot,across];fields.held=true
+  stage.put(id,x,z,y,yaw,scale,1,91,angle,up,1,fields)
+ }
+ function work(stage,id,x,z,y,yaw,scale,time,action){
+  const task=job(id),a=time*4.4,b=sin(a),c=cos(a),wave=.5-.5*c
+  const strike=['smith','fit','mine','chop','leather','carve','cobble','spokes'].includes(task)
+  const saw=task==='saw'||task==='slab'
+  const clip=saw?'saw':task==='mine'||task==='carve'?'strike':strike?'chop':null
+  const [stroke,spine,twist]=clip?sample(clip,time):[wave,wave,.5+.5*b]
+  const [sx,sy,sz]=scale.map(v=>v/16)
+  const world=([u,h,v])=>[x+sx*u*cos(yaw)+sz*v*sin(yaw),y+h*sy,z+sz*v*cos(yaw)-sx*u*sin(yaw)]
+  const tool=(key,point,pitch=0,size=scale)=>{
+   const [X,Y,Z]=world(point)
+   part(stage,'work-hand-'+key,X,Z,Y,yaw,size,pitch)
+  }
+  let left,right,angle=0,pivot=[0,0,0],up=0,across=0,stance=[0,0,11.4],side=0
+  let bend=.145+.13*(1-spine),turn=(twist-.5)*.24
+  switch(task){
+   case 'smith':case 'fit':case 'cobble':case 'chop':case 'mine':case 'carve':case 'spokes':case 'leather':{
+    if(action==='Shape glass'){
+     right=[.78,11.42+.74*b,8.28];left=[.78,right[1],5.8];tool('glass',right);stance=[0,0,12.15];break
+    }
+    const pick=task==='mine'||task==='carve',knife=task==='chop'||task==='leather'
+    // Contact point on the actual material, plus the supporting grip.
+    const [tx,h,tz,brace]=({
+     smith:[1.6,8.87,.48,[-2.64,8.77,5.13]],fit:[1.77,9.39,1,[-2.48,8.91,2.5]],
+     cobble:[3,6.79,2,[-3,6.79,2]],chop:[-1.18,9.08,1.4,[-3.48,10.06,1.96]],
+     leather:[1.94,10.67,1.86,[-2.62,10.43,2.18]],mine:[1.48,9.56,3.54,[-2.71,8.1,3.46]],
+     carve:[2,9.31,2.93,[-2.84,10.86,2.25]],spokes:[1.2,8.1,1.02,[-3.74,10.27,.55]]
+    })[task]
+    const lift=Math.max(0,(stroke-.14)/.86)
+    const pitch=lift*(knife?.56:.75)
+    right=[tx,h+(pick?2.52:1.62)+lift*(knife?2.88:3.91),tz+(knife?4.16:pick?4.36:4.8)+lift*1.08]
+    left=brace
+    stance=[0,0,task==='mine'||task==='carve'?12.14:task==='smith'?11.48:10.24]
+    if(task==='smith')tool('billet',left)
+    tool(pick?'pick':knife?'knife':'maul',right,pitch)
+    if(lift<.14&&['mine','smith','fit','carve'].includes(task)){
+     const t=lift/.14
+     for(let i=0;i<4;i++)tool('spark',[tx+(i-1.5)*t*2,h+.5+t*(3+i%2),tz+1.4*t],i,scale.map(v=>v*(1-t*.91)))
+    }
+    break
+   }
+   case 'saw':
+    pivot[2]=(stroke-.5)*5.24;right=[2,11.65,6.55+pivot[2]];left=[-3.24,10.1,1.76]
+    stance=[0,0,12.1];break
+   case 'slab':
+    across=(stroke-.5)*3.71;left=[across-2.92,10.58,4.94];right=[across+2.92,10.58,4.94];break
+   case 'weave':
+    across=2.12*b;up=.62*c;left=[across-3,9.72+up,3.04];right=[across+3,9.72+up,3.04]
+    stance=[across*.29,0,9.58];break
+   case 'grind':
+    angle=time*3.1;right=[2.59*cos(angle),13.3,2.59*sin(angle)]
+    left=[-4.7,8.31,4];stance=[-1.11+.59*cos(angle),0,9.07];bend=.29-.19*sin(angle);break
+   case 'measure':
+    across=1.47*wave;left=[-5.4,8.45,1.14];right=[4.17+across,8.45,1.14];stance=[0,0,8.88];break
+   case 'cast':{
+    const h=9.13-wave,depth=5.59-1.54*wave
+    left=[-3.46,h,depth];right=[3.46,h,depth]
+    tool('crucible',[0,h,depth],-1.16*wave)
+    if(wave>.68)for(let j=0;j<4;j++)tool('spark',[0,4.02+(j+time*9)%4,2.1],0)
+    stance=[0,0,10.83];bend=.22+.16*wave;break
+   }
+   case 'spin':
+    angle=a;pivot=[-2.39,8,0]
+    left=[-2.39+3.2*cos(a),8+3.2*b,4.26];right=[5.73,9.6,3.23]
+    stance=[1,0,10.12];bend=.25-.11*b;break
+   case 'quench':
+    angle=a
+    right=[1.21,11.55-1.51*wave,8.76];left=[1.21,right[1]-1.49*wave,8.76-3*cos(.52*wave)]
+    tool('tongs',right,-.52*wave);stance=[0,0,12.51];break
+   case 'throw':
+    angle=a*1.58;left=[-2.54,11.36+1.74*b,1.54];right=[2.38,11.36+1.74*b,1.72];stance=[0,0,9.67];break
+   case 'pump':
+    up=-3.47*wave;right=[1.92,15.21+up,0];left=[-1.92,15.21+up,0]
+    stance=[0,0,8.16];bend=.12+.23*wave;break
+   case 'press':
+    up=4.15*wave;left=[-3.16,7+up,3.9];right=[3.16,7+up,3.9];stance=[0,0,10.34];break
+   case 'lever':
+    angle=-1.01*wave;pivot=[0,5.15,0]
+    const grip=h=>[-.59*h*cos(angle)-h*sin(angle),5.15+h*(cos(angle)-.59*sin(angle)),2.76]
+    left=grip(8.37);right=grip(6.63);stance=[left[0]*.41,0,9.02];break
+   case 'hoist':
+    angle=4.32*b;pivot=[-3.64,6.88,0];up=3.24*b
+    left=[-3.64+3*cos(angle),6.88+3*sin(angle),4.72];right=[-2.72,11.33,1.14]
+    stance=[-2.17,0,10.43];bend=.32-.14*sin(angle);break
+   case 'winch':
+    angle=time*3.34;pivot=[0,6.71,0]
+    left=[6.98,6.71-4.67*sin(angle),4.67*cos(angle)];right=[4.31,9.18,-1.53]
+    side=PI/2;stance=[12.42,0,1.07];bend=.29+.18*sin(angle);break
+   case 'ring':
+    angle=.53*b;pivot=[0,11.68,0]
+    left=[.48*cos(angle)+4.87*sin(angle),11.68+.48*sin(angle)-4.87*cos(angle),5.27]
+    right=[5.96,9,.71];stance=[1.7,0,10.07];bend=.33;break
+   case 'sift':
+    across=1.23*sin(9*time);up=7.44+.51*b;left=[across-6.41,1.66+up,0];right=[across+6.41,1.66+up,0];stance=[0,0,7.1];break
+   case 'brew':case 'stir':case 'feed':{
+    const top=task==='brew'?10.89:task==='stir'?14.63:12.3
+    angle=a;right=[1.95*b,top+2.41+.51*c,2.1+1.66*c]
+    tool('paddle',right);left=task==='stir'?[-5.15,13.11,0]:[-4.31,top,3.96]
+    stance=[0,0,10.55];break
+   }
+   case 'knead':
+    pivot[2]=.77*b;up=-.49*wave
+    left=[-3,10.46+up,1.3+pivot[2]];right=[-.83,10.46+up,1.3+pivot[2]]
+    stance=[-1.4,0,9.58];bend=.22+.2*wave;break
+   case 'sew':case 'stitch':{
+    const flat=task==='stitch'
+    left=flat?[-3,9.08,1.14]:[-2.27,10.91,2.23]
+    right=[1.65,flat?9.44:10.73+b,4.47+1.51*wave]
+    tool('needle',right,flat?-.21:0);stance=[0,0,9.93];break
+   }
+   case 'heat':case 'bake':case 'sharpen':{
+    const oven=task==='bake',stone=task==='sharpen'
+    if(stone){angle=a*1.7;pivot=[0,7.03,0]}
+    const h=oven?5.09:stone?12.79:5.33,reach=stone?5.84:12.36
+    right=[stone?2*b:.71,h,reach+(stone?.46:1.51)*b]
+    left=stone?[right[0],h,right[2]-2.43]:[right[0],h,right[2]-3.09]
+    tool(oven?'peel':stone?'iron':action==='Cool glassware'?'glass':'tongs',right)
+    stance=[0,0,stone?11.31:16.2];bend=stone?.12:.43-.07*b;break
+   }
+   default:throw Error('No worker pose for '+id)
+  }
+  part(stage,id,x,z,y,yaw,scale,angle,pivot,up,across)
+  return {origin:world(stance),yaw:yaw+PI+side,bend,turn,contacts:[world(left),world(right)]}
+ }
+ function bind(pose,base){
+  const {origin:[x,,z],yaw,contacts,bend,turn}=pose
+  const hands=contacts.map(([u,h,v])=>[(u-x)*cos(yaw)-(v-z)*sin(yaw),h-base,(v-z)*cos(yaw)+(u-x)*sin(yaw)])
+  return {hands,bend,turn}
+ }
+ // Phase is integrated from the live network, outside the save. The clock stops on pause.
+ const machines={Waterwheel:'power-wheel',Windmill:'power-wind',Gear:'power-gear',East:'power-shaft',North:'power-shaft',
+  Pump:'power-pump',Elevator:'power-lift',Belt:'power-belt',Hammer:'power-hammer',Workshop:'press',
+  Mill:'flour mill',Sawmill:'sawhorse',Reaper:'power-reaper',Drill:'power-drill'}
+ const drives=new WeakMap()
+ function machine(stage,p,x,z,time){
+  const name=machines[p.kind]
+  if(!name)return
+  const prev=drives.get(p),running=!p.off&&p.condition>0&&p.speed
+  const dt=prev?Math.max(0,Math.min(.25,time-prev.time)):0
+  const a=((prev?.a??p.phase??0)+(running||0)*dt*tau)%tau
+  drives.set(p,{time,a})
+  const pivot=[0,({Waterwheel:7.03,Windmill:12,East:4,North:4,Reaper:4})[p.kind]||0,p.kind==='Reaper'?4:0]
+  const active=p.batch?1:0
+  if(p.kind==='Sawmill')pivot[2]=active*sin(a)*2.6
+  if(p.kind==='Belt')pivot[2]=(a/tau-.5)*14
+  const travel=({Hammer:active*4,Workshop:active*4,Elevator:11,Pump:4})[p.kind]||0
+  part(stage,'work-'+name,x,z,.082,p.kind==='North'?PI/2:0,1,p.kind==='Mill'&&!active?0:a,pivot,travel*(1-cos(a))*.5)
+ }
+ function operator(d){
+  const v=d.visit70
+  if(!v||d.i!==v.goal||v.staff||d.hp<=0||d.enemy||s.enemies.length||walkerPose(d).moving||activityAt(d)==='Lunch')return
+  const r=site95(v.site),o=r?.stations70?.[v.n]
+  if(!o||o.at!==d.i||o.service||o.accepts||!stationOpen82(r,o)||socialPose(d)?.kind==='Combat')return
+  return o.tile
+ }
+ return {job,work,bind,operator,machine,machines}
+})()
+
+</script><script>
 // Orthographic shear keeps the ground grid identical to the strategy map.
 const ClayRender=(()=>{
 let library
@@ -35218,6 +35690,57 @@ void racePose(inout vec3 v,int j,float weight){
  }
  v.y+=lift;
 }
+// Rotate one rest bone onto its solved axis without twisting the glove.
+mat3 boneTurn(vec3 a,vec3 b){
+ vec3 u=cross(a,b);
+ mat3 k=mat3(0.,u.z,-u.y,-u.z,0.,u.x,u.y,-u.x,0.);
+ return mat3(1.)+k+k*k/max(.001,1.+dot(a,b));
+}
+void workPose(inout vec3 v,inout vec3 n,int j,int accent){
+ float bend=float(accent&255)/500.,turn=float((accent>>8)&255)/500.-.255;
+ float waist=joint.z*.94;
+ if(j!=3&&j!=4){
+  float w=smoothstep(waist-.12,joint.y,pos.y);
+  v.xz=rot(turn*w)*v.xz;n.xz=rot(turn*w)*n.xz;
+  v.yz=rot(bend*w)*(v.yz-vec2(waist,0.))+vec2(waist,0.);
+  n.yz=rot(bend*w)*n.yz;
+  return;
+ }
+ bool fantasy=rigScale.z== -1.,dawn=rigScale.z< -1.5,female=joint.w>0.;
+ float side=((j==3)==fantasy)?1.:-1.;
+ vec3 packedHands=vec3(anim.y,anim.z,outfit.w);
+ vec3 T=((side>0.?floor(packedHands/4096.):mod(packedHands,4096.))-2048.)*.001;
+ // Body, gloves and sleeves share these grip centers, measured in bind space.
+ vec3 S=vec3(side*(fantasy?(female?.151:.209):dawn?(female?.174:.202):.18*rigScale.x),joint.y,0.);
+ vec3 H=fantasy?(female?vec3(.213,.431,.044):vec3(.282,.406,.028)):
+        dawn?vec3(female?.243:.28,.696,.054):
+        vec3((female?.475:.476)*rigScale.x,(female?.733:.576)*rigScale.y,.087);
+ H.x*=side;
+ vec3 axis=normalize(H-S);
+ float len=length(H-S);
+ vec3 A=S;
+ if(raceC.w>0.){
+  A.x*=1.+racePair(raceC.x).x;
+  A.y+=joint.z*racePair(raceC.y).x+(joint.y-joint.z)*racePair(raceB.w).y;
+  len*=1.+racePair(raceC.x).y;
+ }
+ A.xz=rot(turn)*A.xz;
+ A.yz=rot(bend)*(A.yz-vec2(waist,0.))+vec2(waist,0.);
+ vec3 reach=T-A;
+ vec3 dir=reach/max(.001,length(reach));
+ vec3 pole=vec3(side*.68,-1.,-.43);
+ vec3 E=(A+T)*.5+normalize(pole-dir*dot(dir,pole))*.5*sqrt(max(0.,len*len-dot(reach,reach)));
+ vec3 upper=normalize(E-A),lower=normalize(T-E);
+ float u=dot(pos-S,axis)/length(H-S);
+ mat3 q=boneTurn(axis,upper),r=boneTurn(axis,lower);
+ vec3 delta=pos-mix(S,H,u);
+ // Stretch the shaft as needed while retaining the full volume at the palm.
+ float l=clamp((u-.5)*2.,0.,1.);
+ vec3 arc=mix(A,E,clamp(2.*u,0.,1.))+mix(vec3(0.),T-E,l);
+ float w=smoothstep(.36,.64,u);
+ v=arc+mix(q*delta,r*delta,w)+length(H-S)*(min(u,0.)*upper+max(u-1.,0.)*lower);
+ n=normalize(mix(q*norm,r*norm,w));
+}
 void main(){
  if(style==-1){
   vec2 xy=vec2(gl_VertexID==1?3.:-1.,gl_VertexID==2?3.:-1.);
@@ -35234,6 +35757,7 @@ void main(){
  col=mat.rgb*stretch.w;
  if(style==3&&rigScale.x>0.){
   int accent=state>>5;state=state&31;walk=state==1;work=state>=5&&state<=8||state==13;carry=state==9;
+  if(state==21){t=0.;b=0.;}
   int packedKit=int(anim.w+.1),kit=packedKit&1023;
   float figure=float((packedKit>>10)-100)*.01;
   v+=fuller*max(figure,0.)+leaner*max(-figure,0.);
@@ -35259,7 +35783,7 @@ void main(){
   if(layer==2.&&(kit&1)!=0)col=mix(col,vec3(.53,.62,.69),.52);
   if(layer==4.&&(kit&32)!=0)col=mix(col,vec3(.87,.45,.14),.39);
   if((i==16&&(kit&4)==0)||(i==17&&(kit&8)==0)||(i==18&&(kit&16)==0)||(i==19&&(kit&32)==0)){gl_Position=vec4(2.,2.,2.,1.);return;}
-  if((i>=7&&i<=11&&i!=int(anim.z))||(i==12&&!carry)||(i==15&&(kit&1)==0)||(i==2&&(kit&2)!=0)){gl_Position=vec4(2.,2.,2.,1.);return;}
+  if((i>=7&&i<=11&&(state==21||i!=int(anim.z)))||(i==12&&!carry)||(i==15&&(kit&1)==0)||(i==2&&(kit&2)!=0)){gl_Position=vec4(2.,2.,2.,1.);return;}
   bool animated=state==0||walk||state==15||state==16||state==17||carry;
   if(rigScale.z<0.){
    // The Blender characters stand with arms down. Rotate around their own rest joints.
@@ -35368,7 +35892,8 @@ void main(){
   int mood=accent&7;
   bool seated=(accent&8)!=0,limp=(accent&16)!=0,hug=(accent&32)!=0;
   float breath=sin(2.55*t),nervous=sin(7.4*t);
-  if(state!=10){
+  if(state==21)workPose(v,n,i,accent);
+  else if(state!=10){
    float upper=smoothstep(.55,1.06,rest.y/rigScale.y);
    float slope=mood==1?-.07:mood==2?.18:mood==3?.09+.025*nervous:mood==4?.12:mood==5?-.045:0.;
    if(work)slope+=.17*pow(max(0.,sin(t*6.)),2.);
@@ -35402,6 +35927,14 @@ void main(){
   }
  }else if(style==3){
   v.y+=state==1?.045*abs(sin(8.*t)):.006*(1.+b);
+ }else if(style==0&&state==91){
+  vec3 pivot=outfit.xyz/16.;
+  mat2 m=rot(anim.y);
+  if(i==21){v.yz=pivot.yz+m*(v.yz-pivot.yz);n.yz=m*n.yz;}
+  if(i==22){v.xz=pivot.xz+m*(v.xz-pivot.xz);n.xz=m*n.xz;}
+  if(i==23){v.xy=pivot.xy+m*(v.xy-pivot.xy);n.xy=m*n.xy;}
+  if(i==24)v+=vec3(outfit.w,anim.z,outfit.z)/16.;
+  if(i==25)v.y+=anim.z/16.*clamp((14.56-pos.y*16.)/7.14,0.,1.);
  }else if(i==13||i==14){
   float side=i==13?-1.:1.;
   vec2 hinge=vec2(side*.35,joint.w);
@@ -36038,6 +36571,7 @@ class Stage{
    batch.rigScale=[1,1,-2]
    batch.anchors=[1.088,1.016,.683,0]
   }
+  if(style===3)batch.anchors[3]=asset?.female||wardrobe==='dd-dawn-F'||entry.body==='Female'?1:0
   if(this.measureProps)batch.points=data
   this.cache.set(key,batch);return batch
  }
@@ -36084,7 +36618,14 @@ class Stage{
   if(outfit?.race&&action!==10)v[i+5]*=outfit.race.height
   v[i+7]=tone;v[i+8]=action+32*(outfit?.[7]||0);v[i+9]=phase;v[i+10]=tool;v[i+11]=b.style===3?opacity+1024*(100+(outfit?.[4]??b.figure??0)):opacity
   v[i+12]=outfit?.[0]||0;v[i+13]=outfit?.[1]||0;v[i+14]=outfit?.[2]||0;v[i+15]=outfit?.[3]||0
-  if(b.rigScale?.[2]<0){
+  if(action===21&&outfit?.grip){
+   // Two signed millimeter values per float, exact in a highp mantissa.
+   const {hands,bend,turn}=outfit.grip
+   const q=(x,scale=1)=>Math.max(0,Math.min(4095,Math.round(2048+x*1000/scale)))
+   const pair=k=>q(hands[0][k],v[i+4+k])*4096+q(hands[1][k],v[i+4+k])
+   v[i+8]=21+32*(Math.round(bend*500)+256*Math.round(127.5+turn*500))
+   v[i+9]=pair(0);v[i+10]=pair(1);v[i+15]=pair(2)
+  }else if(b.rigScale?.[2]<0){
    if(action===1||action===15||action===17)v[i+10]=-(outfit?.[6]||0)
   }else if(b.rigScale){
    const {idle,walk,run,look,crouch}=this.models.motion.clips
@@ -36297,7 +36838,7 @@ window.ClayGame=(()=>{
   }catch(e){host.textContent='3D preview unavailable'}
  }
  const turns=new WeakMap()
- function actor(d){
+ function actor(d,work){
   const walk=walkerPose(d),{dx,dy,moving:walking}=walk
   let x=walk.x+.5,y=walk.y+.5
   const pose=socialPose(d)||visibleTask(d)
@@ -36321,11 +36862,12 @@ window.ClayGame=(()=>{
   if(watching&&motionTime-eye.since58<1750)state=2
   let yaw=walking?Math.atan2(dx,dy):watching?Math.atan2(eye.x-x,eye.y-y):Number.isInteger(target)&&target!==d.i&&target>=0&&target<3*N?Math.atan2(X(target)-X(d.i),Y(target)-Y(d.i)):seat?0:(d.id%2?.45:-.45)
   if(hug){x+=Math.sin(yaw)*.31*hug;y+=Math.cos(yaw)*.31*hug}
+  if(work){state=21;x=work.origin[0];y=work.origin[2];yaw=work.yaw}
   const {id,colors,kit}=appearance(peopleOf(d),d,state)
   const scale=d.guardian89?(d.max89>=78?1.3:1.03):d.minor?.52+ageYears(d)/60:.96
   // Ease changes of heading and the idle/stride handoff without resetting between adjacent steps.
   const previous=turns.get(d),dt=previous?Math.max(0,motionTime-previous.time):Infinity
-  if(previous&&dt<400){
+  if(!work&&previous&&dt<400){
    const delta=yaw-previous.yaw
    yaw=previous.yaw+Math.atan2(Math.sin(delta),Math.cos(delta))*(1-Math.exp(-dt/65))
   }
@@ -36355,6 +36897,7 @@ window.ClayGame=(()=>{
   actorHeights.set(d,height*ClayRender.mapRise)
   hits.push({x,y:y-height*.48*ClayRender.mapRise,i:d.i,scale:scale*breadth,height:height*ClayRender.mapRise})
   const base=floor58(x,y),bed=state===10&&(s.map[d.i]==='B'||seatFixture(d.i)==='bed')
+  if(work)colors.grip=WorkMotion.bind(work,base)
   if(state===10){
    if(bed)stage.put('quilt58',x,y,0)
   }else{
@@ -36455,7 +36998,7 @@ window.ClayGame=(()=>{
     const i=humanTile102(human)
     occupied.add(i);inside.add(lookup.get(i))
    }
-   const doors=new Map(),seatYaw=new Map()
+   const doors=new Map(),seatYaw=new Map(),operators=new Map(),grips=new Map()
    function approach(x,y){
     for(const a of [Math.floor(x),Math.floor(x)-1,Math.floor(x)+1])for(const b of [Math.floor(y),Math.floor(y)-1,Math.floor(y)+1]){
      const i=at(a,b,z)
@@ -36466,6 +37009,8 @@ window.ClayGame=(()=>{
     }
    }
    for(const d of crowd){
+    const tile=WorkMotion.operator(d)
+    if(tile!=null&&(!eye||Math.hypot(X(d.i)+.5-eye.x,Y(d.i)+.5-eye.y)>.34))operators.set(tile,d)
     const p=walkerPose(d);approach(p.x+.5,p.y+.5)
     if(!p.moving&&lookup.has(d.i)&&seating.has(seatFixture(d.i))){
      const goal=socialPose(d)?.partner?.i??around(d.i).find(j=>counters.has(seatFixture(j)))
@@ -36503,6 +37048,8 @@ window.ClayGame=(()=>{
       s.sand99.beds.some(v=>v.i===i&&v.ready<=s.t)?'sand-bed':null
      if(model)put('work-'+model,0,1,.045)
     }
+    const drive=s.drive?.parts[i]||s.hydro?.plants[i]
+    if(drive&&WorkMotion.machines[drive.kind])WorkMotion.machine(stage,drive,x,y,motionTime*.001)
     if('R^'.includes(c)){
      put(c==='R'?'stairs':'banner',0,.83,.018)
      continue
@@ -36557,7 +37104,8 @@ window.ClayGame=(()=>{
      let piece=fire?'work-campfire':({B:'bed',A:'brew',K:'forge',D:'pillar',C:'cook',S:'stairs',U:'stairs'})[c]
      let furniture=r?.built||placed?furnitureAt(r,i):null
      if(r?.place54==='Workshop'&&furniture==='counter')piece='craft'
-     if(furniture)piece=HearthProps.model(furniture,r?.stations70?.find(o=>o.tile===i),piece)
+     const station=furniture&&r?.stations70?.find(o=>o.tile===i)
+     if(furniture)piece=HearthProps.model(furniture,station,piece)
      if(field||c==='F'){
       const progress=field?.progress??100,crop=field?.crop||s.farmCrops?.[i]
       piece=field?.kind==='Grove'?'stump':progress<25?'sprout':progress<65?'seedling':crop==='Turnips'||crop==='Squash'?'turnip':'wheat'
@@ -36573,7 +37121,19 @@ window.ClayGame=(()=>{
        glows.push([x,y,'campfire']);
        stage.put('work-embers',x,y,.385,0,[1.12,1.1+.25*Math.sin(motionTime*.009),1.12])
       }
-      if(wide){
+      if(station&&WorkMotion.job(piece)){
+       const dx=X(station.at)-X(i),dz=Y(station.at)-Y(i)
+       const yaw=Math.atan2(dx,dz)-(piece==='work-winch'?Math.PI/2:0)
+       const cx=wide?wide.x+wide.w/2:x,cz=wide?wide.y+wide.h/2:y
+       // Keep the working face within reach even on a two-tile end approach.
+       const deep=wide&&(dx?wide.w:wide.h)>1
+       const px=deep?x:cx,pz=deep?y:cz
+       const scale=wide&&!deep?[1.53,1.08,1]:[1,1,1]
+       const d=operators.get(i)
+       if(d)grips.set(d,WorkMotion.work(stage,piece,px,pz,.041,yaw,scale,motionTime*.001+d.id*.863,station.action))
+       else stage.put(piece,px,pz,.041,yaw,scale)
+       stage.shadow(px,pz,wide?1.23:.96)
+      }else if(wide){
        const {x:left,y:top,w,h,cells}=wide;
        for(const j of cells)stage.shadow(X(j)+.5,Y(j)+.5,1.05);
        const along=piece==='bed'||piece==='work-cot'?w>h:h>w;
@@ -36620,7 +37180,7 @@ window.ClayGame=(()=>{
     stage.shadow(x,y,k*.65)
     stage.put('wild-'+a.kind,x,y,flying?.32+Math.sin(motionTime*.007+a.id)*.1:.032+t*(1-t)*.32,dx||dy?Math.atan2(dx,dy):a.id*2.4,k)
    }
-   for(let d of crowd)if(!eye||Math.hypot(X(d.i)+.5-eye.x,Y(d.i)+.5-eye.y)>.34)actor(d)
+   for(let d of crowd)if(!eye||Math.hypot(X(d.i)+.5-eye.x,Y(d.i)+.5-eye.y)>.34)actor(d,grips.get(d))
    if(!eye&&human&&visible(humanTile102(human)))modelHuman102(stage,human)
    stage.finish();surface.style.display='block';ctx.clearRect(0,0,w,h)
    if(eye){active=true;return true}
