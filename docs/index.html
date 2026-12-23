@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Degen Dungeon 12.4 — The Awakening</title>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Degen Dungeon 12.5 — The Awakening</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#101519;color:#eee2c4;font:14px "Segoe UI",sans-serif;overflow:hidden;--gold:#f5bf65;--line:#384044;--dark:#141b1f}button,select{font:inherit;color:inherit;background:#222b30;border:1px solid #424b4c;border-radius:5px;padding:7px 11px;cursor:pointer}button:hover,button.active{background:#443827;border-color:#db9d4c;color:#ffcf78}button:disabled{opacity:.45;cursor:default}header,footer,.row,#stocks,.group{display:flex;align-items:center;gap:8px}header,footer{height:72px;padding:0 20px;background:#151b1e;border-bottom:1px solid #554630;justify-content:space-between}h1,h2,h3,p{margin:0}h1,h2{font: bold 24px Georgia;color:#ffcf7c}h1{font-size:21px;letter-spacing:1px}small,h3{display:block;font:bold 10px "Segoe UI";letter-spacing:1.5px;text-transform:uppercase;color:#a9ada6}h3{color:#d8b477;font-size:11px;margin-bottom:12px}#stocks{gap:clamp(8px,2vw,38px)}#stocks b{font: bold 17px Georgia}canvas{image-rendering:pixelated}main{display:grid;grid-template-columns:1fr 302px;height:calc(100vh - 158px)}#field{position:relative;overflow:hidden}#map{display:block;width:100%;height:100%;cursor:crosshair;touch-action:none}aside{background:#161d21;overflow:auto;border-left:1px solid #554630;scrollbar-width:thin;scrollbar-color:#504a3f transparent}section{padding:17px 18px;border-bottom:1px solid var(--line)}p{line-height:1.5;color:#c1c7c3;margin-top:6px}.split{justify-content:space-between}.person{display:flex;width:100%;align-items:center;text-align:left;padding:4px;background:none;border:1px solid transparent;gap:9px}.person span{flex:1}.person em{font:12px "Segoe UI";color:#acbdbd}.meter{height:5px;background:#343c40;margin:10px 0 0}.meter div{background:#88b586;height:100%}.person i{width:7px;height:7px;background:#9ac581;border-radius:50%}#history p{font-size:13px}#history b{color:#cea66c;margin-right:7px}.float{position:absolute;background:#10171bee;padding:8px;box-shadow:0 4px 14px #0006;border:1px solid #635439;border-radius:6px}#depth{top:16px;left:16px}#where{bottom:12px;left:16px;color:#e2d7ba;pointer-events:none}#zoom{right:16px;top:16px}footer{height:86px;border-top:1px solid #554630;padding:0 16px}#bar{display:flex;gap:6px;flex:1}#bar button{position:relative;width:90px;padding:4px;font-size:12px}#bar canvas{display:block;margin:auto}kbd{position:absolute;top:4px;left:6px;color:#aaa;font-size:10px}#tip{width:24%;font-size:13px;color:#bfcbc7}dialog{color:inherit;background:#182025;border:1px solid #ba9054;border-radius:8px;width:min(500px,95vw);padding:24px}dialog::backdrop{background:#060a10aa}dialog button{margin-top:12px}dialog h3{margin-top:20px}#notice{position:absolute;bottom:52px;left:50%;transform:translateX(-50%);background:#101519ee;color:#ffd593;padding:9px;pointer-events:none}#notice:empty{display:none}strong{color:var(--gold)}@media(max-width:1150px){#tip,#brand small,#stocks small{display:none}main{grid-template-columns:1fr 250px}#bar button{flex:1}header{padding:0 8px}#stocks{gap:7px}h1{font-size:16px}}@media(max-width:800px){aside,#brand,#stocks canvas{display:none}main{grid-template-columns:1fr}button{padding:5px}footer{overflow:auto}#bar button{min-width:60px}#stocks small{display:block;font-size:8px}}
 dialog:has(#atlas){width:min(700px,96vw)}#atlas{display:block;width:100%;margin-top:14px;background:#102331}input{background:#0d151a;color:#ffcf7c;padding:9px;width:130px;border:1px solid #635439}.scroll{max-height:220px;overflow:auto}.warn{color:#ff9579}#raid{top:70px;left:16px;color:#ffba92}#raid[hidden]{display:none}@media(max-width:800px){aside{display:block;position:absolute;right:0;top:128px;max-height:42vh;width:210px}}#bar{min-width:0}#bar button{flex:1;max-width:90px}#bar{overflow-x:auto}#bar button{min-width:60px}#tip{padding-left:8px}@media(max-width:1080px){aside section button{padding:6px}} dialog:has(#blueprints){width:min(670px,96vw)}.bluecard{border-top:1px solid var(--line);margin:14px 0;padding:0 0 10px}.blueprint{display:grid;gap:2px;line-height:21px;font-family:monospace;text-align:center}.planbody{display:flex;gap:20px;flex-wrap:wrap;align-items:center;margin:15px 0}
@@ -5682,7 +5682,7 @@ if(prisonAt(i)||parcelAt(i))return false;
 let c=s.map[i],old=s.orders[i],cost=charge132?tools[k][2]:buildCost86(tools[k][2]);
 if(s.sealed&&Z(i)!==1||k>=15&&k<venueTool&&Z(i)!==1||k>=venueTool&&s.piles[i])return false;
 if(k==9){if(old){removeYard91(i);pay(old.cost||tools[old.k][2],-1);delete s.orders[i];for(let d of s.folk)if(d.job===i){cancelDutyStudy(d);delete d.job;d.path=[]}}
-else if(s.sealed&&i===hub)return false;else if('BFAKDWHJLPMVYItvsh'.includes(c)){if(c==='B')vacateBed(i);removeYard91(i);s.map[i]=Z(i)||X(i)>28?',':'.';}else return false;return true}
+else if(s.sealed&&i===hub)return false;else if('BFAKDWHJLPMVYItvsh'.includes(c)){if(c==='B'){vacateBed(i);if(covered125(i))s.frontier.camp125.beds=s.frontier.camp125.beds.filter(j=>j!==i)}removeYard91(i);s.map[i]=Z(i)||X(i)>28?',':'.';}else return false;return true}
 if(s.orders[i-N]?.k===8||s.orders[i-2*N]?.k===13||old||!(k===14?Z(i)===2&&c===' ':k==1?'#ogr'.includes(c):k==2?c=='T':cost&&'.,'.includes(c)))return false;
 if(k==8&&(fieldAt(i+N)||Z(i)!==0||prisonAt(i+N)||parcelAt(i+N)||s.piles[i+N]||!'#og,'.includes(s.map[i+N])||s.orders[i+N]))return false;
 if(k===13&&(Z(i)!==0||s.map[i+2*N]!==' '||s.orders[i+2*N]))return false;
@@ -6174,7 +6174,7 @@ function needs(d){
  const strain=body?strain43(d,body):0;
  d.hunger+=.8+(body?(body.metabolism-50)*.0016:0);
  d.thirst+=.84+strain*.5;
- if(asleep)d.fatigue=Math.max(0,d.fatigue-(s.map[d.i]==='B'?4:2)*(body?1+(body.recovery-50)*.002+(body.metabolism-50)*.001:1));
+ if(asleep)d.fatigue=Math.max(0,d.fatigue-(covered125(d.i)?3:s.map[d.i]==='B'?4:2)*(body?1+(body.recovery-50)*.002+(body.metabolism-50)*.001:1));
  else d.fatigue+=(ageYears(d)>=60?1.15:1)*(hasDiscovery('Insulated cloaks')?.8:1)*(d.trait=='Restless'?.96:.75)*(body?1+(50-body.stamina)*.002+strain:1)+(d.wounds.torso?.22:0);
  if(activityAt(d)==='Work'){
   if(s.hall47?.strainUntil>day())d.fatigue+=.12;
@@ -6216,12 +6216,13 @@ function personalTime(d){
  if(s.t<d.until)return true;
  if(d.plan=='Resting'){
   let bed=s.map[d.i]=='B';if(bed)guest54(d);
-  d.fatigue=bed?0:Math.min(d.fatigue,28);
+  const sheltered=covered125(d.i);
+  d.fatigue=sheltered?Math.min(d.fatigue,10):bed?0:Math.min(d.fatigue,28);
   if(d.hunger<110&&d.thirst<110){
-   d.hp=Math.min(100,d.hp+(bed?16:4)+(s.folk.some(f=>f.role=='Healer')?6:0));
+   d.hp=Math.min(100,d.hp+(sheltered?9:bed?16:4)+(s.folk.some(f=>f.role=='Healer')?6:0));
    if(bed)recover(d)
   }
-  remember(d,bed?'Slept in a warm bed':'Slept on the ground',bed?5:-12,'sleep',12)
+  remember(d,sheltered?'Slept under a brush shelter':bed?'Slept in a warm bed':'Slept on the ground',sheltered?2:bed?5:-12,'sleep',12)
  }else{
   let pal=s.folk.filter(f=>f!==d&&f.hp>0&&f.plan!=='Resting'&&distance(f.i,d.i)<5&&socialMotive(d,f)!=='avoid'&&socialMotive(f,d)!=='avoid').sort((a,b)=>(d.bonds[b.id]||0)-(d.bonds[a.id]||0))[0];
   if(pal&&talkMode(d,pal)){
@@ -6860,9 +6861,9 @@ function personalChoice(d){
  let result;
  if(dispatchAction(d,t,k,()=>{
   if(k=='eat'||k=='drink'){
-   const res=k=='eat'?(s.stock.Meal?'Meal':'Food'):'Ale';if(!eatPrivate(d,k==='eat')){if(!s.stock[res])return false;change(res,-1)}
+   const res=k=='eat'?(s.stock.Meal?'Meal':'Food'):'Ale';const cooked=k==='eat'&&(personalItem(d,'Meal')||(!personalItem(d,'Food')&&res==='Meal'));if(!eatPrivate(d,k==='eat')){if(!s.stock[res])return false;change(res,-1)}
    d[k=='eat'?'hunger':'thirst']=0;cue(d,k==='eat'?'Eat':'Drink',5);
-   result=k=='eat'?'Ate a packed meal':'Enjoyed a mug of ale';remember(d,result,2,k,6)
+   result=cooked?'Ate a cooked meal':k=='eat'?'Ate a packed meal':'Enjoyed a mug of ale';remember(d,result,cooked?5:2,k,cooked?8:6)
   }else if(k=='sleep'||k=='socialize'){
    d.nextPlan=k;result=k=='sleep'?'Chose to rest':'Sought company'
   }else result='Continued current duty';
@@ -8244,7 +8245,7 @@ function behaviorStep122(d,live=null){
    case 'recall':result=active(s.recall&&!live);break
    case 'alarm':result=live?'success':'failure';break
    case 'combat':defend122(d,live,m);result='running';break
-   case 'camp':result=active(campStep91(d));break
+   case 'camp':result=active(campStep91(d)||campDuty125(d));break
    case 'summit':result=active(climb(d));break
    case 'scout':result=active(s.trails88?.scout===d.id&&explore88(d));break
    case 'venue':result=active(s.living70&&step70(d));break
@@ -15548,7 +15549,7 @@ function foodPanel95(message=''){
  };
  let body='<div id="survival95"><div class="pantry95">'+[[food,'Stored food & meals'],[pending,'Awaiting delivery'],[n,'Residents'],[s.stock.Ale,'Ale']].map(([v,k])=>'<span><b>'+v+'</b>'+k+'</span>').join('')+'</div>'+
   '<p role="status">'+esc(message||(!can?'Food orders unavailable during shelter, emergencies or local self-rule.':!automatic?'Automatic food gathering is paused.':food<2*n?'Low reserves · Food work takes priority over new construction.':'Workers gather food at founding and when reserves fall below four rations per resident.'))+'</p>'+
-  '<p>Auto applies to survival orders. Existing jobs and regular land management continue.</p>';
+  campPanel125()+'<p>Auto applies to survival orders. Existing jobs and regular land management continue.</p>';
  for(const [k,[title,summary,help]] of Object.entries(kinds)){
   const job=Object.entries(s.orders).find(([,o])=>o.food95===k);
   const worker=job&&resident(job[1].owner);
@@ -15561,6 +15562,14 @@ function foodPanel95(message=''){
   '<h3>Recent harvests &amp; hunts</h3>'+f.log.slice(0,6).map(v=>'<p>Day '+v.day+' · '+esc(v.text)+'</p>').join('')+
   (!f.log.length?'<p>Food becomes available when workers deliver it to storage.</p>':'')+'</div>';
  modal('Food &amp; survival',body);
+ for(const b of $('survival95').querySelectorAll('[data-camp125]')){
+  b.disabled=!allow
+  b.onclick=()=>{
+   if(home!==s||!authority62())return
+   const c=s.frontier.camp125??={beds:[],cooked:0},key=b.dataset.camp125
+   c[key+'Off']=!c[key+'Off'];delete c[key];foodPanel95()
+  }
+ }
  $('plots95').onclick=()=>communityPanel('Resources');$('herds95').onclick=()=>stockPanel45();$('store95').onclick=()=>stores();
  for(const b of $('survival95').querySelectorAll('[data-auto95]'))b.onchange=()=>{
   if(home===s&&authority62())f.off[b.dataset.auto95]=!b.checked
@@ -32926,7 +32935,7 @@ function sleepSpot(d){
   if(spot!=null)return spot
  }
  const beds=[];s.map.forEach((v,i)=>{if(v==='B'&&(!roomAt(i)?.laid80||roomAt(i).access82?.[i])&&roomAt(i)?.type!==0&&(!roomAt(i)?.place54||open54(publicRoom54(roomAt(i)))))beds.push(i)});
- return beds.sort((a,b)=>distance(d.i,a)-distance(d.i,b)).find(free)??d.i
+ return beds.sort((a,b)=>Number(!!covered125(a))-Number(!!covered125(b))||distance(d.i,a)-distance(d.i,b)).find(free)??d.i
 }
 
 function housemates(d,home){
@@ -34399,6 +34408,72 @@ function installed91(r,i){
  return f
 }
 
+function covered125(i){
+ return s.map[i]==='B'&&s.frontier?.camp125?.beds.includes(i)
+}
+function campDuty125(d){
+ const f=s.frontier,fire=f?.fire91
+ if(fire==null||s.map[fire]!=='!'||s.sealed||!cityRunning()||!s.civic.enabled||community().manualVenues)return false
+ const c=f.camp125??={beds:[],cooked:0}
+ if(d.job!=null||d.plan||d.load||d.visit70||d.tending!=null||d.requestedJob!=null||d.hunger>=100||d.thirst>=100||d.fatigue>=110||!['Work','Leisure'].includes(activityAt(d)))return false
+ for(const key of ['cook','build']){
+  let job=c[key]
+  if(job&&s.t-job.last>2){delete c[key];job=null}
+  if(job&&job.id!==d.id)continue
+  if(!job){
+   if(c[key==='cook'?'build':'cook']?.id===d.id||d.path.length||c[key+'After']>s.t||c[key+'Off']||Object.values(s.orders).some(o=>o.firstOrder101&&o.owner==null))continue
+   const cooking=key==='cook'
+   if(cooking&&(s.stock.Food<3||s.stock.Meal>=mouths95()||s.land?.auto===false))continue
+   if(!cooking&&(c.built>=7||day()>3))continue
+   if(!cooking&&count('B')>=s.folk.length){c.buildAfter=s.t+20;continue}
+   const spots=cooking?around(fire):[]
+   if(!cooking)for(let y=Math.max(0,Y(fire)-5);y<=Math.min(H-1,Y(fire)+5);y++)
+    for(let x=Math.max(0,X(fire)-5);x<=Math.min(W-1,X(fire)+5);x++)spots.push(at(x,y,0))
+   const i=spots.filter(j=>cooking?open(j)&&waterDepth(j)<15:!fireRing91(j)&&yardClear91(j)&&!s.city?.plans.some(p=>p.cells.includes(j)))
+    .sort((a,b)=>distance(d.i,a)-distance(d.i,b)||distance(a,fire)-distance(b,fire)).find(j=>route(d.i,j))
+   if(i==null){c[key+'After']=s.t+8;continue}
+   job=c[key]={i,id:d.id,left:cooking?4:2,last:s.t}
+  }
+  const i=job.i
+  if(c[key+'Off']||!open(i)||waterDepth(i)>=15||key==='build'&&(!yardClear91(i)||s.city?.plans.some(p=>p.cells.includes(i)))){
+   delete c[key];return false
+  }
+  job.last=s.t
+  d.action=key==='cook'?'Cooking at the campfire':'Weaving a brush shelter'
+  if(d.i!==i){
+   if(d.path[0]!==i)d.path=route(d.i,i)||[]
+   if(!d.path.length){delete c[key];return false}
+   move(d);return true
+  }
+  markWork(d,'Build',key==='cook'?fire:i)
+  if(--job.left>0)return true
+  delete c[key]
+  if(key==='build'){
+   s.map[i]='B';c.beds.push(i);c.built=(c.built||0)+1
+   practice(d,'Builder')
+   if(c.built===1)log(d.name+' built the first brush shelter near the fire.')
+  }else{
+   if(s.stock.Food<3||s.land?.auto===false)return false
+   const first=s.serial
+   change('Food',-2);produce('Meal',2,i);gatherLoad124(d,i,first,'Meal')
+   c.cooked+=2;c.cookAfter=s.t+14
+   practice(d,'Brewer')
+   if(c.cooked===2)log(d.name+' cooked the first two camp meals.')
+  }
+  return true
+ }
+ return false
+}
+function campPanel125(){
+ const f=s.frontier,c=f?.camp125
+ if(f?.fire91==null)return ''
+ const built=c?.beds.filter(covered125).length||0
+ return `<article id="camp125"><h3>Campfire · ${s.stock.Meal||0} meals stored</h3>
+ <p>${c?.cook&&s.t-c.cook.last<=2?'Cooking now':(c?.cooked||0)+' meals cooked'} · ${built} covered sleeping spots · ${s.folk.filter(d=>d.plan==='Resting'&&!d.path.length).length} asleep</p>
+ <p>Two stored food make two meals. The cook leaves at least one raw ration. Followers weave up to seven temporary shelters during the first three days.</p>
+ <button data-locate95="${f.fire91}">Find fire</button> <button data-camp125="cook">${c?.cookOff?'Resume':'Pause'} cooking</button> <button data-camp125="build">${c?.buildOff?'Resume':'Pause'} shelters</button></article>`
+}
+
 </script><script>
 function* visitFort59(f,run){
  const prior=s
@@ -34987,7 +35062,7 @@ function* needs59(d){
  const strain=body?strain43(d,body):0;
  d.hunger+=.8+(body?(body.metabolism-50)*.0016:0);
  d.thirst+=.84+strain*.5;
- if(asleep)d.fatigue=Math.max(0,d.fatigue-(s.map[d.i]==='B'?4:2)*(body?1+(body.recovery-50)*.002+(body.metabolism-50)*.001:1));
+ if(asleep)d.fatigue=Math.max(0,d.fatigue-(covered125(d.i)?3:s.map[d.i]==='B'?4:2)*(body?1+(body.recovery-50)*.002+(body.metabolism-50)*.001:1));
  else d.fatigue+=(ageYears(d)>=60?1.15:1)*(hasDiscovery('Insulated cloaks')?.8:1)*(d.trait=='Restless'?.96:.75)*(body?1+(50-body.stamina)*.002+strain:1)+(d.wounds.torso?.22:0);
  if(activityAt(d)==='Work'){
   if(s.hall47?.strainUntil>day())d.fatigue+=.12;
@@ -35064,7 +35139,7 @@ function* behaviorStep12259(d,live=null){
    case 'recall':result=active(s.recall&&!live);break
    case 'alarm':result=live?'success':'failure';break
    case 'combat':defend122(d,live,m);result='running';break
-   case 'camp':result=active(campStep91(d));break
+   case 'camp':result=active(campStep91(d)||campDuty125(d));break
    case 'summit':result=active(climb(d));break
    case 'scout':result=active(s.trails88?.scout===d.id&&(yield* explore8859(d)));break
    case 'venue':result=active(s.living70&&step70(d));break
@@ -35334,9 +35409,9 @@ function* personalChoice59(d){
  let result;
  if(dispatchAction(d,t,k,()=>{
   if(k=='eat'||k=='drink'){
-   const res=k=='eat'?(s.stock.Meal?'Meal':'Food'):'Ale';if(!eatPrivate(d,k==='eat')){if(!s.stock[res])return false;change(res,-1)}
+   const res=k=='eat'?(s.stock.Meal?'Meal':'Food'):'Ale';const cooked=k==='eat'&&(personalItem(d,'Meal')||(!personalItem(d,'Food')&&res==='Meal'));if(!eatPrivate(d,k==='eat')){if(!s.stock[res])return false;change(res,-1)}
    d[k=='eat'?'hunger':'thirst']=0;cue(d,k==='eat'?'Eat':'Drink',5);
-   result=k=='eat'?'Ate a packed meal':'Enjoyed a mug of ale';remember(d,result,2,k,6)
+   result=cooked?'Ate a cooked meal':k=='eat'?'Ate a packed meal':'Enjoyed a mug of ale';remember(d,result,cooked?5:2,k,cooked?8:6)
   }else if(k=='sleep'||k=='socialize'){
    d.nextPlan=k;result=k=='sleep'?'Chose to rest':'Sought company'
   }else result='Continued current duty';
@@ -36819,6 +36894,7 @@ seasonTile(i,c,x,y,n,atmosphere);
 if(c==='.'&&s.sand99)sandTile99(i,x,y);
 if(roadAt(i))paintRoad(i,x,y);
 paintRoomTile(i,x,y);paintFinishes(i,x,y);
+if(covered125(i)){ctx.save();ctx.translate(x,y);ctx.scale(size/16,size/16);Joinery90.sprite(ctx,'brush125');ctx.restore()}
 if(c==='!'){
  ctx.save();ctx.translate(x,y);ctx.scale(size/16,size/16);Joinery90.sprite(ctx,'campfire');
  ctx.fillStyle='#fff3aa';ctx.fillRect(7,2+Math.sin(motionTime*.009),2,6);ctx.restore()
@@ -37265,7 +37341,7 @@ function inspect122(d){
  }
  function inspect(i){
   detach();i=anchor91(i);const tile=s.map[i],r=roomAt(i),o=s.orders[i];
-  const name=concealed(i)?'Unexplored rock':roomLabel(i)||streetLabel(i)||labels[tile]||'Terrain';
+  const name=covered125(i)?'Brush shelter':concealed(i)?'Unexplored rock':roomLabel(i)||streetLabel(i)||labels[tile]||'Terrain';
   show(i,name+' · '+X(i)+', '+Y(i),floorTitles[z]+(o?' · Pending '+(tools[o.k]?.[0]||'work'):'')+
    (s.piles[i]?' · '+s.piles[i]+' stockpile':'')+fieldLabel(i)+waterLabel(i)+driveLabel(i)+finishLabel(i));
   function go(label,fn){button(label,()=>{dismiss();fn();draw()})}
@@ -37276,6 +37352,7 @@ function inspect122(d){
     go('Stockpiles',stores)
    }
   }
+  if(tile==='!'||covered125(i))go('Camp & cooking',()=>foodPanel95());
   const fixture=placed95(i);
   if(fixture)go(fixture.o.k+' · '+fixture.o.label95,()=>inspect95(fixture.o.tile));
   const span=fixture?.r.spans91?.[i]||r?.spans91?.[i]||s.yard91?.[i];
@@ -37625,6 +37702,13 @@ const Joinery90=(()=>{
     for(const x of [-7,7])box(x,9.7,60,2,2,12,'49ac9a');
     for(let j=0;j<4;j++)box(0,0,74+j*2,16-4*j,16-4*j,2,j%2?gold:'ffdf79');
     break;
+   case 'brush125':
+    box(0,0,0,11,15,2,'ba8948');box(0,-4,2,9,4,2,milk);box(0,3,2,10,8,1,blue)
+    for(const x of [-6,6]){
+     for(const z of [-6,6])box(x,z,0,1,1,8,oak)
+     for(let j=0;j<5;j++)box(Math.sign(x)*(6-j*1.45),-1,7+j,2,14,1.5,j%2?'728446':'526739')
+    }
+    box(0,-1,12,1,15,1,trim);break;
    case 'campfire':
     for(let n=0;n<10;n++){
      const a=n*Math.PI/5;
@@ -37743,7 +37827,7 @@ const Joinery90=(()=>{
   return {data:new Float32Array(v),idx:new Uint32Array(idx)}
  }
  function install(lib){
-  for(const k of [...joineryKeys90,'campfire','embers','pier','Skiff','Cog','Corsair','sand-bed','sand-press','sand-blocks','sand-course','first-stone'])lib.entries['work-'+k]={id:'work-'+k,category:'Props',states:['Still'],work90:k}
+  for(const k of [...joineryKeys90,'brush125','campfire','embers','pier','Skiff','Cog','Corsair','sand-bed','sand-press','sand-blocks','sand-course','first-stone'])lib.entries['work-'+k]={id:'work-'+k,category:'Props',states:['Still'],work90:k}
  }
  return {tile,sprite,bake,install}
 })();
@@ -42283,7 +42367,7 @@ window.ClayGame=(()=>{
     }else{
      const r=lookup.get(i)||s.yards95?.[i];
      const fire=c==='!',wide=installed91(r,i);
-     let piece=fire?'work-campfire':({B:'bed',A:'brew',K:'forge',D:'pillar',C:'cook',S:'stairs',U:'stairs'})[c]
+     let piece=covered125(i)?'work-brush125':fire?'work-campfire':({B:'bed',A:'brew',K:'forge',D:'pillar',C:'cook',S:'stairs',U:'stairs'})[c]
      let furniture=r?.built||placed?furnitureAt(r,i):null
      if(r?.place54==='Workshop'&&furniture==='counter')piece='craft'
      const station=furniture&&r?.stations70?.find(o=>o.tile===i)
