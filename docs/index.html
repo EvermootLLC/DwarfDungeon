@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Degen Dungeon 12.19 — The Awakening</title>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Degen Dungeon 12.20 — The Awakening</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#101519;color:#eee2c4;font:14px "Segoe UI",sans-serif;overflow:hidden;--gold:#f5bf65;--line:#384044;--dark:#141b1f}button,select{font:inherit;color:inherit;background:#222b30;border:1px solid #424b4c;border-radius:5px;padding:7px 11px;cursor:pointer}button:hover,button.active{background:#443827;border-color:#db9d4c;color:#ffcf78}button:disabled{opacity:.45;cursor:default}header,footer,.row,#stocks,.group{display:flex;align-items:center;gap:8px}header,footer{height:72px;padding:0 20px;background:#151b1e;border-bottom:1px solid #554630;justify-content:space-between}h1,h2,h3,p{margin:0}h1,h2{font: bold 24px Georgia;color:#ffcf7c}h1{font-size:21px;letter-spacing:1px}small,h3{display:block;font:bold 10px "Segoe UI";letter-spacing:1.5px;text-transform:uppercase;color:#a9ada6}h3{color:#d8b477;font-size:11px;margin-bottom:12px}#stocks{gap:clamp(8px,2vw,38px)}#stocks b{font: bold 17px Georgia}canvas{image-rendering:pixelated}main{display:grid;grid-template-columns:1fr 302px;height:calc(100vh - 158px)}#field{position:relative;overflow:hidden}#map{display:block;width:100%;height:100%;cursor:crosshair;touch-action:none}aside{background:#161d21;overflow:auto;border-left:1px solid #554630;scrollbar-width:thin;scrollbar-color:#504a3f transparent}section{padding:17px 18px;border-bottom:1px solid var(--line)}p{line-height:1.5;color:#c1c7c3;margin-top:6px}.split{justify-content:space-between}.person{display:flex;width:100%;align-items:center;text-align:left;padding:4px;background:none;border:1px solid transparent;gap:9px}.person span{flex:1}.person em{font:12px "Segoe UI";color:#acbdbd}.meter{height:5px;background:#343c40;margin:10px 0 0}.meter div{background:#88b586;height:100%}.person i{width:7px;height:7px;background:#9ac581;border-radius:50%}#history p{font-size:13px}#history b{color:#cea66c;margin-right:7px}.float{position:absolute;background:#10171bee;padding:8px;box-shadow:0 4px 14px #0006;border:1px solid #635439;border-radius:6px}#depth{top:16px;left:16px}#where{bottom:12px;left:16px;color:#e2d7ba;pointer-events:none}#zoom{right:16px;top:16px}footer{height:86px;border-top:1px solid #554630;padding:0 16px}#bar{display:flex;gap:6px;flex:1}#bar button{position:relative;width:90px;padding:4px;font-size:12px}#bar canvas{display:block;margin:auto}kbd{position:absolute;top:4px;left:6px;color:#aaa;font-size:10px}#tip{width:24%;font-size:13px;color:#bfcbc7}dialog{color:inherit;background:#182025;border:1px solid #ba9054;border-radius:8px;width:min(500px,95vw);padding:24px}dialog::backdrop{background:#060a10aa}dialog button{margin-top:12px}dialog h3{margin-top:20px}#notice{position:absolute;bottom:52px;left:50%;transform:translateX(-50%);background:#101519ee;color:#ffd593;padding:9px;pointer-events:none}#notice:empty{display:none}strong{color:var(--gold)}@media(max-width:1150px){#tip,#brand small,#stocks small{display:none}main{grid-template-columns:1fr 250px}#bar button{flex:1}header{padding:0 8px}#stocks{gap:7px}h1{font-size:16px}}@media(max-width:800px){aside,#brand,#stocks canvas{display:none}main{grid-template-columns:1fr}button{padding:5px}footer{overflow:auto}#bar button{min-width:60px}#stocks small{display:block;font-size:8px}}
 dialog:has(#atlas){width:min(700px,96vw)}#atlas{display:block;width:100%;margin-top:14px;background:#102331}input{background:#0d151a;color:#ffcf7c;padding:9px;width:130px;border:1px solid #635439}.scroll{max-height:220px;overflow:auto}.warn{color:#ff9579}#raid{top:70px;left:16px;color:#ffba92}#raid[hidden]{display:none}@media(max-width:800px){aside{display:block;position:absolute;right:0;top:128px;max-height:42vh;width:210px}}#bar{min-width:0}#bar button{flex:1;max-width:90px}#bar{overflow-x:auto}#bar button{min-width:60px}#tip{padding-left:8px}@media(max-width:1080px){aside section button{padding:6px}} dialog:has(#blueprints){width:min(670px,96vw)}.bluecard{border-top:1px solid var(--line);margin:14px 0;padding:0 0 10px}.blueprint{display:grid;gap:2px;line-height:21px;font-family:monospace;text-align:center}.planbody{display:flex;gap:20px;flex-wrap:wrap;align-items:center;margin:15px 0}
@@ -13911,6 +13911,7 @@ function serve129(v,o){
  if(host&&host.hp>0){
   if(v.refuge&&host.trait==='Resolute'&&foodCount95()<mouths95())remember(host,'Shared our last rations with a stranger',-4,'stores129',12)
   remember(host,host.trait==='Solitary'?'Crowds at camp':'Welcomed '+v.name,host.trait==='Solitary'?-1:host.trait==='Sociable'?4:2,'visitors',8)
+  exchange1220(host,v,'Visitor',0)
   host.lonely=Math.max(0,host.lonely-12)
  }
  if(v.role==='Guest'){
@@ -13942,7 +13943,7 @@ function roadTick129(){
  if(!s.frontier||!s.folk.length)return
  const r=road129(),safe=gate129()
  bouts1214()
- if(r.review1219!==day())morale1219(r)
+ evolve1220(r)
  festivalTick1218(r,safe)
  if(r.invite&&s.t>=r.invite.due)delete r.invite
  if(safe&&day()<=5&&s.t%120===25&&r.count){
@@ -14407,6 +14408,9 @@ function nightVisit1217(r,d,host,fee){
  if(!mutual1217(r,d,host))return false
  const visitor=!!d.visitor129,kind=night1217(r),privateVisit=kind==='Companionship'
  if(!visitor&&!transfer(account(d),account(host),fee,'Evening hospitality',r.i))return false
+ imprint1220(host,act1219(r),2,'Enjoyed good company')
+ imprint1220(d,act1219(r),2,'Enjoyed good company')
+ if(visitor)exchange1220(host,d,'Guest',1)
  const book=visitor?contact1210(d):d
  const friends=book.friends1217??={}
  const link=friends[host.id]??={name:host.name,visits:0}
@@ -14600,6 +14604,7 @@ function finish1214(r,winner){
     if(d.booking1211||d.phase!=='Served')continue
    }else{
     if(!transfer(account(d),treasury(),1,'Fight admission',r.i))continue
+    imprint1220(d,'Combat',1,'Cheered a bout')
     remember(d,b.names[winner]+' won the bout',d.favorite1214?.id===b.ids[winner]?6:2,'bout1214',18)
    }
    cheer1214(d,b);crowd++
@@ -14616,6 +14621,7 @@ function finish1214(r,winner){
    if(j===winner)d.cheer1214=s.t+4
    if(!d.visitor129){
     d.skill=(d.skill||0)+1;d.fatigue=Math.min(100,d.fatigue+8+b.round);d.rest1214=s.t+60
+    imprint1220(d,'Combat',j===winner?2:-2,(j===winner?'Won against ':'Lost to ')+b.names[1-j])
     remember(d,(j===winner?'Won against ':'Lost to ')+b.names[1-j],j===winner?7:-2,'fight1214',24)
    }
   }
@@ -14824,6 +14830,10 @@ function record1216(r,d,game,stake,result,detail,visitor=!!d.visitor129){
  const book=visitor?contacts1210()[d.id]:resident(d.id)
  if(book){
   const stats=book.gambling1216??={net:0,played:0}
+  if(!visitor){
+   if(diff)imprint1220(book,'Wagers',Math.sign(diff)*2,label)
+   if(category1213(r)==='Games')imprint1220(book,'Games',result<0?-1:1,game+' · '+label)
+  }
   stats.net+=diff;stats.played++;stats.last=line
   if(visitor){
    book.memories.unshift('Day '+day()+' · '+line);book.memories.length=Math.min(4,book.memories.length)
@@ -14959,6 +14969,8 @@ function attend1218(r,d,fee=0){
  if(list.includes(d.id))return
  list.push(d.id);e.gold+=fee
  if(!d.visitor129){
+  imprint1220(d,act1219(r),2,e.title)
+  exchange1220(d,artist1218(e),'Traveling performer',1)
   remember(d,e.title+' with '+e.name,5,'festival1218',24)
   d.lonely=Math.max(0,d.lonely-20)
   cue(d,'Celebrate',5)
@@ -15051,7 +15063,7 @@ function views1219(d){
  const form=s.world.peoples[g?.people??d.people]?.form
  if(form==='elf')values[0]++
  if(form==='stone')values[2]++
- return Object.fromEntries(Object.keys(acts1219).map((k,i)=>[k,bound(values[i],-2,2)]))
+ return Object.fromEntries(Object.keys(acts1219).map((k,i)=>[k,bound(bound(values[i],-2,2)+(d.outlook1220?.offset[k]||0),-2,2)]))
 }
 function response1219(code){
  const present=new Set()
@@ -15108,15 +15120,100 @@ function lawPanel1219(){
  function render(){
   const {residents,rep,present}=response1219(read())
   $('forecast1219').innerHTML='<h3>Reputation modifier '+sign(rep)+' · '+residents.filter(x=>x.score>0).length+' support · '+residents.filter(x=>x.score<0).length+' oppose</h3><p>Only built venues and configured bets count. Local is neutral. Morale refreshes daily. Reputation uses the average morale effect.</p>'
-  $('views1219').innerHTML='<h3>Customs & personal values</h3><p>Positive values favor public access. Negative values favor closure. Dim entries have no venue or stake in play.</p>'+residents.map(({d,views,score})=>{
+  $('views1219').innerHTML='<h3>Customs & personal values</h3><p>Positive values favor public access. Negative values favor closure. Dim entries have no venue or stake in play. Experiences and relationships count at dawn. Four points in either direction shift a value by one. Unfinished changes fade after four quiet days.</p>'+residents.map(({d,views,score})=>{
    const g=s.regional98?.groups?.[d.region98]
-   return '<p><b>'+sheetText(d.name+' · '+(g?regionalName98(g):'Settler')+' · '+d.trait)+'</b> · morale '+sign(score)+'<br>'+keys.map(k=>'<span style="opacity:'+(present.has(k)?1:0.6)+'">'+acts1219[k]+' '+sign(views[k])+'</span>').join(' · ')+'</p>'
+   return '<p><b>'+sheetText(d.name+' · '+(g?regionalName98(g):'Settler')+' · '+d.trait)+'</b> · morale '+sign(score)+'<br>'+keys.map(k=>'<span style="opacity:'+(present.has(k)?1:0.6)+'">'+acts1219[k]+' '+sign(views[k])+'</span>').join(' · ')+'</p>'+history1220(d)
   }).join('')
  }
  f.onchange=render
  f.onsubmit=e=>{e.preventDefault();enact1219(read());panel129()}
  $('back1219').onclick=()=>panel129()
  render()
+}
+
+function outlook1220(d){
+ return d.outlook1220??={offset:{},pending:{},history:[]}
+}
+// Each topic gets one personal impression and one social influence per day.
+function imprint1220(d,key,weight,reason,social=false){
+ if(!d||d.visitor129||d.minor||!(d.hp>0)||!acts1219[key]||!weight)return
+ const direction=Math.sign(weight)
+ if(views1219(d)[key]===direction*2&&!d.outlook1220?.pending[key])return
+ const state=outlook1220(d)
+ const row=state.pending[key]??={points:0}
+ const source=social?'social':'personal'
+ if(row[source]&&Math.abs(row[source].weight)>=Math.abs(weight))return
+ row[source]={weight,reason}
+}
+function exchange1220(d,f,relation,delta){
+ if(!d||!f||d.minor||f.minor||d.visitor129||d===f)return
+ const visitor=!!f.visitor129
+ let other=f,origin=''
+ if(visitor){
+  const town=s.world.towns?.find(t=>t.name===f.home1215)
+  if(!Number.isInteger(town?.i)||town.i<0||town.i>=s.world.land.length)return
+  const home=regionName98(s.world,town)
+  if(!customs1219[home])return
+  origin=home
+  other={region98:home,people:f.people}
+ }
+ const foreign=visitor?origin!==d.region98?.split('/')[0]:f.region98&&d.region98&&d.region98!==f.region98
+ const close=['Partners','Family','Close friends','Courting'].includes(relation)
+ const rival=relation==='Rivals'||delta<0
+ if(!foreign&&!close&&relation!=='Friends'&&!rival)return
+ const mine=views1219(d),theirs=views1219(other)
+ const topics=Object.keys(acts1219).filter(k=>mine[k]!==theirs[k]&&(!rival||Math.abs(mine[k])<2))
+ if(!topics.length)return
+ const key=topics.find(k=>d.outlook1220?.pending[k]?.points)||topics[(day()+d.id+f.id)%topics.length]
+ const toward=Math.sign(theirs[key]-mine[key])
+ const label=visitor?f.name+' from '+origin:f.name+(foreign?' · '+f.region98.split('/')[0]:'')
+ imprint1220(d,key,rival?-toward:toward*(close||foreign&&relation==='Friends'?2:1),
+  (rival?'Pushed back against ':'Influenced by ')+label+' ('+relation+')',true)
+}
+function evolve1220(road){
+ if(road.dawn1220===day())return
+ road.dawn1220=day()
+ let changed=false
+ for(const d of s.folk){
+  const state=d.outlook1220
+  if(!state||d.minor||d.hp<=0)continue
+  const views=views1219(d)
+  for(const [key,row] of Object.entries(state.pending)){
+   const causes=[row.personal,row.social].filter(Boolean)
+   delete row.personal;delete row.social
+   if(!causes.length){
+    if(day()-row.last>=4)delete state.pending[key]
+    continue
+   }
+   row.last=day()
+   const push=bound(causes.reduce((sum,c)=>sum+c.weight,0),-2,2)
+   row.points+=push
+   if(push)row.reason=causes.find(c=>Math.sign(c.weight)===Math.sign(push)).reason
+   if(!row.points){delete state.pending[key];continue}
+   if(Math.abs(row.points)<4)continue
+   delete state.pending[key]
+   const before=views[key],step=Math.sign(row.points),after=bound(before+step,-2,2)
+   if(after===before)continue
+   state.offset[key]=(state.offset[key]||0)+step
+   const line=acts1219[key]+' '+before+' → '+after+' · '+row.reason
+   state.history.unshift('Day '+day()+' · '+line)
+   state.history.length=Math.min(6,state.history.length)
+   journal123(d,line)
+   changed=true
+  }
+ }
+ if(changed||road.review1219!==day())morale1219(road)
+}
+function history1220(d){
+ const state=d.outlook1220
+ if(!state)return ''
+ const rows=Object.entries(state.pending).map(([key,row])=>{
+  const recent=[row.personal,row.social].filter(Boolean).map(c=>(c.weight>0?'↑ ':'↓ ')+c.reason)
+  return acts1219[key]+' · '+(row.points>0?'+':'')+row.points+' / 4 · '+(recent.join(' · ')||row.reason)
+ })
+ if(!rows.length&&!state.history.length)return ''
+ return '<details><summary>Changing values · '+rows.length+' developing · '+state.history.length+' recent shifts</summary>'+
+  [...rows,...state.history].map(t=>'<p>'+sheetText(t)+'</p>').join('')+'</details>'
 }
 
 </script><script>
@@ -18925,6 +19022,7 @@ function complete70(r,o,d,peer){
  }
  if(night1217(r)&&o.service&&!nightVisit1217(r,d,peer,d.visit70.fee1217??program1213(r).price))return false
  if(!ready70(p,e)||!finish71(r,o,d,peer,e)){r.last70=o.action+' · missing supplies, target or payment';return false}
+ if(category1213(r)==='Arts'&&audience1213(o)&&!tour1218(r))imprint1220(d,'Arts',1,'Watched a performance')
  if(e==='Toilet'||e==='Wash')Sanitation140.finish(d,o.k)
  if(e==='Make'){
   const goods=s.crafts70??={};
@@ -35919,6 +36017,7 @@ function socialLines(a,b,offer,context){
 }
 function moment127(d,f,text,place,before,prior,delta,quote){
  const after=relation(d,f),book=d.shared127??=[]
+ exchange1220(d,f,after,delta)
  book.unshift({tick:s.t,day:day(),who:f.name,uid:AMPBridge.actor(f),text,place,before,after,delta:(d.bonds[f.id]||0)-prior,quote})
  book.length=Math.min(book.length,18)
  if(delta)remember(d,text,delta,'bond:'+f.id,after!==before?36:12)
