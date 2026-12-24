@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Degen Dungeon 12.21 — The Awakening</title>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Degen Dungeon 12.22 — The Awakening</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#101519;color:#eee2c4;font:14px "Segoe UI",sans-serif;overflow:hidden;--gold:#f5bf65;--line:#384044;--dark:#141b1f}button,select{font:inherit;color:inherit;background:#222b30;border:1px solid #424b4c;border-radius:5px;padding:7px 11px;cursor:pointer}button:hover,button.active{background:#443827;border-color:#db9d4c;color:#ffcf78}button:disabled{opacity:.45;cursor:default}header,footer,.row,#stocks,.group{display:flex;align-items:center;gap:8px}header,footer{height:72px;padding:0 20px;background:#151b1e;border-bottom:1px solid #554630;justify-content:space-between}h1,h2,h3,p{margin:0}h1,h2{font: bold 24px Georgia;color:#ffcf7c}h1{font-size:21px;letter-spacing:1px}small,h3{display:block;font:bold 10px "Segoe UI";letter-spacing:1.5px;text-transform:uppercase;color:#a9ada6}h3{color:#d8b477;font-size:11px;margin-bottom:12px}#stocks{gap:clamp(8px,2vw,38px)}#stocks b{font: bold 17px Georgia}canvas{image-rendering:pixelated}main{display:grid;grid-template-columns:1fr 302px;height:calc(100vh - 158px)}#field{position:relative;overflow:hidden}#map{display:block;width:100%;height:100%;cursor:crosshair;touch-action:none}aside{background:#161d21;overflow:auto;border-left:1px solid #554630;scrollbar-width:thin;scrollbar-color:#504a3f transparent}section{padding:17px 18px;border-bottom:1px solid var(--line)}p{line-height:1.5;color:#c1c7c3;margin-top:6px}.split{justify-content:space-between}.person{display:flex;width:100%;align-items:center;text-align:left;padding:4px;background:none;border:1px solid transparent;gap:9px}.person span{flex:1}.person em{font:12px "Segoe UI";color:#acbdbd}.meter{height:5px;background:#343c40;margin:10px 0 0}.meter div{background:#88b586;height:100%}.person i{width:7px;height:7px;background:#9ac581;border-radius:50%}#history p{font-size:13px}#history b{color:#cea66c;margin-right:7px}.float{position:absolute;background:#10171bee;padding:8px;box-shadow:0 4px 14px #0006;border:1px solid #635439;border-radius:6px}#depth{top:16px;left:16px}#where{bottom:12px;left:16px;color:#e2d7ba;pointer-events:none}#zoom{right:16px;top:16px}footer{height:86px;border-top:1px solid #554630;padding:0 16px}#bar{display:flex;gap:6px;flex:1}#bar button{position:relative;width:90px;padding:4px;font-size:12px}#bar canvas{display:block;margin:auto}kbd{position:absolute;top:4px;left:6px;color:#aaa;font-size:10px}#tip{width:24%;font-size:13px;color:#bfcbc7}dialog{color:inherit;background:#182025;border:1px solid #ba9054;border-radius:8px;width:min(500px,95vw);padding:24px}dialog::backdrop{background:#060a10aa}dialog button{margin-top:12px}dialog h3{margin-top:20px}#notice{position:absolute;bottom:52px;left:50%;transform:translateX(-50%);background:#101519ee;color:#ffd593;padding:9px;pointer-events:none}#notice:empty{display:none}strong{color:var(--gold)}@media(max-width:1150px){#tip,#brand small,#stocks small{display:none}main{grid-template-columns:1fr 250px}#bar button{flex:1}header{padding:0 8px}#stocks{gap:7px}h1{font-size:16px}}@media(max-width:800px){aside,#brand,#stocks canvas{display:none}main{grid-template-columns:1fr}button{padding:5px}footer{overflow:auto}#bar button{min-width:60px}#stocks small{display:block;font-size:8px}}
 dialog:has(#atlas){width:min(700px,96vw)}#atlas{display:block;width:100%;margin-top:14px;background:#102331}input{background:#0d151a;color:#ffcf7c;padding:9px;width:130px;border:1px solid #635439}.scroll{max-height:220px;overflow:auto}.warn{color:#ff9579}#raid{top:70px;left:16px;color:#ffba92}#raid[hidden]{display:none}@media(max-width:800px){aside{display:block;position:absolute;right:0;top:128px;max-height:42vh;width:210px}}#bar{min-width:0}#bar button{flex:1;max-width:90px}#bar{overflow-x:auto}#bar button{min-width:60px}#tip{padding-left:8px}@media(max-width:1080px){aside section button{padding:6px}} dialog:has(#blueprints){width:min(670px,96vw)}.bluecard{border-top:1px solid var(--line);margin:14px 0;padding:0 0 10px}.blueprint{display:grid;gap:2px;line-height:21px;font-family:monospace;text-align:center}.planbody{display:flex;gap:20px;flex-wrap:wrap;align-items:center;margin:15px 0}
@@ -15117,7 +15117,7 @@ function enact1219(code){
 function lawPanel1219(){
  const code=laws1219(),keys=Object.keys(acts1219)
  const sign=x=>x>0?'+'+x:String(x)
- modal('Entertainment laws','<form id="code1219"><p>Local admits residents only and suspends special shows, festivals and outside challengers. Closing bets refunds outstanding wagers. Admission stays separate.</p><div class="mix1213">'+keys.map(k=>
+ modal('Entertainment laws','<form id="code1219"><button type="button" id="circles1222">Emerging subcultures</button><p>Local admits residents only and suspends special shows, festivals and outside challengers. Closing bets refunds outstanding wagers. Admission stays separate.</p><div class="mix1213">'+keys.map(k=>
   '<label>'+acts1219[k]+' <select name="'+k+'">'+(k==='Wagers'?['Public','Closed']:['Public','Local','Closed']).map(v=>'<option value="'+v+'" '+((code[k]||'Public')===v?'selected':'')+'>'+(k==='Wagers'&&v==='Public'?'Allowed':v)+'</option>').join('')+'</select></label>').join('')+
   '</div><div id="forecast1219"></div><button type="submit" '+(authority62()?'':'disabled')+'>Apply laws</button> <button type="button" id="back1219">Visitors</button><div id="views1219"></div></form>')
  const f=$('code1219'),read=()=>Object.fromEntries(new FormData(f))
@@ -15126,9 +15126,10 @@ function lawPanel1219(){
   $('forecast1219').innerHTML='<h3>Reputation modifier '+sign(rep)+' · '+residents.filter(x=>x.score>0).length+' support · '+residents.filter(x=>x.score<0).length+' oppose</h3><p>Only built venues and configured bets count. Local is neutral. Morale refreshes daily. Reputation uses the average morale effect.</p>'
   $('views1219').innerHTML='<h3>Customs & personal values</h3><p>Positive values favor public access. Negative values favor closure. Dim entries have no venue or stake in play. Experiences and relationships count at dawn. Four points in either direction shift a value by one. Unfinished changes fade after four quiet days.</p>'+residents.map(({d,views,score})=>{
    const g=s.regional98?.groups?.[d.region98]
-   return '<p><b>'+sheetText(d.name+' · '+(g?regionalName98(g):'Settler')+' · '+d.trait)+'</b> · morale '+sign(score)+'<br>'+keys.map(k=>'<span style="opacity:'+(present.has(k)?1:0.6)+'">'+acts1219[k]+' '+sign(views[k])+'</span>').join(' · ')+'</p>'+heritage1221(d)+history1220(d)
+   return '<p><b>'+sheetText(d.name+' · '+(g?regionalName98(g):'Settler')+' · '+d.trait+(circle1222(d)?' · '+circle1222(d).name:''))+'</b> · morale '+sign(score)+'<br>'+keys.map(k=>'<span style="opacity:'+(present.has(k)?1:0.6)+'">'+acts1219[k]+' '+sign(views[k])+'</span>').join(' · ')+'</p>'+heritage1221(d)+history1220(d)
   }).join('')
  }
+ $('circles1222').onclick=circlesPanel1222
  f.onchange=render
  f.onsubmit=e=>{e.preventDefault();enact1219(read());panel129()}
  $('back1219').onclick=()=>panel129()
@@ -15207,6 +15208,7 @@ function evolve1220(road){
    changed=true
   }
  }
+ divergence1222()
  if(changed||road.review1219!==day())morale1219(road)
 }
 function history1220(d){
@@ -15235,6 +15237,7 @@ function inherit1221(c){
    if(title&&!family.rites.some(r=>r.title===title))family.rites.push({title,from:p.name,inherited:true})
   }
  }
+ roots1222(c,parents)
  if(!parents.length)return
  for(const k of Object.keys(acts1219)){
   const mean=family.sources.reduce((n,p)=>n+p.views[k],0)/parents.length
@@ -15250,11 +15253,12 @@ function share1221(c,other,role){
  const family=c.family1221,foreign=other.region98&&other.region98!==c.region98
  const parent=c.parents?.includes(other.id)
  const close=parent||role==='Mentor'||(c.bonds?.[other.id]||0)>=3
- const titles=[...new Set([rite1221(other),...(other.family1221?.rites||[]).map(r=>r.title)].filter(Boolean))]
+ const titles=[...new Set([circle1222(other)?.rite,rite1221(other),...(other.family1221?.rites||[]).map(r=>r.title)].filter(Boolean))]
  const title=titles.find(t=>!family.rites.some(r=>r.title===t))
  if(title&&family.learned!==day()){
   family.learned=day()
   family.rites.push({title,from:other.name,day:day()})
+  if(title===circle1222(other)?.rite&&parent&&!(c.roots1222||=[]).includes(other.circle1222))c.roots1222.push(other.circle1222)
   journal123(c,'Learned '+title+' from '+other.name)
  }
  if(!foreign&&!close)return
@@ -15292,6 +15296,120 @@ function heritage1221(d){
  (f.sources.length?'Family values blend '+f.sources.map(p=>esc(p.name)).join(' and ')+'.':'No parental record. Regional customs apply.')+
  ' Values range from −2 to +2.</p>'+keys.map(k=>'<p><b>'+acts1219[k]+'</b> · '+(f.sources.length?f.sources.map(p=>esc(p.name)+' '+p.views[k]).join(' · ')+'<br>Inherited '+f.base[k]+' → ':'')+'Today '+now[k]+'</p>').join('')+
  (lines.length?'<p>'+lines.join('<br>')+'</p>':'<p>No rites learned yet.</p>')+'</details>'
+}
+
+const customs1222={
+ Arts:['Quiet Hearth','Lantern Players','A moment of silence','A story by lantern light'],
+ Festivals:['Still Waters','Long Table','A quiet meal','The welcome toast'],
+ Combat:['Olive Branch','Iron Ring','The pledge of peace','The salute of rivals'],
+ Games:['Steady Hand','Painted Tiles','The patience challenge','The puzzle exchange'],
+ Nightlife:['Dawn Chorus','Moon Dancers','Sunrise greetings','The circle dance'],
+ Companionship:['Private Garden','Open Gate','The vow of discretion','The open door greeting'],
+ Wagers:['Copper Keepers','Fortune Seekers','The saving pledge','The lucky token exchange']
+}
+function circle1222(d){return s.circles1222?.groups[d?.circle1222]}
+function kin1222(a,b){
+ return a.line66!=null&&a.line66===b.line66||a.parents?.includes(b.id)||b.parents?.includes(a.id)||
+  a.partner===b.id||b.partner===a.id||a.parents?.some(id=>b.parents?.includes(id))
+}
+function linked1222(a,b){
+ return kin1222(a,b)||Math.min(a.bonds?.[b.id]||0,b.bonds?.[a.id]||0)>=3
+}
+function roots1222(c,parents){
+ c.roots1222=[...new Set(parents.map(p=>circle1222(p)?.id).filter(Boolean))]
+ for(const id of c.roots1222){
+  const g=s.circles1222.groups[id]
+  if(!c.family1221.rites.some(r=>r.title===g.rite))c.family1221.rites.push({title:g.rite,from:g.name,inherited:true})
+ }
+}
+function join1222(d,g){
+ d.circle1222=g.id;d.dissent1222=0
+ journal123(d,'Joined '+g.name)
+}
+function divergence1222(){
+ const db=s.circles1222??={groups:{},forming:[],serial:0}
+ if(db.day===day())return
+ db.day=day()
+ const adults=s.folk.filter(d=>!d.minor&&d.hp>0).sort((a,b)=>a.id-b.id)
+ const views=new Map(adults.map(d=>[d,views1219(d)]))
+ const norms=new Map(adults.map(d=>[d,views1219({...d,family1221:null,outlook1220:null})]))
+ const fits=(d,g)=>g.dir*(views.get(d)[g.key]-g.norm)>0
+ for(const d of adults){
+  const g=circle1222(d)
+  if(!g)continue
+  d.dissent1222=fits(d,g)?0:(d.dissent1222||0)+1
+  if(d.dissent1222>=3){
+   journal123(d,'Parted ways with '+g.name)
+   delete d.circle1222
+  }
+ }
+ for(const d of adults){
+  if(circle1222(d))continue
+  const inherited=d.roots1222?.map(id=>db.groups[id]).find(g=>g&&fits(d,g))
+  if(inherited){join1222(d,inherited);continue}
+  const friend=adults.find(f=>circle1222(f)&&linked1222(d,f)&&fits(d,circle1222(f))&&views.get(d)[circle1222(f).key]===views.get(f)[circle1222(f).key])
+  if(friend)join1222(d,circle1222(friend))
+ }
+ const forming=[],claimed=new Set(adults.filter(circle1222))
+ for(const key of Object.keys(acts1219))for(const dir of [-1,1]){
+  const pool=new Set(adults.filter(d=>!claimed.has(d)&&dir*(views.get(d)[key]-norms.get(d)[key])>0))
+  for(const seed of pool){
+   const crew=[seed];pool.delete(seed)
+   let family=false
+   for(const a of crew)for(const b of pool){
+    if(views.get(seed)[key]!==views.get(b)[key]||!linked1222(a,b))continue
+    if(kin1222(a,b))family=true
+    crew.push(b);pool.delete(b)
+   }
+   if(crew.length<(family?2:3))continue
+   const ids=crew.map(d=>d.id),names=crew.map(d=>d.name)
+   const old=db.forming.find(x=>x.key===key&&x.dir===dir&&x.value===views.get(seed)[key]&&x.ids.filter(id=>ids.includes(id)).length>=(family?2:3))
+   const days=old&&old.last===day()-1?old.days+1:1
+   const norm=crew.reduce((sum,d)=>sum+norms.get(d)[key],0)/crew.length
+   const proposal={ids,names,key,dir,norm,value:views.get(seed)[key],family,days,last:day()}
+   crew.forEach(d=>claimed.add(d))
+   if(days<3){forming.push(proposal);continue}
+   const id=++db.serial,style=customs1222[key],prefix=family?seed.lineName66||seed.name:seed.name
+   const name=prefix+' · '+style[dir>0?1:0]
+   const g=db.groups[id]={...proposal,id,name,rite:style[dir>0?3:2],since:day(),held:0}
+   crew.forEach(d=>join1222(d,g))
+   note110('circle1222-'+id,name+' formed',names.join(', ')+' established '+g.rite+'.', 'Residents','road129')
+  }
+ }
+ db.forming=forming
+ for(const g of Object.values(db.groups)){
+  const members=adults.filter(d=>d.circle1222===g.id)
+  if(!members.length)continue
+  g.values=Object.fromEntries(Object.keys(acts1219).map(k=>[k,Math.round(members.reduce((sum,d)=>sum+views.get(d)[k],0)/members.length)]))
+  g.generations=[...new Set([...(g.generations||[]),...members.map(d=>d.generation66||1)])]
+ }
+}
+function practice1222(d,f){
+ const g=circle1222(f)
+ if(!g||g.lastHeld===day()||d===f||d.hp<=0||f.hp<=0)return
+ if(d.minor?!youth1221(d)||!d.roots1222?.includes(g.id):circle1222(d)!==g)return
+ g.held++;g.lastHeld=day()
+ for(const p of [d,f]){
+  remember(p,g.rite+' with '+(p===d?f:d).name,2,'circle1222',12)
+  const rite=p.family1221?.rites.find(r=>r.title===g.rite)
+  if(rite)rite.held=(rite.held||0)+1
+  const mine=views1219(p)
+  const key=Object.keys(g.values).find(k=>(!p.minor||['Arts','Festivals'].includes(k))&&mine[k]!==g.values[k])
+  if(key)imprint1220(p,key,Math.sign(g.values[key]-mine[key]),g.name+' · '+g.rite,true)
+ }
+}
+function circlesPanel1222(){
+ const db=s.circles1222,esc=sheetText
+ const entries=Object.values(db?.groups||{})
+ const basis=g=>acts1219[g.key]+' · '+(g.dir>0?'more accepting':'more restrictive')+' ('+Number(g.norm.toFixed(1))+' → '+g.value+')'
+ const rows=entries.map(g=>{
+  const members=s.folk.filter(d=>d.hp>0&&d.circle1222===g.id)
+  const children=childrenOf().filter(c=>c.roots1222?.includes(g.id))
+  return '<h3>'+esc(g.name)+' · '+(members.length?members.length+' members':'Dormant')+'</h3><p>Day '+g.since+' · '+(g.family?'Family':'Friends')+' · '+esc(g.names.join(', '))+'<br>'+basis(g)+'</p><p><b>'+esc(g.rite)+'</b> · practiced '+g.held+' times'+(g.lastHeld?' · last on day '+g.lastHeld:'')+'<br>Generations represented · '+g.generations.join(', ')+'</p><p>'+members.map(d=>esc(d.name)+(d.dissent1222?' (reconsidering)':'')).join(', ')+(children.length?'<br>Raised in this tradition · '+children.map(c=>esc(c.name)).join(', '):'')+'</p><p>'+Object.entries(g.values).map(([k,v])=>acts1219[k]+' '+v).join(' · ')+'</p>'
+ }).join('')
+ const forming=(db?.forming||[]).map(g=>'<p><b>'+esc(g.names.join(', '))+'</b> · '+g.days+'/3 dawns<br>'+basis(g)+'</p>').join('')
+ modal('Emerging subcultures','<button id="return1222">Entertainment laws</button><p>Two relatives or three connected friends can establish a tradition after three dawns sharing a value that differs from their regional upbringing. Members practice it in conversation. Children can join at adulthood. Three dawns of disagreement lead to departure.</p><h3>Taking shape</h3>'+(forming||'<p>No new groups forming.</p>')+(rows||'<p>No established subcultures yet.</p>'))
+ $('return1222').onclick=lawPanel1219
 }
 
 </script><script>
@@ -36130,6 +36248,7 @@ function rememberExchange(a,b,offer,reply,place,lines,receipts=[]){
  const before127=relation(a,b),prior127=[a.bonds[b.id]||0,b.bonds[a.id]||0];
  if(reply==='accept'){Minds130.share(a,b);Minds130.share(b,a)}
  const ok=reply==='accept',fight=offer==='dispute'&&!ok,peace=offer==='reconcile'&&ok;
+ if(ok){practice1222(a,b);practice1222(b,a)}
  if(ok&&(a.minor||b.minor)){
   share1221(a,b,'Conversation')
   share1221(b,a,'Conversation')
