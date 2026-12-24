@@ -2206,6 +2206,76 @@ body:has(#dwarf173) #directBar173{display:grid;grid-template-columns:repeat(6,mi
  #dwarf173{left:6px;bottom:6px;transform:none;width:min(350px,48%);max-height:92%;font-size:13px;padding:7px}
  #dwarf173 #needs173{font-size:12px;gap:4px}
 }
+</style><style>/* A single visitor at the edge of the map, then one private conversation. */
+#dwarf173 #talk173{color:#a9efd8;border-color:#508a80;background:#163e41}
+#dwarf173 .top173 button{padding-inline:8px}
+#dwarf173 .top173 #close173{width:30px;padding:0}
+#dwarf173 .top173 #center173{padding:0}
+#field #audience18[hidden],.walking56 #field #audience18,
+#field:has(#survey170,#draft172,#dwarf173,#focus171,#talk18,#zoneBar78,#miniBox:not([hidden]),#tileCard:not([hidden]),#brush173:not([hidden])) #audience18,
+body:has(#commands:not([hidden]),#fortPanel.revealed) #audience18,
+#field:has(#talk18) :is(#sites84,#tracking,#desk62,#notice,#areaCount,#enterAvatar,#miniBox),
+#field:has(#audience18.urgent18:not([hidden])) #journal60,
+#field:has(#audience18:not([hidden])) #journal60:not(.danger110){display:none!important}
+#field :is(#audience18,#talk18){position:absolute;z-index:6;box-sizing:border-box;background:#11232cfa;border:1px solid #ac8958;border-radius:11px;box-shadow:0 5px 18px #0006;color:#e5edeb;font:14px/1.42 system-ui;text-align:left}
+#field :is(#audience18,#talk18) button{background:#203943;color:#e3eded;border:1px solid #425f67;border-radius:6px;padding:6px 11px;min-height:40px;box-shadow:none;font:600 14px system-ui;margin:0;letter-spacing:normal;text-transform:none}
+#field :is(#audience18,#talk18) button:hover{border-color:#ffda95;filter:brightness(1.12)}
+#field :is(#audience18,#talk18) :is(button,input):focus-visible{outline:2px solid #ffd386;outline-offset:1px}
+#field #audience18{right:10px;bottom:11px;display:flex;align-items:center;width:min(342px,calc(100% - 100px));padding:5px;gap:4px}
+#field #audience18.urgent18{border-color:#fc9568}
+#field #audience18 #hear18{display:flex;flex:1;min-width:0;align-items:center;gap:9px;background:none;border:0;padding:0 6px 0 0;text-align:left}
+#field #audience18 #hear18:hover{background:#213b43}
+#field #audience18 #later18{background:transparent;border:0;color:#b6ced6;font-size:13px;padding-inline:5px}
+#hear18 .face18,#talk18 #locate18{flex:none;display:grid;place-items:center;background:#253f49;border-radius:7px}
+#hear18 em{font:600 14px system-ui;color:#ffda95;margin-left:auto}
+#hear18 .subject18,#talk18 .identity18{flex:1;min-width:0}
+#hear18 .subject18>*,#talk18 .identity18>*{display:block;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+#hear18 b,#name18{font:bold 17px Georgia;color:#ffda95}
+#hear18 .subject18 span,#role18{font:13px/1.5 system-ui;color:#c0d9dd}
+#field #talk18{display:flex;flex-direction:column;gap:10px;left:14px;bottom:12px;width:min(444px,calc(100% - 28px));max-height:min(510px,78%);padding:12px}
+#talk18 .head18,#talk18 #form18,#talk18 #choices18{display:flex;align-items:center;gap:8px;flex:none}
+#talk18 .paused18{color:#aec6cb;font-size:12px}
+#field #talk18 #close18{font-size:22px;background:transparent;width:36px;padding:0;border:none}
+#field #talk18 #locate18{padding:0}
+#name18{font-size:20px}
+#talk18 #history18{min-height:50px;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;padding:10px 4px 2px 0;border-top:1px solid #364e57;overflow-wrap:anywhere}
+#talk18 #history18 p{width:fit-content;max-width:92%;margin:0 0 10px;padding:9px 12px;box-sizing:border-box;font:15px/1.45 system-ui;white-space:pre-line;text-align:left;letter-spacing:normal;text-transform:none}
+#talk18 #history18 p:last-child{margin-bottom:0}
+#history18 .speaker18{background:#f7e9ca;color:#30251d;border-radius:2px 10px 10px 10px}
+#talk18 #history18 .player18{margin-left:auto;background:#25514f;color:#ecfffa;border-radius:10px 2px 10px 10px}
+#talk18 #choices18{gap:5px;flex-wrap:wrap}
+#field #talk18 #choices18 button{font-size:13px;padding-inline:8px;min-height:38px}
+#field #talk18 #choices18 :is(#act18,#acceptPlan18,#visit18){background:#264f4e;color:#bcffe3;border-color:#518e81}
+#talk18 #status18:empty{display:none}
+#talk18 #status18{color:#ffb99e}
+#field #talk18 #input18{flex:1;min-width:0;width:100%;height:44px;box-sizing:border-box;background:#0b191f;border:1px solid #57717b;border-radius:6px;font:16px system-ui;color:#fff6e4;padding:6px 10px;margin:0}
+#input18::placeholder{color:#adc3ca}
+#field #talk18 #send18{background:#ffd386;border-color:#ffe1af;color:#251e13;min-height:44px;padding-inline:16px}
+@media(max-width:800px){
+ #field #talk18{left:50%;transform:translateX(-50%);bottom:7px;width:min(440px,calc(100% - 14px));max-height:68%;padding:9px;gap:7px}
+ #field:has(#talk18) #residents59{display:none!important}
+ #field #talk18 #choices18{max-height:84px;overflow:auto;padding:2px 0;scrollbar-width:thin}
+ #field #talk18 #choices18 button{white-space:nowrap;font-size:12px}
+ #field #audience18{right:6px;bottom:8px;width:min(316px,calc(100% - 80px))}
+ #field #audience18 #hear18{gap:6px;padding-right:0}
+ #hear18 .face18 canvas{width:38px!important;height:38px!important}
+ #hear18 .subject18 span{font-size:12px}
+}
+@media(max-width:440px){
+ #dwarf173 .top173 #profile173 span{display:none}
+ #dwarf173 .top173 #profile173:before{content:'ⓘ';font-size:18px}
+ #dwarf173 .top173 #profile173{padding-inline:6px}
+ #dwarf173 .top173 .identity173 #name173{font-size:16px}
+ #dwarf173 .top173 button{font-size:13px;padding-inline:6px}
+ #field #talk18 #history18 p{font-size:14px}
+}
+@media(max-height:540px){
+ #field #talk18{left:6px;transform:none;bottom:4px;max-height:calc(100% - 8px);width:min(425px,60%);gap:4px;padding:6px}
+ #field #talk18 #choices18{flex-wrap:nowrap;overflow-x:auto}
+ #field #talk18 #choices18 button{min-height:32px;white-space:nowrap}
+ #field:has(#talk18) #residents59{display:none!important}
+}
+
 </style></head><body>
 <header><div class="row" id="brand"><span id="logo"></span><div><h1>Degen Dungeon</h1><small>Fortress chronicles</small></div></div><div id="stocks"></div><div class="group" id="speed"></div><div id="hudActions"><button id="sideToggle" aria-controls="fortPanel">Fortress</button><button id="more" aria-controls="extras">More</button><div id="extras"><button id="saveGame121" onclick="save(true)">Save game</button> <button id="mainMenu" onclick="visitMenu()">Main menu</button> <button id="newDungeon" onclick="visitMenu(true)">New dungeon</button> <button onclick="guide()">Guide</button></div></div></header>
 <main><div id="field"><canvas id="map"></canvas><canvas id="actors" aria-hidden="true" style="position:absolute;inset:0;width:100%;height:100%;pointer-events:none"></canvas>
@@ -9013,7 +9083,7 @@ const Dialogue131=(()=>{
  }
  function voice(d,intent,memory=''){
   const a=state(d),culture=residentCulture(d)
-  if(!culture||!d.profile)return ''
+  if(!culture||!d.profile||!s.world.player101)return ''
   const [,warmth,drive]=traits(d)
   return ampSpeak131({culture,trust:trust49(d),directness:drive*100,warmth:warmth*100,
    memory,name:regnal101(s.world),intent,turn:a.turns.filter(t=>/^(hi|hello|hey|greetings)\b/i.test(t.text)).length%3})
@@ -9046,7 +9116,7 @@ const Dialogue131=(()=>{
    if(fact?.claim&&s.t-fact.at<=30)return 'I remember your report. Repeating it doesn’t make it evidence.'
    return decide(d,{believe:trust49(d)+traits(d)[1]*28,doubt:28+traits(d)[3]*32},v=>{
     if(v==='doubt')return 'I’d like a second witness before I believe that.'
-    const here=humanTile102(human102())
+    const human=human102(),here=human?humanTile102(human):d.i
     Minds130.put(b,{id:who.id,name:who.name,type:'resident',hurt,at:s.t,i:fact?.i??here,source:'Player report',claim:true,cert:bound(trust49(d)/100,.4,.78)})
     return 'I’ll take your word for it for now. '+(fact?'I remember where I last saw '+who.name+'.':'I’ll start looking around here.')
    })
@@ -9107,15 +9177,17 @@ const Dialogue131=(()=>{
   if(/^(hi|hello|hey|greetings|thanks|thank you)\b/.test(q))return trust49(d)<35?'What is it this time?':'Good to see you. '+concern102(d)
   return 'I didn’t follow. Ask about someone by name, my memories, or offer a ration for a patrol.'
  }
- function send(d,text){
-  text=text.trim().slice(0,240)
-  if(!text||!speakingRange102(d))return ''
-  const a=state(d),answer=respond(d,text)
-  a.turns.unshift({text,answer,at:s.t,recall:/remember|last time|last conversation|memor/i.test(text)})
+ function record(a,text,answer,event){
+  a.turns.unshift({text,answer,at:s.t,recall:!text||/remember|recall|what did i (say|tell)|talk about last|last time|last conversation|memor/i.test(text),event})
   a.turns.length=Math.min(10,a.turns.length)
   return answer
  }
- return {send,check,perform,state,voice}
+ function send(d,text){
+  text=text.trim().slice(0,240)
+  if(!text||!speakingRange102(d))return ''
+  return record(state(d),text,respond(d,text))
+ }
+ return {send,check,perform,state,voice,respond,record}
 })()
 function compose131(d,reply,refresh){
  const form=$('say131'),input=$('line131'),mic=$('mic131'),status=$('feedback131'),panel=$('panel')
@@ -15432,6 +15504,7 @@ function decide1210(v,accept){
  const c=contact1210(v)
  if(accept){
   const d={id:nextPerson(),name:c.name,people:c.people,initialAge:c.age,trait:c.trait,attire:c.attire,role:profession1210(v),i:v.i,hp:100,xp:0,path:[],visits1210:c.memories.slice()}
+  if(c.dialogue131)d.dialogue131=c.dialogue131
   initPerson(d);identity(d,c.seed);adult(d)
   s.folk.push(d);s.count++;registerCitizen(d);settle98(d)
   for(const [id,n] of Object.entries(c.hosts)){
@@ -31751,7 +31824,7 @@ function tick(){
   for(const f of all){
    focusFort(f);
    if(f.over){markRuins(f);f.t++;continue}
-   tickLocal();storyTick60();personalTick61();directorTick110();markRuins(f)
+   tickLocal();storyTick60();personalTick61();directorTick110();globalThis.Audiences18?.tick();markRuins(f)
   }
   focusFort(capital);
   if(capital.t%120===0){
@@ -37662,6 +37735,7 @@ function speechMood(d,line,bold){
 }
 // Only spoken dialogue is rendered on the map.
 function drawWords(g,anchors){
+ if(window.Court18?.active())return;
  const v=liveWords.get(s);if(!v||map.width<150||map.height<135)return;
  const boxes=[];
  function balloon(d,text,source){
@@ -39519,6 +39593,7 @@ function closeDock(){
 function dockMenu(name,index=null){
  const pop=index?document.createElement('div'):$('commands');
  if(!index){
+  window.Court18?.close()
   window.DwarfSelection?.close()
   window.Shelter172?.close()
   window.OrderBoard171?.close()
@@ -40592,7 +40667,7 @@ function* tick59(){
   for(const f of all){yield null;
    {yield null;focusFort(f);}
    if(f.over){{yield null;markRuins(f);}f.t++;continue}
-   {yield null;(yield* tickLocal59());}{yield null;storyTick60();}{yield null;(yield* personalTick6159());}{yield null;directorTick110();}{yield null;markRuins(f)}
+   {yield null;(yield* tickLocal59());}{yield null;storyTick60();}{yield null;(yield* personalTick6159());}{yield null;directorTick110();}globalThis.Audiences18?.tick();{yield null;markRuins(f)}
   }
   {yield null;focusFort(capital);}
   if(capital.t%120===0){
@@ -42736,9 +42811,10 @@ speed=0;
 let resume162=1;
 $('logo').append(icon('logo',0,42));
 for(let k of ['Food','Ale','Wood','Stone','Ore','Steel','Gold']){let el=document.createElement('div');el.className='row';el.innerHTML='<div><small>'+k+'</small><b id="'+k+'"></b></div>';el.prepend(icon(k,0,26));$('stocks').append(el)}
-for(let v of [0,1,2,5]){let el=document.createElement('button');el.textContent=v===1?'▶ 1×':v?v+'×':'Ⅱ';el.title=v?'Play at '+v+'×':'Pause';el.setAttribute('aria-label',el.title);el.onclick=()=>{resume162=v||speed||resume162;speed=v;update()};$('speed').append(el)}
+for(let v of [0,1,2,5]){let el=document.createElement('button');el.textContent=v===1?'▶ 1×':v?v+'×':'Ⅱ';el.title=v?'Play at '+v+'×':'Pause';el.setAttribute('aria-label',el.title);el.onclick=()=>{window.Court18?.close();resume162=v||speed||resume162;speed=v;update()};$('speed').append(el)}
 let surveying=null,jailSite=null;
 function select(k){
+ window.Court18?.close()
  window.MapOrders?.showTool(k)
  window.DwarfSelection?.close()
  window.Shelter172?.close()
@@ -42753,7 +42829,7 @@ function select(k){
  for(const b of $('bar').children)b.classList.toggle('active',b.dataset.menu===(menu==='Structure'?'Build':menu))
 }
 dockSetup();select(0);
-function level(d){window.DwarfSelection?.close();window.commandHUD?.detach();z=floorOrder[Math.max(0,Math.min(2,floorOrder.indexOf(z)+d))];drag=null;hover=-1;draw()}
+function level(d){window.Court18?.close();window.DwarfSelection?.close();window.commandHUD?.detach();z=floorOrder[Math.max(0,Math.min(2,floorOrder.indexOf(z)+d))];drag=null;hover=-1;draw()}
 function home(){window.commandHUD?.detach();cx=s.frontier?X(hub)+.5:30;cy=s.frontier?Y(hub)+.5:20.5;size=32;draw()}
 function zoom(d){size=Math.max(16,Math.min(window.ClayGame?.active?120:64,size+d*4));draw()}
 function region(i,j){let a=[];if(i<0||j<0)return a;for(let x=Math.min(X(i),X(j));x<=Math.max(X(i),X(j));x++)for(let y=Math.min(Y(i),Y(j));y<=Math.max(Y(i),Y(j));y++)a.push(at(x,y,z));return a}
@@ -42880,7 +42956,8 @@ window.commandHUD?.paint();
 window.Shelter172?.paint()
 window.MapOrders?.paint()
 window.DwarfSelection?.paint()
-if(!window.DwarfSelection?.active()&&!window.Shelter172?.active()&&!brush78&&!window.commandHUD?.planning()&&hover>=0){for(let i of region(drag??hover,hover)){let x=ox+X(i)*size,y=oy+Y(i)*size;ctx.strokeStyle='#ffe59b';ctx.strokeRect(x+.5,y+.5,size-1,size-1);ctx.fillStyle='#ffdf8033';ctx.fillRect(x,y,size,size)}}
+window.Court18?.paint()
+if(!window.Court18?.active()&&!window.DwarfSelection?.active()&&!window.Shelter172?.active()&&!brush78&&!window.commandHUD?.planning()&&hover>=0){for(let i of region(drag??hover,hover)){let x=ox+X(i)*size,y=oy+Y(i)*size;ctx.strokeStyle='#ffe59b';ctx.strokeRect(x+.5,y+.5,size-1,size-1);ctx.fillStyle='#ffdf8033';ctx.fillRect(x,y,size,size)}}
 $('floor').textContent=floorTitles[z];
 if(hover>=0&&!window.commandHUD?.planning()){
  if(tool===designTool)previewBuilding(hover);
@@ -42901,7 +42978,7 @@ if(!s)return;
  $('realm').textContent=s.front?'Realm ⚔':s.occupation?'Realm ⚑':'Realm';
 $('hold').textContent=s.sealed?'Sealed':'Hold';$('council').textContent='Projects · '+(s.autonomy?'Auto':'Manual');
 for(let k of Object.keys(s.stock).slice(0,7))$(k).textContent=s.stock[k];
-[...$('speed').children].forEach((b,j)=>{const selected=[0,1,2,5][j]==speed;b.classList.toggle('active',selected);b.setAttribute('aria-pressed',String(selected))});
+[...$('speed').children].forEach((b,j)=>{const selected=[0,1,2,5][j]==(window.Court18?.active()?0:speed);b.classList.toggle('active',selected);b.setAttribute('aria-pressed',String(selected))});
 $('schedule').textContent=skyPhase()+' '+clockText()+' · '+dayBlock()[2]+' · Schedule';
 $('date').textContent=seasonNames[seasonIndex(day())]+' · Day '+day()+' · '+(speed?'Year '+(1+Math.floor((day()-1)/28)):'Paused');
 const localSky=weatherAt();$('climate39').textContent=localSky.sky+' · '+localSky.temp+'°C · Field guide';
@@ -42914,8 +42991,10 @@ $('goal').innerHTML='<strong>'+(s.over?'The fortress has fallen':goal)+'</strong
 $('pop').textContent=childCount()?s.folk.length+' adults · '+childCount()+' young':s.folk.length+' citizens';$('jobs').textContent=Object.keys(s.orders).length+' orders';
 if(!window.hud56||window.hud56.rosterVisible())renderRoster59()
 window.hud56?.update();
+window.Court18?.refresh()
 }
 function modal(title,body){
+window.Court18?.close()
 window.DwarfSelection?.close()
 $('panel').innerHTML='<div class="row split"><h2>'+title+'</h2><button style="margin:0" onclick="$(\'panel\').close()">Close</button></div>'+body;
 window.hud56?.compact();if(!$('panel').open){$('panel').showModal();$('panel').scrollTop=0}
@@ -42930,7 +43009,7 @@ function guide(){modal('Field guide',`
 <h3>Every 24 seconds at 1×</h3><p>Each dwarf needs one food and one ale daily. Farms yield food by crop and season. Sown plots grow to maturity for a separate harvest. Stills use surplus food. Missing provisions or beds can drain health. Spare beds and food attract settlers every fourth day. Click a citizen to change their specialty.</p>
 <h3>Prepare for day seven</h3><p>Mine copper-colored iron veins and build a forge. Place guard posts before the weekly raid. Posts hit raiders within 12 tiles. Open Militia to mobilize civilians, or assign wardens from citizen profiles. Two steel buys personal armor. Wounded arms slow work and attacks, legs slow travel and head injuries reduce accuracy. Sleep in beds to heal. Trade spare stone or steel for gold to buy supplies.</p>
 <h3>Realm</h3><p>See the elected steward, families, trades, colonies and treaties. Close foreign spending there to reserve supplies. Click the fortress name to switch maps. All holds advance together while the clock runs.</p><h3>Citizens and construction</h3><p>Hold lists workshop recipes, recent output and discovered caves. Use Upstairs on Main and extend the landing with Deck on Above. Projects coordinates up to three crews. They sink stair galleries, mine veins and carve rooms. Dashed outlines show plans. Use Show on map to visit each level. Disable it to reserve construction choices for yourself. ${freeBuild86()?'Free construction is on for testing. Toggle it in the build catalog under Planning &amp; settings.':'Wall (Q) costs one stone. Door (E) costs one wood.'} Use Inspect to toggle public access. Citizens can pass either way. Use Remove to dismantle.</p><h3>Supplies and travel</h3><p>Only stored goods are spendable. Paint stockpiles near farms and mines. Haulers can carry twelve units per trip. AMP shows what each citizen knows and lets you favor building or supply trips. You guide the realm as its Overseer. Open Overseer to hear petitions. Compare residents’ advice, choose a ruling and give your reason. Your precedent shapes later advice.</p><h3>Restore the runes</h3><p>Build a hatch on open ground on Main, then use ▼. Dig to the turquoise rune on Underground at ${[1,2,3].map(j=>"("+(39+(W-60)*.6+j*2)+","+(H/2-2+j)+")").join(", ")}. The upper stair connects Main to Above. All orders need a reachable approach.</p>
-<h3>Dungeons</h3><p>Inspect a skull marker or open Manage → World → Dungeons. Request a party, choose a strategy and let time run. Two or three residents descend, make camp, fight and check traps. Recall the party to bring survivors home. Cleared rooms stay open. Relics reach the Quest hall only after the party returns.</p><h3>Exploration · Lost Places</h3><p>Inspect gold markers or open Manage → World → Lost Places. Request one scout at a time, or follow the markers in Avatar. Press F or tap the action near each clue. Use the hatch to enter the caves. Preserving a find lowers the risk of future expeditions. Selling it pays more gold.</p><h3>Walking and first person</h3><p>Choose Walk to control your human. Use WASD or the stick to move. Approach a follower and press F or tap Talk to ask about their work or offer help. Stand beside loose goods, a wild food patch, a tree, rock or an unfinished blueprint. Tap the highlighted action or press R to work. Q switches targets. Move to stop. Open Pack with B to find work or storage. Walk beside a matching stockpile to unload. Choose First person or press V to change views. In older worlds, Avatar opens the free camera. Drag to look. Walk with WASD or the touch stick. Hold Shift to move faster. You can explore while paused.</p><p>Stand on a hatch, stairway, mountain trail or powered elevator and press E or tap the destination. Choose Overseer or press Esc to return to your map. To visit another settlement, switch fortresses on the map first.</p><h3>Building on the surface</h3><p>Build previews a shelter near camp. Tap open ground to move it, drag a rectangle to resize, or tap a wall to move the door. Red crosses mark obstacles. Find clear ground searches nearby. Build &amp; play starts time, while Queue keeps the game paused. Customize changes materials and beds. Open More for the full catalog.</p><h3>Give a follower a job</h3><p>Tap a follower or their portrait. Tap a tree to chop it, rock to mine it, a food marker to forage, or a pending order to assign it. Choose a tool in the bottom row to specify the job. Use Work on the selection card to adjust priorities. Close the card or press Esc to return to normal map controls.</p><h3>Controls and saves</h3><p>Inspect a tile for local actions. Choose Follow to track a resident. M toggles the map. Undo or Ctrl/⌘ Z cancels your last unfinished orders in this fortress. Demolition and finished work are permanent.</p><p>On touchscreens, swipe to pan and pinch to zoom. Tap a tile to inspect or use the selected tool. Hold a tile with a work or construction tool, then drag to mark an area. Tap Inspect to stop placing orders.</p><p>Space pauses. Number keys choose tools. Right-drag or WASD pans, the wheel zooms, and [ ] changes depth. Esc selects Inspect. This browser saves locally every 15 seconds and when you leave. </p>
+<h3>Dungeons</h3><p>Inspect a skull marker or open Manage → World → Dungeons. Request a party, choose a strategy and let time run. Two or three residents descend, make camp, fight and check traps. Recall the party to bring survivors home. Cleared rooms stay open. Relics reach the Quest hall only after the party returns.</p><h3>Exploration · Lost Places</h3><p>Inspect gold markers or open Manage → World → Lost Places. Request one scout at a time, or follow the markers in Avatar. Press F or tap the action near each clue. Use the hatch to enter the caves. Preserving a find lowers the risk of future expeditions. Selling it pays more gold.</p><h3>Walking and first person</h3><p>Choose Walk to control your human. Use WASD or the stick to move. Approach a follower and press F or tap Talk to ask about their work or offer help. Stand beside loose goods, a wild food patch, a tree, rock or an unfinished blueprint. Tap the highlighted action or press R to work. Q switches targets. Move to stop. Open Pack with B to find work or storage. Walk beside a matching stockpile to unload. Choose First person or press V to change views. In older worlds, Avatar opens the free camera. Drag to look. Walk with WASD or the touch stick. Hold Shift to move faster. You can explore while paused.</p><p>Stand on a hatch, stairway, mountain trail or powered elevator and press E or tap the destination. Choose Overseer or press Esc to return to your map. To visit another settlement, switch fortresses on the map first.</p><h3>Building on the surface</h3><p>Build previews a shelter near camp. Tap open ground to move it, drag a rectangle to resize, or tap a wall to move the door. Red crosses mark obstacles. Find clear ground searches nearby. Build &amp; play starts time, while Queue keeps the game paused. Customize changes materials and beds. Open More for the full catalog.</p><h3>Talk to someone</h3><p>Select a follower and choose Talk, or tap a visiting guest or child. Ask a question in English or try one of the suggested lines. Conversation pauses the clock. Hear one request at a time and ask for details before you decide. Later postpones the conversation. Urgent messages remain in Notifications.</p><h3>Give a follower a job</h3><p>Tap a follower or their portrait. Tap a tree to chop it, rock to mine it, a food marker to forage, or a pending order to assign it. Choose a tool in the bottom row to specify the job. Use Work on the selection card to adjust priorities. Close the card or press Esc to return to normal map controls.</p><h3>Controls and saves</h3><p>Inspect a tile for local actions. Choose Follow to track a resident. M toggles the map. Undo or Ctrl/⌘ Z cancels your last unfinished orders in this fortress. Demolition and finished work are permanent.</p><p>On touchscreens, swipe to pan and pinch to zoom. Tap a tile to inspect or use the selected tool. Hold a tile with a work or construction tool, then drag to mark an area. Tap Inspect to stop placing orders.</p><p>Space pauses. Number keys choose tools. Right-drag or WASD pans, the wheel zooms, and [ ] changes depth. Esc selects Inspect. This browser saves locally every 15 seconds and when you leave. </p>
 <button onclick="atlas()">Choose a new world</button>`)}
 function point(e){
  const r=map.getBoundingClientRect(),x=e.clientX-r.left,y=(e.clientY-r.top)/rowScale;
@@ -43007,7 +43086,7 @@ window.onkeydown=e=>{if($('panel').open||e.target.isContentEditable||e.target.ma
 setInterval(()=>{if(s&&!perf59.busy&&!$('expedition'))pumpVoices()},300);
 window.onresize=draw;window.onpagehide=()=>save();setInterval(()=>{if(!s||$('expedition'))return;const world=s;const doSave=()=>{if(world===s&&s&&!loadingRealm){save()}};if(window.requestIdleCallback)requestIdleCallback(doSave,{timeout:1200});else doSave()},15000);
 let clockCredit=0;
-setInterval(async()=>{if(perf59.busy)return;if(($('panel').open&&!$('bt122'))||!speed||!s||!forts().some(f=>!f.over)){clockCredit=0;freezeWalkPulse();return}clockCredit+=speed;walkPulse(clockCredit%5,clockCredit>=5);if(clockCredit>=5){clockCredit-=5;const fallen=s.over;try{if(typeof tick59==="function")await perf59.advance();else tick()}catch(e){speed=0;console.error(e);tell("Simulation paused · "+e.message);return}update();draw();prompt48();if(s.over&&!fallen)modal(s.title+' has fallen','<p>The last citizen died on day '+day()+'. You recovered '+s.runes+' of 3 runes.</p><button onclick="livingPanel()">Living world · Reclaim</button> <button onclick="fortressPanel()">View fortresses</button> <button onclick="atlas()">World</button>')}},tickMillis/5);update();draw();bootLibrary();requestAnimationFrame(animateWorkers);
+setInterval(async()=>{if(perf59.busy)return;if(window.Court18?.active()||($('panel').open&&!$('bt122'))||!speed||!s||!forts().some(f=>!f.over)){clockCredit=0;freezeWalkPulse();return}clockCredit+=speed;walkPulse(clockCredit%5,clockCredit>=5);if(clockCredit>=5){clockCredit-=5;const fallen=s.over;try{if(typeof tick59==="function")await perf59.advance();else tick()}catch(e){speed=0;console.error(e);tell("Simulation paused · "+e.message);return}update();draw();prompt48();if(s.over&&!fallen)modal(s.title+' has fallen','<p>The last citizen died on day '+day()+'. You recovered '+s.runes+' of 3 runes.</p><button onclick="livingPanel()">Living world · Reclaim</button> <button onclick="fortressPanel()">View fortresses</button> <button onclick="atlas()">World</button>')}},tickMillis/5);update();draw();bootLibrary();requestAnimationFrame(animateWorkers);
 
 
 function renderRoster59(){
@@ -43243,6 +43322,7 @@ function inspect122(d){
    if(s.folk.length>1){button('‹ Previous',()=>step(-1));button('Next ›',()=>step(1))}
   }
   selected91=d;refreshPerson91();
+  if(window.Talk18?.kind(d))button('Talk',()=>Court18.open(d))
   if(!d.minor)button('Give order',()=>DwarfSelection.open(d,true))
   if(!d.minor)button('Work & hours',()=>{dismiss();editHours(d.id)});
   if(!d.minor&&health128(d))button('Medical care',()=>{dismiss();healthPanel128()});
@@ -43259,6 +43339,7 @@ function inspect122(d){
   draw()
  }
  function context(i,e){
+  window.Court18?.close()
   inspect(i);
   card.classList.add('context91');
   if(!small.matches){
@@ -43360,6 +43441,13 @@ function inspect122(d){
    select(0);tell(k>=0?'Marker cleared':'Neighborhood marked');draw();return
   }
   if(!tool&&!frontierCursor&&!driveCursor&&!fieldCursor&&!waterCursor&&surveying!==s&&jailSite!==s){
+   const speaker=Talk18.at(i)
+   if(Court18.active()){
+    if(speaker)Court18.open(speaker)
+    else Court18.end(false)
+    return
+   }
+   if(speaker&&Talk18.kind(speaker)!=='resident'&&(!DwarfSelection.active()||MapOrders.kind()==='Auto'))return Court18.open(speaker)
    const adult=s.folk.findLast(d=>d.i===i&&d.hp>0)
    if(adult&&(!DwarfSelection.active()||MapOrders.kind()==='Auto'))return DwarfSelection.open(adult)
    if(DwarfSelection.active())return DwarfSelection.target(i,MapOrders.kind())
@@ -44361,8 +44449,8 @@ window.DwarfSelection=(()=>{
   card.innerHTML='<div class="top173">'+
    '<button id="center173" aria-label="Center on selected resident" title="Center on resident"><canvas width="32" height="32"></canvas></button>'+
    '<div class="identity173"><b id="name173"></b><span id="role173"></span></div>'+
-   '<button id="work173" aria-controls="ranks173" aria-expanded="false">Work</button>'+
-   '<button id="profile173">Profile</button><button id="close173" aria-label="Deselect resident">×</button></div>'+
+   '<button id="talk173">Talk</button><button id="work173" aria-controls="ranks173" aria-expanded="false">Work</button>'+
+   '<button id="profile173" aria-label="Profile" title="Profile"><span>Profile</span></button><button id="close173" aria-label="Deselect resident">×</button></div>'+
    '<div class="status173"><strong id="task173"></strong><span id="shift173"></span></div>'+
    '<div id="needs173"></div><div id="ranks173" hidden></div><div class="reply173"><p id="feedback173" role="status"></p><button id="release173" title="Leave this order open to any worker" hidden>Unassign</button></div>'
   $('field').append(card)
@@ -44370,6 +44458,7 @@ window.DwarfSelection=(()=>{
   $('name173').textContent=d.name
   const art=kinSprite(peopleOf(d),d)
   card.querySelector('canvas').getContext('2d').drawImage(art,0,0,32,32)
+  $('talk173').onclick=()=>Court18.open(d)
   $('center173').onclick=()=>{center();draw()}
   $('release173').onclick=()=>{
    const i=d.requestedJob,order=s.orders[i]
@@ -44615,6 +44704,543 @@ window.MapOrders=(()=>{
 
 
 </script><script>
+"use strict"
+// Overseer audiences use live character references, never a name or a tile as
+// identity. A returning guest uses the same contact as their previous visit.
+globalThis.Talk18=(()=>{
+ function kind(d){
+  if(!s||s.over||!d||d.hp<=0)return null
+  if(s.folk.includes(d))return d.sailing100||inParty89(d)||s.trails88?.scout===d.id?null:'resident'
+  if(d.minor&&childrenOf().includes(d))return 'child'
+  if(visitors129().includes(d))return 'visitor'
+  return null
+ }
+ function atTile(i){
+  if(!s||!Number.isInteger(i)||i<0)return null
+  return [s.folk,childrenOf(),visitors129()].map(list=>list.findLast(d=>d.i===i&&kind(d))).find(Boolean)||null
+ }
+ const name=d=>d.name||'Traveler'
+ const role=d=>d.minor?'Child':d.merchant1212?'Traveling merchant':d.role||'Resident'
+ const player=()=>s.world.player101?regnal101(s.world):'Overseer'
+ function book(d,type){
+  const owner=type==='visitor'?contact1210(d):d
+  return owner.dialogue131??={turns:[]}
+ }
+ function history(d){
+  const type=kind(d)
+  if(!type)return []
+  return book(d,type).turns.map(({text,answer,at,event})=>({text,answer,t:at,event})).reverse()
+ }
+ function address(d,text,key){
+  const type=kind(d)
+  if(!type||typeof text!=='string'||!text.trim()||key==null)return false
+  const a=book(d,type)
+  if(a.turns.some(t=>t.event===key))return false
+  Dialogue131.record(a,'',text.trim().slice(0,640),key)
+  return true
+ }
+ function proposal(d){
+  const draft=Unified134.drafts.get(d)
+  return kind(d)==='resident'&&draft?.site===s&&draft.at===s.t?draft.text:null
+ }
+ function purpose(d){
+  if(d.petition1210)return 'I’ve made friends here. Could I stay for good?'
+  if(d.phase==='Leaving')return 'I’m heading back to the road. Ask away while you can.'
+  return d.say||'I came to see the settlement for myself.'
+ }
+ function greet(d){
+  const type=kind(d)
+  if(!type)return ''
+  if(type==='visitor')return purpose(d)
+  if(type==='child')return 'Is it true you’re the only human in the whole world?'
+  return (s.world.player101&&Dialogue131.voice(d,'greet'))||
+   (trust49(d)<35?'I’m listening, '+player()+'.':'You wanted a word, '+player()+'?')
+ }
+ function prompts(d){
+  const type=kind(d)
+  if(type==='visitor')return ['Why are you here?','What can you trade?','Have we met?']
+  if(type==='child')return ['How are you?','What are you learning?','Who looks after you?']
+  return ['How are you?','What are you doing?',origin104(d)?'Why follow me?':'Do you trust me?']
+ }
+ function recall(a){
+  const last=a.turns.find(t=>t.text&&!t.recall)
+  return last?'You said “'+last.text+'” and I said “'+last.answer+'”':'We’ve only just begun talking.'
+ }
+ function visitor(d,q){
+  const c=contact1210(d)
+  if(/\b(offer|offers|sell|buy|trade|trading|goods|wares|price|prices|deal|selling|stock|brought)\b/.test(q)){
+   if(d.phase==='Leaving'||!d.offers?.length)return 'I’ve nothing to trade today. '+purpose(d)
+   const [pay,n,reward,m]=d.offers[0]
+   const item=reward==='Care'?'treatment for the sick':reward==='Referral'?'a recommendation to a supplier':m+' '+reward.toLowerCase()
+   return 'I can offer '+item+' for '+n+' '+pay.toLowerCase()+'.'+(d.phase==='Arriving'?' Let me reach my stop first.':'')
+  }
+  if(/\b(before|met|again|return|visits?|back|last time|first time)\b/.test(q)){
+   return (c.visits>1?'This is visit number '+c.visits+'.':'It’s my first visit.')+(c.memories?.[0]?' '+c.memories[0]:'')
+  }
+  if(/\b(from|home|origin|where did you|travels)\b/.test(q))return d.home1215?'My home is '+d.home1215+'.':'I’m more at home on the road than under a roof.'
+  if(/\b(stay|join|settle|live here)\b/.test(q)&&!d.petition1210)return 'I’m only visiting today. Let me get to know the place first.'
+  if(/\b(why|doing|want|here|visit|came|bring|brings|need|looking|work|plan|wish|hope|like)\b/.test(q))return purpose(d)
+  if(/\b(how are|feel|okay|hurt|hungry|thirsty)\b/.test(q))return d.hp<65?'A bit battered after the journey.':c.trust<0?'I’m wary after my last experience here.':'I’ve had a long day on the road. '+purpose(d)
+  return 'Ask me why I came or what I’m offering.'
+ }
+ function child(d,q){
+  if(/\b(old|age|birthday)\b/.test(q))return 'I’m '+ageYears(d)+' years old.'
+  if(/\b(parents?|family|looks after|looking after|takes care|caregiver|mother|father|mum|dad)\b/.test(q)){
+   const guardian=caregiver(d)
+   return guardian?guardian.name+' looks after me.':'I could use someone to look after me.'
+  }
+  if(/\b(school|studying|learn\w*|trade|dream|grow up|want to be|lessons?|doing)\b/.test(q)){
+   if(d.school?.trade)return 'I’m learning to be a '+d.school.trade.toLowerCase()+'.'
+   return d.school?.lessons?'I’ve had '+d.school.lessons+' lessons so far. Can you teach me a human word?':'I haven’t had a lesson yet. Who taught you to read?'
+  }
+  if(/\b(how are|hurt|feel|okay|hungry|thirsty|need|happy|sad|worried)\b/.test(q)){
+   if(d.hp<60)return 'It still hurts. Can you get someone to help?'
+   if(d.hunger>60)return 'I wish it was supper time.'
+   if(d.thirst>65)return 'Could I have some water?'
+   return d.mood<42?'I could use a little company.':'I’m all right. Do humans ever get homesick?'
+  }
+  return 'I can tell you about my family or my lessons.'
+ }
+ function work(d){
+  if(d.load)return 'I’m '+(d.carrying?'carrying ':'fetching ')+d.load.k.toLowerCase()+'.'
+  const i=d.job??d.requestedJob,job=s.orders[i]
+  if(job&&(job.owner===d.id||reservation171(job)===d)){
+   const label=label171(job).toLowerCase(),where=' at '+X(i)+', '+Y(i)
+   return job.owner===d.id?'I’m working on '+label+where+'.':'I have '+label+where+' lined up next.'
+  }
+  const next=nextDutyTick(d)
+  return 'I’m a '+role(d).toLowerCase()+'. Right now? '+(d.action||d.plan||activityAt(d))+'.'+
+   (activityAt(d)!=='Work'&&next>s.t?' My next shift starts at '+clockText(next)+'.':'')
+ }
+ function answerFor(d,type,text,q,a){
+  if(/\b(who are you|what is your name|whats your name|introduce yourself|tell me (?:more )?about yourself|your name|who am i speaking to)\b/.test(q)){
+   const origin=type==='resident'&&origin104(d)
+   return 'I’m '+name(d)+'. '+(type==='visitor'?'I’m a visiting '+role(d).toLowerCase()+'.':type==='child'?'I’m '+ageYears(d)+' years old.':
+    'I work as a '+role(d).toLowerCase()+'. '+(origin?.habit||(d.trait?'People call me '+d.trait.toLowerCase()+'.':'What do you need?')))
+  }
+  if(/\b(remember|recall|last conversation|what did i (?:say|tell)|talk about last)\b/.test(q))return recall(a)
+  if(/^(hello|greetings|hi|hey|good (?:morning|afternoon|evening))(?: there)?$/.test(q))return greet(d)
+  if(/^(?:thank(?:s| you)|much obliged|cheers)\b/.test(q))return 'You’re welcome, '+player()+'.'
+  if(/^(?:bye|goodbye|farewell)\b/.test(q))return 'Until next time, '+player()+'.'
+  if(type==='child')return child(d,q)
+  if(type==='visitor')return visitor(d,q)
+  if(/\b(why (?:do you |did you )?(?:choose to )?(?:follow|join|believe in) me|your faith|do you (?:still )?believe|am i (?:your |a )?god)\b/.test(q)){
+   const origin=origin104(d)
+   if(origin&&d.belief105)return (/follow|join/.test(q)?origin.reason+' ':'')+opinion105(d)
+   return origin?.reason||(trust49(d)>60?'I trust you. Whether that makes you a god, I couldn’t say.':'I’m still making up my mind about you.')
+  }
+  if(/\b(what are you doing|whats your job|what do you do|your shift|your assignment|what are you working on|are you busy|when do you work|what is your job)\b/.test(q))return work(d)
+  if(/\b(what (?:do you|does the (?:camp|settlement)) need|what should (?:we|i) do|whats wrong|how can i help)\b/.test(q))return concern102(d)
+  if(/\b(how much|how many|enough|short of|low on)\b.*\b(food|rations?|wood|stone)\b/.test(q)){
+   const k=q.match(/\b(food|rations?|wood|stone)\b/)[1]
+   if(/wood|stone/.test(k))return 'We have '+s.stock[k==='wood'?'Wood':'Stone']+' '+k+' in storage.'
+   return 'I count '+foodCount95()+' food for '+mouths95()+' mouths. '+(foodCount95()<2*mouths95()?'I’d send someone foraging.':'We can feed everyone twice.')
+  }
+  // Keep the existing bargaining, knowledge, relationship, and planning rules.
+  return Dialogue131.respond(d,text)
+ }
+ function send(d,input,audienceId){
+  const type=kind(d),text=typeof input==='string'?input.trim().slice(0,240):''
+  const fail=reason=>({ok:false,reason,answer:''})
+  if(!type)return fail('That person is no longer here.')
+  if(!text)return fail('Type a message first.')
+  if(globalThis.performance59?.busy)return fail('The settlement is updating. Try again in a moment.')
+  const q=text.toLowerCase().replace(/[’']/g,'').replace(/[,.!?]/g,' ').trim().replace(/\s+/g,' ')
+  const a=book(d,type)
+  let answer,opened=false,resolved=false
+  if(audienceId!=null){
+   const api=globalThis.Audiences18,current=api?.current()
+   if(!current||current.id!==audienceId||current.speaker!==d)return fail('That audience has ended. Speak to them again.')
+   // Only explicit responses decide an audience. Questions, negation and
+   // "yes, but..." may not accidentally authorize a settlement action.
+   const choice=/[?？]/.test(text)?null:
+    /^(?:yes|yes please|go ahead|yes go ahead|do it|agreed|approve|i approve|approved|i agree|accept|i accept|granted|so be it)$/.test(q)?'act':
+    /^(?:no|no thanks|no thank you|dismiss|decline|denied|i decline|i refuse)$/.test(q)?'dismiss':
+    /^(?:later|not now|defer|come back later|ask me later|wait)$/.test(q)?'defer':null
+   if(choice){
+    const result=api[choice](audienceId)
+    if(!result.ok)return fail(result.reason)
+    answer=result.reason
+    resolved=true;opened=!!result.opened
+   }else if(/\b(what do you (?:need|want)|why are you here|your request|what happened|tell me more|what is it)\b/.test(q))answer=current.text
+   else if(/^(?:yes|no|ok|sure|accept|approve|go ahead|agreed|do it)\b/.test(q))answer='Please say yes, no or later so I know your decision.'
+  }
+  answer=answer||answerFor(d,type,text,q,a)
+  Dialogue131.record(a,text,answer)
+  return {ok:true,answer,reason:'',opened,resolved}
+ }
+ return {kind,at:atTile,name,role,greet,history,address,prompts,proposal,send}
+})()
+
+</script><script>
+"use strict"
+// One voice is heard at a time. The original Director case, deadline and
+// outcome remain authoritative. Saves contain IDs, never actor references.
+globalThis.Audiences18=(()=>{
+ const state=()=>s.audiences18??={serial:0,next:0,heard:[]}
+ const eligible=d=>d&&canWork171(d)&&!d.care128?.carried&&d.hp>30
+ const envoy=(role,except)=>s.folk.find(d=>eligible(d)&&d.id!==except&&d.role===role)||
+  [steward(),...s.folk].find(d=>eligible(d)&&d.id!==except)
+ const keyOf=e=>e.kind==='visitor'?e.key+'-'+e.due:e.key
+ function opening(){
+  if(!s.frontier?.camp170||s.frontier.camp170.site==null||s.t>=40||s.sealed||s.recall||s.front||
+    s.enemies.length||s.hydro?.alert||!authority62()||s.audiences18?.introDone||
+    Object.values(s.orders).some(o=>o.food95)||s.receipts171?.some(r=>r.title==='Forage'))return
+  const crew=s.folk.filter(d=>eligible(d)&&!d.care128&&d.helping128==null&&d.requestedJob==null&&
+   rank126(d,'Forage')&&(activityAt(d)==='Work'||nextDutyTick(d)>s.t))
+  const d=crew.find(d=>d.role==='Forester')||crew.find(d=>d.role==='Farmer')||crew[0]
+  if(!d)return
+  const n=foodCount95()
+  return {key:'dawn',topic:'forage',who:d.id,title:'An offer to forage',urgent:n===0,
+   text:'Your Majesty, I counted '+n+' rations for '+mouths95()+' mouths. I can gather wild food while the fire crew works. Shall I go?',
+   action:'Send foraging'}
+ }
+ function emergency(){
+  return !!(s.enemies.length||s.front||s.hydro?.alert||s.occupation||
+   foodCount95()===0||s.folk.some(d=>d.hp>0&&d.hp<=30&&!d.care128?.treated))
+ }
+ function audience(e){
+  const {kind:k,p}=e
+  let d=resident(e.actors?.[0]),title=e.title,text,action='Review request'
+  switch(k){
+   case 'visitor':
+    d=p;action='Review visit'
+    title=({Trader:'Trade at the gate',Healer:'An offer of care',Guest:'A traveler at the gate',
+     Patron:'A night in town',Shopper:'A customer calls'})[d.role]||'A visitor calls'
+    text=d.say?'Your Majesty. '+d.say:'Your Majesty, may I speak with you about my visit?'
+    break
+   case 'settle1210':
+    d=p;title='A place to call home';text=e.body;action='Review settlement';break
+   case 'story':
+    text='Your Majesty, I ask for a moment. '+p.body;break
+   case 'task':
+    text='I’m counting on your promise. '+p.choice+'. May I show you what’s left to do?'
+    action='Review promise';break
+   case 'build':
+    text='I speak for '+p.house+'. May I build '+e.title+' in Zone '+p.zone+'? '+p.why
+    title='A building petition';action='Review plans';break
+   case 'vote':
+    d=p.votes?.map(v=>resident(v.id)).find(eligible)||envoy()
+    text='I bring a question from the council. '+p.body+' How do you rule?'
+    action='Hear the motion';break
+   case 'case':case 'home151':
+    if(!eligible(d))d=e.actors.map(resident).find(eligible)
+    text='I need your judgment, Your Majesty. '+e.body
+    action='Hear the dispute';break
+   case 'vow':
+    text='I remember what you promised me. '+e.body+' May I ask how it stands?'
+    action='Review promise';break
+   case 'hospitality':
+    text='I’d like your permission to host a market. '+e.body
+    action='Review market';break
+   case 'Food':case 'Ale':
+    d=envoy(k==='Food'?'Farmer':'Brewer')
+    text='I checked the '+(k==='Food'?'pantry':'water and ale')+'. '+e.body+' May I show you the stores?'
+    action='Review supplies';break
+   case 'care18':
+    d=envoy('Healer',p.id)
+    text='I need help for '+p.name+'. They’re down. May I show you who can tend to them?'
+    action='Review care';break
+   case 'illness160':
+    d=envoy('Healer')
+    text='I fear the fever is spreading. '+e.body
+    action='Review care';break
+   case 'raid':case 'flood':case 'front':case 'plot':case 'court':case 'movement':
+    d=envoy(k==='flood'?'Builder':'Warden')
+    text='Your Majesty, I bring an urgent report. '+e.body
+    action='Review situation';break
+   case 'quest':
+    d=eligible(d)?d:envoy('Warden')
+    text='I bring news of '+e.title+'. '+e.body
+    action='Review quest';break
+   default:return
+  }
+  if(!d||!d.visitor129&&!eligible(d))return
+  return {key:keyOf(e),source:e.key,topic:k,who:d.id,guest:!!d.visitor129,title,text,action,
+   urgent:!!e.critical,deadline:e.due}
+ }
+ function live(){
+  const list=events110().filter(e=>!e.muted&&!(e.due<=s.t)&&!(e.kind==='visitor'&&e.p.petition1210))
+  const patient=s.folk.find(d=>d.hp>0&&d.hp<=30&&!d.care128?.treated)
+  if(patient)list.push({kind:'care18',key:'care18-'+patient.id,title:'A plea for aid',p:patient,critical:true,score:201})
+  return list.sort((a,b)=>b.score-a.score)
+ }
+ function idOf(a){
+  return [s.world.seed,s.slot,s.audiences18?.serial||0,a.key,a.who].join('/')
+ }
+ function speaker(a){
+  return a.guest?visitors129().find(v=>v.id===a.who&&v.until>s.t&&
+   (a.topic==='settle1210'?v.petition1210:v.phase==='Visiting'&&!v.petition1210)):resident(a.who)
+ }
+ function held(b,key){
+  return b?.heard.some(h=>h.key===key&&h.until>s.t)
+ }
+ // The day-one offer is available while still paused before the first tick.
+ function current(){
+  if(!s||s.over)return null
+  const b=s.audiences18
+  let a=b?.active
+  if(!a&&!(b?.next>s.t)&&!held(b,'dawn'))a=opening()
+  if(!a||a.deadline<=s.t)return null
+  const d=speaker(a)
+  if(!d||!a.guest&&!eligible(d))return null
+  return {...a,id:idOf(a),speaker:d}
+ }
+ function tick(){
+  if(s.over||!s.folk.length)return
+  const b=state()
+  if(s.t<40&&Object.values(s.orders).some(o=>o.food95))b.introDone=true
+  if(s.t%5&&!(emergency()&&!b.active?.urgent))return
+  const list=live()
+  b.heard=b.heard.filter(h=>h.until>s.t&&(h.key==='dawn'||list.some(e=>keyOf(e)===h.key)))
+  const old=b.active
+  const liveOld=old&&list.find(e=>keyOf(e)===old.key)
+  const existing=liveOld&&speaker(old)&&audience(liveOld)
+  const urgent=list.filter(e=>e.critical&&!held(b,keyOf(e))).map(audience).find(Boolean)
+  let next=urgent||existing
+  if(!next&&b.next<=s.t){
+   const first=!held(b,'dawn')&&opening()
+   if(!first){
+    for(const e of list){
+     if(e.critical||held(b,keyOf(e)))continue
+     next=audience(e)
+     if(next)break
+    }
+   }
+  }
+  // Opening has its own stable ID even when it has not yet been saved.
+  if(old&&(old.key!==next?.key||old.who!==next.who))b.serial++
+  if(next)b.active=next
+  else delete b.active
+ }
+ function heard(a,later){
+  const b=state()
+  const wait=a.urgent?5:15
+  b.heard=b.heard.filter(h=>h.key!==a.key)
+  b.heard.push({key:a.key,until:s.t+(later?wait:240)})
+  b.heard=b.heard.slice(-48)
+  if(a.topic==='forage'&&!later)b.introDone=true
+  b.next=s.t+(later?wait:12)
+  b.serial++
+  delete b.active
+ }
+ const fail=reason=>({ok:false,opened:false,reason})
+ const done=(reason,opened=false)=>({ok:true,reason,opened})
+ function answer(id,mode){
+  const a=current()
+  if(!a||a.id!==id)return fail('That audience has ended.')
+  if(globalThis.performance59?.busy)return fail('Please give me a moment, Your Majesty.')
+  const source=a.source&&live().find(e=>keyOf(e)===a.key)
+  if(a.source&&(!source||audience(source)?.who!==a.who))return fail('The situation has changed. Please check the latest report.')
+  if(mode!=='act'){
+   const later=mode==='later'
+   heard(a,later)
+   return done(later?'I’ll step aside for now.':a.source?'I’ll leave the matter in your reports.':'Understood. I’ll leave the foraging to you.')
+  }
+  if(a.topic==='forage'){
+   if(!authority62()||opening()?.who!==a.who)return fail('I’m unable to take that order now.')
+   const d=a.speaker
+   const patch=patches95().filter(p=>p.ready<=day()).sort((p,q)=>distance(p.i,d.i)-distance(q.i,d.i))
+    .find(p=>DirectOrders.preview(d,p.i,'Forage').ok)
+   if(!patch)return fail('I can’t reach a free patch. Could you choose another task?')
+   const result=DirectOrders.issue(d,patch.i,'Forage')
+   if(!result.ok)return fail(result.reason)
+   globalThis.commandHUD?.record171(result.i)
+   heard(a,false)
+   return done('I’ll gather food at '+X(patch.i)+', '+Y(patch.i)+'. '+result.reason)
+  }
+  if(typeof document==='undefined')return fail('Open the settlement map to review this matter.')
+  heard(a,false)
+  if(a.topic==='care18')healthPanel128()
+  else directorPanel110(a.source)
+  return done('Here are the details, Your Majesty.',true)
+ }
+ return {tick,current,act:id=>answer(id,'act'),defer:id=>answer(id,'later'),dismiss:id=>answer(id,'dismiss')}
+})()
+
+
+</script><script>
+"use strict"
+// A conversation is a map view of one character. Persistent turns belong
+// to that character, and audience decisions belong to the originating case.
+window.Court18=(()=>{
+ const field=$('field')
+ let session,shown
+ const request=document.createElement('section')
+ request.id='audience18';request.hidden=true
+ request.setAttribute('aria-label','Request for an audience')
+ request.innerHTML='<button id="hear18"><span class="face18"></span><span class="subject18"><b></b><span></span></span><em>Hear</em></button><button id="later18" title="Ask them to return later">Later</button>'
+ field.append(request)
+ function active(){return !!session&&session.town===s}
+ function close(){
+  if(!session)return
+  session.card.remove()
+  session=null;hover=-1
+ }
+ function end(back=true){
+  const d=session?.d
+  if(!d)return
+  close()
+  if(back&&Talk18.kind(d)==='resident')DwarfSelection.open(d)
+  update();draw()
+ }
+ function portrait(el,d){
+  const face=kinIcon(peopleOf(d),d,48)
+  face.setAttribute('aria-hidden','true')
+  el.replaceChildren(face)
+ }
+ function refresh(){
+  if(!s)return
+  if(session&&(!active()||!Talk18.kind(session.d)||document.body.classList.contains('walking56')))close()
+  const a=!session&&Audiences18.current()
+  request.hidden=!a
+  if(!a){shown=null;return}
+  if(shown?.id===a.id&&shown.speaker===a.speaker&&shown.title===a.title&&shown.urgent===a.urgent)return
+  shown=a
+  portrait(request.querySelector('.face18'),a.speaker)
+  request.querySelector('b').textContent=Talk18.name(a.speaker)
+  request.querySelector('.subject18 span').textContent=a.title
+  request.classList.toggle('urgent18',!!a.urgent)
+  $('hear18').setAttribute('aria-label','Hear '+Talk18.name(a.speaker)+' · '+a.title)
+ }
+ function whenReady(fn){
+  const town=s
+  if(window.performance59?.busy){
+   performance59.done.then(()=>{if(town===s&&!$('panel').open)fn()})
+  }else fn()
+ }
+ $('hear18').onclick=()=>{
+  if(!shown)return
+  const a=Audiences18.current()
+  if(a?.id===shown.id&&a.speaker===shown.speaker)open(a.speaker,a.id)
+  else refresh()
+ }
+ $('later18').onclick=()=>{
+  if(!shown)return
+  const result=Audiences18.defer(shown.id)
+  if(result.ok)save()
+  update();draw()
+ }
+ function focus(d){
+  if(!Number.isInteger(d.i))return
+  z=Z(d.i)
+  // Reserve space for a full transcript even when only the greeting is visible.
+  const card=session.card,wide=matchMedia('(min-width:801px),(max-height:540px)').matches
+  cx=X(d.i)+.5-(wide?card.offsetWidth/(2*size):0)
+  cy=Y(d.i)+.5+Math.max(0,(wide?0:field.clientHeight*.68)-70)/(2*size*rowScale)
+  clamp();draw()
+ }
+ function open(d,expected){
+  whenReady(()=>{
+   const type=Talk18.kind(d)
+   if(!type){tell('They are no longer here.');refresh();return}
+   if(active()&&session.d===d){$('input18').focus({preventScroll:true});return}
+   const incoming=Audiences18.current()
+   if(expected!=null&&incoming?.id!==expected){refresh();return}
+   const a=incoming?.speaker===d?incoming:null
+   if($('panel').open)$('panel').close()
+   select(0);commandHUD.detach();commandHUD.toggle(false);hover=-1
+   const card=document.createElement('section')
+   card.id='talk18';card.setAttribute('aria-labelledby','name18')
+   card.innerHTML='<div class="head18"><button id="locate18" title="Show on map" aria-label="Center on speaker"></button>'+
+    '<div class="identity18"><b id="name18"></b><span id="role18"></span></div>'+
+    '<span class="paused18">Ⅱ Paused</span><button id="close18" aria-label="End conversation">×</button></div>'+
+    '<div id="history18" role="log" aria-label="Conversation" tabindex="0"></div>'+
+    '<div id="choices18"></div><div id="status18" role="status"></div>'+
+    '<form id="form18"><input id="input18" autocomplete="off" maxlength="240" aria-label="Message" placeholder="Say something…"><button id="send18">Send</button></form>'
+   field.append(card)
+   const ui=session={town:s,d,type,card,a}
+   $('name18').textContent=Talk18.name(d)
+   portrait($('locate18'),d)
+   $('locate18').onclick=()=>focus(d)
+   $('close18').onclick=()=>end()
+   $('form18').onsubmit=e=>{e.preventDefault();send(ui,$('input18').value)}
+   if(a&&Talk18.address(d,a.text,a.id))save()
+   render(ui)
+   update();focus(d)
+   if(!matchMedia('(pointer:coarse)').matches)$('input18').focus({preventScroll:true})
+  })
+ }
+ function render(ui){
+  if(session!==ui)return
+  const {d,a,type}=ui,log=$('history18'),choices=$('choices18')
+  $('role18').textContent=a?a.title:Talk18.role(d)
+  log.replaceChildren();choices.replaceChildren()
+  function line(text,mine){
+   const p=document.createElement('p')
+   p.className=mine?'player18':'speaker18'
+   p.textContent=text;log.append(p)
+  }
+  const turns=Talk18.history(d)
+  if(!turns.length)line(Talk18.greet(d))
+  for(const turn of turns){
+   if(turn.text)line(turn.text,true)
+   line(turn.answer)
+  }
+  function option(id,label,fn){
+   const b=document.createElement('button')
+   b.textContent=label
+   if(id)b.id=id
+   b.onclick=()=>{if(session===ui)fn()}
+   choices.append(b)
+  }
+  const proposal=Talk18.proposal(d)
+  if(proposal){
+   option('acceptPlan18','Confirm plan',()=>send(ui,'Confirm plan'))
+   option('editPlan18','Edit',()=>{const el=$('input18');el.value=proposal;el.focus()})
+   option('cancelPlan18','Cancel plan',()=>send(ui,'Cancel plan'))
+  }else if(a){
+   option('act18',a.action,()=>send(ui,'Yes'))
+   option('defer18','Later',()=>send(ui,'Later'))
+   option('dismiss18',a.topic==='forage'?'Decline':'Dismiss',()=>send(ui,'No'))
+  }else{
+   const prompts=Talk18.prompts(d)
+   if(type==='visitor'&&(d.petition1210||d.phase==='Visiting')){
+    option('visit18',d.petition1210?'Review petition':'Visit options',()=>{close();visit129(d);update();draw()})
+   }
+   if(type==='child')option('child18','Profile',()=>commandHUD.person(d,true))
+   for(const prompt of prompts)option('',prompt,()=>send(ui,prompt))
+  }
+  $('input18').placeholder=a?'Ask a question or answer…':'Message '+Talk18.name(d)+'…'
+  log.scrollTop=log.scrollHeight
+ }
+ function send(ui,text){
+  if(!text.trim()||ui!==session)return
+  whenReady(()=>{
+   if(ui!==session||!active())return
+   const result=Talk18.send(ui.d,text,ui.a?.id)
+   if(result.ok)save()
+   if(result.opened||ui!==session){update();draw();return}
+   if(!result.ok){$('status18').textContent=result.reason;return}
+   if(result.resolved)ui.a=null
+   $('input18').value='';$('status18').textContent=''
+   render(ui);update();draw()
+   if(!matchMedia('(pointer:coarse)').matches)$('input18').focus({preventScroll:true})
+  })
+ }
+ window.addEventListener('keydown',e=>{
+  if(!active()||$('panel').open)return
+  if(e.key==='Escape'&&!e.isComposing){e.preventDefault();e.stopImmediatePropagation();end()}
+  else if(session.card.contains(e.target)||e.target===document.body)e.stopPropagation()
+ },true)
+ function paint(){
+  if(!active())return
+  const d=session.d
+  if(!Number.isInteger(d.i)||Z(d.i)!==z)return
+  const x=ox+(X(d.i)+.5)*size,y=oy+(Y(d.i)+.5)*size
+  const lift=window.ClayGame?.active?ClayGame.height(d):.6
+  ctx.save();ctx.scale(1,1/rowScale)
+  const edge=(y-lift*size)*rowScale-5
+  ctx.beginPath();ctx.ellipse(x,y*rowScale,size*.56,size*rowScale*(window.ClayGame?.active?.34:.56),0,0,Math.PI*2)
+  ctx.strokeStyle='#10212b';ctx.lineWidth=5;ctx.stroke()
+  ctx.strokeStyle='#ffda89';ctx.lineWidth=2;ctx.stroke()
+  ctx.fillStyle='#ffda89';ctx.beginPath();ctx.moveTo(x,edge);ctx.lineTo(x-7,edge-10);ctx.lineTo(x+7,edge-10);ctx.fill()
+  ctx.restore()
+ }
+ return {active,open,end,close,paint,refresh}
+})()
+
+</script><script>
 // Touch gestures share the same order and inspection logic as mouse releases.
 (()=>{
  const compact=matchMedia('(max-width:920px), (pointer:coarse) and (max-width:1180px)');
@@ -44649,7 +45275,7 @@ window.MapOrders=(()=>{
   const tile=point(e);
   gesture={mode:resuming?'pan':'tap',x:e.clientX,y:e.clientY,cx,cy,tile,fort:s,z,tool,draft:Shelter172.active()};
   if(resuming||tile<0)return;
-  if(gesture.draft||OrderBoard171.picking()||window.DwarfSelection?.active())return;
+  if(gesture.draft||window.Court18?.active()||OrderBoard171.picking()||window.DwarfSelection?.active())return;
   if(!tool&&!brush78&&!frontierCursor&&!driveCursor&&!waterCursor&&!fieldCursor&&!districtBrush&&surveying!==s&&jailSite!==s){
    holdTimer=setTimeout(()=>{
     if(gesture?.mode==='tap'&&gesture.fort===s&&gesture.z===z&&!$('panel').open){
@@ -51791,6 +52417,7 @@ window.hud56=(()=>{
   if(focus)trigger.focus({preventScroll:true});active=trigger=null
  }
  function open(b){
+  window.Court18?.close()
   window.DwarfSelection?.close()
   hide();closeDock();commandHUD.dismiss();
   const {p,title}=buttons.get(b);active=p;trigger=b;b.setAttribute('aria-expanded','true');
