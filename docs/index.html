@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Degen Dungeon 17.2 — Draw a Shelter</title>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Degen Dungeon</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#101519;color:#eee2c4;font:14px "Segoe UI",sans-serif;overflow:hidden;--gold:#f5bf65;--line:#384044;--dark:#141b1f}button,select{font:inherit;color:inherit;background:#222b30;border:1px solid #424b4c;border-radius:5px;padding:7px 11px;cursor:pointer}button:hover,button.active{background:#443827;border-color:#db9d4c;color:#ffcf78}button:disabled{opacity:.45;cursor:default}header,footer,.row,#stocks,.group{display:flex;align-items:center;gap:8px}header,footer{height:72px;padding:0 20px;background:#151b1e;border-bottom:1px solid #554630;justify-content:space-between}h1,h2,h3,p{margin:0}h1,h2{font: bold 24px Georgia;color:#ffcf7c}h1{font-size:21px;letter-spacing:1px}small,h3{display:block;font:bold 10px "Segoe UI";letter-spacing:1.5px;text-transform:uppercase;color:#a9ada6}h3{color:#d8b477;font-size:11px;margin-bottom:12px}#stocks{gap:clamp(8px,2vw,38px)}#stocks b{font: bold 17px Georgia}canvas{image-rendering:pixelated}main{display:grid;grid-template-columns:1fr 302px;height:calc(100vh - 158px)}#field{position:relative;overflow:hidden}#map{display:block;width:100%;height:100%;cursor:crosshair;touch-action:none}aside{background:#161d21;overflow:auto;border-left:1px solid #554630;scrollbar-width:thin;scrollbar-color:#504a3f transparent}section{padding:17px 18px;border-bottom:1px solid var(--line)}p{line-height:1.5;color:#c1c7c3;margin-top:6px}.split{justify-content:space-between}.person{display:flex;width:100%;align-items:center;text-align:left;padding:4px;background:none;border:1px solid transparent;gap:9px}.person span{flex:1}.person em{font:12px "Segoe UI";color:#acbdbd}.meter{height:5px;background:#343c40;margin:10px 0 0}.meter div{background:#88b586;height:100%}.person i{width:7px;height:7px;background:#9ac581;border-radius:50%}#history p{font-size:13px}#history b{color:#cea66c;margin-right:7px}.float{position:absolute;background:#10171bee;padding:8px;box-shadow:0 4px 14px #0006;border:1px solid #635439;border-radius:6px}#depth{top:16px;left:16px}#where{bottom:12px;left:16px;color:#e2d7ba;pointer-events:none}#zoom{right:16px;top:16px}footer{height:86px;border-top:1px solid #554630;padding:0 16px}#bar{display:flex;gap:6px;flex:1}#bar button{position:relative;width:90px;padding:4px;font-size:12px}#bar canvas{display:block;margin:auto}kbd{position:absolute;top:4px;left:6px;color:#aaa;font-size:10px}#tip{width:24%;font-size:13px;color:#bfcbc7}dialog{color:inherit;background:#182025;border:1px solid #ba9054;border-radius:8px;width:min(500px,95vw);padding:24px}dialog::backdrop{background:#060a10aa}dialog button{margin-top:12px}dialog h3{margin-top:20px}#notice{position:absolute;bottom:52px;left:50%;transform:translateX(-50%);background:#101519ee;color:#ffd593;padding:9px;pointer-events:none}#notice:empty{display:none}strong{color:var(--gold)}@media(max-width:1150px){#tip,#brand small,#stocks small{display:none}main{grid-template-columns:1fr 250px}#bar button{flex:1}header{padding:0 8px}#stocks{gap:7px}h1{font-size:16px}}@media(max-width:800px){aside,#brand,#stocks canvas{display:none}main{grid-template-columns:1fr}button{padding:5px}footer{overflow:auto}#bar button{min-width:60px}#stocks small{display:block;font-size:8px}}
 dialog:has(#atlas){width:min(700px,96vw)}#atlas{display:block;width:100%;margin-top:14px;background:#102331}input{background:#0d151a;color:#ffcf7c;padding:9px;width:130px;border:1px solid #635439}.scroll{max-height:220px;overflow:auto}.warn{color:#ff9579}#raid{top:70px;left:16px;color:#ffba92}#raid[hidden]{display:none}@media(max-width:800px){aside{display:block;position:absolute;right:0;top:128px;max-height:42vh;width:210px}}#bar{min-width:0}#bar button{flex:1;max-width:90px}#bar{overflow-x:auto}#bar button{min-width:60px}#tip{padding-left:8px}@media(max-width:1080px){aside section button{padding:6px}} dialog:has(#blueprints){width:min(670px,96vw)}.bluecard{border-top:1px solid var(--line);margin:14px 0;padding:0 0 10px}.blueprint{display:grid;gap:2px;line-height:21px;font-family:monospace;text-align:center}.planbody{display:flex;gap:20px;flex-wrap:wrap;align-items:center;margin:15px 0}
@@ -2207,7 +2207,7 @@ body:has(#dwarf173) #directBar173{display:grid;grid-template-columns:repeat(6,mi
  #dwarf173 #needs173{font-size:12px;gap:4px}
 }
 </style></head><body>
-<header><div class="row" id="brand"><span id="logo"></span><div><h1>DEGEN DUNGEON</h1><small>Fortress chronicles</small></div></div><div id="stocks"></div><div class="group" id="speed"></div><div id="hudActions"><button id="sideToggle" aria-controls="fortPanel">Fortress</button><button id="more" aria-controls="extras">More</button><div id="extras"><button id="saveGame121" onclick="save(true)">Save game</button> <button id="mainMenu" onclick="visitMenu()">Main menu</button> <button id="newDungeon" onclick="visitMenu(true)">New dungeon</button> <button onclick="guide()">Guide</button></div></div></header>
+<header><div class="row" id="brand"><span id="logo"></span><div><h1>Degen Dungeon</h1><small>Fortress chronicles</small></div></div><div id="stocks"></div><div class="group" id="speed"></div><div id="hudActions"><button id="sideToggle" aria-controls="fortPanel">Fortress</button><button id="more" aria-controls="extras">More</button><div id="extras"><button id="saveGame121" onclick="save(true)">Save game</button> <button id="mainMenu" onclick="visitMenu()">Main menu</button> <button id="newDungeon" onclick="visitMenu(true)">New dungeon</button> <button onclick="guide()">Guide</button></div></div></header>
 <main><div id="field"><canvas id="map"></canvas><canvas id="actors" aria-hidden="true" style="position:absolute;inset:0;width:100%;height:100%;pointer-events:none"></canvas>
 <div class="float row" id="depth"><button aria-label="Level up" onclick="level(-1)">▲</button><b id="floor"></b><button aria-label="Level down" onclick="level(1)">▼</button><button id="upper" onclick="upperPanel()">Upper story</button><button id="summit" onclick="summitPanel()">Summit</button></div>
 <div class="float row" id="zoom"><button id="bubbleToggle" title="Toggle spoken dialogue" onclick="cycleBubbles()">Speech</button><button onclick="zoom(-1)">−</button><button onclick="home()">Center</button><button onclick="zoom(1)">+</button></div>
@@ -2783,8 +2783,11 @@ function modelHuman102(stage,place){
  const base=floor58(x,y);
  stage.shadow(x,y,1,base+.008);
  const hands=window.avatar56?.hands,kind=hands?.job?.kind;
- const [action,tool]=({Mine:[5,7],Chop:[6,9],Craft:[7,8],Build:[7,8],Gather:[8,10],Forage:[8,10]})[kind]||[pose==null?0:1,0];
- colors[5]='dd-origins-H'+(p.face===1?'F':'M')
+ const action=({Mine:5,Chop:6,Craft:7,Build:7,Gather:8,Forage:8})[kind]??(pose==null?0:1)
+ const code='H'+(p.face===1?'F':'M')
+ colors[5]='dd-origins-'+code
+ const tool=KunaiDD.select(p,{state:action,code,now:stage.time,walking:action===1,
+  saw:kind==='Craft'&&hands.job.k==='Wood',gather:action===8,manual:kind?hands.progress:null},colors)
  stage.put('folk-human'+(p.face===1?'-female':''),x,y,base,Math.PI-yaw,[p.face===2?1.1:1,1.06,1],1,action,kind&&!speed?hands.progress*2:0,tool,kit,colors)
 }
 
@@ -7320,11 +7323,11 @@ function attack(a,b){
  if(legendary89(a)==='Flame')hit+=5;
  if(legendary89(b)==='Ward')hit=Math.max(1,hit-4);
  const blocked=defense?Math.min(hit-1,Math.max(0,defense.power-(offense?.pierce||0))):0;
- markStrike(a,b,weapon,blocked?'Block':'Hit');hit-=blocked;wearGear(a,weapon);wearGear(b,protection,offense?.pierce>=3?1:0);
+ markStrike(a,b,weapon,blocked?'Block':'Hit',part,hit-blocked);hit-=blocked;wearGear(a,weapon);wearGear(b,protection,offense?.pierce>=3?1:0);
  if(!a.enemy)practice(a,'Warden');b.hp-=hit;b.flash=s.t+2;a.skill++;
  const struck=hit>=10?injure(b,part,hit):part;
  report(a.name+' hit '+b.name+' in the '+struck+' for '+hit+(offense?' with '+offense.name:'')+(defense?' · '+defense.name+' blocked '+blocked+'.':'.'));
- if(b.hp<=0){report(b.name+' fell.');if(!a.enemy){a.kills++;remember(a,b.guardian89?'Defeated the '+b.name:'Defended the hold',6)}}
+ if(b.hp<=0){globalThis.ClayGame?.fall?.(b);report(b.name+' fell.');if(!a.enemy){a.kills++;remember(a,b.guardian89?'Defeated the '+b.name:'Defended the hold',6)}}
 }
 function engage(a,targets){
  const b=targets.filter(t=>t.hp>0&&!t.sailing100).sort((x,y)=>distance(a.i,x.i)-distance(a.i,y.i))[0];
@@ -22457,7 +22460,7 @@ function pose71(d){
  let item=Venue137.prop(p,o,e,v,kind,partner)
  const job138=staff?Trades138.station(o,e,d,item):null
  if(job138&&!item&&!v.staff&&!asleep&&!['Eat','Drink','Fish'].includes(kind))item=Trades138.kit[job138]
- return {kind,partner,target:o.tile,seat137:seated,bed137:asleep,item137:item,job138,
+ return {kind,partner,activity:a,target:o.tile,seat137:seated,bed137:asleep,item137:item,job138,
   station90:staff?o.k:null,serving90:!!(v.staff&&partner),exchange137:!!(partner&&v.peer!=null),host137:!!v.staff}
 }
 
@@ -36706,7 +36709,7 @@ function drawTurfUW(g){
 // route or a confirmed floor change can open a hatch, never ordinary traffic.
 const HatchMotion=(()=>{
  let world,tick,previous=new WeakMap()
- const lids=new Map(),manual=new Map()
+ const lids=new Map(),manual=new Map(),travel=new WeakMap()
  const smooth=x=>x<=0?0:x>=1?1:x*x*(3-2*x)
  function phase(event,now){
   const elapsed=now-event.start
@@ -36732,7 +36735,9 @@ const HatchMotion=(()=>{
   function track(d){
    const i=d.i
    if(continuous&&s.map[i]==='S'){
-    crossing(previous.get(d),i)
+    const from=previous.get(d)
+    if(Math.abs(i-from)===N&&s.map[from]==='S')travel.set(d,{i,world,time:motionTime,dir:i>from?'down':'up'})
+    crossing(from,i)
     if(!s.sealed&&d.path?.length)crossing(i,d.path[d.path.length-1])
    }
    previous.set(d,i)
@@ -36774,7 +36779,14 @@ const HatchMotion=(()=>{
   lids.forEach((_,i)=>lid(i))
   manual.forEach((_,i)=>{if(!lids.has(i))lid(i)})
  }
- return {observe,lift,enter,paint}
+ function direction(d){
+  if(s.map[d.i]!=='S')return
+  const next=d.path?.[d.path.length-1]
+  if(Math.abs(next-d.i)===N&&s.map[next]==='S')return next>d.i?'down':'up'
+  const last=travel.get(d)
+  if(last?.world===s&&last.i===d.i&&motionTime-last.time<670)return last.dir
+ }
+ return {observe,lift,enter,paint,direction}
 })()
 function drawActors(){
  window.performance59?.frame();
@@ -37014,8 +37026,8 @@ function diningPause(d){
  }
  d.action=scene.kind==='Eat'?'Eating':scene.kind==='Drink'?'Drinking':'Evening at home';return true
 }
-function markStrike(a,b,weapon,outcome){
- const event={clock:motionTime,start:s.t,target:b.i,source:a.i,weapon:weapon?.type,metal:weapon?.material,outcome};
+function markStrike(a,b,weapon,outcome,part=null,damage=0){
+ const event={clock:motionTime,start:s.t,target:b.i,source:a.i,weapon:weapon?.type,metal:weapon?.material,outcome,part,damage};
  strikes.set(a,event);reactions.set(b,event)
 }
 function socialPose(d){
@@ -43004,7 +43016,7 @@ s.folk.forEach((d,j)=>{let e=$('people').children[j];const face=e.querySelector(
 }
 
 </script><script>
-// Dwarf Dungeon 3.5 · session-only controls. No camera or undo state in world saves.
+// Degen Dungeon 3.5 · session-only controls. No camera or undo state in world saves.
 window.commandHUD=(()=>{
  const field=$('field'),small=matchMedia('(max-width:920px), (pointer:coarse) and (max-width:1180px)');
  field.insertAdjacentHTML('beforeend',`
@@ -46863,7 +46875,7 @@ const PropCatalog=(()=>{
   q('Save').onclick=()=>{
    const link=document.createElement('a')
    link.href=URL.createObjectURL(new Blob([JSON.stringify(dataset(list),null,2)],{type:'application/json'}))
-   link.download='DwarfDungeon-Props.json';link.click();setTimeout(()=>URL.revokeObjectURL(link.href),2500)
+   link.download='DegenDungeon-Props.json';link.click();setTimeout(()=>URL.revokeObjectURL(link.href),2500)
   }
   filter()
   Promise.all([ClayGame.assets59(),Promise.resolve().then(()=>ClayRender.preparePreview())]).then(()=>{
@@ -48023,7 +48035,7 @@ const WorkMotion=(()=>{
    default:throw Error('No worker pose for '+id)
   }
   part(stage,id,x,z,y,yaw,scale,angle,pivot,up,across)
-  return {origin:world(stance),yaw:yaw+PI+side,bend,turn,contacts:[world(left),world(right)]}
+  return {task,cycle:clip?time/WorkClips[clip].seconds%1:undefined,origin:world(stance),yaw:yaw+PI+side,bend,turn,contacts:[world(left),world(right)]}
  }
  function bind(pose,base){
   const {origin:[x,,z],yaw,contacts,bend,turn}=pose
@@ -48060,6 +48072,239 @@ const WorkMotion=(()=>{
 })()
 
 </script><script>
+
+</script><script>
+window.kunaiSource="kunai.js?v=4bb3ba83dcc2";
+</script><script>
+// Degen Dungeon • motion selection is visual only. No gameplay RNG or save mutations.
+const KunaiDD=(()=>{
+ const seq=(a,b)=>Array.from({length:b-a+1},(_,i)=>a+i)
+ // Stable Kunai catalogue numbers. Keep families separate so a motion never
+ // calls for an item that the actor isn't holding.
+ const pools={
+  idle:[19,466,573,581,621,1261,1353,1509,2302],look:[575,576,589,1355,1356,1357,577,608,593,692,693,694],
+  confident:[697,673,621,618],tired:[706,1262,664,590],cold:[702,703],hot:[704,705],
+  lost:[616,664,2490],fear:[607,665,666,630],angry:[605,604,620],cheer:[603,614,663,671,9,15],
+  wave:[594,623,622,662,698],party:[591,592,601,602,603,646,647,654,659,671,614,663],
+  sing:[684,685,686,687],pray:[2496,2497],gPray:[341,342],hugA:[45],hugB:[46],
+  chat:[...seq(114,132),133,...seq(187,202),633,634],listen:[133,179,202,621,596,622],
+  lively:[...seq(160,179),606,613,672],friendly:[134,136,137,138,139,140,141,662,698,606],
+  gruff:seq(203,217),uneasy:seq(142,151),gTalk:seq(180,184),gIdle:[295,296,297,317,318,319,320,321,322,323],
+  walk:[23,10,16,1014,1036,1050,1064,1078,1092,1106,1670,1671,1672,1684],haul:[489,23,1670],
+  run:[409,756,792,1515,1516,1564,1578],flee:[424,1564,1578],sneak:[1468,1454],crouch:[1449,2291],
+  gWalk:[334,335],gRun:[307],lanternWalk:[742],lantern:[715,1507,1508],
+  uphill:[1446,1670],exchange:[1512,1537,1514],care:[1512,1513,1537],watch:[1356,589,621,697],urgent:[582],
+  seated:[1556,585,857,866,868,871,889],sadSeat:[862,875],seatTalk:[878,881,884],
+  bed:[925,929,934,943,2367,2374],restless:[2366,2373,2378,2383],floor:[2379,2384,2395,925,929],gSleep:[315],
+  eat:[1512,672,133],gEat:[289],lift:[609,689,1538,1539],low:[1514,1538,1539],reach:[1512,1513],
+  dig:[1540],mineStart:[1542],chop:[1427,17,1426],saw:[21],build:[1421,17],farm:[1540,1421],fish:[19,1356],
+  stir:[2502,2505],pull:[1379,1380],push:[1384],inspect:[575,590,1356],door:[1536],chest:[1535],down:[1520],up:[1529],
+  axeIdle:[1419],axeWalk:[1425],axeRun:[1420],axeAttack:[1421,1422,1423,1424],axeBlock:[1151,1154,1266],
+  swordIdle:[532,1354,1582],swordWalk:[1608,1609],swordRun:[1585,1588],
+  swordAttack:[526,527,528,529,530,1344,1346,1347,1348,1349,1351,1352,1675,1677],swordBlock:[1156,1157],
+  spearIdle:[1280],spearWalk:[1282],spearRun:[1281],spearAttack:[1279],spearBlock:[1156],
+  hammerIdle:[1419],hammerWalk:[1425],hammerRun:[1420],hammerAttack:[1421,1422,1423,1424,17],hammerBlock:[1151,1154,1266],
+  clubIdle:[280,281,282],clubAttack:seq(273,279),clubWalk:[334,335],clubRun:[307],clubBlock:[1156],
+  fistIdle:[371,518,350],fistWalk:[456],fistRun:[409],fistBlock:[351,1156,1157],
+  fistAttack:[345,347,363,364,365,370,372,373,376,378,383,386,387,388,393,394,398,399,400,401,402,421,422,423,442,443,508,509,510,511],
+  miss:[353,355,356,358,419,420,1470,1471,1472,1473,1474],gMiss:[291,292],gHit:[324,325,326],
+  light:[366,367,368,369,439,440,441,1260,1334],medium:[435,436,437,438,513,514,515,516],
+  head:[2160,2161,428,429],leg:[431],heavy:[428,429,430,1335],fallen:[384,385],rise:[361,1545],
+  death:[1199,1200,1201,2142,2144,2146,2148,2150]
+ }
+ const tags={axe:9,sword:12,spear:13,hammer:8,club:14,fist:0}
+ const weapons=['axe','sword','spear','hammer']
+ function weapon(d){
+  const item=d.gear?.arm
+  if(item)return item.hp>0?weapons[item.type]||'fist':'fist'
+  return d.warAxe?weapons[d.attire?.arm]||'axe':'fist'
+ }
+ const jobs={smith:'build',fit:'build',mine:'dig',carve:'dig',chop:'chop',leather:'build',cobble:'build',spokes:'build',
+  saw:'saw',slab:'saw',stir:'stir',brew:'stir',feed:'stir',pump:'push',press:'push',lever:'pull',hoist:'pull',ring:'pull',
+  winch:'pull',quench:'low',bake:'low',heat:'reach',cast:'reach',measure:'inspect',sharpen:'inspect',weave:'reach',
+  spin:'reach',sew:'inspect',stitch:'inspect',throw:'inspect',sift:'reach',knead:'push',grind:'push'}
+ const twoHands=new Set([17,1419,1420,1421,1422,1423,1424,1425,1426,1427,1540,1542,1151,1154,1266])
+ const sessions=new WeakMap()
+ function plan(d,c){
+  const {state:n,seat,bed,work,hug,feeling,watching,armed,code}=c,p=c.pose||{}
+  const gob=code[0]==='G',item=p.item137,mood=feeling?.name
+  const moving=[1,15,17].includes(n)||n===9&&c.walking
+  const go=(pool,tool=0,opts)=>({pool,tool,...opts})
+  const gear=weapon(d),activity=p.activity||d.action||''
+  const hit=p.hit,strike=p.strike
+  const event=hit&&(!strike||hit.clock>=strike.clock)?hit:strike
+  if(c.dead)return go('death',0,{once:true,event:c.dead,duration:1.45})
+  if(work)return go(jobs[work.task]||'reach',0,{progress:work.cycle})
+  if(event){
+   const defending=event===hit
+   const w=defending?gear:weapons[event.weapon]||'fist'
+   const weaponName=gob&&w==='hammer'?'club':w
+   const tool=tags[w]
+   if(!defending)return go(weaponName+'Attack',tool,{event,duration:w==='hammer'?.92:w==='sword'?.62:.76})
+   const opts={event,duration:.55}
+   if(hit.outcome==='Miss')return go(gob?'gMiss':'miss',tool,opts)
+   if(hit.outcome==='Block')return go(weaponName+'Block',tool,opts)
+   if(hit.damage>=20&&d.hp>0&&d.hp<26)return go('fallen',0,{event,duration:.82,recover:true})
+   return go(gob?'gHit':hit.part==='head'?'head':hit.part==='leg'?'leg':hit.damage>=15?'heavy':hit.damage>=10?'medium':'light',tool,opts)
+  }
+  if(c.ladder)return go(c.ladder)
+  if(c.interact)return go(c.interact,0,{once:true})
+  if(n===10)return go(bed?(d.mood<25?'restless':'bed'):gob?'gSleep':'floor')
+  if(seat||n===14)return go(p.kind==='Talk'?'seatTalk':d.mood<25?'sadSeat':'seated')
+  if(item==='lantern'||item==='torch')return go(moving?'lanternWalk':'lantern')
+  if(moving){
+   if(n===17)return go('sneak')
+   if(n===9||c.hauling||/carrying the relic/i.test(activity))return go('haul')
+   if(/^Climb /i.test(activity))return go('uphill')
+   if(d.plan==='Fleeing')return go(gob?'gRun':'flee')
+   if(armed||gear!=='fist'){
+    if(gob&&gear==='fist')return go(n===15?'gRun':'gWalk')
+    const w=gob&&gear==='hammer'?'club':gear
+    return go(w+(n===15?'Run':'Walk'),tags[gear])
+   }
+   return go(n===15?(gob?'gRun':'run'):gob?'gWalk':'walk')
+  }
+  if(/practice (strikes|footwork)/i.test(activity))return go(gear+'Attack',item?0:tags[gear])
+  if(n===5)return go('dig',7,c.manual==null?{intro:'mineStart'}:null)
+  if(n===6)return go('chop',9)
+  if(n===7&&!item)return c.saw?go('saw',15):go('build',8)
+  if(n===8)return c.gather||p.kind==='Harvest'?go('lift'):go('farm',10)
+  if(n===9)return go('idle')
+  if(n===12)return go('fish',11)
+  if(n===11)return go(gob&&p.kind==='Eat'&&!item?'gEat':'eat')
+  if(item){
+   if(item==='coins'||item==='dice')return go('exchange')
+   if(item==='tonic')return go('care')
+   if(item==='banner')return go('watch')
+   if(item==='lute')return go('sing')
+   if(['book','seal','quill','map','scroll'].includes(item))return go('inspect')
+   if(item==='hammer')return go('build')
+   if(item==='pan')return go('stir')
+   if(['mug','loaf','bowl'].includes(item))return go('eat')
+   if(item==='parcel')return go('lift')
+   return go('reach')
+  }
+  if(n===2){
+   if(hug>0&&p.partner)return go(d.id<p.partner.id?'hugA':'hugB',0,{pair:d.id+p.partner.id})
+   if(watching)return go('wave')
+   if(c.listening)return go('listen')
+   if(gob)return go('gTalk')
+   if(['Fierce','Irritated'].includes(mood)||code[0]==='O')return go('gruff')
+   if(['Afraid','Uneasy'].includes(mood))return go('uneasy')
+   if(['Friendly','Affectionate'].includes(mood))return go('friendly')
+   if(['Delighted','Confident'].includes(mood))return go('lively')
+   return go('chat')
+  }
+  if(n===3)return go(p.occasion==='Music'?'sing':d.cheer1214?'cheer':'party')
+  if(/pray|worship|temple|altar|sermon/i.test(activity))return go(gob?'gPray':'pray')
+  if(/watching the bout|cheering/i.test(activity))return go('cheer')
+  if(/excavating cellar/i.test(activity))return go('dig',7)
+  if(/cooking at|boiling camp/i.test(activity))return go('stir')
+  if(/waiting for.*bathroom/i.test(activity))return go('urgent')
+  if(/reading |browsing |teaching /i.test(activity))return go('inspect')
+  if(n===4&&p.kind==='Vigil')return go(p.host137?'watch':'lost')
+  if(n===18)return go('eat')
+  if(n===19||n===20)return go('inspect')
+  if(d.sneaking||d.stealth===true)return go('crouch')
+  if(armed||gear!=='fist'||n===13){
+   const w=gob&&gear==='hammer'?'club':gear
+   return go(w+'Idle',tags[gear])
+  }
+  if(['Hurt','Exhausted'].includes(mood))return go('tired')
+  if(['Afraid','Uneasy'].includes(mood))return go('fear')
+  if(n===4||mood==='Downcast'||mood==='Mourning')return go('lost')
+  if(['Irritated','Fierce'].includes(mood))return go('angry')
+  if(mood==='Confident')return go('confident')
+  if(c.temp<1)return go('cold')
+  if(c.temp>32)return go('hot')
+  if(gob)return go('gIdle')
+  return go(n===16?'look':'idle')
+ }
+ let bank,loading
+ function warm(){
+  if(loading)return loading
+  // Inflate once after the 3D kit arrives. Full-resolution viewer packs are independent.
+  loading=(async()=>{
+   if(!window.KunaiBank&&window.kunaiSource)await new Promise((resolve,reject)=>{
+    const script=document.createElement('script')
+    script.src=window.kunaiSource
+    script.onload=()=>{script.remove();resolve()}
+    script.onerror=()=>{script.remove();reject(Error('Gameplay pack unavailable'))}
+    document.head.append(script)
+   })
+   const {data,ids}=window.KunaiBank
+   const bytes=Uint8Array.from(atob(data),c=>c.charCodeAt(0))
+   const stream=new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'))
+   const raw=new Int16Array(await new Response(stream).arrayBuffer())
+   const clips=new Map()
+   let at=0
+   for(const id of ids){
+    const n=OriginsData.clips[id][3]
+    clips.set(id,{at,n});at+=n*272
+   }
+   if(raw.length!==at)throw Error('Incomplete gameplay motions')
+   bank={clips,raw};window.KunaiBank=null
+  })().catch(err=>console.warn('Using built-in motions',err))
+  return loading
+ }
+ function frames(id){
+  if(!bank){warm();return}
+  const item=bank.clips.get(id)
+  if(!item)return
+  if(!item.frames){
+   const {at,n}=item,f=new Int16Array(n*272)
+   for(let col=0;col<272;col++){
+    let v=0
+    for(let i=0;i<n;i++){
+     v+=bank.raw[at+col*n+i]
+     f[i*272+col]=v*(col<232?8:1)
+    }
+   }
+   item.frames=f
+  }
+  return item.frames
+ }
+ // One visual clock per actor, even when several mesh batches use the pose.
+ function select(d,c,outfit){
+  const now=c.now,prev=sessions.get(d)
+  let choice=plan(d,c)
+  if(prev&&prev.until>now&&!choice.event&&!c.work&&!c.dead&&!c.pose?.item137&&!c.walking&&!c.ladder&&now>=prev.last)choice=prev.choice
+  const {pool,tool,event,duration,once,intro,progress,pair}=choice
+  let s=prev
+  const fresh=!s||now<s.last||now-s.last>2
+  if(fresh||s.choice.pool!==pool||s.choice.event!==event){
+   const seed=Math.imul((Number(d.id)||1)+(event?.start||0)+(prev?.serial||0),2654435761)>>>0
+   s={choice,seed,index:0,serial:(prev?.serial||0)+1,start:now,until:event?now+duration+(choice.recover ? .8 : 0):0,
+    before:fresh?null:prev.sample,change:now}
+   sessions.set(d,s)
+  }
+  s.last=now
+  const variants=pools[pool]
+  const gait=[1,9,15,17].includes(c.state)&&outfit[3]>=1&&!event&&!c.interact&&!c.ladder
+  const pick=()=>intro&&!s.index?pools[intro][0]:choice.recover&&s.index?pools.rise[s.seed%pools.rise.length]:variants[(s.seed+s.index)%variants.length]
+  let id=pick()
+  const span=()=>choice.recover&&s.index ? .8 : duration||Math.max(.22,OriginsData.clips[id][2])
+  const cycle=progress??(gait?outfit[3]-1:null)
+  let t=cycle??(now-s.start)/span()
+  const end=cycle!=null?s.cycle!=null&&cycle+.45<s.cycle:t>=1
+  if(end&&!once&&(!event||choice.recover&&!s.index)){
+   s.start=now;if(!gait)s.index++
+   if(!gait){s.before=s.sample;s.change=now;id=pick()}
+   t=cycle??0
+  }
+  s.cycle=cycle
+  if(pair!=null)t=((now+pair*.71)%10-3.93)/2.14
+  if(c.manual!=null)t=c.manual
+  if(c.work&&progress!=null)t=progress
+  const sample={id,t:Math.max(0,Math.min(1,t))}
+  s.sample=sample
+  const blend=Math.min(1,(now-s.change)/(event ? .09 : .16))
+  outfit.automatic={...sample,from:blend<1?s.before:null,blend,tool}
+  return tool
+ }
+ return {pools,select,plan,frames,warm,twoHands}
+})()
+if(typeof module!=='undefined'&&module.exports)module.exports=KunaiDD
 
 </script><script>
 // DD Origins • rigged character meshes, motion streaming and WebGL pose palettes.
@@ -48134,10 +48379,45 @@ const OriginsDD=(()=>{
   for(let tag=7;tag<=11;tag++){
    oval(hx,hy,hz+.11,.029,.029,.431,leather,tag,12)
    if(tag===11)continue
+   if(tag===8){
+    // Thick double-faced forge hammer with two brass binding rings.
+    oval(hx,hy,hz+.464,.197,.098,.104,[.43,.48,.54],tag,12)
+    for(const side of [-1,1]){
+     oval(hx+.147*side,hy,hz+.464,.066,.099,.095,[.66,.71,.75],tag,12)
+     oval(hx+.09*side,hy,hz+.464,.024,.103,.107,gold,tag,12)
+    }
+    continue
+   }
+   if(tag===9){
+    // Flared axe blade, counterweight and a bright bevel along the edge.
+    oval(hx+.025,hy,hz+.47,.13,.063,.066,[.43,.49,.56],tag,12)
+    oval(hx-.098,hy,hz+.466,.139,.049,.127,[.49,.56,.62],tag,12)
+    oval(hx-.18,hy,hz+.456,.059,.027,.169,[.81,.85,.87],tag,12)
+    oval(hx,hy,hz+.516,.06,.073,.032,gold,tag,12)
+    continue
+   }
    if(tag===7)for(const side of [-1,1])oval(hx+side*.176,hy,hz+.466,.104,.027,.026,[.52,.57,.62],tag,12)
    oval(hx,hy,hz+.497,tag===7?.236:.115,.041,.045,[.62,.65,.67],tag,12)
-   if(tag===9||tag===10)oval(hx-.08,hy,hz+.492,.079,.034,.095,[.64,.69,.69],tag,12)
+   if(tag===10)oval(hx-.08,hy,hz+.492,.079,.034,.095,[.64,.69,.69],tag,12)
   }
+  // Hand socket, guard, grip and blade. Tags 12–15 are Origins-only subsets.
+  const steel=[.69,.75,.78],edge=[.8,.85,.86]
+  const haft=(tag,offset,radius,length,paint)=>oval(hx,hy,hz+offset,radius,radius,length,paint,tag,12)
+  haft(12,0,.03,.183,leather)
+  haft(12,-.136,.049,.052,gold)
+  oval(hx,hy,hz+.117,.137,.028,.032,gold,12,12)
+  oval(hx,hy,hz+.405,.054,.023,.31,steel,12,12)
+  oval(hx,hy,hz+.405,.018,.027,.31,edge,12,12)
+  haft(13,.17,.023,.788,leather)
+  haft(13,.857,.039,.066,gold)
+  oval(hx,hy,hz+.992,.069,.03,.175,steel,13,12)
+  haft(13,-.566,.032,.06,steel)
+  haft(14,.15,.042,.32,leather)
+  haft(14,.39,.11,.24,[.39,.23,.15])
+  haft(14,.46,.116,.05,steel)
+  haft(15,.01,.044,.108,leather)
+  oval(hx,hy,hz+.302,.036,.082,.286,steel,15,12)
+  for(let t=0;t<8;t++)oval(hx,hy-.068,hz+.142+t*.047,.027,.034,.023,edge,15,12)
   const asset={origin:code,female,idx:new Uint32Array(idx),data:new Float32Array(data),skin:new Uint8Array(skin),morph:new Float32Array(morph),anchors:[(crown-.3)*unit,shoulder*unit,hip*unit,Number(female)],scale:[j[6][1]*unit,(j[8][3]-.08)*unit,-3]}
   meshes.set(code,asset);return asset
  }
@@ -48194,20 +48474,30 @@ const OriginsDD=(()=>{
  function shift(m,o,x,y,z){
   return [0,1,2].map(k=>o[k]+m[3*k]*x+m[3*k+1]*y+m[3*k+2]*z)
  }
- function palette(out,at,code,frames,t,twoHanded){
+ function palette(out,at,code,frames,t,twoHanded,from,blend=1,anchored=false){
   const k=codes.indexOf(code),bones=OriginsData.meshes[code].j
   const f=t*(frames.length/272-1),a=Math.floor(f)*272,b=Math.ceil(f)*272,u=f%1
   const val=i=>frames[a+i]*(1-u)+frames[b+i]*u,root=232+4*k
+  const prev=from?.frames,pf=prev?from.t*(prev.length/272-1):0,pa=Math.floor(pf)*272,pb=Math.ceil(pf)*272
+  const prior=i=>prev[pa+i]*(1-pf%1)+prev[pb+i]*(pf%1)
   const qs=[],centers=[],linear=[]
   for(let i=0;i<21;i++){
    const joint=bones[i],parent=joint[0]
    const r=k>1&&(i===6||i===10)?168+(k-2)*8+(i===10?4:0):84*(k%2)+4*i
-   const d=[val(r),val(r+1),val(r+2),val(r+3)],len=Math.hypot(...d)||1
+   const d=[val(r),val(r+1),val(r+2),val(r+3)]
+   if(prev){
+    // Blend local rotations on the shortest arc, before forward kinematics.
+    const old=[prior(r),prior(r+1),prior(r+2),prior(r+3)]
+    const sign=d[0]*old[0]+d[1]*old[1]+d[2]*old[2]+d[3]*old[3]<0?-1:1
+    for(let n=0;n<4;n++)d[n]=blend*d[n]+(1-blend)*sign*old[n]
+   }
+   const len=Math.hypot(...d)||1
    for(let n=0;n<4;n++)d[n]/=len
    const q=parent<0?d:mul(qs[parent],d)
    qs.push(q);linear.push(matrix(q))
-   const xy=n=>Math.min(.26,Math.max(-.26,(val(root+n)-frames[root+n])*.001))
+   const xy=n=>anchored?0:Math.min(.26,Math.max(-.26,(val(root+n)-frames[root+n])*.001))
    const c=parent<0?[xy(0),xy(1),(val(root+2)+frames[a+root+3]*2*Math.min(u,1-u))*.001]:shift(linear[parent],centers[parent],joint[4],joint[5],joint[6])
+   if(parent<0&&prev)c[2]=c[2]*blend+prior(root+2)*.001*(1-blend)
    centers.push(c)
    const m=matrix(mul(q,joint.slice(7))),p=shift(m,c,-joint[1],-joint[2],-joint[3])
    out.set([m[0],m[2],-m[1],p[0]*.79,m[6],m[8],-m[7],p[2]*.79,-m[3],-m[5],m[4],-p[1]*.79],at+i*12)
@@ -48241,7 +48531,7 @@ const OriginsDD=(()=>{
   }
  }
  // Hold a load while retaining the clip's hips, spine, legs and feet.
- function hold(out,at,bones,[lateral,height,depth,span]){
+ function hold(out,at,bones,[lateral,height,depth,span],hands){
   const xyz=[0,1,2],dot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2]
   const delta=(a,b)=>xyz.map(i=>a[i]-b[i])
   const unit=a=>a.map(n=>n/Math.max(.00001,Math.hypot(...a)))
@@ -48255,7 +48545,7 @@ const OriginsDD=(()=>{
   }
   for(const hand of [8,12]){
    const side=hand===8?1:-1,A=point(hand-2),E=point(hand-1),P=point(hand,true)
-   const T=[lateral+side*span,height,depth],a=Math.hypot(...delta(A,E)),b=Math.hypot(...delta(E,P))
+   const T=hands?hands[side>0?0:1]:[lateral+side*span,height,depth],a=Math.hypot(...delta(A,E)),b=Math.hypot(...delta(E,P))
    const ray=delta(T,A),axis=unit(ray),pole=[side*.53,-1,-.3],normal=unit(cross(axis,cross(pole,axis)))
    const dist=Math.max(Math.abs(a-b)+.002,Math.min(a+b-.001,Math.hypot(...ray)))
    const along=(a*a-b*b+dist*dist)/(2*dist),lift=Math.sqrt(Math.max(0,a*a-along*along))
@@ -48269,16 +48559,28 @@ const OriginsDD=(()=>{
     }
    }
    aim(hand-2,A,E,elbow);aim(hand-1,point(hand-1),point(hand,true),T)
+   if(hands){
+    // Share reach beyond the natural arm span between the elbow and wrist.
+    const gap=delta(T,point(hand,true))
+    for(let i=0;i<3;i++){
+     out[at+hand*12+i*4+3]+=gap[i]
+     out[at+(hand-1)*12+i*4+3]+=.48*gap[i]
+    }
+   }
   }
  }
  const actionIDs=[19,23,133,591,19,1540,1427,1421,1540,23,925,133,19,370,1556,409,1509,1468,133,19,19,19]
- function pose(stage,code,action,phase,outfit){
-  const preview=outfit?.motion,carry=action===9&&outfit[3]<0
-  const id=preview?.id||outfit?.clip||(carry?19:actionIDs[action])||19
-  const meta=OriginsData.clips[id],frames=preview?.frames||core(id)
-  const gait=[1,9,15,17].includes(action)&&outfit?.[3]>=1
-  const t=preview?preview.t:gait?outfit[3]-1:((stage.time+phase)/Math.max(.001,meta[2]))%1
+ function pose(stage,code,action,phase,outfit,hands){
   if(stage.lastOrigins?.outfit===outfit)return stage.lastOrigins.row
+  const preview=outfit.motion,choice=outfit.automatic,carry=action===9&&outfit[3]<0
+  const sample=choice&&(core(choice.id)||KunaiDD.frames(choice.id))
+  const fallback=choice&&action===13?(choice.tool===9||choice.tool===8?1421:choice.tool?19:370):0
+  const id=preview?.id||(sample&&choice.id)||fallback||outfit.clip||(carry?19:actionIDs[action])||19
+  const meta=OriginsData.clips[id],frames=preview?.frames||sample||core(id)
+  const gait=[1,9,15,17].includes(action)&&outfit[3]>=1
+  const t=preview?preview.t:sample?choice.t:gait?outfit[3]-1:((stage.time+phase)/Math.max(.001,meta[2]))%1
+  const prior=sample&&choice.from
+  const from=prior&&{t:prior.t,frames:core(prior.id)||KunaiDD.frames(prior.id)}
   const row=stage.originCount++
   stage.lastOrigins={outfit,row}
   if(!stage.originBuffer||stage.originBuffer.length<(row+1)*252){
@@ -48286,8 +48588,9 @@ const OriginsDD=(()=>{
    if(stage.originBuffer)tmp.set(stage.originBuffer)
    stage.originBuffer=tmp
   }
-  palette(stage.originBuffer,row*252,code,frames,Math.min(1,Math.max(0,t)),[1421,1427,1540].includes(id))
-  if(outfit.hold)hold(stage.originBuffer,row*252,OriginsData.meshes[code].j,outfit.hold)
+  const both=choice?choice.tool!==0&&KunaiDD.twoHands.has(id):[1421,1427,1540].includes(id)
+  palette(stage.originBuffer,row*252,code,frames,Math.min(1,Math.max(0,t)),both,from,choice?.blend,!!choice)
+  if(hands||outfit.hold)hold(stage.originBuffer,row*252,OriginsData.meshes[code].j,outfit.hold||[],hands)
   return row
  }
  function upload(stage){
@@ -49259,12 +49562,12 @@ function mapIndices(data,idx,morph,step){
 }
 // Ranges share vertex buffers. Submit only an equipped tool, and separate
 // moving machine parts from the frames that the scenery cache can retain.
-function indexRanges(data,idx,character){
+function indexRanges(data,idx,character,origins=false){
  const groups=new Map(),base=[]
  for(let j=0;j<idx.length;j+=3){
   const tag=(data[idx[j]*10+9]|0)%32
   if(character&&tag===16)continue
-  const group=character?(tag>=7&&tag<=11?tag:0):tag>=21&&tag<=25?1:0
+  const group=character?(tag>=7&&tag<=(origins?15:11)?tag:0):tag>=21&&tag<=25?1:0
   let list=base
   if(group){
    if(!groups.has(group))groups.set(group,[])
@@ -49340,7 +49643,7 @@ class Stage{
   const character=entry?.category==='Characters'
   const reduced=step&&asset?.character&&idx.length>=720?mapIndices(data,idx,morph,step):idx
   const split=character||dynamic&&(id.startsWith('work-')||id.startsWith('bp-'))&&asset&&id!=='work-embers'
-  const parts=split?indexRanges(data,reduced,character):{elements:idx,n:idx.length,ranges:[]}
+  const parts=split?indexRanges(data,reduced,character,asset?.origin):{elements:idx,n:idx.length,ranges:[]}
   bind(g.ELEMENT_ARRAY_BUFFER,parts.elements);bind(g.ARRAY_BUFFER,data)
   function attr(i,n,stride,offset,d=0){g.enableVertexAttribArray(i);g.vertexAttribPointer(i,n,g.FLOAT,false,stride,offset);g.vertexAttribDivisor(i,d)}
   attr(0,3,40,0);attr(1,3,40,12);attr(2,4,40,24)
@@ -49436,7 +49739,11 @@ class Stage{
   if(outfit?.race&&action!==10)v[i+5]*=outfit.race.height
   v[i+7]=tone;v[i+8]=action+32*(outfit?.[7]||0);v[i+9]=phase;v[i+10]=tool;v[i+11]=b.style===3?opacity+1024*(100+(outfit?.[4]??b.figure??0)):opacity
   v[i+12]=outfit?.[0]||0;v[i+13]=outfit?.[1]||0;v[i+14]=outfit?.[2]||0;v[i+15]=outfit?.[3]||0
-  if(action===21&&outfit?.grip){
+  if(action===21&&outfit?.grip&&b.origin&&outfit.automatic){
+   const hands=outfit.grip.hands.map(hand=>hand.map((x,k)=>x/v[i+4+k]))
+   v[i+8]=0
+   v[i+15]=OriginsDD.pose(this,b.origin,action,phase,outfit,hands)
+  }else if(action===21&&outfit?.grip){
    // Two signed millimeter values per float, exact in a highp mantissa.
    const {hands,bend,turn}=outfit.grip
    const q=(x,scale=1)=>Math.max(0,Math.min(4095,Math.round(2048+x*1000/scale)))
@@ -49476,7 +49783,7 @@ class Stage{
   g.bindFramebuffer(g.FRAMEBUFFER,null)
  }
  finish(){
-  OriginsDD.upload(this)
+  if(typeof OriginsDD!=='undefined')OriginsDD.upload(this)
   const g=this.g,w=this.canvas.width,h=this.canvas.height
   if(!this.cacheScenery){this.lastKey=null;this.pass(this.batches,null,true);return}
   this.targets(w,h)
@@ -49619,11 +49926,11 @@ window.ClayGame=(()=>{
  if(window.requestIdleCallback)requestIdleCallback(warm,{timeout:650})
  else setTimeout(warm,80)
  function assets59(){
-  if(typeof CLAY_DATA!=='undefined')return Promise.resolve()
+  if(typeof CLAY_DATA!=='undefined'){KunaiDD.warm();return Promise.resolve()}
   return loading59??=new Promise((resolve,reject)=>{
    const script=document.createElement('script')
    script.src=window.kitSource59
-   script.onload=()=>typeof CLAY_DATA!=='undefined'?resolve():reject(Error('Invalid 3D kit'))
+   script.onload=()=>typeof CLAY_DATA!=='undefined'?(KunaiDD.warm(),resolve()):reject(Error('Invalid 3D kit'))
    script.onerror=()=>reject(Error('3D assets unavailable'))
    document.head.append(script)
   }).catch(e=>{loading59=null;throw e})
@@ -49674,8 +49981,22 @@ window.ClayGame=(()=>{
    host.replaceChildren(turn)
   }catch(e){host.textContent='3D preview unavailable'}
  }
- const turns=new WeakMap()
- function actor(d,work){
+ const turns=new WeakMap(),lastLook=new WeakMap(),falling=new Map()
+ function fall(d){
+  const look=lastLook.get(d)
+  if(!active||!look||look.world!==s||motionTime-look.at>900)return
+  falling.set(d,{...look,at:motionTime})
+ }
+ function finishFalls(visible,crowd){
+  for(const [d,f] of falling){
+   if(f.world!==s||motionTime<f.at||motionTime-f.at>1450){falling.delete(d);continue}
+   if(!visible(f.i)||crowd.includes(d))continue
+   const colors=f.colors.slice()
+   KunaiDD.select(d,{state:13,code:colors[5].slice(-2),now:motionTime*.001,dead:f},colors)
+   stage.put(f.id,f.x,f.y,f.base,f.yaw,f.scale,1,13,0,0,f.kit,colors)
+  }
+ }
+ function actor(d,work,temp){
   const walk=walkerPose(d),{dx,dy,moving:walking}=walk
   let x=walk.x+.5,y=walk.y+.5
   if(!walking&&Sanitation140.bathing(d)){
@@ -49746,9 +50067,6 @@ window.ClayGame=(()=>{
   const head=fantasy?.904:stage.models.entries[id]?.joints.head[1]||1
   const [width,tall]=colors[5]?.startsWith('dd-origins-')?[1,1]:stature(id)
   // Keep the full tap target and breathing room for speech over short residents' hair.
-  if(seat)colors.clip=1556
-  if(state===13&&!pose?.hit)colors.clip=1421
-  if(pose?.hit&&!walking&&!work)colors.clip=439
   const height=state===10?.81:(colors[5]?.startsWith('dd-origins-')?OriginsData.meshes[colors[5].slice(-2)].h*.79:colors[5]?.startsWith('dd-dawn')?1.55:fantasy?1.43:1.22*head)*scale*Math.max(1,tall)*(colors.race?.rise||1)+.08-(seat?.31:0)
   const breadth=stage.first||state===10?1:1.17
   const base=floor58(x,y),rise=ClayRender.mapRise/ClayRender.mapDepth
@@ -49779,7 +50097,19 @@ window.ClayGame=(()=>{
    else if(state===9&&d.load?.k)colors.hold=[0,.64,.315,.154]
    else if(state===11)colors.hold=[0,.81*head-.073*Math.sin((motionTime*.001+d.id*.863)*4)-(seat?.34/scale:0),.315,.075]
   }
-  stage.put(stage.models.entries[id]?id:'folk-stone',x,y,state===10?(bed?.539:.177):base,state===10?angle:yaw,[scale*width*breadth,scale*tall,scale*breadth],d.enemy?.79:1,state,d.id*.863||0,toolsFor[state]||0,state===10?kit|128:kit,colors)
+  const dimensions=[scale*width*breadth,scale*tall,scale*breadth]
+  let tool=toolsFor[state]||0
+  if(colors[5]?.startsWith('dd-origins-')){
+   const order=s.orders[d.job],tile=s.map[d.i],atDoor=walking&&(tile==='H'||tile==='J')&&!carried&&!d.load
+   const interact=atDoor?'door':!walking&&/open.*chest|loot.*chest/i.test(d.action||'')?'chest':null
+   const code=colors[5].slice(-2)
+   tool=KunaiDD.select(d,{pose,state,code,now:motionTime*.001,seat,bed,work,hug,watching,feeling,temp,
+    listening:state===2&&currentLine(d)?.speaking===false,walking,hauling:!!(d.carrying||carried),
+    armed:!!(d.enemy||s.enemies.length||pose?.kind==='Combat'),interact,ladder:HatchMotion.direction(d),
+    saw:!!(order?.craft77&&/beam|wood/i.test(d.action||'')),gather:order?.food95==='Forage'},colors)
+   lastLook.set(d,{world:s,at:motionTime,i:d.i,id,colors,kit,x,y,base,yaw,scale:dimensions})
+  }
+  stage.put(stage.models.entries[id]?id:'folk-stone',x,y,state===10?(bed?.539:.177):base,state===10?angle:yaw,dimensions,d.enemy?.79:1,state,d.id*.863||0,tool,state===10?kit|128:kit,colors)
   if(carried){
    const m=carried,reach=carried.reach,h=base+carried.lift
    const side=m.side||0,fields=[0,0,0,0];fields.held=true
@@ -50139,7 +50469,9 @@ window.ClayGame=(()=>{
     stage.shadow(x,y,k*.65)
     stage.put('wild-'+a.kind,x,y,flying?.32+Math.sin(motionTime*.007+a.id)*.1:.032+t*(1-t)*.32,dx||dy?Math.atan2(dx,dy):a.id*2.4,k)
    }
-   for(let d of crowd)if(!eye||Math.hypot(X(d.i)+.5-eye.x,Y(d.i)+.5-eye.y)>.34)actor(d,grips.get(d))
+   const ambient=z===0?weatherAt().temp:14
+   for(let d of crowd)if(!eye||Math.hypot(X(d.i)+.5-eye.x,Y(d.i)+.5-eye.y)>.34)actor(d,grips.get(d),ambient)
+   finishFalls(visible,crowd)
    if(!eye&&human&&visible(humanTile102(human)))modelHuman102(stage,human)
    stage.finish();surface.style.display='block';ctx.clearRect(0,0,w,h)
    if(eye){active=true;return true}
@@ -50181,7 +50513,7 @@ window.ClayGame=(()=>{
  $('clayToggle').onclick=()=>{setMode(!enabled);try{localStorage.setItem('dd.clay.view',enabled?'3d':'2d')}catch{}}
  $('clayRoof').onclick=()=>{roof=({Cut:'On',On:'Fade',Fade:'Cut'})[roof];labels();draw()}
  labels()
- return {appearance,stature,assets59,paint,setMode,pickActor,portrait,height:d=>actorHeights.get(d)||1,get active(){return active},get stats(){return {reused:stage?.reused,triangles:stage?.triangles,batches:stage?.batches.length,chunks:chunks.size}}}
+ return {appearance,stature,assets59,fall,paint,setMode,pickActor,portrait,height:d=>actorHeights.get(d)||1,get active(){return active},get stats(){return {reused:stage?.reused,triangles:stage?.triangles,batches:stage?.batches.length,chunks:chunks.size}}}
 })()
 
 
@@ -50584,7 +50916,7 @@ function openClayGallery(standalone=false){
  @media(min-width:711px){#clayStudio .mobileList{display:none}}
  </style>
  <div class="workspace">
- <header><strong>Clayworks</strong><small>DWARF DUNGEON</small><span style="flex:1"></span>
+ <header><strong>Clayworks</strong><small>Degen Dungeon</small><span style="flex:1"></span>
  <select aria-label="Display" id="cgMode"><option>Model</option><option>River crossing</option><option>Stone lodge</option><option>Roof & ridge</option><option>Founders</option><option>Build on grid</option></select>
  <button id="cgClose">Back</button></header>
  <div class="bench"><aside><select aria-label="Category" id="cgCat"></select><div class="catalog"></div><select class="mobileList" aria-label="Asset"></select></aside>
