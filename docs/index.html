@@ -2111,6 +2111,101 @@ section#profile91{display:block}
  #bt122 nav{position:sticky;top:0;z-index:2}
  #btPath{top:44px}
 }
+</style><style>/* The map has one command row. Switch it to job verbs while a worker is selected. */
+#directBar173,#brush173[hidden]{display:none}
+body:has(#dwarf173) footer :is(#bar,#commandName),#field:has(#dwarf173) :is(#sites84,#desk62,#tracking,#notice,#miniBox,#areaCount,#enterAvatar),
+#field:has(#brush173:not([hidden])) :is(#desk62,#notice,#areaCount),
+body:has(#brush173:not([hidden])) footer #commandName{display:none!important}
+body:has(#dwarf173) #directBar173{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));width:min(100%,650px);gap:4px}
+#directBar173 button,#brush173 button{display:flex;gap:6px;align-items:center;justify-content:center;min-width:0;min-height:44px;padding:4px;margin:0;background:#20333d;color:#e3edef;border:1px solid #405964;border-radius:7px;font:600 14px system-ui;box-shadow:none}
+#directBar173 button[aria-pressed=true]{background:#4b3923;color:#ffe0a2;border-color:#efbd75;box-shadow:inset 0 -2px #efbd75}
+#directBar173 svg,#bar button svg{width:20px;height:20px;color:#f2c887;flex:none}
+#directBar173 button:is(:focus-visible,:hover),#brush173 button:is(:focus-visible,:hover){border-color:#ffd386}
+#brush173{display:flex;align-items:center;gap:12px;position:absolute;bottom:9px;left:50%;transform:translateX(-50%);width:max-content;max-width:calc(100% - 16px);box-sizing:border-box;background:#11232cfa;border:1px solid #8e7855;border-radius:8px;padding:5px 6px 5px 14px;color:#e3edef;font:14px/1.3 system-ui;z-index:4}
+#brush173 button{padding-inline:16px;color:#241e19;background:#ffd386}
+#field #sites84{background:#11232cf2;border-color:#415661;box-shadow:0 4px 14px #0004}
+#field #sites84 :is(#campButton170,#queue171,#foodTracker95:not(.low95)){background:transparent;border:none;border-top:1px solid #354b55;color:#dee9eb}
+#field #sites84 :is(#campButton170,#queue171,#foodTracker95:not(.low95)):hover{background:#29434e}
+#field #sites84 #projects84:empty{display:none}
+#field #sites84 #foodTracker95:not(.low95) small{display:none}
+#field #sites84 #foodTracker95:not(.low95):not([hidden]){padding:6px 8px;min-height:40px}
+#bar #work162{min-width:108px}
+#bar button{color:#e3eded}
+#commands[data-menu=Work] .head82 span{white-space:normal}
+#commands[data-menu=Work] .grid82 button svg{width:22px;height:22px;color:#f2c887;flex:none}
+#commands[data-menu=Work] .grid82 button small{line-height:1.25}
+#commands[data-menu=Work] .grid82 button[aria-label="Track orders"] canvas{display:none}
+#commands[data-menu=Work] .grid82 button[aria-label="Track orders"]::before{content:'☷';font-size:24px;color:#f2c887}
+#commands[data-menu=Work] .grid82 button{display:flex;align-items:center;gap:8px;text-align:left}
+@media(min-width:1030px) and (min-height:640px){
+ #field:has(#play170) #residents59{display:flex!important}
+}
+@media(max-width:760px){
+ #bar #work162{min-width:0}
+ #field #sites84{max-width:min(45%,164px)}
+ #field #sites84 button{font-size:12px}
+ #field #sites84 #foodTracker95:not(.low95) svg{display:none}
+ #field:has(#dwarf173) #residents59{max-height:calc(100% - 254px)}
+ #field:has(#ranks173:not([hidden])) #residents59{display:none!important}
+ #field:has(#brush173:not([hidden])) #residents59{display:none!important}
+ #directBar173 button{flex-direction:column;gap:2px;min-height:50px;padding:3px 0;font-size:clamp(11px,3.1vw,13px)}
+ #brush173{font-size:13px}
+}
+@media(max-height:500px){
+ #field:has(#dwarf173) #residents59{display:none!important}
+ #directBar173 button{flex-direction:row;min-height:42px}
+}
+
+
+/* Keep the camp and order list in reach without another column over the map. */
+#field #sites84:has(#campButton170:not([hidden])):has(#queue171:not([hidden])){width:170px}
+#field #sites84:has(#campButton170:not([hidden])):has(#queue171:not([hidden])) :is(#campButton170,#queue171){
+ display:inline-block;vertical-align:top;width:50%;text-align:center;padding:5px 2px
+}
+#field #sites84:has(#campButton170:not([hidden])) #queue171{border-left:1px solid #354b55}
+#field #sites84 #foodTracker95.low95{white-space:normal}
+#field #sites84 #foodTracker95.low95 small{display:block}
+#field:has(#dwarf173) #faces59 button.selected173{outline:1px solid #ffd386;outline-offset:-2px}
+
+</style><style>#dwarf173{position:absolute;z-index:6;bottom:10px;left:50%;transform:translateX(-50%);width:min(450px,calc(100% - 16px));box-sizing:border-box;max-height:60%;overflow:auto;overscroll-behavior:contain;background:#10212bfa;color:#d8e5e8;border:1px solid #ab8c60;box-shadow:0 6px 20px #0006;border-radius:10px;padding:10px 13px;font:14px/1.4 system-ui;text-align:left}
+#dwarf173 :is(.top173,.status173,#needs173){display:flex;align-items:center;gap:6px}
+#dwarf173 button,#dwarf173 select{background:#203842;color:#e3eded;border:1px solid #44616b;border-radius:6px;box-shadow:none;margin:0;font:600 14px system-ui;min-height:40px;padding:6px 10px;cursor:pointer}
+#dwarf173 #center173{padding:0;flex:none;width:42px;background:#213745}
+#center173 canvas{display:block;margin:auto;image-rendering:pixelated}
+#dwarf173 .identity173{flex:1;min-width:0}
+#dwarf173 :is(#name173,#role173,#task173){display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#name173{color:#ffda95;font:bold 18px Georgia}
+#role173{color:#c1d4dd;font-size:13px}
+#dwarf173 #close173{background:none;border-color:transparent;font-size:22px;padding:0;width:36px}
+#dwarf173 #work173{background:#ffd386;color:#211c11;border-color:#ffe4ad}
+#dwarf173 :is(button,select):hover{border-color:#ffd386}
+#dwarf173 :is(button,select):focus-visible{outline:2px solid #ffda95;outline-offset:1px}
+#dwarf173 .status173{margin:7px 0 4px;justify-content:space-between}
+#task173{color:#a5e5ce;font-weight:600}
+#shift173{white-space:nowrap;color:#dbe9f2}
+#dwarf173 #needs173{justify-content:space-between;flex-wrap:wrap;font-size:13px;color:#c1d3dc}
+#needs173 .low173{color:#ffad92}
+#dwarf173 .reply173{display:flex;gap:6px;align-items:center;margin-top:7px;padding-top:7px;border-top:1px solid #37525e}
+#dwarf173 #release173{font-size:13px;min-height:36px}
+#dwarf173 #release173[hidden]{display:none}
+#feedback173{flex:1;font:inherit;color:#dfeaed;margin:0;padding:0}
+#feedback173[data-tone=ok]{color:#9ff3d3}
+#feedback173[data-tone=bad]{color:#ffb594}
+#ranks173:not([hidden]){margin-top:9px;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px}
+#ranks173 label{font:600 13px system-ui;color:#c6dce5}
+#dwarf173 #ranks173 select{display:block;margin-top:3px;width:100%;padding:4px;font-size:13px}
+#field #faces59 button.selected173{border-color:#ffda95;box-shadow:inset 0 0 0 1px #ffda95;background:#493921}
+@media(max-width:500px){
+ #dwarf173{font-size:13px;padding:8px}
+ #dwarf173 button{padding:5px 8px;font-size:13px}
+ #dwarf173 #needs173{font-size:12px;gap:4px}
+ #dwarf173 #ranks173 select{font-size:12px;padding:1px}
+ #dwarf173 .top173{gap:4px}
+}
+@media(max-height:500px){
+ #dwarf173{left:6px;bottom:6px;transform:none;width:min(350px,48%);max-height:92%;font-size:13px;padding:7px}
+ #dwarf173 #needs173{font-size:12px;gap:4px}
+}
 </style></head><body>
 <header><div class="row" id="brand"><span id="logo"></span><div><h1>DEGEN DUNGEON</h1><small>Fortress chronicles</small></div></div><div id="stocks"></div><div class="group" id="speed"></div><div id="hudActions"><button id="sideToggle" aria-controls="fortPanel">Fortress</button><button id="more" aria-controls="extras">More</button><div id="extras"><button id="saveGame121" onclick="save(true)">Save game</button> <button id="mainMenu" onclick="visitMenu()">Main menu</button> <button id="newDungeon" onclick="visitMenu(true)">New dungeon</button> <button onclick="guide()">Guide</button></div></div></header>
 <main><div id="field"><canvas id="map"></canvas><canvas id="actors" aria-hidden="true" style="position:absolute;inset:0;width:100%;height:100%;pointer-events:none"></canvas>
@@ -2417,6 +2512,9 @@ function startSurvey170(suggest=false){
  ui.confirm=ui.add('Establish camp','commit170',()=>{
   const plan=commitCamp170(ui.i)
   if(!plan.ok){ui.confirm.disabled=true;ui.message.textContent=plan.reason;return}
+  if($('field').clientWidth<=760){
+   cx=(X(hub)+X(ui.i)+1)/2;cy=(Y(hub)+Y(ui.i)+1)/2;clamp()
+  }
   firstOrders170();save()
  })
  ui.confirm.disabled=true
@@ -2429,7 +2527,7 @@ function firstOrders170(){
  if(camp.site==null)return startSurvey170()
  const ui=campCard170(false),lit=s.frontier.fire91!=null
  ui.title.textContent=(lit?'Camp orders':'Campfire queued')+'   ·   Paused'
- ui.message.textContent=lit?'Your fire is lit. Choose the next job or resume play.':'Your crew will set up the fire and bedrolls. Add a shelter or send someone for food.'
+ ui.message.textContent=lit?'Your fire is lit. Choose the next job or resume play.':'The crew will set up camp. Tap a follower, then a tree or food patch to give them a job.'
  const add=ui.add
  const existing=()=>Object.keys(s.orders).find(i=>s.orders[i].food95==='Forage')
  add('Build shelter','campShelter172',()=>Shelter172.start())
@@ -6610,13 +6708,15 @@ function shelterTick172(){
   }
  }
 }
-function fetchShelter172(d,harvest){
+function fetchShelter172(d,harvest,onlyPiece=null){
+ const direct=onlyPiece!=null
  if(!s.shelters172?.length||s.sealed||s.recall||s.front||s.enemies.length||activityAt(d)!=='Work'||
-    d.load||(!harvest&&(d.requestedJob!=null||d.resumeJob!=null||occupied171(d)))||!canWork171(d)||!rank126(d,'Haul'))return false
+    d.load||(!harvest&&(!direct&&(d.requestedJob!=null||d.resumeJob!=null)||occupied171(d)))||!canWork171(d)||!rank126(d,'Haul'))return false
  const plans=s.shelters172.filter(p=>!p.done&&!p.cancelled)
- if(!plans.length||higherPriority171(d,'Haul'))return false
+ if(!plans.length||!direct&&higherPriority171(d,'Haul'))return false
  const tasks=[]
  for(const p of plans)for(const a of p.pieces){
+  if(direct&&a.i!==onlyPiece)continue
   const o=s.orders[a.i]
   if(!a.done&&o?.shelter172===p.id&&o.need172&&!carrier172(a.i))tasks.push({p,a,o})
  }
@@ -37816,7 +37916,12 @@ function shiftStep(d){
  const t=s.t%120,block=activityAt(d);
  if(d.requestedJob!=null){
   const o=s.orders[d.requestedJob]
-  if(o?.preferred!==d.id||!(o.offerUntil>s.t)||!rank126(d,trade126(o,d.requestedJob)))delete d.requestedJob
+  if(o?.preferred!==d.id||!(o.offerUntil>s.t)||!rank126(d,trade126(o,d.requestedJob))){
+   if(o?.directRequest===d.id&&o.preferred===d.id){
+    delete o.directRequest;delete o.preferred;delete o.offerUntil
+   }
+   delete d.requestedJob
+  }
  }
  if(d.plan==='Resting'&&d.scheduledRest&&block!=='Sleep'){
   if(d.path.length)release(d);
@@ -37851,6 +37956,7 @@ function shiftStep(d){
   if(d.plan||d.nextPlan==='sleep')return personalTime(d);
   if(diningPause(d)&&scenes.get(d)?.kind!=='Sit')return true;
   // Only rank new routine work. Explicit requests and active deliveries keep their handlers.
+  if(globalThis.DirectOrders?.dispatch(d))return false
   if(Camp160.dispatch(d))return false
   if(s.shelters172?.length&&fetchShelter172(d))return false
   const custom=d.work126&&d.requestedJob==null
@@ -39398,6 +39504,7 @@ function closeDock(){
 function dockMenu(name,index=null){
  const pop=index?document.createElement('div'):$('commands');
  if(!index){
+  window.DwarfSelection?.close()
   window.Shelter172?.close()
   window.OrderBoard171?.close()
   window.commandHUD?.dismiss();
@@ -39409,7 +39516,7 @@ function dockMenu(name,index=null){
   const node=document.createElement(tag);if(text)node.textContent=text;if(cls)node.className=cls;parent.append(node);return node
  };
  const head=add(pop,'div',null,'head82');
- add(head,'strong',name==='Work'?'Orders':name);add(head,'span',floorTitles[z]+'  ·  '+(name==='Work'?landState().seeds+' seeds  ·  '+s.stock.Grain+' grain':s.stock.Wood+' wood  ·  '+s.stock.Stone+' stone'));
+ add(head,'strong',name==='Work'?'Orders':name);add(head,'span',floorTitles[z]+'  ·  '+(name==='Work'?'Any available worker':s.stock.Wood+' wood  ·  '+s.stock.Stone+' stone'));
  const close=add(head,'button','×','dockClose');close.title='Close';close.onclick=closeDock;
  let grid;
  function group(title,hint){
@@ -39422,7 +39529,7 @@ function dockMenu(name,index=null){
  }
  function item(title,pic,detail,act,tip=detail){
   if(index){index.push({name,title,detail,act});return {}}
-  const b=add(grid,'button');b.title=tip;b.setAttribute('aria-label',title);b.append(commandIcon(title,pic));
+  const b=add(grid,'button');b.title=tip;b.setAttribute('aria-label',title);b.append((name==='Work'&&window.MapOrders?.iconFor(title))||commandIcon(title,pic));
   const copy=add(b,'span');add(copy,'b',title);add(copy,'small',detail);
   b.onclick=()=>{closeDock();act()};return b
  }
@@ -39480,9 +39587,9 @@ function dockMenu(name,index=null){
   group('City & culture','Planning and research');
   panel('City plan','W','City','Roads & districts');panel('Library','s','Library','Books & research');panel('Culture','v','Culture & Knowledge','Discoveries')
  }else if(name==='Work'){
-  item('Track orders','Mine','Workers, delays & deliveries',()=>OrderBoard171.open()).className='primary82'
+  basic(2,'Chop','Trees or groves');basic(1,'Mine','Rock & veins')
   for(const [kind,pic,hint] of [['Forage','Food','Gather wild food'],['Hunt','Food','Find nearby game'],['Farm','F','Plant or harvest']]){
-   if(s.frontier){item(kind,pic,'Choose target · '+hint,()=>pickFood171(kind));continue}
+   if(s.frontier){item(kind,pic,hint,()=>pickFood171(kind));continue}
    const job=Object.keys(s.orders).find(i=>s.orders[i].food95===kind);
    item(kind,pic,job!=null?'Locate order':hint,()=>{
     if(job!=null&&s.orders[job]?.food95===kind)return locate(+job);
@@ -39490,8 +39597,10 @@ function dockMenu(name,index=null){
     update();tell(kind+' ordered.'+(speed?'':' Press Play to begin.'))
    })
   }
+  item('Track orders','Mine','Workers & delays',()=>OrderBoard171.open())
+  group('Storage & other jobs','Hauling, fishing & crews')
   item('Stockpiles','Wood','Paint zones & track loads',stores);
-  basic(1,'Mine','Rock & veins');basic(2,'Chop','Cut marked trees');
+  if(s.frontier)item('Food','Food','Supplies & reserves',()=>foodPanel95())
   special('Fish','Fish','~','Choose a river tile or clear bank','River or bank',0);
   special('Gather','Harvest','Food','Choose a ripe managed plot','Ready plots');
   const count=Object.keys(s.orders).length;
@@ -41156,7 +41265,12 @@ function* shiftStep59(d){
  const t=s.t%120,block=activityAt(d);
  if(d.requestedJob!=null){
   const o=s.orders[d.requestedJob]
-  if(o?.preferred!==d.id||!(o.offerUntil>s.t)||!rank126(d,trade126(o,d.requestedJob)))delete d.requestedJob
+  if(o?.preferred!==d.id||!(o.offerUntil>s.t)||!rank126(d,trade126(o,d.requestedJob))){
+   if(o?.directRequest===d.id&&o.preferred===d.id){
+    delete o.directRequest;delete o.preferred;delete o.offerUntil
+   }
+   delete d.requestedJob
+  }
  }
  if(d.plan==='Resting'&&d.scheduledRest&&block!=='Sleep'){
   if(d.path.length)release(d);
@@ -41191,6 +41305,7 @@ function* shiftStep59(d){
   if(d.plan||d.nextPlan==='sleep')return personalTime(d);
   if(diningPause(d)&&scenes.get(d)?.kind!=='Sit')return true;
   // Only rank new routine work. Explicit requests and active deliveries keep their handlers.
+  if(globalThis.DirectOrders?.dispatch(d))return false
   if(Camp160.dispatch(d))return false
   if(s.shelters172?.length&&fetchShelter172(d))return false
   const custom=d.work126&&d.requestedJob==null
@@ -42609,6 +42724,8 @@ for(let k of ['Food','Ale','Wood','Stone','Ore','Steel','Gold']){let el=document
 for(let v of [0,1,2,5]){let el=document.createElement('button');el.textContent=v===1?'▶ 1×':v?v+'×':'Ⅱ';el.title=v?'Play at '+v+'×':'Pause';el.setAttribute('aria-label',el.title);el.onclick=()=>{resume162=v||speed||resume162;speed=v;update()};$('speed').append(el)}
 let surveying=null,jailSite=null;
 function select(k){
+ window.MapOrders?.showTool(k)
+ window.DwarfSelection?.close()
  window.Shelter172?.close()
  window.OrderBoard171?.close()
  closeSurvey170()
@@ -42621,7 +42738,7 @@ function select(k){
  for(const b of $('bar').children)b.classList.toggle('active',b.dataset.menu===(menu==='Structure'?'Build':menu))
 }
 dockSetup();select(0);
-function level(d){window.commandHUD?.detach();z=floorOrder[Math.max(0,Math.min(2,floorOrder.indexOf(z)+d))];drag=null;hover=-1;draw()}
+function level(d){window.DwarfSelection?.close();window.commandHUD?.detach();z=floorOrder[Math.max(0,Math.min(2,floorOrder.indexOf(z)+d))];drag=null;hover=-1;draw()}
 function home(){window.commandHUD?.detach();cx=s.frontier?X(hub)+.5:30;cy=s.frontier?Y(hub)+.5:20.5;size=32;draw()}
 function zoom(d){size=Math.max(16,Math.min(window.ClayGame?.active?120:64,size+d*4));draw()}
 function region(i,j){let a=[];if(i<0||j<0)return a;for(let x=Math.min(X(i),X(j));x<=Math.max(X(i),X(j));x++)for(let y=Math.min(Y(i),Y(j));y<=Math.max(Y(i),Y(j));y++)a.push(at(x,y,z));return a}
@@ -42746,7 +42863,9 @@ window.commandHUD?.paint();
  paintCamp170()
  window.OrderBoard171?.paint()
 window.Shelter172?.paint()
-if(!window.Shelter172?.active()&&!brush78&&!window.commandHUD?.planning()&&hover>=0){for(let i of region(drag??hover,hover)){let x=ox+X(i)*size,y=oy+Y(i)*size;ctx.strokeStyle='#ffe59b';ctx.strokeRect(x+.5,y+.5,size-1,size-1);ctx.fillStyle='#ffdf8033';ctx.fillRect(x,y,size,size)}}
+window.MapOrders?.paint()
+window.DwarfSelection?.paint()
+if(!window.DwarfSelection?.active()&&!window.Shelter172?.active()&&!brush78&&!window.commandHUD?.planning()&&hover>=0){for(let i of region(drag??hover,hover)){let x=ox+X(i)*size,y=oy+Y(i)*size;ctx.strokeStyle='#ffe59b';ctx.strokeRect(x+.5,y+.5,size-1,size-1);ctx.fillStyle='#ffdf8033';ctx.fillRect(x,y,size,size)}}
 $('floor').textContent=floorTitles[z];
 if(hover>=0&&!window.commandHUD?.planning()){
  if(tool===designTool)previewBuilding(hover);
@@ -42757,6 +42876,7 @@ $('where').textContent=hover<0?'Right-click for actions  ·  Right-drag to pan  
 }
 function update(){
  if(s)window.OrderBoard171?.refresh()
+ if(s)window.DwarfSelection?.refresh()
 if(s&&$('panel').open)$('harbor100')?.refresh100();
 if(s?.sand99&&$('panel').open&&$('state99'))updateWorks99();
  if(s)$('bubbleToggle').textContent='Bubbles · '+bubbleMode();
@@ -42781,6 +42901,7 @@ if(!window.hud56||window.hud56.rosterVisible())renderRoster59()
 window.hud56?.update();
 }
 function modal(title,body){
+window.DwarfSelection?.close()
 $('panel').innerHTML='<div class="row split"><h2>'+title+'</h2><button style="margin:0" onclick="$(\'panel\').close()">Close</button></div>'+body;
 window.hud56?.compact();if(!$('panel').open){$('panel').showModal();$('panel').scrollTop=0}
 }
@@ -42794,11 +42915,19 @@ function guide(){modal('Field guide',`
 <h3>Every 24 seconds at 1×</h3><p>Each dwarf needs one food and one ale daily. Farms yield food by crop and season. Sown plots grow to maturity for a separate harvest. Stills use surplus food. Missing provisions or beds can drain health. Spare beds and food attract settlers every fourth day. Click a citizen to change their specialty.</p>
 <h3>Prepare for day seven</h3><p>Mine copper-colored iron veins and build a forge. Place guard posts before the weekly raid. Posts hit raiders within 12 tiles. Open Militia to mobilize civilians, or assign wardens from citizen profiles. Two steel buys personal armor. Wounded arms slow work and attacks, legs slow travel and head injuries reduce accuracy. Sleep in beds to heal. Trade spare stone or steel for gold to buy supplies.</p>
 <h3>Realm</h3><p>See the elected steward, families, trades, colonies and treaties. Close foreign spending there to reserve supplies. Click the fortress name to switch maps. All holds advance together while the clock runs.</p><h3>Citizens and construction</h3><p>Hold lists workshop recipes, recent output and discovered caves. Use Upstairs on Main and extend the landing with Deck on Above. Projects coordinates up to three crews. They sink stair galleries, mine veins and carve rooms. Dashed outlines show plans. Use Show on map to visit each level. Disable it to reserve construction choices for yourself. ${freeBuild86()?'Free construction is on for testing. Toggle it in the build catalog under Planning &amp; settings.':'Wall (Q) costs one stone. Door (E) costs one wood.'} Use Inspect to toggle public access. Citizens can pass either way. Use Remove to dismantle.</p><h3>Supplies and travel</h3><p>Only stored goods are spendable. Paint stockpiles near farms and mines. Haulers can carry twelve units per trip. AMP shows what each citizen knows and lets you favor building or supply trips. You guide the realm as its Overseer. Open Overseer to hear petitions. Compare residents’ advice, choose a ruling and give your reason. Your precedent shapes later advice.</p><h3>Restore the runes</h3><p>Build a hatch on open ground on Main, then use ▼. Dig to the turquoise rune on Underground at ${[1,2,3].map(j=>"("+(39+(W-60)*.6+j*2)+","+(H/2-2+j)+")").join(", ")}. The upper stair connects Main to Above. All orders need a reachable approach.</p>
-<h3>Dungeons</h3><p>Inspect a skull marker or open Manage → World → Dungeons. Request a party, choose a strategy and let time run. Two or three residents descend, make camp, fight and check traps. Recall the party to bring survivors home. Cleared rooms stay open. Relics reach the Quest hall only after the party returns.</p><h3>Exploration · Lost Places</h3><p>Inspect gold markers or open Manage → World → Lost Places. Request one scout at a time, or follow the markers in Avatar. Press F or tap the action near each clue. Use the hatch to enter the caves. Preserving a find lowers the risk of future expeditions. Selling it pays more gold.</p><h3>Walking and first person</h3><p>Choose Walk to control your human. Use WASD or the stick to move. Approach a follower and press F or tap Talk to ask about their work or offer help. Stand beside loose goods, a wild food patch, a tree, rock or an unfinished blueprint. Tap the highlighted action or press R to work. Q switches targets. Move to stop. Open Pack with B to find work or storage. Walk beside a matching stockpile to unload. Choose First person or press V to change views. In older worlds, Avatar opens the free camera. Drag to look. Walk with WASD or the touch stick. Hold Shift to move faster. You can explore while paused.</p><p>Stand on a hatch, stairway, mountain trail or powered elevator and press E or tap the destination. Choose Overseer or press Esc to return to your map. To visit another settlement, switch fortresses on the map first.</p><h3>Building on the surface</h3><p>Build previews a shelter near camp. Tap open ground to move it, drag a rectangle to resize, or tap a wall to move the door. Red crosses mark obstacles. Find clear ground searches nearby. Build &amp; play starts time, while Queue keeps the game paused. Customize changes materials and beds. Open More for the full catalog.</p><h3>Controls and saves</h3><p>Inspect a tile for local actions. Choose Follow to track a resident. M toggles the map. Undo or Ctrl/⌘ Z cancels your last unfinished orders in this fortress. Demolition and finished work are permanent.</p><p>On touchscreens, swipe to pan and pinch to zoom. Tap a tile to inspect or use the selected tool. Hold a tile with a work or construction tool, then drag to mark an area. Tap Inspect to stop placing orders.</p><p>Space pauses. Number keys choose tools. Right-drag or WASD pans, the wheel zooms, and [ ] changes depth. Esc selects Inspect. This browser saves locally every 15 seconds and when you leave. </p>
+<h3>Dungeons</h3><p>Inspect a skull marker or open Manage → World → Dungeons. Request a party, choose a strategy and let time run. Two or three residents descend, make camp, fight and check traps. Recall the party to bring survivors home. Cleared rooms stay open. Relics reach the Quest hall only after the party returns.</p><h3>Exploration · Lost Places</h3><p>Inspect gold markers or open Manage → World → Lost Places. Request one scout at a time, or follow the markers in Avatar. Press F or tap the action near each clue. Use the hatch to enter the caves. Preserving a find lowers the risk of future expeditions. Selling it pays more gold.</p><h3>Walking and first person</h3><p>Choose Walk to control your human. Use WASD or the stick to move. Approach a follower and press F or tap Talk to ask about their work or offer help. Stand beside loose goods, a wild food patch, a tree, rock or an unfinished blueprint. Tap the highlighted action or press R to work. Q switches targets. Move to stop. Open Pack with B to find work or storage. Walk beside a matching stockpile to unload. Choose First person or press V to change views. In older worlds, Avatar opens the free camera. Drag to look. Walk with WASD or the touch stick. Hold Shift to move faster. You can explore while paused.</p><p>Stand on a hatch, stairway, mountain trail or powered elevator and press E or tap the destination. Choose Overseer or press Esc to return to your map. To visit another settlement, switch fortresses on the map first.</p><h3>Building on the surface</h3><p>Build previews a shelter near camp. Tap open ground to move it, drag a rectangle to resize, or tap a wall to move the door. Red crosses mark obstacles. Find clear ground searches nearby. Build &amp; play starts time, while Queue keeps the game paused. Customize changes materials and beds. Open More for the full catalog.</p><h3>Give a follower a job</h3><p>Tap a follower or their portrait. Tap a tree to chop it, rock to mine it, a food marker to forage, or a pending order to assign it. Choose a tool in the bottom row to specify the job. Use Work on the selection card to adjust priorities. Close the card or press Esc to return to normal map controls.</p><h3>Controls and saves</h3><p>Inspect a tile for local actions. Choose Follow to track a resident. M toggles the map. Undo or Ctrl/⌘ Z cancels your last unfinished orders in this fortress. Demolition and finished work are permanent.</p><p>On touchscreens, swipe to pan and pinch to zoom. Tap a tile to inspect or use the selected tool. Hold a tile with a work or construction tool, then drag to mark an area. Tap Inspect to stop placing orders.</p><p>Space pauses. Number keys choose tools. Right-drag or WASD pans, the wheel zooms, and [ ] changes depth. Esc selects Inspect. This browser saves locally every 15 seconds and when you leave. </p>
 <button onclick="atlas()">Choose a new world</button>`)}
 function point(e){
  const r=map.getBoundingClientRect(),x=e.clientX-r.left,y=(e.clientY-r.top)/rowScale;
  const tx=(x-ox)/size,ty=(y-oy)/size,a=Math.floor(tx),b=Math.floor(ty);
+ if(window.DwarfSelection?.active()){
+  const i=a>=0&&a<W&&b>=0&&b<H?at(a,b,z):-1
+  // Work targets stay on the ground, including when a 3D model overlaps.
+  if(i>=0&&MapOrders.kind()==='Auto'&&'.,'.includes(s.map[i])&&!s.orders[i]&&!s.reserved172?.[i]&&
+   !s.food95?.patches.some(p=>p.i===i)&&!s.items.some(p=>p.i===i)&&!fieldAt(i)&&!s.ecology?.animals?.some(p=>p.i===i))
+   return window.ClayGame?.pickActor(tx,ty)??i
+  return i
+ }
  if(choosing170()||OrderBoard171.picking()||Shelter172.active()||tool||frontierCursor||fieldCursor||driveCursor||waterCursor)return a>=0&&a<W&&b>=0&&b<H?at(a,b,z):-1
  return trailHit88(x,y)??window.ClayGame?.pickActor(tx,ty)??(a>=0&&a<W&&b>=0&&b<H?at(a,b,z):-1)
 }
@@ -42809,6 +42938,7 @@ map.onpointermove=e=>{if(pan){if(Math.hypot(pan[0]-e.clientX,pan[1]-e.clientY)>5
 map.onpointerup=e=>{
  const secondary=pan&&!pan.moved&&e.button===2&&Math.hypot(pan[0]-e.clientX,pan[1]-e.clientY)<5;
  pan=null;hover=point(e);let a=drag;drag=null;if(hover<0)return;
+ if(secondary&&window.DwarfSelection?.active()){DwarfSelection.target(hover,MapOrders.kind());return}
  if(secondary){select(0);commandHUD.context(hover,e);return}
  if(a==null)return;
  commandHUD.action(a,hover)
@@ -43098,6 +43228,7 @@ function inspect122(d){
    if(s.folk.length>1){button('‹ Previous',()=>step(-1));button('Next ›',()=>step(1))}
   }
   selected91=d;refreshPerson91();
+  if(!d.minor)button('Give order',()=>DwarfSelection.open(d,true))
   if(!d.minor)button('Work & hours',()=>{dismiss();editHours(d.id)});
   if(!d.minor&&health128(d))button('Medical care',()=>{dismiss();healthPanel128()});
   if(!d.minor)button('Bonds',()=>citizen(d,'Relationships'));
@@ -43122,6 +43253,7 @@ function inspect122(d){
   }
  }
  function inspect(i){
+  window.DwarfSelection?.close()
   OrderBoard171.close()
   detach();i=anchor91(i);const tile=s.map[i],r=roomAt(i),o=s.orders[i];
   const name=covered125(i)?'Brush shelter':concealed(i)?'Unexplored rock':roomLabel(i)||streetLabel(i)||(tile==='S'&&Z(i)===0?'Hatch':labels[tile])||'Terrain';
@@ -43213,11 +43345,14 @@ function inspect122(d){
    select(0);tell(k>=0?'Marker cleared':'Neighborhood marked');draw();return
   }
   if(!tool&&!frontierCursor&&!driveCursor&&!fieldCursor&&!waterCursor&&surveying!==s&&jailSite!==s){
+   const adult=s.folk.findLast(d=>d.i===i&&d.hp>0)
+   if(adult&&(!DwarfSelection.active()||MapOrders.kind()==='Auto'))return DwarfSelection.open(adult)
+   if(DwarfSelection.active())return DwarfSelection.target(i,MapOrders.kind())
    const site=Shelter172.projectAt(i)
    if(site)return OrderBoard171.watchProject(site)
    if(s.orders[i]||s.frontier?.opening91?.fire===i)return OrderBoard171.watch(i)
    const guest=visitors129().find(v=>v.i===i&&v.phase==='Visiting');if(guest)return visit129(guest);
-   const d=s.folk.findLast(a=>a.i===i)||childrenOf().find(a=>a.i===i);
+   const d=childrenOf().find(a=>a.i===i);
    return d?person(d):inspect(i)
   }
   const finish=finishTypes[frontierCursor?.kind];
@@ -43519,7 +43654,7 @@ window.OrderBoard171=(()=>{
    const fire=s.frontier?.opening91?.fire
    const n=Object.values(s.orders).filter(o=>!o.shelter172).length+activeProjects().length+Number(fire!=null&&!!opener(fire))+(s.receipts171?.length?batches().size:0)
    b.hidden=s.over||(!n&&!s.receipts171?.length&&!s.shelters172?.length)
-   const label='Track orders'+(n?' · '+n:'')
+   const label='Track'+(n?' · '+n:' orders')
    if(b.textContent!==label)b.textContent=label
   }
   const ui=watching
@@ -43970,6 +44105,501 @@ window.Shelter172=(()=>{
 
 
 </script><script>
+"use strict"
+// Direct work uses the same tile jobs as the Orders board. Only future
+// assignments need a marker so the scheduler can tell them from offers.
+globalThis.DirectOrders=(()=>{
+ const hints={
+  Chop:'Choose a standing tree.',Mine:'Choose exposed rock or ore.',
+  Build:'Choose an unfinished wall, door, bed or construction order.',
+  Haul:'Choose loose goods that need storage.',
+  Auto:'Choose a tree, rock, food patch, loose goods or an order.'
+ }
+ const fail=(i,reason,trade='')=>({ok:false,i,reason,trade,label:trade,queued:false})
+ function available(d,i){
+  if(!s||!d||!s.folk.includes(d)||!Number.isInteger(i)||i<0||i>=3*N)return 'Choose a resident and a map tile.'
+  if(!authority62())return 'Settlement orders are unavailable.'
+  if(s.recall||s.front||s.enemies.length||s.sealed&&Z(i)!==1)return 'Wait for the all clear.'
+  if(d.care128||d.helping128!=null)return 'Medical care takes priority.'
+  if(!canWork171(d))return d.name+' is unavailable for work.'
+  return ''
+ }
+ function disabled(d,trade){return trade+' is off for '+d.name+'. Enable it in Work.'}
+ function cargo(d,i,commit){
+  const trade='Haul',no=why=>fail(i,why,trade)
+  if(!rank126(d,trade))return no(disabled(d,trade))
+  const goods=loose().filter(x=>x.i===i)
+  if(!goods.length)return no(hints.Haul)
+  if(activityAt(d)!=='Work'){
+   const next=nextDutyTick(d)
+   return no(next>s.t?'Assign loose goods on shift at '+clockText(next)+'.':'Schedule a Work hour first.')
+  }
+  if(occupied171(d))return no('Let '+d.name+' finish the current task before hauling.')
+  if(!directRoute171(d,i))return no('Clear a route to the goods.')
+  let storage=false
+  for(const k of new Set(goods.map(x=>x.k))){
+   let to=storeFor(k,i)
+   if(to==null)continue
+   storage=true
+   if(!directRoute171({i},to))to=storeFor(k,i,flood(new Set(),i))
+   if(to==null||!directRoute171({i},to))continue
+   if(commit)gatherLoad124(d,i,-Infinity,k,d.role==='Hauler'?12:6)
+   return {ok:true,trade,label:'Haul '+k.toLowerCase(),i,queued:false,reason:'To '+(to===hub?'the landing cache':'stockpile '+X(to)+', '+Y(to))+'.'}
+  }
+  return no(storage?'Clear a route to storage.':'Add storage space for these goods.')
+ }
+ function shelterPiece(i){
+  const p=s.shelters172?.[s.reserved172?.[i]-1]
+  if(!p||p.done||p.cancelled)return
+  const parts=p.pieces.filter(a=>!a.done&&s.orders[a.i]?.shelter172===p.id)
+  const exact=parts.find(a=>a.cells.includes(i))
+  if(exact)return exact.i
+  const free=parts.filter(a=>s.orders[a.i].owner==null&&!reservation171(s.orders[a.i]))
+  return (free.find(a=>!s.orders[a.i].need172)||free[0]||parts[0])?.i
+ }
+ function auto(i){
+  if(s.map[i]==='T')return 'Chop'
+  if('#ogr'.includes(s.map[i]))return 'Mine'
+  if(s.items.some(x=>x.i===i&&!x.offsite&&!x.stored&&!x.freight&&x.owner==null))return 'Haul'
+  if(s.food95?.patches.some(p=>p.i===i))return 'Forage'
+  if(s.ecology?.animals?.some(a=>a.i===i))return 'Hunt'
+  if(fieldAt(i)?.kind==='Grain')return 'Farm'
+  return 'Auto'
+ }
+ function request(d,target,kind,commit){
+  const why=available(d,target)
+  if(why)return fail(target,why)
+  if(kind==='Haul')return cargo(d,target,commit)
+  let i=target
+  if(!s.orders[i]&&(kind==='Build'||kind==='Auto'))i=shelterPiece(i)??i
+  let o=s.orders[i],trade,label,food
+  const created=!o
+  if(o){
+   trade=trade126(o,i)
+   if(kind!=='Auto'&&trade!==kind)return fail(i,'This tile already has a '+label171(o)+' order.',trade)
+   if(o.team80||o.crates||o.route73||o.lead132)return fail(i,'This project has its own crew. Choose an individual job.',trade)
+   if(o.owner!=null)return fail(i,(resident(o.owner)?.name||'Another worker')+' is already on this job.',trade)
+   const held=reservation171(o)
+   if(held&&held!==d&&rank126(held,trade))return fail(i,held.name+' has this job reserved.',trade)
+   if(!canWork171(d,o))return fail(i,d.name+' cannot perform this specialty.',trade)
+   if(o.wait160)return fail(i,'Store the missing materials first.',trade)
+   const blocked=blockedFood171(i,o)
+   if(blocked)return fail(i,blocked,trade)
+   label=o.shelter172?'Build '+label171(o).toLowerCase():label171(o)
+  }else{
+   trade=kind==='Auto'?auto(i):kind
+   if(trade==='Haul')return cargo(d,i,commit)
+   if(s.frontier?.opening91?.fire===i)return fail(i,'The campfire crew is assigned automatically.')
+   if(trade==='Chop'||trade==='Mine'){
+    const k=trade==='Chop'?2:1
+    if(!order(i,k,true))return fail(i,campReserved170(i)?'This spot is reserved for camp.':hints[trade],trade)
+    o={k}
+    label=k===2?'Chop tree':'Mine rock'
+   }else if(Object.hasOwn(foodTrades95,trade)){
+    food=previewFood171(trade,i)
+    if(!food.ok)return fail(i,food.reason,trade)
+    i=food.i
+    if(s.reserved172?.[i])return fail(i,'A shelter is planned here.',trade)
+    o={k:landTool,food95:trade}
+    label=food.label
+   }else return fail(i,hints[trade]||hints.Auto)
+  }
+  if(!rank126(d,trade))return fail(i,disabled(d,trade),trade)
+  const stops=stops171(i,o),stop=nearestJobStop(d.i,new Map(stops.map(t=>[t,i])))
+  if(stop==null||!directRoute171(d,stop))return fail(i,'No safe route. Clear a path or choose another target.',trade)
+  const next=activityAt(d)==='Work'?s.t:nextDutyTick(d)
+  if(next===s.t&&activityAt(d)!=='Work')return fail(i,'Schedule a Work hour for '+d.name+'.',trade)
+  const queued=next>s.t||occupied171(d)||!!o.need172
+  const reason=next>s.t?'Queued for '+clockText(next)+'.':occupied171(d)?'Next after the current task.':
+   o.need172?'Waiting for '+o.need172.toLowerCase()+' delivery.':'Assigned now.'
+  const result={ok:true,i,label,trade,queued,reason}
+  if(!commit)return result
+  if(created){
+   if(food){
+    const posted=designateFood171(trade,target)
+    if(!posted.ok)return fail(i,posted.reason,trade)
+   }else if(!order(i,o.k))return fail(i,'This tile changed. Select it again.',trade)
+   o=s.orders[i]
+   result.created=true
+  }
+  if(queued){
+   // One next job per worker. Replacing it leaves the old order public.
+   const old=s.orders[d.requestedJob]
+   if(old?.preferred===d.id){delete old.preferred;delete old.offerUntil;delete old.directRequest}
+   clearRequests171(i)
+   delete o.returning;delete o.returnBy;delete o.interrupted171
+   d.requestedJob=i;o.directRequest=d.id;o.preferred=d.id;o.offerUntil=next+120
+   if(next===s.t&&dispatch(d)&&d.load)result.reason='Fetching '+d.load.k.toLowerCase()+' first.'
+  }else{
+   const error=forceOrder171(i,d.id)
+   if(error){
+    if(created)order(i,9)
+    return fail(i,error,trade)
+   }
+   delete o.directRequest
+  }
+  return result
+ }
+ function dispatch(d){
+  const i=d.requestedJob,o=s.orders[i]
+  if(!o||o.directRequest!==d.id||o.preferred!==d.id||o.offerUntil<=s.t)return false
+  if(occupied171(d)||activityAt(d)!=='Work'||!rank126(d,trade126(o,i)))return false
+  if(o.need172)return fetchShelter172(d,null,i)
+  if(forceOrder171(i,d.id))return false
+  delete o.directRequest
+  return true
+ }
+ function issue(d,i,kind='Auto'){
+  if(globalThis.performance59?.busy)return fail(i,'Settlement updating. Try again.')
+  return request(d,i,kind,true)
+ }
+ return {preview:(d,i,kind='Auto')=>request(d,i,kind,false),issue,dispatch}
+})()
+
+</script><script>
+"use strict"
+// A selected worker belongs to the current view. Jobs and priorities still
+// belong to the settlement and survive closing the card or loading a save.
+window.DwarfSelection=(()=>{
+ let ui=null
+ const trades=['Build','Haul','Mine','Chop','Farm','Forage','Hunt','Fish']
+ const levels=['Off','High','Normal','Low']
+ const autoHint='Tap a tree, rock, berry marker or unfinished job.'
+ const mode=()=>window.MapOrders?.kind()||'Auto'
+ function active(){
+  const d=ui?.d
+  return d&&ui.town===s&&!s.over&&d.hp>0&&s.folk.includes(d)?d:null
+ }
+ function close(){
+  if(!ui)return
+  ui.card.remove()
+  ui=null
+  $('faces59')?.querySelector('.selected173')?.classList.remove('selected173')
+  window.MapOrders?.reset()
+ }
+ function center(){
+  const d=active()
+  if(!d)return
+  z=Z(d.i);hover=-1
+  cx=X(d.i)+.5
+  cy=Y(d.i)+.5+Math.max(0,ui.card.offsetHeight-74)/(2*size*rowScale)
+  clamp()
+ }
+ function feedback(text,tone=''){
+  const el=$('feedback173')
+  if(!el)return
+  el.textContent=text;el.dataset.tone=tone
+  ui.since=s.t
+ }
+ function hint(text){
+  if(!active())return
+  ui.hint=text||autoHint
+  ui.preview=null
+  feedback(ui.hint)
+ }
+ function afterTick(fn){
+  const owner=ui
+  const run=()=>{if(owner===ui&&active())fn()}
+  if(window.performance59?.busy)performance59.done.then(run)
+  else run()
+ }
+ function priorities(){
+  const d=ui.d
+  const area=$('ranks173')
+  for(const trade of trades){
+   const label=document.createElement('label'),el=document.createElement('select')
+   label.textContent=trade
+   el.dataset.priority173=trade
+   levels.forEach((name,i)=>el.add(new Option(name,String(i))))
+   el.value=rank126(d,trade)
+   el.onchange=()=>{
+    const value=Number(el.value)
+    afterTick(()=>{
+     if(value===2){
+      if(d.work126)delete d.work126[trade]
+      if(!Object.keys(d.work126||{}).length)delete d.work126
+     }else (d.work126??={})[trade]=value
+     // Turning a trade off releases future claims, never the active job.
+     if(!value){
+      const held=s.orders[d.resumeJob],offer=s.orders[d.requestedJob]
+      if(held?.returning===d.id&&trade126(held,d.resumeJob)===trade){
+       delete held.returning;delete held.returnBy;delete d.resumeJob
+      }
+      if(offer?.preferred===d.id&&trade126(offer,d.requestedJob)===trade){
+       delete offer.preferred;delete offer.offerUntil;delete offer.directRequest;delete d.requestedJob
+      }
+     }
+     ui.preview=null
+     feedback(trade+' · '+levels[value]+(value?' priority.':' for new jobs.'),'ok')
+     update();draw();save()
+    })
+   }
+   label.append(el);area.append(label)
+  }
+ }
+ function open(d,focus=false){
+  if(!s||s.over||!d||!s.folk.includes(d)||d.hp<=0||d.minor)return
+  if($('panel').open)$('panel').close()
+  close();select(0);commandHUD.detach();commandHUD.toggle(false)
+  const card=document.createElement('section')
+  card.id='dwarf173';card.setAttribute('aria-labelledby','name173')
+  card.innerHTML='<div class="top173">'+
+   '<button id="center173" aria-label="Center on selected resident" title="Center on resident"><canvas width="32" height="32"></canvas></button>'+
+   '<div class="identity173"><b id="name173"></b><span id="role173"></span></div>'+
+   '<button id="work173" aria-controls="ranks173" aria-expanded="false">Work</button>'+
+   '<button id="profile173">Profile</button><button id="close173" aria-label="Deselect resident">×</button></div>'+
+   '<div class="status173"><strong id="task173"></strong><span id="shift173"></span></div>'+
+   '<div id="needs173"></div><div id="ranks173" hidden></div><div class="reply173"><p id="feedback173" role="status"></p><button id="release173" title="Leave this order open to any worker" hidden>Unassign</button></div>'
+  $('field').append(card)
+  ui={d,card,town:s,hint:autoHint}
+  $('name173').textContent=d.name
+  const art=kinSprite(peopleOf(d),d)
+  card.querySelector('canvas').getContext('2d').drawImage(art,0,0,32,32)
+  $('center173').onclick=()=>{center();draw()}
+  $('release173').onclick=()=>{
+   const i=d.requestedJob,order=s.orders[i]
+   afterTick(()=>{
+    if(!order||!authority62()||s.orders[i]!==order||d.requestedJob!==i||order.directRequest!==d.id||order.preferred!==d.id)return
+    delete order.directRequest;delete order.preferred;delete order.offerUntil;delete d.requestedJob
+    ui.preview=null
+    feedback(label171(order)+' is open to the crew.','ok')
+    update();draw();save()
+   })
+  }
+  $('close173').onclick=()=>{close();draw()}
+  $('profile173').onclick=()=>{close();commandHUD.person(d,true)}
+  $('work173').onclick=()=>{
+   const area=$('ranks173')
+   area.hidden=!area.hidden
+   $('work173').setAttribute('aria-expanded',String(!area.hidden))
+   $('work173').textContent=area.hidden?'Work':'Done'
+   if(!area.hidden)feedback('High comes first. Off stops new assignments.')
+   else feedback(ui.hint)
+  }
+  priorities()
+  feedback(autoHint)
+  refresh()
+  if(focus||Z(d.i)!==z||(oy+(Y(d.i)+1)*size)*rowScale>card.offsetTop)center()
+  afterTick(()=>{if(s.frontier&&!s.sealed)patches95();draw()})
+  return true
+ }
+ function target(i,kind=mode()){
+  if(!active()||i<0)return false
+  const level=z,currentMode=mode(),job=s.orders[i]
+  hover=-1
+  afterTick(()=>{
+   if(z!==level||mode()!==currentMode)return
+   if(job!==s.orders[i]){
+    feedback('This order changed. Tap the target again.','bad');draw()
+    return
+   }
+   const previous=ui.d.requestedJob,prior=s.orders[previous]
+   const result=DirectOrders.issue(ui.d,i,kind)
+   ui.preview=null
+   if(!result.ok){
+    feedback(result.reason||'Choose another target.','bad');draw()
+    return
+   }
+   if(result.created)commandHUD.record171(result.i)
+   const area=$('ranks173')
+   if(!area.hidden)$('work173').click()
+   const released=prior&&s.orders[previous]===prior&&previous!==result.i&&prior.preferred==null&&prior.owner==null
+   feedback(result.label+' · '+result.reason+(released?' Previous job open to the crew.':''),'ok')
+   update();draw();save()
+  })
+  return true
+ }
+ function jobTile(d){
+  if(d.load)return d.carrying?d.load.to:d.load.from
+  if(d.job!=null&&s.orders[d.job])return d.job
+  for(const i of [d.requestedJob,d.resumeJob])if(i!=null&&s.orders[i]&&reservation171(s.orders[i])===d)return i
+ }
+ function refresh(){
+  if(!ui)return
+  const d=active()
+  if(!d||document.body.classList.contains('walking56'))return close()
+  const i=jobTile(d),job=s.orders[i],shift=activityAt(d)
+  const queued=job&&!d.load&&d.job!==i
+  const task=d.load?(d.carrying?'Carrying ':'Fetching ')+d.load.k:
+   queued?'Queued · '+label171(job):job?label171(job)+(d.path?.length?' · Walking':''):
+   d.action||d.plan||(d.path?.length?'Walking':shift==='Work'?'Available':shift)
+  const next=shift==='Work'?s.t:nextDutyTick(d)
+  $('role173').textContent=d.role
+  $('task173').textContent=task
+  $('task173').title=task
+  const pending=s.orders[d.requestedJob]
+  $('release173').hidden=!(pending?.directRequest===d.id&&pending.preferred===d.id&&pending.offerUntil>s.t)
+  $('shift173').textContent=pending?.preferred===d.id&&pending.offerUntil>s.t&&d.requestedJob!==i
+   ?'Next · '+label171(pending):shift==='Work'?'On shift':next>s.t?'Work at '+clockText(next):'No shift'
+  ui.job=i
+  const needs=[['Health',d.hp],['Mood',d.mood],['Food',100-d.hunger],['Water',100-d.thirst],['Energy',100-d.fatigue]]
+  const values=needs.map(([name,n])=>{
+   const v=Math.max(0,Math.min(100,Math.round(n||0)))
+   return '<span'+(v<30?' class="low173"':'')+'>'+name+' <b>'+v+'</b></span>'
+  }).join('')
+  if(ui.values!==values){$('needs173').innerHTML=values;ui.values=values}
+  if(s.t-ui.since>10&&$('ranks173').hidden)feedback(ui.hint)
+  for(const b of $('faces59')?.children||[])b.classList.toggle('selected173',b.owner59===d)
+ }
+ function ring(i,color){
+  if(i==null||Z(i)!==z)return
+  const x=ox+(X(i)+.5)*size,y=oy+(Y(i)+.5)*size
+  ctx.beginPath();ctx.arc(x,y,size*.60,0,Math.PI*2)
+  ctx.strokeStyle='#0d1e27';ctx.lineWidth=5;ctx.stroke()
+  ctx.strokeStyle=color;ctx.lineWidth=2.5;ctx.stroke()
+ }
+ function markWorker(d){
+  if(Z(d.i)!==z)return
+  const pos=walkerPose(d)
+  const x=ox+(pos.x+.5)*size,y=oy+(pos.y+.5)*size
+  const clay=window.ClayGame?.active
+  const lift=clay?ClayGame.height(d):.55
+  ctx.save()
+  ctx.scale(1,1/rowScale)
+  // A marker above the head stays readable in a crowd at low camera angles.
+  const top=(y-lift*size)*rowScale-5
+  ctx.font='bold 12px system-ui';ctx.textAlign='center';ctx.textBaseline='middle'
+  const name=d.name.split(' ')[0],w=ctx.measureText(name).width+16
+  ctx.beginPath();ctx.ellipse(x,(y+(clay?0:.06)*size)*rowScale,size*.53,size*rowScale*(clay?.31:.56),0,0,Math.PI*2)
+  ctx.strokeStyle='#10212b';ctx.lineWidth=5;ctx.stroke()
+  ctx.strokeStyle='#ffda89';ctx.lineWidth=2;ctx.stroke()
+  ctx.beginPath();ctx.roundRect(x-w/2,top-26,w,20,5)
+  ctx.fillStyle='#14242d';ctx.fill();ctx.lineWidth=1;ctx.stroke()
+  ctx.beginPath();ctx.moveTo(x-5,top-6);ctx.lineTo(x,top);ctx.lineTo(x+5,top-6)
+  ctx.fillStyle='#ffdc92';ctx.fill();ctx.fillText(name,x,top-16)
+  ctx.restore()
+ }
+ function patches(kind){
+  if(z||!s.frontier||s.sealed)return
+  const hunt=kind==='Hunt'
+  if(hunt&&ui.preyTick!==s.t&&!window.performance59?.busy){
+   ui.prey=huntable95();ui.preyTick=s.t
+  }
+  if(!hunt&&kind!=='Forage'&&kind!=='Auto')return
+  const sites=hunt?ui.prey:s.food95?.patches
+  for(const p of sites||[]){
+   const i=p.i
+   if(hunt){ring(i,'#ffd386');continue}
+   if(s.folk.some(d=>d.i===i)||s.orders[i]||s.reserved172?.[i]||p.ready>day())continue
+   const x=ox+(X(i)+.5)*size,y=oy+(Y(i)+.5)*size
+   ctx.beginPath();ctx.arc(x,y,size*.37,0,Math.PI*2)
+   ctx.fillStyle='#173331';ctx.fill()
+   ctx.lineWidth=1.5;ctx.strokeStyle='#a7efb1';ctx.stroke()
+   ctx.fillStyle='#a7efb1'
+   ctx.beginPath();ctx.ellipse(x+size*.06,y-size*.15,size*.11,size*.05,-.5,0,Math.PI*2);ctx.fill()
+   ctx.fillStyle='#ff9978'
+   for(const [dx,dy] of [[-.1,0],[.1,0],[0,.15]]){
+    ctx.beginPath();ctx.arc(x+dx*size,y+dy*size,size*.078,0,Math.PI*2);ctx.fill()
+   }
+  }
+ }
+ function hoverLabel(kind){
+  if(hover<0||Z(hover)!==z||s.folk.some(d=>d.i===hover)||window.performance59?.busy||drag!=null)return
+  const key=[s.t,hover,kind,ui.job].join('|')
+  if(ui.preview?.key!==key)ui.preview={key,...DirectOrders.preview(ui.d,hover,kind)}
+  const p=ui.preview
+  if(!p.ok&&kind==='Auto'&&!s.orders[hover]&&'.,'.includes(s.map[hover]))return
+  const label=p.ok?p.label:p.reason
+  if(!label)return
+  ctx.scale(1,1/rowScale)
+  ctx.font='600 13px system-ui';ctx.textAlign='center';ctx.textBaseline='middle'
+  const width=Math.min(map.width-10,Math.ceil(ctx.measureText(label).width)+18)
+  const x=Math.max(5,Math.min(map.width-width-5,ox+(X(hover)+.5)*size-width/2))
+  const top=(oy+Y(hover)*size)*rowScale
+  const y=top<94?top+size*rowScale+5:top-31
+  ctx.beginPath();ctx.roundRect(x,y,width,26,5);ctx.fillStyle='#11232c';ctx.fill()
+  ctx.fillStyle=ctx.strokeStyle=p.ok?'#a7efc8':'#ffc096';ctx.lineWidth=1;ctx.stroke()
+  ctx.fillText(label,x+width/2,y+13,width-12)
+ }
+ function paint(){
+  if(!ui)return
+  const d=active()
+  if(!d||document.body.classList.contains('walking56'))return close()
+  const kind=mode()
+  ctx.save()
+  patches(kind)
+  ring(ui.job,'#94ead7')
+  markWorker(d)
+  hoverLabel(kind)
+  ctx.restore()
+ }
+ return {open,close,active,hint,target,refresh,paint}
+})()
+
+</script><script>
+"use strict"
+// This toolbar only chooses what the next map tap means. Job ownership
+// and work priorities live in the settlement, independent of this view.
+window.MapOrders=(()=>{
+ const nav=document.createElement('nav')
+ nav.id='directBar173';nav.setAttribute('aria-label','Give the selected resident an order')
+ const tools=[
+  ['Auto','Choose work from the target','M4 3l15 10-7 1-4 7zM16 4h5M18.5 1.5v5'],
+  ['Chop','Tap a tree to cut it down.','M4 21L17 4M10 7l4-5 8 6-4 6-4-5'],
+  ['Mine','Tap rock or an ore vein.','M4 21L17 4M6 4Q17 3 21 18L16 10Z'],
+  ['Forage','Tap a green food marker.','M3 21L15 9M6 18Q1 6 21 3Q20 21 6 18Z'],
+  ['Hunt','Tap a marked animal to hunt it.','M5 3Q20 5 21 19L5 3ZM3 21L20 4M14 4h6v6'],
+  ['Farm','Tap clear ground to plant or a ripe field to harvest.','M12 21V12Q3 13 3 5Q12 5 12 12Q12 3 21 3Q21 11 12 12M4 21h16']
+ ]
+ let kind='Auto',farmSites=[]
+ function activate(next,tip){
+  kind=next
+  for(const b of nav.children)b.setAttribute('aria-pressed',String(b.dataset.kind===kind))
+  farmSites=kind==='Farm'&&z===0&&s.frontier?
+   [...Object.values(landState().plots).filter(p=>p.kind==='Grain'&&p.progress>=100).map(p=>p.i),
+    ...clearings95().filter(i=>!fieldAt(i)&&!campReserved170(i)&&!s.reserved172?.[i]).slice(0,16)]:[]
+  if(!tip)return
+  hover=-1
+  DwarfSelection.hint(kind==='Auto'?'':tip)
+  DwarfSelection.refresh();draw()
+ }
+ for(const [name,tip,path] of tools){
+  const b=document.createElement('button')
+  b.dataset.kind=name;b.title=tip
+  b.innerHTML='<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="'+path+'"/></svg>'+name
+  b.onclick=()=>{if(DwarfSelection.active())activate(name,tip)}
+  nav.append(b)
+ }
+ $('bar').after(nav)
+ activate('Auto')
+ function paint(){
+  const selected=DwarfSelection.active()
+  const mode=selected?kind:tool===1?'Mine':tool===2?'Chop':''
+  if(!['Chop','Mine','Farm'].includes(mode))return
+  const left=Math.max(0,Math.floor(-ox/size)),right=Math.min(W,Math.ceil((map.width-ox)/size))
+  const top=Math.max(0,Math.floor(-oy/size)),bottom=Math.min(H,Math.ceil((map.height/rowScale-oy)/size))
+  ctx.save()
+  ctx.strokeStyle='#b1f2cd';ctx.lineWidth=1.5
+  ctx.fillStyle='#a1e5c329'
+  const inset=size*.1,side=size-2*inset
+  for(let y=top;y<bottom;y++)for(let x=left;x<right;x++){
+   const i=at(x,y,z)
+   if(mode==='Farm'?!farmSites.includes(i):mode==='Chop'?s.map[i]!=='T':!'#ogr'.includes(s.map[i])||!around(i).some(open))continue
+   if(s.orders[i]||campReserved170(i)||s.reserved172?.[i])continue
+   const u=ox+x*size+inset,v=oy+y*size+inset
+   ctx.fillRect(u,v,side,side);ctx.strokeRect(u,v,side,side)
+  }
+  ctx.restore()
+ }
+ // A persistent exit is important on touch screens without an Escape key.
+ const brush=document.createElement('section')
+ brush.id='brush173';brush.hidden=true
+ brush.innerHTML='<span></span><button>Done</button>'
+ brush.lastChild.onclick=()=>{select(0);draw()}
+ $('field').append(brush)
+ function showTool(k){
+  brush.hidden=k!==1&&k!==2
+  if(!brush.hidden)brush.firstChild.textContent=k===1?'Mine · Tap rock or drag across a vein':'Chop · Tap a tree or drag across a grove'
+ }
+ function iconFor(name){
+  const b=[...nav.children].find(b=>b.dataset.kind===name)
+  return b?.firstChild.cloneNode(true)
+ }
+ return {kind:()=>kind,reset:()=>activate('Auto'),paint,showTool,iconFor}
+})()
+
+
+</script><script>
 // Touch gestures share the same order and inspection logic as mouse releases.
 (()=>{
  const compact=matchMedia('(max-width:920px), (pointer:coarse) and (max-width:1180px)');
@@ -44004,7 +44634,7 @@ window.Shelter172=(()=>{
   const tile=point(e);
   gesture={mode:resuming?'pan':'tap',x:e.clientX,y:e.clientY,cx,cy,tile,fort:s,z,tool,draft:Shelter172.active()};
   if(resuming||tile<0)return;
-  if(gesture.draft||OrderBoard171.picking())return;
+  if(gesture.draft||OrderBoard171.picking()||window.DwarfSelection?.active())return;
   if(!tool&&!brush78&&!frontierCursor&&!driveCursor&&!waterCursor&&!fieldCursor&&!districtBrush&&surveying!==s&&jailSite!==s){
    holdTimer=setTimeout(()=>{
     if(gesture?.mode==='tap'&&gesture.fort===s&&gesture.z===z&&!$('panel').open){
@@ -50041,10 +50671,10 @@ function overview84(){
  choose170.onclick=()=>startSurvey170()
  food.before(choose170)
  const jobs=document.createElement('button')
- jobs.id='queue171';jobs.onclick=()=>OrderBoard171.open()
+ jobs.id='queue171';jobs.title='Track orders';jobs.onclick=()=>OrderBoard171.open()
  food.before(jobs)
  const compact=matchMedia('(max-width:760px),(max-height:520px)');
- let folded=compact.matches,last='',town;
+ let folded=true,last='',town;
  function fold(){
   $('projects84').hidden=folded;$('fold84').textContent=folded?'+':'−';
   $('fold84').setAttribute('aria-expanded',String(!folded));$('fold84').setAttribute('aria-label',(folded?'Expand':'Collapse')+' projects')
@@ -50070,13 +50700,13 @@ function overview84(){
   const manual170=s.frontier?.camp170
   choose170.hidden=!manual170||!!s.over
   if(!choose170.hidden){
-   const name=manual170.site==null?'⚑ Choose camp':'⚑ Camp orders'
+   const name=manual170.site==null?'Choose camp':'Camp'
    if(choose170.textContent!==name)choose170.textContent=name
    choose170.title=manual170.reason||'Pause and manage your campsite'
   }
   const n=mouths95(),stock=foodCount95(),active=Object.values(s.orders).filter(o=>o.food95);
   const water=Camp160.active()?.water||0,lowDrink=s.stock.Ale+water<n;
-  food.hidden=!!s.over||!s.frontier||day()>4&&!lowDrink&&stock>=Math.max(n*2,Supply161.target())&&!active.length;
+  food.hidden=!!s.over||!s.frontier||(!lowDrink&&stock>=Math.max(n,Supply161.target())&&!active.length);
   food.classList.toggle('low95',lowDrink||stock<Supply161.target());
   if(!food.hidden){
    const title=(stock<Supply161.target()?'Below reserve':'Food')+' · '+stock+' stored';
@@ -50344,6 +50974,8 @@ window.hud56=(()=>{
  undo:'M9 4L2 11l7 7M3 11h10q8 0 8 9',clock:'M2 12a10 10 0 1 0 20 0 10 10 0 1 0-20 0M12 6v6l5 3',
  save:'M3 3h14l4 4v14H3zM7 3v6h9V3M7 21v-8h10v8',add:'M12 3v18M3 12h18',close:'M5 5l14 14M5 19L19 5'
  };
+ paths.order='M4 4l16 6-7 3-3 7zM14 14l6 6'
+ paths.build='M3 10l9-7 9 7M5 9v12h14V9M10 21v-7h4v7'
  const svg=k=>'<svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="'+(paths[k]||paths[k==='Alerts'?'Critical':'clock'])+'"/></svg>';
  const drawer=$('fortPanel'),actions=$('hudActions'),field=$('field');
  const legacy=document.createElement('div');
@@ -50368,8 +51000,11 @@ window.hud56=(()=>{
  const bell=control(document.createElement('button'),'bell','Notifications',alerts);
  bell.id='bell56';bell.innerHTML=svg('bell')+'<b></b>';actions.prepend(bell);
  const peoplePage=page('people121'),peopleButton=control(document.createElement('button'),'People','People',peoplePage,'Followers');
+ for(const [menu,key,label] of [['Work','order','Orders'],['Build','build','Build']]){
+  $('bar').querySelector('[data-menu="'+menu+'"]').innerHTML=svg(key)+'<span>'+label+'</span>'
+ }
  const work162=document.createElement('button')
- work162.id='work162';work162.innerHTML=svg('clock')+'<span>Work</span>';work162.title='Work priorities'
+ work162.id='work162';work162.innerHTML=svg('clock')+'<span>Priorities</span>';work162.title='Work priorities for all residents'
  work162.onclick=()=>{hide();closeDock();commandHUD.dismiss();Camp160.matrix()}
  $('bar').append(work162)
  peopleButton.id='people121Button';$('bar').append(peopleButton);
@@ -50415,9 +51050,9 @@ window.hud56=(()=>{
    if(face.art122!==art.artKey){
     const g=face.getContext('2d');g.clearRect(0,0,24,24);g.drawImage(art,4,1,24,24,0,0,24,24);face.art122=art.artKey
    }
-   put(row.children[1].firstChild,d.name);put(row.children[1].lastChild,status);put(row.lastChild,warning||'Inspect ›');
+   put(row.children[1].firstChild,d.name);put(row.children[1].lastChild,status);put(row.lastChild,warning||'Select ›');
    row.classList.toggle('urgent121',!!warning);
-   row.onclick=()=>{hide();if(s.folk.includes(d))commandHUD.person(d,true)}
+   row.onclick=()=>{hide();if(s.folk.includes(d))DwarfSelection.open(d,true)}
   }
   while(rows.childElementCount>list.length)rows.lastChild.remove()
  }
@@ -50445,6 +51080,7 @@ window.hud56=(()=>{
   if(focus)trigger.focus({preventScroll:true});active=trigger=null
  }
  function open(b){
+  window.DwarfSelection?.close()
   hide();closeDock();commandHUD.dismiss();
   const {p,title}=buttons.get(b);active=p;trigger=b;b.setAttribute('aria-expanded','true');
   head.firstChild.textContent=title;drawer.setAttribute('aria-label',title);
@@ -50527,7 +51163,7 @@ window.hud56=(()=>{
     const box=document.createElement('details');box.open=true;
     box.innerHTML='<summary>'+svg('People')+'Residents · '+people.length+'</summary><div></div>';links.append(box);
     if(people.length>12)link(box.lastChild,'Show all '+people.length,'People',()=>{open(peopleButton);finder.value=q;showPeople()});
-    for(const d of people.slice(0,12))link(box.lastChild,d.name+' · '+d.role,'People',()=>{if(s.folk.includes(d))commandHUD.person(d,true)})
+    for(const d of people.slice(0,12))link(box.lastChild,d.name+' · '+d.role,'People',()=>{if(s.folk.includes(d))DwarfSelection.open(d,true)})
    }
   }
   if(!links.childElementCount)links.textContent='No matching reports or residents'
@@ -50645,7 +51281,7 @@ window.hud56=(()=>{
     const old=b;
     b=document.createElement('button');b.owner59=d;
     b.innerHTML='<canvas width="24" height="24" aria-hidden="true"></canvas><span></span><strong hidden></strong><small></small><i></i>';
-    b.onclick=()=>{if(s===town&&s.folk.includes(d)){hide();commandHUD.person(d,true)}};
+    b.onclick=()=>{if(s===town&&s.folk.includes(d)){hide();DwarfSelection.open(d,true)}};
     if(old)old.replaceWith(b);else faces.append(b)
    }
    b.classList.toggle('pinned60',!!d.favorite60);
@@ -50665,7 +51301,7 @@ window.hud56=(()=>{
    if(b.children[3].textContent!==short)b.children[3].textContent=short
    const title=d.name+' · '+d.role+' · '+task+' · '+(issue||label)+' · Health '+hp+' · Morale '+mood;
    if(b.title!==title){
-    b.title=title;b.setAttribute('aria-label','Inspect '+title);
+    b.title=title;b.setAttribute('aria-label','Select '+title);
     b.children[1].textContent=d.name.split(' ')[0];
     b.lastChild.style.width=hp+'%';
     b.style.setProperty('--tone',hp<40||mood<25?'#ff8675':hp<70||mood<50?'#ffc167':'#85d7af')
