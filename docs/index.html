@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Degen Dungeon 12.15 — The Awakening</title>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Degen Dungeon 12.16 — The Awakening</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#101519;color:#eee2c4;font:14px "Segoe UI",sans-serif;overflow:hidden;--gold:#f5bf65;--line:#384044;--dark:#141b1f}button,select{font:inherit;color:inherit;background:#222b30;border:1px solid #424b4c;border-radius:5px;padding:7px 11px;cursor:pointer}button:hover,button.active{background:#443827;border-color:#db9d4c;color:#ffcf78}button:disabled{opacity:.45;cursor:default}header,footer,.row,#stocks,.group{display:flex;align-items:center;gap:8px}header,footer{height:72px;padding:0 20px;background:#151b1e;border-bottom:1px solid #554630;justify-content:space-between}h1,h2,h3,p{margin:0}h1,h2{font: bold 24px Georgia;color:#ffcf7c}h1{font-size:21px;letter-spacing:1px}small,h3{display:block;font:bold 10px "Segoe UI";letter-spacing:1.5px;text-transform:uppercase;color:#a9ada6}h3{color:#d8b477;font-size:11px;margin-bottom:12px}#stocks{gap:clamp(8px,2vw,38px)}#stocks b{font: bold 17px Georgia}canvas{image-rendering:pixelated}main{display:grid;grid-template-columns:1fr 302px;height:calc(100vh - 158px)}#field{position:relative;overflow:hidden}#map{display:block;width:100%;height:100%;cursor:crosshair;touch-action:none}aside{background:#161d21;overflow:auto;border-left:1px solid #554630;scrollbar-width:thin;scrollbar-color:#504a3f transparent}section{padding:17px 18px;border-bottom:1px solid var(--line)}p{line-height:1.5;color:#c1c7c3;margin-top:6px}.split{justify-content:space-between}.person{display:flex;width:100%;align-items:center;text-align:left;padding:4px;background:none;border:1px solid transparent;gap:9px}.person span{flex:1}.person em{font:12px "Segoe UI";color:#acbdbd}.meter{height:5px;background:#343c40;margin:10px 0 0}.meter div{background:#88b586;height:100%}.person i{width:7px;height:7px;background:#9ac581;border-radius:50%}#history p{font-size:13px}#history b{color:#cea66c;margin-right:7px}.float{position:absolute;background:#10171bee;padding:8px;box-shadow:0 4px 14px #0006;border:1px solid #635439;border-radius:6px}#depth{top:16px;left:16px}#where{bottom:12px;left:16px;color:#e2d7ba;pointer-events:none}#zoom{right:16px;top:16px}footer{height:86px;border-top:1px solid #554630;padding:0 16px}#bar{display:flex;gap:6px;flex:1}#bar button{position:relative;width:90px;padding:4px;font-size:12px}#bar canvas{display:block;margin:auto}kbd{position:absolute;top:4px;left:6px;color:#aaa;font-size:10px}#tip{width:24%;font-size:13px;color:#bfcbc7}dialog{color:inherit;background:#182025;border:1px solid #ba9054;border-radius:8px;width:min(500px,95vw);padding:24px}dialog::backdrop{background:#060a10aa}dialog button{margin-top:12px}dialog h3{margin-top:20px}#notice{position:absolute;bottom:52px;left:50%;transform:translateX(-50%);background:#101519ee;color:#ffd593;padding:9px;pointer-events:none}#notice:empty{display:none}strong{color:var(--gold)}@media(max-width:1150px){#tip,#brand small,#stocks small{display:none}main{grid-template-columns:1fr 250px}#bar button{flex:1}header{padding:0 8px}#stocks{gap:7px}h1{font-size:16px}}@media(max-width:800px){aside,#brand,#stocks canvas{display:none}main{grid-template-columns:1fr}button{padding:5px}footer{overflow:auto}#bar button{min-width:60px}#stocks small{display:block;font-size:8px}}
 dialog:has(#atlas){width:min(700px,96vw)}#atlas{display:block;width:100%;margin-top:14px;background:#102331}input{background:#0d151a;color:#ffcf7c;padding:9px;width:130px;border:1px solid #635439}.scroll{max-height:220px;overflow:auto}.warn{color:#ff9579}#raid{top:70px;left:16px;color:#ffba92}#raid[hidden]{display:none}@media(max-width:800px){aside{display:block;position:absolute;right:0;top:128px;max-height:42vh;width:210px}}#bar{min-width:0}#bar button{flex:1;max-width:90px}#bar{overflow-x:auto}#bar button{min-width:60px}#tip{padding-left:8px}@media(max-width:1080px){aside section button{padding:6px}} dialog:has(#blueprints){width:min(670px,96vw)}.bluecard{border-top:1px solid var(--line);margin:14px 0;padding:0 0 10px}.blueprint{display:grid;gap:2px;line-height:21px;font-family:monospace;text-align:center}.planbody{display:flex;gap:20px;flex-wrap:wrap;align-items:center;margin:15px 0}
@@ -13678,6 +13678,7 @@ function directorPanel110(key,message=''){
    c.memories.unshift('Day '+day()+' · The Godking took time to listen.');c.memories.length=Math.min(4,c.memories.length)
    directorPanel110(key,({Trader:'A good trade brings me back. A fair town earns a mention at every stop.',Guest:'A warm welcome matters more than a fine bed.',Shopper:'My wagon takes a beating on these roads. I always need supplies.',Patron:'I follow the music. A good tavern is worth the journey.',Healer:'News of sickness travels fast. I come when I hear someone needs help.'})[p.role])
   },'Build trust without spending supplies.',!active)
+  if(c.gambling1216)html+='<p>Last wager · '+esc(c.gambling1216.last)+' · lifetime net '+c.gambling1216.net+' gold</p>'
   if(c.home1215)html+='<p>From '+esc(c.home1215)+'</p>'
   if(c.favorite1214)html+='<p>Favorite fighter · '+esc(c.favorite1214.name)+'</p>'
   if(p.interest1213)html+='<p>Interested in '+esc(p.interest1213)+' · ticket budget '+(4+p.seed%6)+' gold</p>'
@@ -13687,8 +13688,8 @@ function directorPanel110(key,message=''){
    actions+=btn('Sell '+b.qty+' '+b.good+' · '+b.gold+' gold',()=>{if(order1212(p,b)){$('panel').close();update();tell(p.name+' · Shopping at '+b.name)}else finish(false)},b.name+' · '+resident(b.host).name+' · treasury pays '+b.marks+' marks',!active,'choice110')
   }
   for(const b of choices1211(p)){
-   const label=({Room:'Rent room until dawn',Show:'Watch performance',Games:'Play games',Meal:'Order a meal',Ale:'Order ale'})[b.kind]
-   actions+=btn(label,()=>{if(reserve1211(p,b.kind,false,b.site,b.price1213)){$('panel').close();update();tell(p.name+' · '+label)}else finish(false)},b.name+' · '+(b.price1213??rates1211[b.kind])+' gold on service'+(['Ale','Meal'].includes(b.kind)?' · uses 1 '+b.kind:''),!active,'choice110')
+   const label=({Room:'Rent room until dawn',Show:'Watch performance',Games:'Play '+b.game1216,Meal:'Order a meal',Ale:'Order ale'})[b.kind]
+   actions+=btn(label,()=>{if(reserve1211(p,b.kind,false,b.site,b.price1213,b.n,b.stake1216)){$('panel').close();update();tell(p.name+' · '+label)}else finish(false)},b.name+' · '+(b.price1213??rates1211[b.kind])+' gold on service'+(b.stake1216?' · stake '+b.stake1216+' gold':'')+(['Ale','Meal'].includes(b.kind)?' · uses 1 '+b.kind:''),!active,'choice110')
   }
   for(const o of p.offers){
    const [cost,n,gain,qty]=o
@@ -14163,7 +14164,7 @@ function venues1211(){
     if(host&&(host.i!==o.staff||host.visit70.peer!=null||host.visit70.ticket138))continue
    }
    if(host&&(host.hp<=0||confined(host)))continue
-   out.push({site:r.i,n,at:o.at,room:o.room,kind,name:p?.name||'Hall',host:host?.id,category1213:c?.category,price1213:c?.price,cap1213:c?.cap})
+   out.push({site:r.i,n,at:o.at,room:o.room,kind,game1216:kind==='Games'?game1216(o):null,stake1216:stake1216(r),name:p?.name||'Hall',host:host?.id,category1213:c?.category,price1213:c?.price,cap1213:c?.cap})
   }
  }
  return out
@@ -14178,10 +14179,12 @@ function free1211(b,v){
 function choices1211(v,auto=false){
  if(v.visit70||v.booking1211||v.phase!=='Visiting'||v.refuge||!['Guest','Patron','Shopper'].includes(v.role))return []
  const opts=new Map()
- const rank1213=b=>(b.category1213===v.interest1213?20:0)+(b.site===v.site?5:0)-(b.price1213||0)
+ const favorite1216=['Dice','High card','Wheel'][v.seed%3]
+ const rank1213=b=>(b.game1216===favorite1216?3:0)+(b.category1213===v.interest1213?20:0)+(b.site===v.site?5:0)-(b.price1213||0)
  for(const b of venues1211().sort((a,b)=>rank1213(b)-rank1213(a))){
+  if(b.category1213&&purse1216(v)<b.price1213)continue
   if(auto&&b.category1213&&(b.price1213>4+v.seed%6||v.role==='Patron'&&v.interest1213&&v.interest1213!==b.category1213))continue
-  const key1213=b.category1213?b.site+'-'+b.kind:b.kind
+  const key1213=b.category1213?b.site+'-'+(b.game1216||b.kind):b.kind
   if(opts.has(key1213)||b.kind==='Room'&&v.role!=='Guest'||!free1211(b,v))continue
   if(['Meal','Ale'].includes(b.kind)&&(s.stock[b.kind]||0)<1+(auto?mouths95():0))continue
   const path=route(v.i,b.at)
@@ -14189,9 +14192,9 @@ function choices1211(v,auto=false){
  }
  return [...opts.values()]
 }
-function reserve1211(v,kind,auto=false,site1213,price1213){
+function reserve1211(v,kind,auto=false,site1213,price1213,n1216,quote1216){
  if(!authority62()||!gate129()||!visitors129().includes(v))return false
- const b=choices1211(v,auto).find(x=>x.kind===kind&&(site1213==null||site1213===x.site&&price1213===x.price1213))
+ const b=choices1211(v,auto).find(x=>x.kind===kind&&(n1216==null||n1216===x.n&&quote1216===x.stake1216)&&(site1213==null||site1213===x.site&&price1213===x.price1213))
  if(!b)return false
  v.path=b.path;delete b.path
  v.booking1211={...b,auto,left:kind==='Show'?6:4}
@@ -14225,6 +14228,7 @@ function service1211(v){
  const gold=b.price1213??rates1211[k]
  if(b.category1213){
   const hall=s.rooms.find(x=>x.i===b.site)
+  v.purse1216=purse1216(v)-gold
   const tickets=hall.tickets1213??={count:0,gold:0}
   tickets.count++;tickets.gold+=gold
  }
@@ -14232,7 +14236,9 @@ function service1211(v){
  const stats=r.service1211??={}
  stats[k]=(stats[k]||0)+1
  if(b.host!=null)v.host=b.host
- const text=k+' at '+b.name+' · paid '+gold+' gold'
+ const hall1216=k==='Games'&&s.rooms.find(x=>x.i===b.site)
+ const gameResult1216=hall1216&&play1216(hall1216,hall1216.stations70[b.n],v,b.stake1216)
+ const text=k+' at '+b.name+' · paid '+gold+' gold'+(gameResult1216?' · '+gameResult1216:'')
  v.phase=k==='Room'?'Staying overnight':'Served'
  v.until=s.t+(k==='Room'?120-s.t%120:6)
  if(k==='Room')cue(v,'Sleep',v.until-s.t)
@@ -14401,7 +14407,7 @@ function agenda1213(message=''){
   const bout1214=c.category==='Combat'?fightPanel1214(r)+cupPanel1215(r):''
   return '<form data-hall="'+r.i+'"><h3>'+sheetText(planFor71(r).name)+' · '+c.category+'</h3><p>'+c.status+(c.status==='Open'&&!ready?' · waiting for staff or seats':'')+' · '+c.used+'/'+c.cap+' visitor places · '+(stats.count||0)+' tickets · '+(stats.gold||0)+' gold</p>'+bout1214+'<div class="mix1213">'+
    field('start','Opens',hours,c.start)+field('end','Closes',hours,c.end)+field('days','Repeat',['Daily','Odd days','Even days','Paused'],c.days)+field('slot','Program',['All day','Morning','Afternoon','Evening','Night'],c.slot)+
-   field('limit','Visitor limit',Array.from({length:c.max},(_,i)=>i+1),c.limit)+field('price','Gold per ticket',hours.slice(0,10),c.price)+'</div><button type="submit" '+(authority62()&&c.max?'':'disabled')+'>Save program</button></form>'
+   field('limit','Visitor limit',Array.from({length:c.max},(_,i)=>i+1),c.limit)+field('price','Gold per ticket',hours.slice(0,10),c.price)+'</div>'+odds1216(r,field)+'<button type="submit" '+(authority62()&&c.max?'':'disabled')+'>Save program</button></form>'
  }).join('')||'<p>Build an Entertainment blueprint such as a theater, arena, dice house or fairground to schedule events.</p>'}
  ${records1214()}<p>Existing tickets keep their price. Closing or pausing cancels unfinished bookings without payment.</p></section>`)
  $('back1213').onclick=panel129
@@ -14411,6 +14417,7 @@ function agenda1213(message=''){
   if(!authority62()||!s.rooms.includes(r))return
   const cfg=Object.fromEntries(new FormData(f))
   for(const k of ['start','end','limit','price'])cfg[k]=Number(cfg[k])
+  if(cfg.stake1216!=null)cfg.stake1216=Number(cfg.stake1216)
   if(cfg.limit<program1213(r).used){agenda1213('Keep enough places for current reservations.');return}
   if(e.submitter?.value&&category1213(r)==='Combat'){
    const error=organize1215(r,e.submitter.value,cfg)
@@ -14491,6 +14498,7 @@ function cheer1214(d,bout){
 function finish1214(r,winner){
  const b=r.bout1214,done=winner!=null
  const fighters=b.ids.map(fighter1214)
+ settle1216(r,winner)
  let crowd=0
  if(done){
   b.finished=true
@@ -14552,6 +14560,7 @@ function bouts1214(){
    b.next=s.t+5
    ring.staff.action='Calling the bout'
   }
+  if(!b.round)for(const spectator of audienceMembers1214(r))place1216(r,spectator)
   if(!b.round&&s.t<b.next+6&&!audienceMembers1214(r).length&&visitors129().some(v=>v.booking1211?.site===r.i||v.site===r.i&&v.phase==='Arriving'))continue
   if(s.t<b.next)continue
   const fans=[0,0]
@@ -14684,6 +14693,109 @@ function standing1215(d){
  const c=d.card1214
  const rival=Object.values(c.rivals1215||{}).filter(x=>x.met>=2).sort((a,b)=>b.met-a.met)[0]
  return ' · '+fame1215(d)+' fame · '+(c.titles1215||0)+' titles'+(rival?' · Rival '+sheetText(rival.name)+' ('+rival.wins+'–'+(rival.met-rival.wins)+')':'')
+}
+
+// Admission and stakes are separate. Residents use the realm ledger, outsiders bring gold.
+function stake1216(r){
+ const n=r.program1213?.stake1216
+ return Number.isInteger(n)&&n>=0&&n<=3?n:category1213(r)==='Games'?1:0
+}
+function purse1216(v){return v.purse1216??=10+(v.seed%6)}
+function game1216(o){
+ return /card/i.test(o.action)?'High card':/number/i.test(o.action)?'Wheel':'Dice'
+}
+function roll1216(game){
+ const pick=n=>Math.floor(Math.random()*n)
+ if(game==='Wheel'){
+  const choice=pick(2),number=pick(13)
+  return {result:number&&number%2===choice?1:-1,text:(choice?'Odd':'Even')+' · landed on '+number}
+ }
+ if(game==='High card'){
+  const a=pick(52),other=pick(51),b=other>=a?other+1:other
+  const card=x=>'23456789TJQKA'[x%13]+'♣♦♥♠'[Math.floor(x/13)]
+  return {result:Math.sign(a%13-b%13),text:card(a)+' vs '+card(b)}
+ }
+ const a=1+pick(6),b=1+pick(6)
+ return {result:Math.sign(a-b),text:a+' vs '+b}
+}
+function record1216(r,d,game,stake,result,detail,visitor=!!d.visitor129){
+ const diff=stake*result,unit=visitor?'gold':'marks'
+ const label=!stake?('Free play · '+(result>0?'win':result<0?'loss':'tie')):!result?'Push':diff>0?'Won '+diff+' '+unit:'Lost '+(-diff)+' '+unit
+ const line=game+' · '+detail+' · '+label
+ const ledger=r.wagers1216??={gold:0,marks:0,rounds:0,recent:[]}
+ ledger[unit]-=diff;ledger.rounds++
+ ledger.recent.unshift('Day '+day()+' · '+d.name+' · '+line);ledger.recent.length=Math.min(8,ledger.recent.length)
+ const book=visitor?contacts1210()[d.id]:resident(d.id)
+ if(book){
+  const stats=book.gambling1216??={net:0,played:0}
+  stats.net+=diff;stats.played++;stats.last=line
+  if(visitor){
+   book.memories.unshift('Day '+day()+' · '+line);book.memories.length=Math.min(4,book.memories.length)
+  }else if(diff)remember(book,line,diff>0?4:-3,'wager1216',12)
+ }
+ return line
+}
+function play1216(r,o,d,quoted=stake1216(r)){
+ const visitor=!!d.visitor129,game=game1216(o)
+ const funds=visitor?purse1216(d):balance(account(d)),house=visitor?s.stock.Gold:balance(treasury())
+ const stake=!d.minor&&funds>=quoted&&house>=quoted?quoted:0
+ const {result,text}=roll1216(game)
+ if(stake&&result){
+  if(visitor){change('Gold',-stake*result);d.purse1216+=stake*result}
+  else if(!transfer(result>0?treasury():account(d),result>0?account(d):treasury(),stake,game,r.i))return false
+ }
+ o.note71=record1216(r,d,game,stake,result,text)
+ return o.note71
+}
+function pool1216(r){return 'ringside-'+s.slot+'-'+r.i}
+function place1216(r,d){
+ const b=r.bout1214,n=stake1216(r)
+ if(!b||b.finished||b.round||!n||!gate129()||d.minor||b.ids.includes(d.id)||b.host===d.id||!audienceMembers1214(r).includes(d))return false
+ const bets=b.bets1216??=[]
+ if(bets.some(x=>x.id===d.id))return false
+ const visitor=!!d.visitor129
+ if(visitor){
+  if(purse1216(d)<n+(d.booking1211.price1213??rates1211.Show)||s.stock.Gold<n)return false
+  change('Gold',-n);d.purse1216-=n
+ }else{
+  if(balance(account(d))<n+1||balance(treasury())<n)return false
+  transfer(account(d),pool1216(r),n,'Fight stake',r.i)
+  transfer(treasury(),pool1216(r),n,'House cover',r.i)
+ }
+ const side=cheer1214(d,b)
+ bets.push({id:d.id,name:d.name,visitor,side,n})
+ return true
+}
+function settle1216(r,winner){
+ const b=r.bout1214
+ if(!b?.bets1216?.length)return
+ const bets=b.bets1216;delete b.bets1216
+ for(const x of bets){
+  const result=winner==null?0:winner===x.side?1:-1
+  const player=x.n*(1+result),house=x.n*(1-result)
+  const d=fighter1214(x.id)
+  if(x.visitor){
+   if(d)d.purse1216+=player
+   change('Gold',house)
+  }else{
+   transfer(pool1216(r),account(x),player,'Fight payout',r.i)
+   transfer(pool1216(r),treasury(),house,'House return',r.i)
+  }
+  if(winner!=null)record1216(r,x,'Fight bet',x.n,result,'Backed '+b.names[x.side],x.visitor)
+ }
+ if(winner==null)log('Bout canceled · '+bets.length+' bets refunded.')
+}
+function odds1216(r,field){
+ const combat=category1213(r)==='Combat'
+ if(!combat&&category1213(r)!=='Games')return ''
+ const stats=r.wagers1216||{marks:0,gold:0,rounds:0,recent:[]}
+ const bets=r.bout1214?.bets1216||[]
+ const rules=combat?'Spectators back a fighter before the first point. Even payouts. Canceled bouts refund both sides.':'High die or high card wins. Aces high, ties push. Wheel bets on odd or even lose on zero.'
+ return '<section class="bets1216">'+field('stake1216',combat?'Fight stake':'Table stake',[0,1,2,3],stake1216(r))+
+ '<p>'+rules+' Residents stake marks, visitors stake gold. Admission is separate. Zero disables wagering. Both sides must cover the stake or play is free.</p>'+
+ '<p>House net · '+stats.marks+' marks · '+stats.gold+' gold · '+stats.rounds+' rounds</p>'+
+ bets.map(x=>'<p>'+sheetText(x.name)+' · '+x.n+(x.visitor?' gold':' marks')+' on '+sheetText(r.bout1214.names[x.side])+'</p>').join('')+
+ (stats.recent.length?'<details><summary>Recent results</summary>'+stats.recent.map(x=>'<p>'+sheetText(x)+'</p>').join('')+'</details>':'')+'</section>'
 }
 
 </script><script>
@@ -18158,6 +18270,7 @@ function open70(r,silent=false){
  if(!silent&&!r.floor71)log(p.name+' opens · '+p.rooms.length*(r.levels71||1)+' rooms on '+(r.levels71||1)+' floor(s).')
 }
 function close70(r){
+ if(r.bout1214)settle1216(r,null)
  for(const i of r.piles70||[]){
   delete s.piles[i];
   for(const d of s.folk)if(d.load?.to===i)dropLoad(d);
@@ -18435,13 +18548,13 @@ function book70(r,n,who,approaching=false){
   if(Privacy141.line(bath141.key).length)return 'Bathroom occupied · household members wait their turn'
   if(who&&homeFor(who)?.i!==r.anchor&&r.host!==who.id)return 'Private household bathroom'
  }
- const guest=pick(['Trade','Games'].includes(effect)?candidates.filter(d=>balance(account(d))>0):candidates,o.at,o.action);if(!guest)return 'No available resident accepted';
+ const guest=pick((effect==='Trade'||effect==='Games'&&stake1216(r))?candidates.filter(d=>balance(account(d))>0):candidates,o.at,o.action);if(!guest)return 'No available resident accepted';
  const worker=host?{a:host,path:[]}:o.staff==null?null:pick(free.filter(a=>a!==guest.a&&(o.pin90==null||a.id===o.pin90)).sort((a,b)=>Number(b.id===r.designer)-Number(a.id===r.designer)||distance(a.i,o.staff)-distance(b.i,o.staff)),o.staff,o.service);
  if(o.staff!=null&&!worker)return 'No staff available';
  const expires=s.t+25+5*Math.max(guest.path.length,worker?.path.length||0);
  function send(v,peer,goal,staff){
   const study71=beginExperience(v.a,'Venue',p.key+'/'+effect,staff?o.service:o.action,'chance',.75,null,p.name);
-  v.a.visit70={study71,site:r.i,n,goal,peer:peer?.a.id,staff,expires};v.a.path=v.path
+  v.a.visit70={study71,site:r.i,n,goal,stake1216:effect==='Games'?stake1216(r):undefined,peer:peer?.a.id,staff,expires};v.a.path=v.path
  }
  send(guest,worker,o.at,false);if(!worker&&(effect==='Toilet'||effect==='Wash')){
   guest.a.visit70.san140=o.k;Privacy141.join(guest.a.visit70,r,o)
@@ -18912,7 +19025,7 @@ const PublicRooms136=(()=>{
   const block=activityAt(a)
   if(block==='Work'&&!['Care','Lesson','Council','Records','Trade'].includes(e))return 0
   if(block==='Sleep'||range71(a.i,o.at)>45)return 0
-  if((e==='Trade'||e==='Games')&&balance(account(a))<1)return 0
+  if((e==='Trade'||e==='Games'&&stake1216(r))&&balance(account(a))<1)return 0
   const urge=({Drink:a.thirst,Eat:a.hunger,Lodging:a.fatigue,Care:(100-a.hp)*4,Games:100-a.mood+a.lonely*.5,Music:a.lonely+15,Lesson:44,Trade:32,Council:25})[e]??(a.lonely+10)
   if(audience(o,r))return Math.max(18,urge)+12-range71(a.i,o.at)*.6
   if(urge<20)return 0
@@ -20090,7 +20203,7 @@ const tasks71={
  Trade:[null,null,'Hauler','Talk','1 mark to vendor or city'],
  Council:[null,null,'Warden','Talk','Resolve grievances'],
  Music:[null,null,null,'Celebrate','Lift nearby spirits'],
- Games:[null,null,null,'Celebrate','Play for one mark'],
+ Games:[null,null,null,'Celebrate','Play at the venue stake'],
  Repair:[null,null,'Builder','Build','Repair a worn road with stone'],
  Survey:[null,null,'Miner','Sit','Locate nearby deposits'],
  Assay:[null,null,'Smith','Sit','Evaluate ore stocks'],
@@ -20139,7 +20252,7 @@ function activityScore71(d,r,o,e,block){
  const p=stationPlan95(r,o),role=tasks71[e]?.[2]||profiles71[p.family][4];
  if(r.piles70?.includes(o.at)&&o.accepts)return 0;
  if(block==='Sleep'||(block==='Work'?!work71.has(e)&&!['Lesson','Council','Trade','Care'].includes(e):work71.has(e)))return 0;
- if(['Trade','Games'].includes(e)&&balance(account(d))<1)return 0;
+ if((e==='Trade'||e==='Games'&&stake1216(r))&&balance(account(d))<1)return 0;
  if(e==='Care'&&d.hp>=100)return 0;
  const urge=({Eat:d.hunger,Drink:d.thirst,Rest:d.fatigue,Lodging:d.fatigue,Pray:d.devotion,Care:(100-d.hp)*3,Learn:32,Service:d.lonely,Visit:18,Make:57,Cook:s.stock.Meal<s.folk.length?58:0,Kin:d.lonely+12,Music:d.lonely+15,Games:80-d.mood,Lesson:46,Trade:30,Watch:s.front?95:34,Water:s.stock.Water<s.folk.length?60:12,Seed:s.stock.Grain<10?62:18})[e]??37;
  return urge+Venue137.boost(d,r,o,e)+(role===d.role||role===d.specialty?22:0)+(r.designer===d.id?9:0)+learnedBias(d,'Venue',p.key+'/'+e,16)
@@ -20164,11 +20277,8 @@ function finish71(r,o,d,peer,e){
   if(!freeBuild86())change('Stone',-1);
   road[1].condition=Math.min(100,road[1].condition+25)
  }
- if(e==='Games'||e==='Trade'){
-  const target=peer?account(peer):treasury(),win=e==='Games'&&balance(target)>0&&(s.t+d.id+(o.visits||0))%2===0;
-  if(!transfer(win?target:account(d),win?account(d):target,1,p.name+' · '+o.action))return false;
-  if(e==='Games')remember(d,win?'I beat the house.':'The house remains solvent.',win?4:-2)
- }
+ if(e==='Games'&&!play1216(r,o,d,d.visit70?.stake1216))return false
+ if(e==='Trade'&&!transfer(account(d),peer?account(peer):treasury(),1,p.name+' · '+o.action))return false
  if(input)change(input,-1);
  if(output)produce(output,['Meal','Ale'].includes(output)?2:1,o.at);
  if(e==='Lesson')practice(d,peer?.role||d.role,3);
