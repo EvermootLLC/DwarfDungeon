@@ -530,6 +530,39 @@ body:has(#tileCard:not([hidden])) #commandName{visibility:hidden}
  #draft172 strong{margin-top:6px}
  #draft172 p{margin-bottom:6px}
 }
+
+/* Map-first building. The building tools use the regular command row's space. */
+footer:has(#buildTools172) :is(#bar,#commandName),#field:has(#draft172) :is(#residents59,#enterAvatar),#draft172 [hidden]{display:none!important}
+#buildTools172{display:flex;gap:4px;justify-content:center;width:min(100%,560px)}
+#buildTools172 button{flex:1;display:flex;align-items:center;justify-content:center;gap:5px;min-width:0;min-height:44px;font:600 14px system-ui;padding:3px;background:#1b303a;color:#d7e6ea;border:1px solid #405660;border-radius:6px;box-shadow:none;margin:0}
+#buildTools172 button[aria-pressed=true]{background:#503f29;color:#ffe0a2;border-color:#e8bb79}
+#buildTools172 button:hover,#buildTools172 button:focus-visible{border-color:#ffd386}
+#draft172 #edit172{flex:none;margin-left:auto;min-height:36px;color:#b8d5de;border:0;background:transparent}
+#draft172 #place172,#survey170 .options170 #play170{background:#1e333d;color:#dce6e8;border-color:#44616b}
+#draft172 #go172{background:#ffd386;color:#231908;border-color:#ffdb94;flex-grow:2}
+#draft172.invalid172 strong{color:#ffb395}
+#draft172.invalid172 p{color:#f5e1db}
+#survey170 details{margin:6px 0 0;border:none;background:none;padding:0}
+#survey170 details summary{font:600 14px system-ui;cursor:pointer;color:#b8d5de;text-align:center;padding:9px 0}
+#survey170 details .options170{grid-template-columns:repeat(3,minmax(0,1fr))}
+#survey170:has(#play170){padding-bottom:5px}
+#field:has(#survey170,#focus171) #residents59{display:none!important}
+@media(max-width:700px){
+ #buildTools172 button{flex-direction:column;gap:1px;min-height:50px;font-size:12px}
+ #buildTools172 #plans172{flex:1.25}
+ #draft172 button{font-size:13px}
+}
+@media(max-height:520px){
+ #buildTools172 button{flex-direction:row;min-height:42px}
+ #draft172{left:5px;bottom:4px;transform:none;width:min(41%,350px);max-height:95%}
+ #draft172 .head172 b{font-size:15px}
+ #draft172 .actions172,#draft172 .modes172{flex-wrap:wrap}
+}
+
+#tileActions button[hidden]{display:none!important}
+#tileActions #relocate172{background:#ffd386;color:#231908;border-color:#ffdb94}
+#focus171 #cancel172{background:transparent;border-color:transparent}
+#field:has(#relocate172) #residents59{display:none!important}
 </style><style>#panel:has(#sheet36){width:min(790px,96vw);padding:16px 20px;max-height:92dvh}
 #panel:has(#sheet36)>.row:first-child{position:sticky;top:-16px;background:#182025;z-index:6;padding:8px 0;border-bottom:1px solid #45545b}
 #sheet36{--line36:#40515b;overflow-wrap:anywhere;line-height:1.45}
@@ -2395,12 +2428,12 @@ function firstOrders170(){
  if(!camp||s.over)return
  if(camp.site==null)return startSurvey170()
  const ui=campCard170(false),lit=s.frontier.fire91!=null
- ui.title.textContent=(lit?'Camp orders':'Hearth ordered')+'   /   Paused'
- ui.message.textContent=lit?'The fire is lit. Keep directing construction or return routine planning to the crew.':'The crew will fetch kindling and stone. Queue more work now, then press ▶ or Space. Open Camp orders to return here.'
+ ui.title.textContent=(lit?'Camp orders':'Campfire queued')+'   ·   Paused'
+ ui.message.textContent=lit?'Your fire is lit. Choose the next job or resume play.':'Your crew will set up the fire and bedrolls. Add a shelter or send someone for food.'
  const add=ui.add
  const existing=()=>Object.keys(s.orders).find(i=>s.orders[i].food95==='Forage')
- add('Draw shelter','campShelter172',()=>Shelter172.start())
- add('Choose patch','patch171',()=>pickFood171('Forage'))
+ add('Build shelter','campShelter172',()=>Shelter172.start())
+ add('Pick forage site','patch171',()=>pickFood171('Forage'))
  add('Track orders','ordersCamp171',()=>OrderBoard171.open())
  add('Mine','mine171',()=>{select(1);draw();tell('Mark a rock or vein to mine.')})
  add(existing()!=null?'Find forager order':'Auto forage','forage170',()=>{
@@ -2430,6 +2463,10 @@ function firstOrders170(){
   }
  })
  add('▶ Play','play170',()=>{closeSurvey170();speed=1;update();draw();save()})
+ const actions=ui.card.lastChild,more=document.createElement('details')
+ more.innerHTML='<summary>More orders</summary><div class="options170"></div>'
+ for(const b of [...actions.children])if(!['campShelter172','forage170','play170'].includes(b.id))more.lastChild.append(b)
+ ui.card.append(more)
  draw()
 }
 function paintCamp170(){
@@ -6654,7 +6691,10 @@ function supplyStatus172(i,o){
  }
  const pool=s.folk.filter(v=>canWork171(v)&&rank126(v,'Haul'))
  if(!pool.length)return state('Work disabled','Enable Haul in Work.')
- if(!pool.some(v=>activityAt(v)==='Work'))return state('Off shift','Waiting for the next hauling shift.')
+ if(!pool.some(v=>activityAt(v)==='Work')){
+  const next=Math.min(...pool.map(nextDutyTick).filter(t=>t>s.t))
+  return state('Off shift',Number.isFinite(next)?'Hauling starts at '+clockText(next)+'.':'Set a Work hour for a hauler.')
+ }
  if(!stops171(i,o).some(t=>available.some(x=>directRoute171(x,t))))return state('Path blocked','Clear a route to the site.')
  return state('Awaiting delivery','1 '+k+' available. Waiting for a free hauler.')
 }
@@ -14585,7 +14625,7 @@ function experience150(stars=false){
    const focus=[()=>foodPanel95(),()=>s.frontier?.camp170&&s.frontier.camp170.site==null?startSurvey170():locate70(s.frontier?.fire91??s.frontier?.opening91?.fire??hub),()=>locate70(s.frontier?.firstHouse91??hub),()=>e?directorPanel110(e.key):stories60()][i]
    html+=day()===1?button((done.includes(i)?'✓ ':'○ ')+label,focus):'<p>'+(done.includes(i)?'✓ ':'– ')+label+'</p>'
   })
-  if(day()===1)html+=s.frontier?.camp170?'<small>Choose a hearth on the map. Use Camp orders for food and beds, or Build → Draw shelter to plan a home.</small>':'<small>Crews gather fuel, light the fire and survey a home. Your first speaker approaches after camp begins.</small>'
+  if(day()===1)html+=s.frontier?.camp170?'<small>Choose a hearth on the map. Use Camp orders for food. Choose Build to preview a shelter.</small>':'<small>Crews gather fuel, light the fire and survey a home. Your first speaker approaches after camp begins.</small>'
   html+='</details>'
  }
  html+='<div class="tools110">'+button('◎ Social Web',()=>Web152.panel())+button('⌂ Households',House151.panel)+button('All events',inbox110)+button('Promises & milestones',stories60)+button('↻ Refresh',()=>experience150(stars))+'</div>'
@@ -26551,7 +26591,7 @@ function usage82(parts){
 }
 function sitesPanel82(){
  const sites=sites80(),plans=s.city?.plans||[];
- modal('Construction','<p>'+(freeBuild86()?'Testing · Free construction, furnishings and upgrades. Restore costs in Build → Free build.':'Crews gather and fit materials as they arrive.')+' Residents can use finished stations once a floor path connects them to the entrance.</p>'+
+ modal('Construction','<p>'+(freeBuild86()?'Testing · Free construction, furnishings and upgrades. Restore costs in the build catalog under Planning & settings.':'Crews gather and fit materials as they arrive.')+' Residents can use finished stations once a floor path connects them to the entrance.</p>'+
  (sites.map(o=>{
   const r=roomAt(o.i);
   return '<section class="site82"><h3>'+sheetText(planFor71(r).name)+' · '+X(o.i)+', '+Y(o.i)+'</h3>'+Camp160.report(o)+controls72(r)+'<p><button data-inspect82="'+o.i+'">Rooms & activities</button> <button onclick="locate70('+o.i+')">Locate</button></p></section>'
@@ -39343,7 +39383,10 @@ function dockSetup(){
  const bar=$('bar');
  for(const [name,pic] of [['Work','Mine'],['Build','K']]){
   const b=document.createElement('button');b.dataset.menu=name;b.append(icon(pic,0,23),name==='Work'?'Orders':name);
-  b.onclick=()=>dockMenu(name);
+  b.onclick=()=>{
+   if(name==='Build'&&s.frontier&&z===0&&!s.over&&!s.sealed&&authority62())Shelter172.start()
+   else dockMenu(name)
+  };
   bar.append(b)
  }
  document.addEventListener('pointerdown',e=>{if(!e.target.closest('footer'))closeDock()})
@@ -39398,7 +39441,7 @@ function dockMenu(name,index=null){
  function sites(){
   const orders=sites80(),crew=orders.reduce((n,o)=>n+Object.keys(o.team80.workers).length,0);
   const count=orders.length+(s.city?.plans?.length||0);
-  item('Construction','Mine',count+(count===1?' site':' sites')+' · '+crew+' working',sitesPanel82)
+  item('Blueprint sites','Mine',count?count+(count===1?' site':' sites')+' · '+crew+' working':'Large projects',sitesPanel82)
  }
  group();
  if(name==='Build'){
@@ -39406,6 +39449,9 @@ function dockMenu(name,index=null){
   item('Blueprints','W',freeBuild86()?'Free construction':'Crews gather supplies',()=>library70()).className='primary82';
   item('Structures','W','Walls, doors & hatches',()=>dockMenu('Structure'));
   item('Furniture & props','B','Core catalog · 3D preview',()=>PropCatalog.open());
+  item('Stockpiles','Wood','Storage & hauling',stores);
+  if(s.frontier)item('Track orders','Mine','Camp, shelters & jobs',()=>OrderBoard171.open())
+  group('Planning & settings','Zones, generator & test mode')
   item('Blueprint fixtures','K','159 · by category',fixturesPanel95);
   item('Generator','W','Procedural buildings',()=>generatorPanel85());
   if(coast100())item('Harbor','Fish','Ships, trade & piracy',()=>harborPanel100());
@@ -39419,7 +39465,7 @@ function dockMenu(name,index=null){
    },'Toggle material costs for buildings, furniture and upgrades in this fortress');
    if(!index)toggle.setAttribute('aria-pressed',String(freeBuild86()))
   }
-  sites();item('Stockpiles','Wood','Storage & hauling',stores);
+  sites();
   group('Furniture & beds','Style and placement');
   const choose=add(grid,'select');choose.setAttribute('aria-label','Furniture style');choose.id='bedFinish';
   choose.add(new Option('Maker’s style',-1));
@@ -42747,8 +42793,8 @@ function guide(){modal('Field guide',`
 <h3>Land and industry</h3><p>Open Fortress → Settlement → Resources to plant trees, sow grain and sink mines. Supply harvesters and drills through Power. Place belts beside plots and connect elevators to move goods between levels. Use Industry to choose recipes.</p><h3>Keep the hearth burning</h3><p>Choose New Dungeon to pick a site. Each dungeon has its own autosave. Work lets you mark rock, trees, fishing banks and seasonal crops. Build opens the furniture workshop, Evermoot Blueprints and the procedural building generator. In Generator, choose a building and seed, then select rooms to see walking routes. Save a design for reuse or place it by its entrance. Structure places floors, walls, doors and lights. Yellow marks are orders. Structure → Remove cancels an order and refunds its cost, or dismantles a finished building.</p>
 <h3>Every 24 seconds at 1×</h3><p>Each dwarf needs one food and one ale daily. Farms yield food by crop and season. Sown plots grow to maturity for a separate harvest. Stills use surplus food. Missing provisions or beds can drain health. Spare beds and food attract settlers every fourth day. Click a citizen to change their specialty.</p>
 <h3>Prepare for day seven</h3><p>Mine copper-colored iron veins and build a forge. Place guard posts before the weekly raid. Posts hit raiders within 12 tiles. Open Militia to mobilize civilians, or assign wardens from citizen profiles. Two steel buys personal armor. Wounded arms slow work and attacks, legs slow travel and head injuries reduce accuracy. Sleep in beds to heal. Trade spare stone or steel for gold to buy supplies.</p>
-<h3>Realm</h3><p>See the elected steward, families, trades, colonies and treaties. Close foreign spending there to reserve supplies. Click the fortress name to switch maps. All holds advance together while the clock runs.</p><h3>Citizens and construction</h3><p>Hold lists workshop recipes, recent output and discovered caves. Use Upstairs on Main and extend the landing with Deck on Above. Projects coordinates up to three crews. They sink stair galleries, mine veins and carve rooms. Dashed outlines show plans. Use Show on map to visit each level. Disable it to reserve construction choices for yourself. ${freeBuild86()?'Free construction is on for testing. Toggle it under Build → Free build.':'Wall (Q) costs one stone. Door (E) costs one wood.'} Use Inspect to toggle public access. Citizens can pass either way. Use Remove to dismantle.</p><h3>Supplies and travel</h3><p>Only stored goods are spendable. Paint stockpiles near farms and mines. Haulers can carry twelve units per trip. AMP shows what each citizen knows and lets you favor building or supply trips. You guide the realm as its Overseer. Open Overseer to hear petitions. Compare residents’ advice, choose a ruling and give your reason. Your precedent shapes later advice.</p><h3>Restore the runes</h3><p>Build a hatch on open ground on Main, then use ▼. Dig to the turquoise rune on Underground at ${[1,2,3].map(j=>"("+(39+(W-60)*.6+j*2)+","+(H/2-2+j)+")").join(", ")}. The upper stair connects Main to Above. All orders need a reachable approach.</p>
-<h3>Dungeons</h3><p>Inspect a skull marker or open Manage → World → Dungeons. Request a party, choose a strategy and let time run. Two or three residents descend, make camp, fight and check traps. Recall the party to bring survivors home. Cleared rooms stay open. Relics reach the Quest hall only after the party returns.</p><h3>Exploration · Lost Places</h3><p>Inspect gold markers or open Manage → World → Lost Places. Request one scout at a time, or follow the markers in Avatar. Press F or tap the action near each clue. Use the hatch to enter the caves. Preserving a find lowers the risk of future expeditions. Selling it pays more gold.</p><h3>Walking and first person</h3><p>Choose Walk to control your human. Use WASD or the stick to move. Approach a follower and press F or tap Talk to ask about their work or offer help. Stand beside loose goods, a wild food patch, a tree, rock or an unfinished blueprint. Tap the highlighted action or press R to work. Q switches targets. Move to stop. Open Pack with B to find work or storage. Walk beside a matching stockpile to unload. Choose First person or press V to change views. In older worlds, Avatar opens the free camera. Drag to look. Walk with WASD or the touch stick. Hold Shift to move faster. You can explore while paused.</p><p>Stand on a hatch, stairway, mountain trail or powered elevator and press E or tap the destination. Choose Overseer or press Esc to return to your map. To visit another settlement, switch fortresses on the map first.</p><h3>Controls and saves</h3><p>Inspect a tile for local actions. Choose Follow to track a resident. M toggles the map. Undo or Ctrl/⌘ Z cancels your last unfinished orders in this fortress. Demolition and finished work are permanent.</p><p>On touchscreens, swipe to pan and pinch to zoom. Tap a tile to inspect or use the selected tool. Hold a tile with a work or construction tool, then drag to mark an area. Tap Inspect to stop placing orders.</p><p>Space pauses. Number keys choose tools. Right-drag or WASD pans, the wheel zooms, and [ ] changes depth. Esc selects Inspect. This browser saves locally every 15 seconds and when you leave. </p>
+<h3>Realm</h3><p>See the elected steward, families, trades, colonies and treaties. Close foreign spending there to reserve supplies. Click the fortress name to switch maps. All holds advance together while the clock runs.</p><h3>Citizens and construction</h3><p>Hold lists workshop recipes, recent output and discovered caves. Use Upstairs on Main and extend the landing with Deck on Above. Projects coordinates up to three crews. They sink stair galleries, mine veins and carve rooms. Dashed outlines show plans. Use Show on map to visit each level. Disable it to reserve construction choices for yourself. ${freeBuild86()?'Free construction is on for testing. Toggle it in the build catalog under Planning &amp; settings.':'Wall (Q) costs one stone. Door (E) costs one wood.'} Use Inspect to toggle public access. Citizens can pass either way. Use Remove to dismantle.</p><h3>Supplies and travel</h3><p>Only stored goods are spendable. Paint stockpiles near farms and mines. Haulers can carry twelve units per trip. AMP shows what each citizen knows and lets you favor building or supply trips. You guide the realm as its Overseer. Open Overseer to hear petitions. Compare residents’ advice, choose a ruling and give your reason. Your precedent shapes later advice.</p><h3>Restore the runes</h3><p>Build a hatch on open ground on Main, then use ▼. Dig to the turquoise rune on Underground at ${[1,2,3].map(j=>"("+(39+(W-60)*.6+j*2)+","+(H/2-2+j)+")").join(", ")}. The upper stair connects Main to Above. All orders need a reachable approach.</p>
+<h3>Dungeons</h3><p>Inspect a skull marker or open Manage → World → Dungeons. Request a party, choose a strategy and let time run. Two or three residents descend, make camp, fight and check traps. Recall the party to bring survivors home. Cleared rooms stay open. Relics reach the Quest hall only after the party returns.</p><h3>Exploration · Lost Places</h3><p>Inspect gold markers or open Manage → World → Lost Places. Request one scout at a time, or follow the markers in Avatar. Press F or tap the action near each clue. Use the hatch to enter the caves. Preserving a find lowers the risk of future expeditions. Selling it pays more gold.</p><h3>Walking and first person</h3><p>Choose Walk to control your human. Use WASD or the stick to move. Approach a follower and press F or tap Talk to ask about their work or offer help. Stand beside loose goods, a wild food patch, a tree, rock or an unfinished blueprint. Tap the highlighted action or press R to work. Q switches targets. Move to stop. Open Pack with B to find work or storage. Walk beside a matching stockpile to unload. Choose First person or press V to change views. In older worlds, Avatar opens the free camera. Drag to look. Walk with WASD or the touch stick. Hold Shift to move faster. You can explore while paused.</p><p>Stand on a hatch, stairway, mountain trail or powered elevator and press E or tap the destination. Choose Overseer or press Esc to return to your map. To visit another settlement, switch fortresses on the map first.</p><h3>Building on the surface</h3><p>Build previews a shelter near camp. Tap open ground to move it, drag a rectangle to resize, or tap a wall to move the door. Red crosses mark obstacles. Find clear ground searches nearby. Build &amp; play starts time, while Queue keeps the game paused. Customize changes materials and beds. Open More for the full catalog.</p><h3>Controls and saves</h3><p>Inspect a tile for local actions. Choose Follow to track a resident. M toggles the map. Undo or Ctrl/⌘ Z cancels your last unfinished orders in this fortress. Demolition and finished work are permanent.</p><p>On touchscreens, swipe to pan and pinch to zoom. Tap a tile to inspect or use the selected tool. Hold a tile with a work or construction tool, then drag to mark an area. Tap Inspect to stop placing orders.</p><p>Space pauses. Number keys choose tools. Right-drag or WASD pans, the wheel zooms, and [ ] changes depth. Esc selects Inspect. This browser saves locally every 15 seconds and when you leave. </p>
 <button onclick="atlas()">Choose a new world</button>`)}
 function point(e){
  const r=map.getBoundingClientRect(),x=e.clientX-r.left,y=(e.clientY-r.top)/rowScale;
@@ -43181,13 +43227,62 @@ function inspect122(d){
   plan={a,i,cells,k:tool,finish,cursor:frontierCursor,level:z};
   if(tool===9)plan.targets=cells.map(j=>[s.map[j],s.orders[j],roomAt(j)?.built]);
   const label=finish?.[0]||tools[tool][0];
-  show(i,label+' · '+(tool===designTool?blueprint.levels+(blueprint.levels===1?' level':' levels'):cells.length+(cells.length===1?' tile':' tiles')),'');
+  const tiles=({4:2,5:2,6:4})[tool]||cells.length
+  show(i,label+' · '+(tool===designTool?blueprint.levels+(blueprint.levels===1?' level':' levels'):tiles+(tiles===1?' tile':' tiles')),'');
   plan.confirm=button(tool===9?'Remove':'Confirm',()=>{
    if(!validPlan()){dismiss();return}
    evaluate();
    if(!plan.confirm.disabled)submit([4,5,6].includes(tool)?i:a,i)
   });
+  if(tool===designTool||(tool>=3&&tool<suiteTool&&tool!==9)||finish){
+   plan.relocate=button('Find clear ground',findSpace)
+   plan.relocate.id='relocate172'
+  }
   button('Cancel',()=>{dismiss();hover=-1;draw()});draw()
+ }
+ // Search only on request, using the same placement checks as confirmation.
+ function findSpace(){
+  if(!validPlan())return
+  const {i,cells,finish}=plan
+  const furniture=({4:'bed',5:'brew',6:'forge'})[tool]
+  for(let r=1;r<=16;r++)for(let dx=-r;dx<=r;dx++){
+   const dy=r-Math.abs(dx)
+   for(const v of dy?[-dy,dy]:[0]){
+    const x=X(i)+dx,y=Y(i)+v
+    if(x<0||x>=W||y<0||y>=H)continue
+    const j=at(x,y,z)
+    if(tool===designTool){
+     if(surveyBuilding76(j).reason)continue
+    }else{
+     if(!cells.every(c=>{
+      const t=c+j-i
+      if(Z(t)!==z||X(t)!==X(c)+dx||campReserved170(t))return false
+      if(finish)return designate(t,frontierCursor.kind,true)
+      if(!order(t,tool,true,false,true))return false
+      if(furniture){
+       if(!yardClear91(t)||fireRing91(t))return false
+       const span=outdoor91(t,furniture)
+       if(!span||span.cells.some(onHearth170))return false
+      }
+      return true
+     }))continue
+    }
+    const start=cells.length===1?j:plan.a+j-i
+    cx=x+.5;cy=y+.5;hover=j;clamp();action(start,j);return
+   }
+  }
+  plan.noSpace=true;draw()
+ }
+ function obstruction(i){
+  if(campReserved170(i))return 'Camp supplies need this space.'
+  if(s.orders[i]||s.reserved172?.[i])return 'Another order reserves this space.'
+  if(s.map[i]==='T')return 'A tree is in the way.'
+  if(s.map[i]==='~'||waterDepth(i)>=15)return 'Choose dry ground.'
+  if(s.piles[i]||s.items.some(o=>o.i===i))return 'Supplies occupy this space.'
+  if(roomAt(i)||s.space95?.[i]!=null||s.yardPart91?.[i]!=null||!'.,'.includes(s.map[i]))return 'This tile is occupied.'
+  if(tool===4)return 'A bed needs two adjacent clear tiles.'
+  if(tool===5||tool===6)return 'Leave space on both sides for equipment.'
+  return 'Choose open ground away from paths and reserved plots.'
  }
  function validPlan(){return plan&&plan.level===z&&plan.k===tool&&plan.cursor===frontierCursor}
  function evaluate(){
@@ -43195,6 +43290,7 @@ function inspect122(d){
   const unit=buildCost86(finish?.[1]||(tool===designTool?draftCost(blueprint):tools[tool][2]))||{};
   const cost=Object.fromEntries(Object.entries(unit).map(([k,v])=>[k,v*cells.length]));
   let reason='';
+  plan.blocked=null
   let work={};
   if(tool===designTool){
    if(cost.Stone&&Z(i)===0&&s.regional98?.surface==='Desert'){
@@ -43205,13 +43301,23 @@ function inspect122(d){
    ({work,reason}=plan.survey)
   }
   else if(tool===9&&cells.some((j,n)=>{const [tile,job,built]=plan.targets[n];return s.map[j]!==tile||s.orders[j]!==job||roomAt(j)?.built!==built}))reason='Selection changed. Select again.';
-  else if(tool!==9&&tool<suiteTool&&cells.some(campReserved170))reason='Reserved for camp. Pick another tile or move camp.'
+  else if(tool!==9&&tool<suiteTool&&cells.some(campReserved170)){
+   plan.blocked=new Set(cells.filter(campReserved170));reason='Camp supplies need this space.'
+  }
   else if(tool!==9&&tool<suiteTool&&(afford(cost)||tool===5)){
    const blocked=cells.filter(j=>finish?!designate(j,frontierCursor.kind,true):!order(j,tool,true,false,true));
-   if(blocked.length)reason=blocked.length+' blocked · Choose another site'
+   if(blocked.length){
+    plan.blocked=new Set(blocked)
+    reason=obstruction(blocked[0])
+   }
   }
   const summary=freeBuild86()&&(finish||tool>=3&&tool!==12)?'Free construction · Testing':Object.entries(cost).map(([k,n])=>n+' '+k+' ('+s.stock[k]+' held)').join(' · ');
   const deferred=(tool===designTool||tool===5&&s.frontier)&&!afford(cost);
+  if(plan.relocate){
+   confirm.hidden=!!reason
+   plan.relocate.hidden=!reason
+   if(reason&&plan.noSpace)reason+=' No suitable space within 16 tiles.'
+  }
   confirm.disabled=!!reason||!deferred&&!afford(cost);
   const clearing=work.cuts?.length?clearanceLabel76(work.cuts)+(work.approach.length?' · '+work.approach.length+' outside for access':''):'';
   const ready=deferred?'Crew will gather '+Object.entries(cost).filter(([k,n])=>n>s.stock[k]).map(([k,n])=>(n-s.stock[k])+' '+k.toLowerCase()).join(' and '):clearing?'Clear before building':afford(cost)?'Ready to build':'Insufficient supplies';
@@ -43249,7 +43355,7 @@ function inspect122(d){
      if(plan.finish||tile==='B'||tile==='F')paintFinishes(i,x,y,plan.cursor?.kind,tile,tool===4&&s.finishChoice>=0?s.finishChoice:undefined);
      ctx.restore()
     }
-    mark(i,plan.confirm.disabled||tool===9?'#ff796d':'#80efb4')
+    mark(i,(plan.blocked?plan.blocked.has(i):plan.confirm.disabled)||tool===9?'#ff796d':'#80efb4')
    }
   }else if(anchor>=0){
    const span=roomAt(anchor)?.spans91?.[anchor]||s.yard91?.[anchor];
@@ -43368,9 +43474,9 @@ window.OrderBoard171=(()=>{
    const p=row.project
    if(p.cancelled)return {state:'Cancelled',reason:'Finished pieces stay in place. Unused materials are available again.'}
    const v=progress172(p)
-   const state=v.state+' · '+v.built+' / '+v.total+' built'
+   const state=(v.state==='Off shift'?'Queued':v.state)+' · '+v.built+' / '+v.total+' built'
    const supplies=['Wood','Stone'].filter(k=>p.cost[k]).map(k=>
-    v.delivered[k]+'/'+p.cost[k]+' '+k.toLowerCase()+' delivered'+(v.incoming[k]?' · '+v.incoming[k]+' en route':'')+(v.missing[k]?' · '+v.missing[k]+' needed':'')).join('   /   ')
+    v.delivered[k]+'/'+p.cost[k]+' '+k.toLowerCase()+' delivered'+(v.incoming[k]?' · '+v.incoming[k]+' en route':'')).join('   /   ')
    const crew=v.workers.map(d=>d.name).join(', ')
    const detail=v.complete?(p.line?'Wall complete.':'Walls and door complete.'+(p.bedAt!=null?' The bed is ready.':'')):
     [supplies,crew,!crew||!['Building','Gathering','En route'].includes(v.state)?v.reason:''].filter(Boolean).join(' · ')
@@ -43436,15 +43542,15 @@ window.OrderBoard171=(()=>{
    }
    ui.meter.max=info.progress.total;ui.meter.value=info.progress.built
   }else ui.meter?.remove()
-  const key=[info.active,info.worker?.id,info.to,info.state==='No storage',!!info.items,row.project&&!speed].join('|')
+  const key=[info.active,info.worker?.id,info.to,info.state==='No storage',!!info.items,row.project&&!speed,row.project&&foodCount95()<s.folk.length,row.project&&/disabled|chedule|shift|ork hour/.test(info.reason)].join('|')
   if(key===ui.key)return
   ui.key=key;ui.buttons.replaceChildren()
   const current=()=>o&&s.orders[i]===o&&!o.receipt171
   if(row.project){
    if(info.active&&!speed)add(ui,'play172','▶ Play',()=>{speed=1;update();draw()})
-   add(ui,'site172','Site',()=>{commandHUD.detach();Shelter172.center(row.project);draw()})
+   if(speed)add(ui,'site172','Center',()=>{commandHUD.detach();Shelter172.center(row.project);draw()})
    if(info.active)add(ui,'details172','Details',()=>details(row.project))
-   add(ui,'food172','Food',()=>foodPanel95())
+   if(foodCount95()<s.folk.length)add(ui,'food172','Food',()=>foodPanel95())
   }
   if(row.parent)add(ui,'project172','View plan',()=>watchProject(row.parent))
   if(info.worker)add(ui,'follow171','Follow '+info.worker.name,()=>{
@@ -43457,7 +43563,7 @@ window.OrderBoard171=(()=>{
   if(info.state==='No storage')add(ui,'store171','Draw stockpile',()=>{filter='All';select(12);draw()})
   if(info.active&&o&&(!info.worker||info.state==='Reserved')&&!o.team80&&!o.lead132&&!o.crates&&!o.route73&&!o.need172)add(ui,'assign171','Assign',()=>{if(current())assign(row)})
   if(info.active&&o?.food95&&!o.lead132)add(ui,'move171','Retarget',()=>{if(current())pick(o.food95,undefined,i)})
-  if(info.active||info.items)add(ui,'priorities171','Work',()=>{
+  if((info.active||info.items)&&(!row.project||/disabled|chedule|shift|ork hour/.test(info.reason)))add(ui,'priorities171','Work',()=>{
    Camp160.matrix()
    $('panel').addEventListener('close',()=>{if(ui===watching){refresh();draw()}},{once:true})
   })
@@ -43590,7 +43696,7 @@ window.Shelter172=(()=>{
  function active(){return draft?.town===s&&z===0&&!speed&&!s.over?draft:null}
  function close(){
   if(!draft)return
-  draft.card.remove();draft=null;drag=null;hover=-1
+  draft.nav.remove();draft.card.remove();draft=null;drag=null;hover=-1
  }
  function projectAt(i){
   const id=s.reserved172?.[i]??s.orders[i]?.shelter172
@@ -43602,35 +43708,55 @@ window.Shelter172=(()=>{
   speed=0;select(0);commandHUD.detach();commandHUD.toggle(false);z=0;hover=-1
   const card=document.createElement('section')
   card.id='draft172';card.setAttribute('aria-label','Shelter plan')
-  card.innerHTML='<div class="head172"><b></b><button id="close172" aria-label="Discard preview">×</button></div>'+
-   '<div class="modes172"><button id="room172">Shelter</button><button id="line172">Wall line</button><button id="wood172">Timber</button><button id="stone172">Stone</button><button id="bed172">Bed</button></div>'+
-   '<strong></strong><p role="status"></p><div class="actions172"><button id="suggest172">Find clearing</button><button id="reset172">Redraw</button><button id="place172">Queue build</button></div>'
+  card.innerHTML='<div class="head172"><b></b><button id="edit172" aria-expanded="false">Customize</button><button id="close172" aria-label="Discard preview">×</button></div>'+
+   '<div class="modes172" hidden><button id="wood172">Timber</button><button id="stone172">Stone</button><button id="bed172">Bed</button><button id="reset172">Draw new</button></div>'+
+   '<strong></strong><p role="status"></p><div class="actions172"><button id="suggest172">Find site</button><button id="place172" title="Queue and stay paused">Queue</button><button id="go172">Build &amp; play</button></div>'
+  const nav=document.createElement('nav')
+  nav.id='buildTools172';nav.setAttribute('aria-label','Building tools')
+  for(const [key,name,pic] of [['room','Shelter','H'],['line','Wall','W'],['single','Bed','B'],['plans','Blueprints','K'],['more','More','Mine']]){
+   const b=document.createElement('button')
+   b.id=key+'172';b.append(commandIcon(name,pic),name);nav.append(b)
+  }
+  $('bar').after(nav)
   $('field').append(card)
-  const ui=draft={town:s,card,mode:{line,material:'Wood',bed:!line},heading:card.querySelector('b'),bill:card.querySelector('strong'),note:card.querySelector('p')}
+  const ui=draft={town:s,card,nav,mode:{line,material:'Wood',bed:!line},heading:card.querySelector('b'),bill:card.querySelector('strong'),note:card.querySelector('p')}
   const bind=(id,fn)=>$(id+'172').onclick=()=>{if(active()===ui&&card.isConnected)fn()}
   bind('close',()=>{close();draw()})
-  bind('reset',reset)
+  bind('edit',()=>{
+   const options=card.querySelector('.modes172')
+   options.hidden=!options.hidden
+   $('edit172').setAttribute('aria-expanded',String(!options.hidden))
+   if(ui.plan)center(ui.plan)
+   draw()
+  })
+  bind('single',()=>{select(4);draw();tell('Tap a clear tile with space beside it for a bed.')})
+  bind('plans',()=>{close();draw();library70()})
+  bind('more',()=>{close();draw();dockMenu('Build')})
+  bind('reset',()=>{if(!$('reset172').parentNode.hidden)$('edit172').click();reset()})
   for(const [name,line] of [['room',false],['line',true]])bind(name,()=>{
-   if(line!==ui.mode.line){ui.mode.line=line;ui.mode.bed=!line;reset()}
+   if(line!==ui.mode.line){ui.mode.line=line;ui.mode.bed=!line;reset();if(!line)suggest()}
   })
   for(const k of kits)bind(k.toLowerCase(),()=>{ui.mode.material=k;review()})
   bind('bed',()=>{ui.mode.bed=!ui.mode.bed;delete ui.mode.bedAt;review()})
   bind('suggest',suggest)
-  bind('place',()=>{
+  function commit(play){
    if(!ui.plan?.ok)return
    const result=commit172(ui.a,ui.b,ui.mode)
    if(!result.ok){ui.plan=result;display(result);draw();return}
    commandHUD.record172(result.project)
-   close();OrderBoard171.watchProject(result.project);save()
-  })
-  reset();update()
+   close();if(play)speed=1
+   OrderBoard171.watchProject(result.project);save()
+  }
+  bind('place',()=>commit(false))
+  bind('go',()=>{if(ui.plan?.ok)commit(true);else suggest()})
+  reset();if(!line)suggest();update()
  }
  function clearOptions(){
   delete draft.mode.bedAt;delete draft.mode.door
  }
  function reset(){
   if(!draft)return
-  clearOptions();draft.a=draft.b=draft.plan=draft.dragPlan=null
+  clearOptions();draft.sites=null;draft.a=draft.b=draft.plan=draft.dragPlan=null
   hover=-1;drag=null;display();draw()
  }
  function review(){
@@ -43646,27 +43772,33 @@ window.Shelter172=(()=>{
   $('bed172').disabled=m.line
   $('bed172').textContent=m.bed?'✓ Bed':'+ Bed'
   $('place172').disabled=!plan?.ok||plan!==d.plan
-  $('suggest172').textContent=d.next?'Next site':'Find clearing'
+  const ready=!!plan?.ok
+  $('suggest172').hidden=!ready
+  $('suggest172').textContent='Next site'
+  $('go172').textContent=ready?'Build & play':plan?'Find clear ground':'Suggest site'
+  $('go172').disabled=!!d.dragPlan
+  $('place172').hidden=!ready
   d.card.classList.toggle('invalid172',!!plan&&!plan.ok)
-  d.heading.textContent=(m.line?'Wall line':'Shelter')+(plan?.w?'  ·  '+plan.w+' × '+plan.h:'')+'   /   Paused'
+  d.heading.textContent=(m.line?'Wall line':'Shelter')+(plan?.w?'  ·  '+plan.w+' × '+plan.h:'')
   if(!plan){
    d.bill.textContent=d.a!=null?'Select the other end':m.line?'Drag in a straight line or tap both ends.':'Drag a rectangle or tap two opposite corners.'
    d.note.textContent=m.line?'Tap one tile twice for a single wall. A door needs walls on both sides.':
-    'Start on clear ground. Allow 4 × 4 for a bed. The crew gathers missing materials.'
+    'Allow 4 × 4 for a bed. The crew gathers materials.'
    return
   }
-  const cost=kits.filter(k=>plan.cost[k]).map(k=>{
-   const loose=stock172(k).filter(v=>!v.stored).length
-   return plan.cost[k]+' '+k.toLowerCase()+' ('+s.stock[k]+' stored'+(loose?' + '+loose+' loose':'')+')'
-  }).join(' · ')
-  d.bill.textContent=cost||(!plan.pieces.length?'Adjust the outline':'Free construction · Testing')
   if(!plan.ok){
-   const conflict=plan.conflicts.find(c=>c.reason===plan.reason)
-   d.note.textContent=(conflict?'Tile '+X(conflict.i)+', '+Y(conflict.i)+' · ':'')+plan.reason
-  }else{
-   d.note.textContent='Access clear. Tap a wall to '+(plan.door!=null?'move':'add')+' the door.'+(m.bed?' Tap inside to move the bed.':'')+
-    (plan.cost.Stone>s.stock.Stone?' Crews may dig quarry stairs for stone.':'')
+   d.bill.textContent=plan.conflicts.length>1?plan.conflicts.length+' tiles in the way':'Can’t build here'
+   d.note.textContent=plan.reason
+   if(m.line?plan.w>1&&plan.h>1:plan.w<3||plan.h<3||m.bed&&plan.w+plan.h<7)
+    $('go172').textContent=m.line?'Suggest 4-tile wall':'Suggest 4 × 4 shelter'
+   return
   }
+  const costs=kits.filter(k=>plan.cost[k])
+  const need=costs.map(k=>plan.cost[k]+' '+k.toLowerCase()).join(' + ')
+  const gather=costs.map(k=>[k,plan.cost[k]-stock172(k).length]).filter(([,n])=>n>0)
+  d.bill.textContent=!costs.length?'Free construction':need+'  ·  '+(gather.length?'Crew gathers '+gather.map(([k,n])=>n+(costs.length>1?' '+k.toLowerCase():' more')).join(' + '):'Materials available')
+  d.note.textContent=(m.line?'Drag a wall. Tap a middle tile for a door.':'Tap to move. Drag to resize. Tap a wall for the door.')+
+   (gather.some(([k])=>k==='Stone')?' Crews may dig quarry stairs.':'')
  }
  function choose(a,b){
   const d=active()
@@ -43674,12 +43806,22 @@ window.Shelter172=(()=>{
   if(a===b&&d.plan?.area.includes(b)){
    const {x,y,w,h}=d.plan
    const edge=X(b)===x||Y(b)===y||X(b)===x+w-1||Y(b)===y+h-1
-   if(edge){
+   const corner=(X(b)===x||X(b)===x+w-1)&&(Y(b)===y||Y(b)===y+h-1)
+   if(edge&&!corner){
     if(d.mode.door===b)delete d.mode.door
     else d.mode.door=b
     review();return
    }
-   if(d.mode.bed){d.mode.bedAt=b;review();return}
+   if(!edge&&d.mode.bed){d.mode.bedAt=b;review();return}
+  }
+  d.sites=null
+  if(a===b&&d.plan&&!d.mode.line){
+   const {w,h}=d.plan
+   const x=Math.max(0,Math.min(W-w,X(a)-Math.floor(w/2))),y=Math.max(0,Math.min(H-h,Y(a)-Math.floor(h/2)))
+   d.a=at(x,y);d.b=at(x+w-1,y+h-1)
+   const delta=d.a-at(d.plan.x,d.plan.y)
+   for(const key of ['door','bedAt'])if(d.mode[key]!=null)d.mode[key]+=delta
+   review();return
   }
   if(a===b&&(d.a==null||d.b!=null)){
    reset();d.a=a;display();draw();return
@@ -43687,42 +43829,57 @@ window.Shelter172=(()=>{
   if(a!==b)d.a=a
   d.b=b;clearOptions();review()
  }
+ function moveTo(a,b,plan){
+  const d=draft
+  clearOptions();d.a=a;d.b=b;d.plan=plan;d.dragPlan=null
+  display(plan);center(plan);draw()
+ }
  function suggest(){
-  const d=draft,origin=s.frontier.fire91??s.frontier.camp170?.site??hub
-  const h=d.mode.line?1:4
-  // Prefer nearby ground with a short walk. Only fully validate clear footprints.
-  const choices=[]
-  for(let r=1;r<=16;r++)for(let dx=-r;dx<=r;dx++){
-   const dy=r-Math.abs(dx)
-   for(const v of dy?[-dy,dy]:[0]){
-    const x=X(origin)+dx-2,y=Y(origin)+v-Math.floor(h/2)
-    if(x>=1&&y>=1&&x+4<W-1&&y+h<H-1)choices.push(at(x,y))
-   }
-  }
+  const d=draft,p=d.plan,origin=s.frontier.fire91??s.frontier.camp170?.site??hub
+  const custom=p&&(d.mode.line?p.w===1||p.h===1:p.w>=3&&p.h>=3&&(!d.mode.bed||p.w+p.h>=7))
+  const w=custom?p.w:4,h=custom?p.h:d.mode.line?1:4
+  const x0=custom?p.x:X(origin)-Math.floor(w/2),y0=custom?p.y:Y(origin)-Math.floor(h/2)
   const valid=new Map()
   function clear(i){
    if(!valid.has(i))valid.set(i,'.,'.includes(s.map[i])&&clearCell172(i)&&!onHearth170(i))
    return valid.get(i)
   }
-  for(let j=0;j<choices.length;j++){
-   const n=((d.next||0)+j)%choices.length,a=choices[n]
-   if(a===d.a)continue
-   let ok=true
-   for(let y=0;y<h&&ok;y++)for(let x=0;x<4;x++)if(!clear(a+y*W+x)){ok=false;break}
-   if(!ok||!(route(hub,a)?.length<=24))continue
-   const b=a+3+(h-1)*W
-   const plan=preview172(a,b,{...d.mode,door:null,bedAt:null})
-   if(!plan.ok)continue
-   clearOptions()
-   d.next=n+1;d.a=a;d.b=b;d.plan=plan;d.dragPlan=null
-   display(plan);center(plan);draw();return
+  // Keep the outline, including offsets of any hand-placed door and bed.
+  const options={...d.mode}
+  if(!custom){delete options.door;delete options.bedAt}
+  const seen=d.sites??=new Set()
+  if(d.a!=null&&p?.ok)seen.add(at(p.x,p.y))
+  for(let r=0;r<=24;r++)for(let dx=-r;dx<=r;dx++){
+   const dy=r-Math.abs(dx)
+   for(const v of dy?[-dy,dy]:[0]){
+    const x=x0+dx,y=y0+v
+    if(x<0||y<0||x+w>W||y+h>H)continue
+    const a=at(x,y),b=at(x+w-1,y+h-1)
+    if(seen.has(a))continue
+    let ok=true
+    for(let j=0;j<h&&ok;j++)for(let i=0;i<w;i++)if(!clear(a+j*W+i)){ok=false;break}
+    if(!ok||!route(hub,a))continue
+    const delta=a-at(x0,y0)
+    const mode={...options}
+    for(const key of ['door','bedAt'])if(mode[key]!=null)mode[key]+=delta
+    let plan=preview172(a,b,mode)
+    if(!plan.ok&&(mode.door!=null||mode.bedAt!=null)){
+     delete mode.door;delete mode.bedAt
+     plan=preview172(a,b,mode)
+    }
+    if(!plan.ok)continue
+    moveTo(a,b,plan);Object.assign(d.mode,mode);return
+   }
   }
-  d.note.textContent='No other clearing nearby. Pan farther, or chop trees and haul the logs away.'
+  seen.clear()
+  d.note.textContent='No other site fits nearby. Draw a smaller plan or clear some trees.'
  }
  function center(p){
   z=0;hover=-1
   const clearance=draft?.card.offsetHeight||166
-  cx=p.x+p.w/2;cy=p.y+p.h/2+Math.max(0,clearance-65)/(2*size*rowScale)
+  cx=p.x+p.w/2
+  if(draft&&draft.card.offsetLeft===5)cx-=draft.card.offsetWidth/(2*size)
+  cy=p.y+p.h/2+Math.max(0,clearance-65)/(2*size*rowScale)
   clamp()
  }
  function mark(i,color,key,solid){
@@ -43733,6 +43890,33 @@ window.Shelter172=(()=>{
   if(!key)return
   ctx.fillStyle=color;ctx.textAlign='center';ctx.textBaseline='middle';ctx.font='bold '+Math.round(size*.6)+'px "Segoe UI Symbol",sans-serif'
   ctx.fillText(key,x+size*.5,y+size*.48)
+ }
+ // Draw labels in screen pixels even on the tilted map.
+ function labels(plan){
+  const placed=[],left=ox+plan.x*size,right=left+plan.w*size
+  ctx.save();ctx.scale(1,1/rowScale)
+  ctx.font='600 13px system-ui';ctx.textAlign='center';ctx.textBaseline='middle'
+  function tag(i,text,color){
+   if(i==null)return
+   const x=ox+(X(i)+.5)*size,y=(oy+(Y(i)+.5)*size)*rowScale
+   if(x<0||x>map.width||y<0||y>map.height)return
+   const w=Math.ceil(ctx.measureText(text).width)+16,anchor=text==='Fire'?x-w/2:x<(left+right)/2?left-16-w:right+16
+   for(const dy of [0,-30,30,-60,60]){
+    const tx=Math.max(4,Math.min(map.width-w-4,anchor)),ty=y+dy+(text==='Fire'?size*rowScale/2+15:0)
+    if(ty<15||ty>map.height-15||placed.some(p=>Math.abs(p.y-ty)<26&&tx<p.x+p.w+3&&tx+w>p.x-3))continue
+    placed.push({x:tx,y:ty,w})
+    ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(tx+w/2,ty)
+    ctx.strokeStyle='#10212b';ctx.lineWidth=3;ctx.stroke()
+    ctx.strokeStyle=color;ctx.lineWidth=1;ctx.stroke()
+    ctx.beginPath();ctx.roundRect(tx,ty-11,w,22,5);ctx.fillStyle='#10212b';ctx.fill();ctx.stroke()
+    ctx.fillStyle=color;ctx.fillText(text,tx+w/2,ty);break
+   }
+  }
+  if(plan.ok){
+   tag(plan.door,'Door','#9effde');tag(plan.bedAt,'Bed','#aad9ff')
+   tag(s.frontier.fire91??s.frontier.opening91?.fire,'Fire','#ffda95')
+  }else if(plan.conflicts.length)tag(plan.conflicts[0].i,'Blocked','#ffb395')
+  ctx.restore()
  }
  function preview(plan){
   const d=draft
@@ -43748,6 +43932,7 @@ window.Shelter172=(()=>{
    }
   }
   for(const c of plan.conflicts)mark(c.i,'#ff8976','×',true)
+  if(!d.dragPlan)labels(plan)
  }
  function paint(){
   if(draft&&(!active()||document.body.classList.contains('walking56')))close()
@@ -50414,7 +50599,7 @@ window.hud56=(()=>{
  strip.innerHTML='<button class="roll59" aria-controls="faces59">'+svg('People')+'<span></span></button><button aria-label="Previous residents">‹</button><div id="faces59"></div><button aria-label="Next residents">›</button>';
  field.append(strip);
  const [roll,back,faces,next]=strip.children;
- let town,offset=0,capacity=1,folded=false,startY=null;
+ let town,offset=0,capacity=1,folded=matchMedia('(max-width:650px)').matches,startY=null;
  function turn(step){
   offset=Math.max(0,Math.min(Math.floor((s.folk.length-1)/capacity)*capacity,offset+step*capacity));
   portraits()
