@@ -2132,14 +2132,14 @@ function arrival101(review=false){
  panel.innerHTML=`<section id="arrival101">
  <header>${portrait101(p)}<div><small>Human &nbsp; ✦ &nbsp; Overseer</small><h2>${name}</h2><span>${escapeTitle(s.title)} · Day ${day()} · Paused</span></div></header>
  ${awakening?`<section class="wild120">
- <small>The Awakening</small>
- <p>You wake on cold grass. Seven dwarves kneel in the clearing. ${escapeTitle(s.folk[0].name)} holds out a nearly empty pack.</p>
+ <small>15.0 · The Living Experience</small>
+ <p>Seven founders have reached the clearing. ${escapeTitle(s.folk[0].name)} holds out a nearly empty pack.</p>
  <blockquote>“We knew you’d come. But where will we sleep tonight?”</blockquote>
  <strong>${foodCount95()} food · ${s.stock.Ale} ale · ${s.stock.Wood} wood · ${s.stock.Stone} stone</strong>
  <p>Send a forager for wild food. The others will gather kindling and stone, light a fire and start a shelter.</p>
  <button class="gold101" data-first="Forage">Forage and make camp</button>
  <div id="issue101" role="status"></div></section>`:''}
- <h3>The First Seven <span>${review?'Choose a portrait · ◆ Your promise':'Choose a portrait to hear their story'}</span></h3>
+ <h3>The First Seven <span>${review?'Choose a portrait · ◆ Your promise':'Choose a portrait to nominate the first speaker'}</span></h3>
  <div id="seven101" role="group" aria-label="Founding followers"></div>
  <div id="story104" aria-live="polite"></div>
  <details id="tips104"><summary>Controls &amp; getting started</summary>
@@ -2664,6 +2664,13 @@ function meetSeven104(review,was){
   const d=group[j],f=records[j];
   for(const [i,b] of Array.from(list.children).entries())b.setAttribute('aria-pressed',String(i===j));
   story.innerHTML=f.origin104?(review?faithPanel105(d):'')+story104(f.origin104,f.name,d):'<p>No surviving account for '+escapeTitle(f.name)+'.</p>';
+  if(!review&&d&&!book60().serial){
+   const pick=document.createElement('button')
+   pick.id='voice150'
+   pick.textContent=book60().voice150===d.id?'◆ Speaking first · '+d.name:'Hear '+d.name+' first'
+   pick.onclick=()=>{book60().voice150=d.id;show(j)}
+   story.append(pick)
+  }
   if(review&&d){
    const locate=document.createElement('button');
    locate.id='locate104';locate.textContent='Find '+d.name+' on the map';
@@ -13389,7 +13396,7 @@ function option60(k,name,note,cost={}){
 }
 function entry60(b,text,actors=[],kind='Story',cause,extra={}){
  const event=landmark(kind,text,actors,{cause,...extra});
- b.entries.unshift({text,day:day(),kind,record:event.id,cause});
+ b.entries.unshift({text,day:day(),tick:s.t,actors:actors.map(a=>a.id),kind,record:event.id,cause});
  b.entries.length=Math.min(36,b.entries.length);log(text);
  return event.id
 }
@@ -13418,7 +13425,7 @@ function cast60(b){
  for(const a of s.folk){
   if(a.hp<=0||confined(a))continue;
   const [duty,care,drive,fear]=traits(a);
-  const score=(a.favorite60?25:0)+(b.recent.includes(a.id)?-65:0)+trust49(a)/10+
+  const score=(first&&a.id===b.voice150?10000:0)+(a.favorite60?25:0)+(b.recent.includes(a.id)?-65:0)+trust49(a)/10+
    (first?duty*14+(a.role==='Builder'?12:0):Math.max(a.lonely,a.fatigue,a.hunger)*.42+drive*10+care*8+fear*5)+
    (low&&a.role==='Farmer'?16:0)+(threat&&a.role==='Warden'?20:0)+(a.biography?.request?9:0);
   if(score>best){best=score;d=a}
@@ -13453,7 +13460,8 @@ function cast60(b){
   stores:option60('stores','Buy provisions','Trade 1 gold for 4 food. Keep a ration for each resident.',{Gold:1}),
   craft:option60('craft','Back the next job','Encourage '+d.name+' to earn job experience within a day.')
  };
- const keys=first?['bed','food','craft']:[kind,kind==='craft'?'bed':low&&kind!=='food'?'food':kind==='friend'?'rest':'friend',kind==='craft'?'stores':'craft'];
+ const priority=({Mastery:'craft',Discovery:'craft',Security:'food',Independence:'food'})[origin104(d)?.value]||'bed';
+ const keys=first?[priority,'bed','food','craft']:[kind,kind==='craft'?'bed':low&&kind!=='food'?'food':kind==='friend'?'rest':'friend',kind==='craft'?'stores':'craft'];
  if(!peer&&keys.includes('friend'))keys[keys.indexOf('friend')]='bed';
  const options=[...new Set([...keys,'craft','bed','food'])].slice(0,3).map(k=>choices[k]);
  ask60(b,d,{topic:'story-'+kind,title:first?'Our first night':goals60[kind][0],body:(first?'':trust49(d)<42?'I know we have disagreed before. ':trust49(d)>60?'You have stood by me before. ':'')+line,options,peer:peer?.id});
@@ -13494,7 +13502,8 @@ function followup60(b,d,a){
 function storyTick60(){
  if(s.over||!s.folk.length)return;
  const b=book60();
- if(!b.marks.length||s.t%30===0)milestones60(b); 
+ if(!b.marks.length||s.t%30===0)milestones60(b);
+ if(s.t<=120||s.t%30===0)advance150(b);
  if(b.feast&&day()>=b.feast.due){
   b.feast.due=day()+7;
   for(const a of s.folk){remember(a,b.feast.name,2);a.lonely=Math.max(0,a.lonely-5)}
@@ -13531,6 +13540,9 @@ function decide60(id,i,delegate){
  if(!d||p.id!==id||!o||selfRule50()||!available48(o))return false;
  const met=p.result,prior=p.prior,peer=resident(p.peer),agrees=p.voice.pick===i;
  const text=(delegate?delegate.name+' decided for ':'')+d.name+' · '+o.name;
+ const before150=trust49(d);
+ const journal150=director110();
+ (journal150.open['story-'+id]??={born:p.tick}).actors=[d.id];
  const record=entry60(b,text,[d],'Decision',p.cause);
  for(const [k,n] of Object.entries(o.effect.cost))change(k,-n);
  if(!delegate)infer49(p,o,goals60[o.k][3],{record,choice:o.name});
@@ -13570,7 +13582,7 @@ function decide60(id,i,delegate){
  }
  const thread=p.prior?.thread110||'story-'+p.id;
  if(b.active)b.active.thread110=thread;
- note110('story-'+p.id,p.title,o.name+' · '+d.name+(agrees?' agreed.':' disagreed.')+' '+o.note,delegate?.name||'Overseer',thread);
+ note110('story-'+p.id,p.title,o.name+' · '+d.name+(agrees?' agreed.':' disagreed.')+' Trust '+before150+' → '+trust49(d)+' · '+o.note,delegate?.name||'Overseer',thread);
  b.quietUntil=s.t+24;return true
 }
 
@@ -13613,6 +13625,84 @@ function stories60(){
  if($('place60'))$('place60').onclick=()=>{$('panel').close();commandHUD.detach();select(goals60[a.k][2]);tell(tools[tool][1]);draw()}
 }
 
+const goals150=['Gather wild food','Light the campfire','Plan a first home','Answer a resident']
+function stages150(b){
+ const n=s.folk.length,seen=b.seen
+ return [['Expedition',0,true,''],['Homestead',1,seen.bed,'Finish a bed'],['Village',15,seen.field,'Plant a field'],['Town',60,seen.forge,'Build a forge'],['City',150,seen.elected,'Elect a steward'],['Kingdom',400,seen.family,'Welcome a child'],['Civilization',750,b.feast,'Establish a weekly tradition']]
+}
+function advance150(b){
+ const done=b.day150??=[]
+ if(s.t<=120&&!b.dawn150){
+  const f=s.frontier,h=b.harvest150
+  const checks=[h,f?.fire91!=null,f?.firstHouse91!=null||s.city?.plans?.some(p=>!p.type)||s.rooms?.some(r=>r.ever70&&!r.type),b.active||b.entries.some(e=>e.kind==='Decision')]
+  checks.forEach((ok,i)=>{
+   if(!ok||done.includes(i))return
+   done.push(i)
+   const actor=resident([h?.who,b.lighter150,null,b.active?.who][i])
+   const text=[h&&h.n+' food gathered · '+h.name,'Campfire lit','First home planned',b.active?.choice||'Resident answered'][i]
+   if(i!==3)entry60(b,(actor?actor.name+' · ':'')+text,actor?[actor]:[],'First day')
+  })
+  if(s.t===120){
+   b.dawn150=true
+   entry60(b,'First dawn · '+done.length+'/4 complete. '+(done.length===4?'Even the optimists seem surprised.':'Unfinished · '+goals150.filter((_,i)=>!done.includes(i)).join(' · ')),[],'First day')
+  }
+ }
+ const stages=stages150(b)
+ b.stage150??=0
+ while(stages[b.stage150+1]){
+  const [name,min,met]=stages[b.stage150+1]
+  if(!met||s.folk.length<min)break
+  b.stage150++
+  b.marks.push({name,day:day()})
+  entry60(b,s.title+' is now a '+name+' · '+s.folk.length+' residents',[],'Settlement')
+  b.flash=s.t+24
+ }
+}
+function feed150(b,stars){
+ const history=s.director110?.history||[]
+ const rows=history.map(h=>({...h,title:h.title+' · '+h.who}))
+ for(const e of b.entries){
+  if(e.tick!=null&&['Decision','Outcome','Closed'].includes(e.kind)&&history.some(h=>h.tick===e.tick&&/^(story|task)-/.test(h.key)))continue
+  rows.push({...e,title:e.kind})
+ }
+ return rows.filter(h=>!stars||h.actors?.some(id=>resident(id)?.favorite60)).sort((a,b)=>b.day-a.day||(b.tick||0)-(a.tick||0))
+}
+function experience150(stars=false){
+ const b=book60(),esc=sheetText,ops=[],town=s
+ function button(text,fn){
+  return '<button data-feed="'+(ops.push(fn)-1)+'">'+esc(text)+'</button>'
+ }
+ const stages=stages150(b),level=b.stage150||0,next=stages[level+1],done=b.day150||[]
+ let html='<small>15.0 · THE LIVING EXPERIENCE &nbsp; / &nbsp; DAY '+day()+'</small><div class="title110">'+esc(s.title)+' · '+stages[level][0]+'</div>'
+ if(next)html+='<small>Next · '+next[0]+' · '+s.folk.length+'/'+next[1]+' residents · '+(next[2]?'✓ ':'○ ')+next[3]+'</small>'
+ const events=events110().filter(e=>!e.muted)
+ const card=e=>button((e.critical?'⚠ ':e.favorite?'★ ':'◇ ')+e.title+' · '+timing110(e),()=>directorPanel110(e.key))
+ if(events[0]?.critical)html+=card(events.shift())
+ if(day()===1||b.dawn150){
+  html+='<details '+(day()===1?'open':'')+'><summary>First day · '+done.length+'/4</summary>'
+  goals150.forEach((label,i)=>{
+   const e=events.find(e=>e.kind==='story')
+   const focus=[()=>foodPanel95(),()=>locate70(s.frontier?.opening91?.fire??hub),()=>locate70(s.frontier?.firstHouse91??hub),()=>e?directorPanel110(e.key):stories60()][i]
+   html+=day()===1?button((done.includes(i)?'✓ ':'○ ')+label,focus):'<p>'+(done.includes(i)?'✓ ':'– ')+label+'</p>'
+  })
+  if(day()===1)html+='<small>Crews gather fuel, light the fire and survey a home. Your first speaker approaches after camp begins.</small>'
+  html+='</details>'
+ }
+ html+='<div class="tools110">'+button('All events',inbox110)+button('Promises & milestones',stories60)+button('↻ Refresh',()=>experience150(stars))+'</div>'
+ if(events.length)html+='<h3>In progress</h3>'+events.slice(0,3).map(card).join('')
+ html+='<h3>Chronicle</h3>'+button(stars?'Show everyone':'★ Favorites only',()=>experience150(!stars))
+ const rows=feed150(b,stars)
+ if(!rows.length)html+=stars?'<p>Star a resident to follow their stories here.</p>':'<p>The expedition has just arrived.</p>'
+ html+=rows.map((r,i)=>{
+  const actor=resident(r.actors?.[0])
+  return (i===6?'<details><summary>Earlier entries</summary>':'')+'<article><small>Day '+r.day+'</small><b>'+esc(r.title)+'</b>'+esc(r.text)+(actor?button('Find '+actor.name,()=>commandHUD.person(actor,true)):'')+(r.thread?button('History',()=>history110(r.thread)):'')+'</article>'
+ }).join('')+(rows.length>6?'</details>':'')
+ modal('Story feed','<section id="event110">'+html+'</section>')
+ $('panel').scrollTop=0
+ for(const el of $('event110').querySelectorAll('[data-feed]'))el.onclick=()=>{if(town===s)ops[+el.dataset.feed]()}
+}
+
+
 </script><script>
 "use strict";
 // The owning simulation retains its case, deadline and consequences. Only
@@ -13623,8 +13713,8 @@ function director110(){
 }
 function note110(key,title,text,who='Residents',thread=key){
  const d=director110();
+ d.history.unshift({id:++d.serial,day:day(),tick:s.t,key,title,text,who,thread,actors:d.open[key]?.actors||[]});
  delete d.open[key];
- d.history.unshift({id:++d.serial,day:day(),tick:s.t,key,title,text,who,thread});
  d.history.length=Math.min(96,d.history.length)
 }
 function events110(sites=[]){
@@ -13684,7 +13774,7 @@ function officer110(e){
  return can(head)?head:s.folk.find(can)
 }
 function defer110(e){
- const m=director110().open[e.key]??={born:s.t,title:e.title,kind:e.kind,thread:e.thread};
+ const m=director110().open[e.key]??={born:s.t,actors:e.actors,title:e.title,kind:e.kind,thread:e.thread};
  if(!e.critical&&!e.soon)m.until=s.t+30
 }
 function site110(a){
@@ -13751,7 +13841,7 @@ function directorTick110(){
  const events=events110(),live=new Set();
  for(const e of events){
   live.add(e.key);
-  d.open[e.key]??={born:s.t,title:e.title,thread:e.thread,kind:e.kind}
+  d.open[e.key]??={born:s.t,actors:e.actors,title:e.title,thread:e.thread,kind:e.kind}
  }
  for(const [key,m] of Object.entries(d.open))if(!live.has(key)){
   if(['Food','Ale','raid','flood','front'].includes(m.kind))
@@ -13805,6 +13895,12 @@ function directorPanel110(key,message=''){
   $('panel').close();update();tell(h?h.who+' · '+h.text:error||'Event closed.')
  }
  let html='<small>'+esc(timing110(e))+'</small><div class="title110">'+esc(e.title)+'</div><p>'+esc(e.body)+'</p>';
+ const speaker=resident(e.actors?.[0]);
+ if(speaker){
+  const origin=origin104(speaker);
+  html+='<article><b>'+esc(speaker.name)+' · '+esc(speaker.role)+'</b>'+esc(speaker.trait)+' · Trust '+trust49(speaker)+(origin&&k==='story'?'<p>“'+esc(origin.goal)+'”</p>':'')+'</article>'
+ }
+ if(k==='task'||k==='story')html+='<small>'+foodCount95()+' food · '+s.stock.Wood+' wood · '+s.stock.Ale+' ale · '+s.stock.Gold+' gold</small>';
  if(message)html+='<p role="status">'+esc(message)+'</p>';
  const active=authority62();
  let expiry='',report,detail='',actions='';
@@ -13913,7 +14009,7 @@ function directorPanel110(key,message=''){
   if(e.muted)delete d.open[key].until;else defer110(e);
   $('panel').close();update()
  });
- html+=btn('← All events',inbox110)+'</div>';
+ html+=btn('Story feed',experience150)+btn('← All events',inbox110)+'</div>';
  modal('Living Director','<section id="event110">'+html+'</section>');
  for(const b of $('event110').querySelectorAll('[data-act]'))b.onclick=()=>{
   if(s!==town||!b.isConnected||!source110(key)){inbox110();return}
@@ -17464,6 +17560,7 @@ function finishWild95(d,i,o){
  }
  const first=s.serial;
  if(o.lead132)o.units132=n;
+ if(s.t<120&&!book60().harvest150)book60().harvest150={who:d.id,n,name};
  produce('Food',n,i);carryFood95(d,i,first);
  practice(d,foodTrades95[o.food95],2);recordCrop(name,n);
  foodNote95(o.food95,d.name+' · '+name+' · '+n+' food gathered',i,n);
@@ -37944,7 +38041,7 @@ function campStep91(d){
   if(--c.left<=0){
    if(!safeEnclosure([c.fire])||[...s.folk,...childrenOf()].some(a=>a.i===c.fire)){c.left=1;c.wait=(c.wait||0)+1;if(c.wait>12||!safeEnclosure([c.fire]))s.frontier.opening91={};return true}
    for(const a of s.folk)if(a.path.includes(c.fire))a.path=[];
-   c.stage='Shelter';s.frontier.fire91=c.fire;s.map[c.fire]='!';
+   book60().lighter150=d.id;c.stage='Shelter';s.frontier.fire91=c.fire;s.map[c.fire]='!';
    sharedWork127([d,...c.bundles.map(b=>resident(b.worker))],'Campfire',true);
    practice(d,'Builder');remember(d,'Lit our first campfire.',3);
    log(d.name+' lit the campfire. Secure food and shelter.')
@@ -47760,10 +47857,10 @@ window.hud56=(()=>{
   signature=key;
   const pos=drawer.scrollTop;
   const mark=ids=>{s.read56=[...new Set([...(s.read56||[]),...ids])].filter(id=>rows.some(r=>r.ids.includes(id)));signature='';refresh()};
-  alerts.innerHTML='<div class="filter56"></div><button>Mark all read</button><button id="rules110">⚖ Delegation</button><button id="stories110">Living Stories</button><div></div>';
+  alerts.innerHTML='<div class="filter56"></div><button>Mark all read</button><button id="rules110">⚖ Delegation</button><button id="stories110">Story feed</button><div></div>';
   const out=alerts.lastChild;alerts.children[1].onclick=()=>mark(rows.flatMap(r=>r.ids));
   $('rules110').onclick=()=>{hide();policy110()};
-  $('stories110').onclick=()=>{hide();stories60()};
+  $('stories110').onclick=()=>{hide();experience150()};
   for(const kind of ['Decisions','Alerts','Stories','History']){
    const set=rows.filter(r=>r.kind===kind);
    const f=link(alerts.firstChild,kind+' '+set.length,kind,null);
@@ -47860,7 +47957,7 @@ window.hud56=(()=>{
  const desk=document.createElement('div'),crown=document.createElement('button');
  desk.id='desk62';crown.id='crown62';crown.innerHTML='<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M3 6l5 5 4-8 4 8 5-5-2 11H5Z M6 21h12"/></svg><span></span>';
  crown.onclick=()=>{hide();officePanel62()};
- story.onclick=()=>{hide();if(story.dataset.event)directorPanel110(story.dataset.event);else stories60()};desk.append(crown,story);field.append(desk);
+ story.onclick=()=>{hide();if(story.dataset.event&&story.classList.contains('danger110'))directorPanel110(story.dataset.event);else experience150()};desk.append(crown,story);field.append(desk);
  function update(){
   sites=dashboard();
   const b=s.stories60,q=b?.pending,a=b?.active;
@@ -47877,8 +47974,8 @@ window.hud56=(()=>{
   story.classList.toggle('due60',!!top);
   story.classList.toggle('danger110',!!top?.critical);
   story.dataset.event=top?.key||'';
-  const title=top?top.title:b?.flash>s.t?'◆ '+b.marks.at(-1).name:'Living Stories';
-  const label=top?timing110(top):'';
+  const title=top?top.title:b?.flash>s.t?'◆ '+b.marks.at(-1).name:day()===1?'First day · '+(b?.day150?.length||0)+'/4':'Story feed';
+  const label=top?(top.critical?'':'Story feed · ')+timing110(top):'';
   story.lastChild.innerHTML=(top?'<small>'+sheetText(label)+'</small>':'')+sheetText(title);
   story.title=(label?label+' · ':'')+title;
   portraits();
