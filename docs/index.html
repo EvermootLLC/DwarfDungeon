@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Degen Dungeon 12.17 — The Awakening</title>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Degen Dungeon 12.18 — The Awakening</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#101519;color:#eee2c4;font:14px "Segoe UI",sans-serif;overflow:hidden;--gold:#f5bf65;--line:#384044;--dark:#141b1f}button,select{font:inherit;color:inherit;background:#222b30;border:1px solid #424b4c;border-radius:5px;padding:7px 11px;cursor:pointer}button:hover,button.active{background:#443827;border-color:#db9d4c;color:#ffcf78}button:disabled{opacity:.45;cursor:default}header,footer,.row,#stocks,.group{display:flex;align-items:center;gap:8px}header,footer{height:72px;padding:0 20px;background:#151b1e;border-bottom:1px solid #554630;justify-content:space-between}h1,h2,h3,p{margin:0}h1,h2{font: bold 24px Georgia;color:#ffcf7c}h1{font-size:21px;letter-spacing:1px}small,h3{display:block;font:bold 10px "Segoe UI";letter-spacing:1.5px;text-transform:uppercase;color:#a9ada6}h3{color:#d8b477;font-size:11px;margin-bottom:12px}#stocks{gap:clamp(8px,2vw,38px)}#stocks b{font: bold 17px Georgia}canvas{image-rendering:pixelated}main{display:grid;grid-template-columns:1fr 302px;height:calc(100vh - 158px)}#field{position:relative;overflow:hidden}#map{display:block;width:100%;height:100%;cursor:crosshair;touch-action:none}aside{background:#161d21;overflow:auto;border-left:1px solid #554630;scrollbar-width:thin;scrollbar-color:#504a3f transparent}section{padding:17px 18px;border-bottom:1px solid var(--line)}p{line-height:1.5;color:#c1c7c3;margin-top:6px}.split{justify-content:space-between}.person{display:flex;width:100%;align-items:center;text-align:left;padding:4px;background:none;border:1px solid transparent;gap:9px}.person span{flex:1}.person em{font:12px "Segoe UI";color:#acbdbd}.meter{height:5px;background:#343c40;margin:10px 0 0}.meter div{background:#88b586;height:100%}.person i{width:7px;height:7px;background:#9ac581;border-radius:50%}#history p{font-size:13px}#history b{color:#cea66c;margin-right:7px}.float{position:absolute;background:#10171bee;padding:8px;box-shadow:0 4px 14px #0006;border:1px solid #635439;border-radius:6px}#depth{top:16px;left:16px}#where{bottom:12px;left:16px;color:#e2d7ba;pointer-events:none}#zoom{right:16px;top:16px}footer{height:86px;border-top:1px solid #554630;padding:0 16px}#bar{display:flex;gap:6px;flex:1}#bar button{position:relative;width:90px;padding:4px;font-size:12px}#bar canvas{display:block;margin:auto}kbd{position:absolute;top:4px;left:6px;color:#aaa;font-size:10px}#tip{width:24%;font-size:13px;color:#bfcbc7}dialog{color:inherit;background:#182025;border:1px solid #ba9054;border-radius:8px;width:min(500px,95vw);padding:24px}dialog::backdrop{background:#060a10aa}dialog button{margin-top:12px}dialog h3{margin-top:20px}#notice{position:absolute;bottom:52px;left:50%;transform:translateX(-50%);background:#101519ee;color:#ffd593;padding:9px;pointer-events:none}#notice:empty{display:none}strong{color:var(--gold)}@media(max-width:1150px){#tip,#brand small,#stocks small{display:none}main{grid-template-columns:1fr 250px}#bar button{flex:1}header{padding:0 8px}#stocks{gap:7px}h1{font-size:16px}}@media(max-width:800px){aside,#brand,#stocks canvas{display:none}main{grid-template-columns:1fr}button{padding:5px}footer{overflow:auto}#bar button{min-width:60px}#stocks small{display:block;font-size:8px}}
 dialog:has(#atlas){width:min(700px,96vw)}#atlas{display:block;width:100%;margin-top:14px;background:#102331}input{background:#0d151a;color:#ffcf7c;padding:9px;width:130px;border:1px solid #635439}.scroll{max-height:220px;overflow:auto}.warn{color:#ff9579}#raid{top:70px;left:16px;color:#ffba92}#raid[hidden]{display:none}@media(max-width:800px){aside{display:block;position:absolute;right:0;top:128px;max-height:42vh;width:210px}}#bar{min-width:0}#bar button{flex:1;max-width:90px}#bar{overflow-x:auto}#bar button{min-width:60px}#tip{padding-left:8px}@media(max-width:1080px){aside section button{padding:6px}} dialog:has(#blueprints){width:min(670px,96vw)}.bluecard{border-top:1px solid var(--line);margin:14px 0;padding:0 0 10px}.blueprint{display:grid;gap:2px;line-height:21px;font-family:monospace;text-align:center}.planbody{display:flex;gap:20px;flex-wrap:wrap;align-items:center;margin:15px 0}
@@ -13794,7 +13794,7 @@ function stop129(role,interest1213){
  const goal=[...around(center),...around(hub),...around(center).flatMap(i=>around(i))].find(i=>!used.has(i)&&open(i)&&waterDepth(i)<12&&route(hub,i))
  return {goal:goal??hub,place:center===hub?'Camp':'Campfire'}
 }
-function arrive129(r,night1213=null,challenge1214=null,guest1215=null,town1215=null){
+function arrive129(r,night1213=null,challenge1214=null,guest1215=null,town1215=null,show1218=null){
  const n=r.count,low=foodCount95()<mouths95()*2,sick=s.folk.some(d=>d.care128)
  const roles=['Trader','Guest','Patron','Shopper']
  let role=roles[n%4]
@@ -13809,11 +13809,11 @@ function arrive129(r,night1213=null,challenge1214=null,guest1215=null,town1215=n
  const merchant1212=!night1213&&flexible&&n>=4&&role!=='Guest'&&interest1212>0&&n%4!==0&&((n*7+day()*3+s.world.seed)>>>0)%20<interest1212&&!r.list.some(x=>x.merchant1212&&x.phase!=='Leaving')
  if(merchant1212)role='Trader'
  else if(flexible&&a.shops1212&&n%4===3)role='Shopper'
- if(night1213)role=challenge1214?'Challenger':'Patron'
+ if(night1213)role=show1218?.performer?'Performer':challenge1214?'Challenger':'Patron'
  if(guest1215!=null&&(!book[guest1215]||r.list.some(v=>v.id===guest1215)))return
  const returning=guest1215!=null?book[guest1215]:town1215||n%5===0&&flexible?null:Object.values(book).filter(c=>!protected1215(c.id)&&c.role===role&&(!night1213||c.interest1213===night1213)&&c.last<day()&&c.trust>0&&!r.list.some(v=>v.id===c.id)).sort((x,y)=>x.last-y.last||y.trust-x.trust)[0]
  const interest1213=night1213||returning?.interest1213||preference1213(role,a,n)
- const target=challenge1214||stop129(role==='Healer'?'Guest':role,interest1213)
+ const target=show1218||challenge1214||stop129(role==='Healer'?'Guest':role,interest1213)
  const near=new Set([hub])
  for(const i of near)if(distance(i,hub)<13)for(const j of edges(i))if(Z(j)===0)near.add(j)
  const edge=[...near].filter(i=>Z(i)===0&&distance(i,hub)>=8&&distance(i,hub)<=13&&s.map[i]==='.'&&waterDepth(i)<12)
@@ -13861,6 +13861,7 @@ function arrive129(r,night1213=null,challenge1214=null,guest1215=null,town1215=n
  }else if(role==='Shopper'){
   v.say='My wagon needs repairs. Can you sell me some materials?'
   v.offers=[[wood,2,'Gold',2],[wood==='Wood'?'Stone':'Wood',2,'Gold',1]]
+ }else if(show1218?.performer){v.say='I have a show to give.';v.offers=[]
  }else if(challenge1214){v.say='I came to compete.';v.offers=[]
  }else{
   v.say='I can help your sick and wounded. I’ll need supplies for my journey.'
@@ -13941,6 +13942,7 @@ function roadTick129(){
  if(!s.frontier||!s.folk.length)return
  const r=road129(),safe=gate129()
  bouts1214()
+ festivalTick1218(r,safe)
  if(r.invite&&s.t>=r.invite.due)delete r.invite
  if(safe&&day()<=5&&s.t%120===25&&r.count){
   const candidates=s.folk.filter(d=>canChat(d)&&!d.sailing100&&!d.care128)
@@ -13958,6 +13960,7 @@ function roadTick129(){
   r.next=s.t+(night1213&&!late1213?Math.min(4,120-s.t%120):interval1210(r,attraction1210()))
  }
  for(const v of [...r.list]){
+  if(v.role==='Performer'&&v.id===r.event1218?.artist)continue
   if(v.phase==='Challenging'){
    if(s.rooms.some(a=>a.bout1214?.ids.includes(v.id)))continue
    close129(v,'Bout canceled.');continue
@@ -13989,6 +13992,14 @@ function roadTick129(){
     cue(host,'Talk',6,v);cue(v,'Talk',6,host)
    }
   }
+  if(v.event1218!=null&&r.event1218?.site===v.event1218){
+   v.until=Math.max(v.until,s.t+12)
+   if(!r.manual1211&&r.event1218.end){
+    const seat=choices1211(v,true).find(x=>x.site===v.event1218&&x.kind==='Show')
+    if(seat)reserve1211(v,'Show',true,seat.site,seat.price1213)
+   }
+   continue
+  }
   if(r.auto1212&&!(v.retry1211>s.t)&&v.saleCheck1212!==v.until&&(v.role==='Shopper'||v.merchant1212)){
    v.saleCheck1212=v.until
    const offer=shopping1212(v,true)[0]
@@ -14009,6 +14020,7 @@ function roadTick129(){
 function panel129(){
  const r=road129(),esc=sheetText
  modal('Visitors',`<section id="road129"><h3>${r.list.length} on the map · ${r.earned} gold earned</h3>
+ ${r.event1218?'<h3>'+esc(r.event1218.title)+'</h3><p>'+esc(r.event1218.name)+' · '+(r.event1218.end?'Playing until '+clockText(r.event1218.end):'Preparing')+'</p>':''}
  ${summary1210(r)}${profile1213()}${market1212(r)}${hospitality1211(r)}
  ${records1214()}<p>Travelers arrive during daylight. Staffed Night programs also draw patrons after 22:00. Select a visitor to see their offer or locate them.</p>
  <label><input type="checkbox" id="auto129" ${r.auto?'checked':''} ${authority62()?'':'disabled'}> Sell surplus to patrons and shoppers</label>
@@ -14054,7 +14066,7 @@ function attraction1210(){
   if(c){
    if(night1217(room)&&!room.stations70.some((o,n)=>o.service&&worker90(room,n)?.i===o.staff&&willing1217(worker90(room,n),room,true)))continue
    if(c.category==='Combat'&&room.next1214>s.t)continue
-   if(c.demand){categories1213[c.category]+=c.demand+draw1215(room);events1213++;shows++}
+   if(c.demand){categories1213[c.category]+=c.demand+draw1215(room)+(tour1218(room)?3:0);events1213++;shows++}
    continue
   }
   const services=(room.stations70||[]).filter(o=>stationOpen82(room,o)).map(o=>effect70(room,o))
@@ -14132,6 +14144,7 @@ function regulars1210(){
 const rates1211={Meal:3,Ale:2,Room:4,Games:2,Show:3}
 function reserved1211(r,n,except){
  const o=r.stations70[n]
+ if(tour1218(r)?.n===n&&tour1218(r).artist!=null&&tour1218(r).organizer==null)return true
  if(visitors129().some(v=>v!==except&&v.sale1212?.at===o.at))return true
  return visitors129().some(v=>v!==except&&v.booking1211&&(v.booking1211.at===o.at||v.booking1211.site===r.i&&v.booking1211.n===n))
 }
@@ -14161,6 +14174,7 @@ function venues1211(){
     kind='Games';host=worker90(r,n)
     if(o.staff!=null&&(!host||host.i!==o.staff||host.visit70.peer!=null||host.visit70.ticket138))continue
    }else if(audience1213(o)){
+    if(tour1218(r)&&!tour1218(r).end)continue
     kind='Show';host=PublicRooms136.leader(r,o)
     if(!host||host.i!==host.visit70.goal||host.visit70.closed136)continue
    }else continue
@@ -14246,9 +14260,10 @@ function service1211(v){
  const stats=r.service1211??={}
  stats[k]=(stats[k]||0)+1
  if(b.host!=null)v.host=b.host
+ if(k==='Show')attend1218(site95(b.site),v,gold)
  const hall1216=k==='Games'&&s.rooms.find(x=>x.i===b.site)
  const gameResult1216=hall1216&&play1216(hall1216,hall1216.stations70[b.n],v,b.stake1216)
- const text=k+' at '+b.name+' · paid '+gold+' gold'+(b.regular1217?' · regular discount':'')+(gameResult1216?' · '+gameResult1216:'')
+ const text=(k==='Show'&&tour1218(site95(b.site))?.title||k)+' at '+b.name+' · paid '+gold+' gold'+(b.regular1217?' · regular discount':'')+(gameResult1216?' · '+gameResult1216:'')
  v.phase=k==='Room'?'Staying overnight':'Served'
  v.until=s.t+(k==='Room'?120-s.t%120:6)
  if(k==='Room')cue(v,'Sleep',v.until-s.t)
@@ -14479,7 +14494,7 @@ function agenda1213(message=''){
   const c=program1213(r),stats=r.tickets1213||{}
   const ready=live.some(b=>b.site===r.i&&free1211(b))
   const bout1214=c.category==='Combat'?fightPanel1214(r)+cupPanel1215(r):''
-  return '<form data-hall="'+r.i+'"><h3>'+sheetText(planFor71(r).name)+' · '+c.category+'</h3><p>'+c.status+(c.status==='Open'&&!ready?' · waiting for staff or seats':'')+' · '+c.used+'/'+c.cap+' visitor places · '+(stats.count||0)+' tickets · '+(stats.gold||0)+' gold</p>'+report1217(r)+bout1214+'<div class="mix1213">'+
+  return '<form data-hall="'+r.i+'"><h3>'+sheetText(planFor71(r).name)+' · '+c.category+'</h3><p>'+c.status+(c.status==='Open'&&!ready?' · waiting for staff or seats':'')+' · '+c.used+'/'+c.cap+' visitor places · '+(stats.count||0)+' tickets · '+(stats.gold||0)+' gold</p>'+program1218(r,field)+report1217(r)+bout1214+'<div class="mix1213">'+
    field('start','Opens',hours,c.start)+field('end','Closes',hours,c.end)+field('days','Repeat',['Daily','Odd days','Even days','Paused'],c.days)+field('slot','Program',['All day','Morning','Afternoon','Evening','Night'],c.slot)+
    field('limit','Visitor limit',Array.from({length:c.max},(_,i)=>i+1),c.limit)+field('price','Gold per ticket',hours.slice(0,10),c.price)+'</div>'+odds1216(r,field)+'<button type="submit" '+(authority62()&&c.max?'':'disabled')+'>Save program</button></form>'
  }).join('')||'<p>Build an Entertainment blueprint such as a theater, arena, dice house or fairground to schedule events.</p>'}
@@ -14870,6 +14885,144 @@ function odds1216(r,field){
  '<p>House net · '+stats.marks+' marks · '+stats.gold+' gold · '+stats.rounds+' rounds</p>'+
  bets.map(x=>'<p>'+sheetText(x.name)+' · '+x.n+(x.visitor?' gold':' marks')+' on '+sheetText(r.bout1214.names[x.side])+'</p>').join('')+
  (stats.recent.length?'<details><summary>Recent results</summary>'+stats.recent.map(x=>'<p>'+sheetText(x)+'</p>').join('')+'</details>':'')+'</section>'
+}
+
+// One headline event at a time. Cast and audience references are IDs for save/load.
+function stage1218(r){
+ return ['Arts','Festivals'].includes(category1213(r))&&r.stations70?.find(o=>PublicRooms136.session(o)&&r.stations70.some(p=>PublicRooms136.audience(p,r)===o.action))
+}
+function tour1218(r){
+ if(!r)return
+ const e=s.director110?.road129?.event1218
+ return e?.site===r.i?e:null
+}
+function artist1218(e){
+ return e?.artist!=null?visitors129().find(v=>v.id===e.artist):null
+}
+function program1218(r,field){
+ if(!stage1218(r))return ''
+ const e=tour1218(r),last=r.last1218
+ const summary=x=>sheetText(x.title+' · '+x.name)+' · '+x.locals.length+' locals · '+x.guests.length+' visitors · '+x.gold+' gold'
+ return field('event1218','Special events',['Automatic','Traveling show','Resident festival','Regular only'],r.program1213?.event1218||'Automatic')+
+ '<p>Automatic events start on day 2 and repeat every three days. A selected event runs once per eligible day. Festivals need a resident on stage. Touring acts can fill an open stage. Allow time for travel.</p>'+
+ (e?'<p><strong>'+summary(e)+'</strong> · '+(e.end?'Until '+clockText(e.end):'On the road')+'</p>':'')+
+ (last?'<p>Day '+last.day+' · '+summary(last)+(last.cancelled?' · Interrupted':'')+'</p>':'')
+}
+function start1218(r,o,mode,road){
+ const n=r.stations70.indexOf(o),worker=worker90(r,n)
+ if(o.pin90==='off'||!stationOpen82(r,o)||worker&&(worker.i!==o.at||worker.visit70.closed136))return false
+ const towns=neighbors().filter(t=>t.name&&t.name!==s.title&&t.pact!=='War')
+ const touring=mode==='Traveling show'
+ if(!towns.length||road.list.length>(touring?6:7)||!touring&&!worker)return false
+ const cfg=program1213(r)
+ const origin=towns[(day()+r.i)%towns.length]
+ const variety=(day()+r.i+road.count)%3
+ let artist,title
+ if(touring){
+  const goal=worker?around(o.at).find(i=>open(i)&&waterDepth(i)<12&&!r.stations70.some(a=>a.at===i||a.staff===i)&&route(hub,i)):o.at
+  if(goal==null||!worker&&occupied90(r,n))return false
+  const returning=Object.values(contacts1210()).find(c=>c.role==='Performer'&&c.home1215===origin.name&&c.trust>0&&!road.list.some(v=>v.id===c.id))
+  artist=arrive129(road,cfg.category,null,returning?.id,origin,{site:r.i,goal,place:planFor71(r).name,performer:true})
+  if(!artist)return false
+  artist.phase='On tour'
+  title=contact1210(artist).act1218??=['Traveling ballads','The masked comedy','Tales from the road'][variety]
+ }else{
+  title=worker.trait==='Sociable'?'Festival of friends':['Lantern festival','Founders’ gathering','Feast of stories'][variety]
+ }
+ const name=artist?artist.name+' from '+origin.name:worker.name
+ const e=road.event1218={site:r.i,n,artist:artist?.id,organizer:worker?.id,title,name,day:day(),since:s.t,guests:[],locals:[],invited:[],gold:0,mode}
+ r.eventDay1218=day()
+ const audience=r.stations70.filter(p=>PublicRooms136.audience(p,r)===o.action&&stationOpen82(r,p)&&p.pin90!=='off')
+ const count=Math.min(cfg.cap-cfg.used,audience.length,8-road.list.length,2+Math.floor(Math.max(0,road.reputation1210||0)/20))
+ for(let j=0;j<count;j++){
+  const town=towns[(day()+r.i+j+1)%towns.length],seat=audience[j]
+  const goal=around(seat.at).find(i=>open(i)&&waterDepth(i)<12&&!road.list.some(v=>v.goal===i)&&route(hub,i))??seat.at
+  const g=arrive129(road,cfg.category,null,null,town,{site:r.i,goal,place:planFor71(r).name})
+  if(!g)continue
+  e.doors=Math.max(e.doors||s.t,s.t+g.path.length);e.invited.push(g.id);g.event1218=r.i;g.say='I traveled from '+town.name+' for '+title+'.'
+ }
+ log(title+' · '+name+' · '+planFor71(r).name)
+ return true
+}
+function attend1218(r,d,fee=0){
+ const e=tour1218(r)
+ if(!e?.end)return
+ const list=d.visitor129?e.guests:e.locals
+ if(list.includes(d.id))return
+ list.push(d.id);e.gold+=fee
+ if(!d.visitor129){
+  remember(d,e.title+' with '+e.name,5,'festival1218',24)
+  d.lonely=Math.max(0,d.lonely-20)
+  cue(d,'Celebrate',5)
+ }
+}
+function end1218(road,r,cancelled){
+ const e=road.event1218,artist=artist1218(e),organizer=resident(e.organizer)
+ if(artist){
+  delete artist.visit70
+  artist.phase='Leaving';artist.path=route(artist.i,artist.start)||[];artist.until=s.t+artist.path.length+12
+  const c=contact1210(artist)
+  c.memories.unshift('Day '+day()+' · '+e.title+(cancelled?' interrupted':' at '+s.title));c.memories.length=Math.min(4,c.memories.length)
+  if(!cancelled)c.trust=Math.min(20,c.trust+2)
+ }
+ const crowd=e.locals.length+e.guests.length
+ if(!cancelled&&crowd){
+  road.reputation1210=bound((road.reputation1210||0)+Math.min(4,crowd),-50,50)
+  if(organizer)remember(organizer,'Hosted '+e.title+' for '+crowd+' guests',6,'hosting1218',24)
+ }
+ const text=(cancelled?'Interrupted · ':'')+e.name+' · '+crowd+' attended · '+e.gold+' gold'
+ note110('show1218-'+e.since,e.title,text,e.name,'road129');log(e.title+' · '+text)
+ if(r)r.last1218={...e,cancelled}
+ for(const v of road.list){
+  if(v.booking1211?.site===e.site&&v.booking1211.kind==='Show'&&!v.booking1211.paid){
+   delete v.booking1211;v.phase='Visiting';v.path=[];v.until=s.t+18;v.retry1211=v.until
+   v.say=cancelled?'I hope the next show goes ahead.':'I missed the show this time.'
+  }
+  if(v.event1218===e.site)delete v.event1218
+ }
+ for(const f of s.folk)if(f.visit70?.site===e.site&&f.visit70.speaker136!=null)cancel70(f)
+ delete road.event1218
+}
+function festivalTick1218(road,safe){
+ const e=road.event1218
+ if(!e){
+  if(!safe||road.policyDay===day()&&!road.market||s.t%3)return
+  for(const r of s.rooms||[]){
+   if(!r.built||r.eventDay1218===day())continue
+   const o=stage1218(r)
+   if(!o||!program1213(r).active)continue
+   let mode=r.program1213?.event1218||'Automatic'
+   if(mode==='Regular only')continue
+   if(mode==='Automatic'){
+    if(day()%3!==2||!s.autonomy)continue
+    mode=category1213(r)==='Festivals'?'Resident festival':'Traveling show'
+   }
+   if(start1218(r,o,mode,road))break
+  }
+  return
+ }
+ const r=s.rooms.find(a=>a.i===e.site&&a.built),o=r?.stations70?.[e.n]
+ const artist=artist1218(e),host=resident(e.organizer)
+ if(!safe||!o||o.pin90==='off'||!stationOpen82(r,o)||!program1213(r).active||r.program1213?.event1218==='Regular only'||
+    e.artist!=null&&!artist||e.organizer!=null&&(!host||worker90(r,e.n)!==host||host.i!==o.at||host.care128)||!e.end&&s.t-e.since>70){
+  end1218(road,r,true);return
+ }
+ if(artist&&artist.i!==artist.goal){
+  if(!edges(artist.i).includes(artist.path.at(-1)))artist.path=route(artist.i,artist.goal)||[]
+  if(!artist.path.length||waterDepth(artist.path.at(-1))>=40){end1218(road,r,true);return}
+  artist.i=artist.path.pop();return
+ }
+ if(!e.end){
+  e.end=Math.max(s.t+30,(e.doors||s.t)+12)
+  if(artist){
+   artist.phase='Performing';artist.action=e.title
+   if(!host)artist.visit70={site:r.i,n:e.n,post90:e.n,goal:o.at,expires:e.end}
+  }
+  log(e.title+' has begun · '+e.name)
+ }
+ if(s.t>=e.end){end1218(road,r,false);return}
+ if(artist)cue(artist,'Celebrate',3)
+ if(!host&&artist)PublicRooms136.invite(artist,r,o)
 }
 
 </script><script>
@@ -18370,6 +18523,7 @@ function open70(r,silent=false){
  if(!silent&&!r.floor71)log(p.name+' opens · '+p.rooms.length*(r.levels71||1)+' rooms on '+(r.levels71||1)+' floor(s).')
 }
 function close70(r){
+ if(tour1218(r))end1218(road129(),r,true)
  if(r.bout1214)settle1216(r,null)
  for(const i of r.piles70||[]){
   delete s.piles[i];
@@ -18669,6 +18823,12 @@ function complete70(r,o,d,peer){
   peer=PublicRooms136.leader(r,o)
   if(peer?.id!==d.visit70.speaker136)return false
  }
+ if(d.visit70?.speaker136!=null&&tour1218(r)?.end){
+  attend1218(r,d)
+  if(peer?.visitor129){
+   PublicRooms136.served(r,o,d,peer);o.visits=(o.visits||0)+1;return true
+  }
+ }
  if(night1217(r)&&o.service&&!nightVisit1217(r,d,peer,d.visit70.fee1217??program1213(r).price))return false
  if(!ready70(p,e)||!finish71(r,o,d,peer,e)){r.last70=o.action+' · missing supplies, target or payment';return false}
  if(e==='Toilet'||e==='Wash')Sanitation140.finish(d,o.k)
@@ -18687,7 +18847,7 @@ function complete70(r,o,d,peer){
  if(e==='Learn')practice(d,d.role,2);
  if(e==='Pray')d.grief=Math.max(0,(d.grief||0)-4);
  if(peer){
-  if(d.visit70?.speaker136!=null)peer.visit70.closed136=true
+  if(d.visit70?.speaker136!=null&&!tour1218(r))peer.visit70.closed136=true
   PublicRooms136.served(r,o,d,peer)
   practice(peer,peer.role);if(!night1217(r))bond61(d,peer,2,peer.name+' helped me at '+p.name+'.');
   for(const f of [d,peer])f.lonely=Math.max(0,(f.lonely||0)-18)
@@ -19063,6 +19223,11 @@ function dutyStep90(d){
   if(Venue137.signature(p,o,effect70(r,o)))d.action=job.title+' · '+Venue137.profile(p).title
   v.until??=s.t+15
   if(s.t+5<v.until)PublicRooms136.invite(d,r,o)
+  if(tour1218(r)?.organizer===d.id){
+   d.action='Hosting '+tour1218(r).title
+   if(tour1218(r).end)PublicRooms136.invite(d,r,o)
+   return true
+  }
   if(r.bout1214?.host===d.id){PublicRooms136.invite(d,r,o);return true}
   if(visitors129().some(a=>a.booking1211?.host===d.id&&a.booking1211.kind==='Show'))return true
   if(s.folk.some(a=>a.visit70?.speaker136===d.id))return true
@@ -19118,6 +19283,8 @@ const PublicRooms136=(()=>{
  function leader(r,o){
   const action=audience(o,r)
   if(!action)return
+  const show1218=tour1218(r)
+  if(show1218?.end&&show1218.organizer==null&&r.stations70[show1218.n]?.action===action)return artist1218(show1218)
   const hosts=s.folk.filter(a=>{
    const v=a.visit70,h=v?.site===r.i&&r.stations70[v.post90]
    return h&&v.n===v.post90&&h.action===action&&a.hp>0&&stationOpen82(r,h)
@@ -34190,7 +34357,7 @@ function drawActors(){
   if(!d.enemy)shoppingArt(g,d,x,y);
   }
   if(d.visitor129&&d.phase!=='Leaving'&&!window.avatar56?.eye){
-   const label=size<27?'◆':d.sale1212||d.booking1211?d.phase:d.merchant1212?'Merchant':d.role,top=y-size*(window.ClayGame?.active?.65:.24)
+   const label=size<27?'◆':d.performer?(d.phase==='Performing'?'On stage':'Performer'):d.event1218!=null?'Festival guest':d.sale1212||d.booking1211?d.phase:d.merchant1212?'Merchant':d.role,top=y-size*(window.ClayGame?.active?.65:.24)
    g.save();g.font='bold 11px system-ui';g.textAlign='center'
    const w=g.measureText(label).width+8
    g.fillStyle='#12212de8';g.fillRect(x+size/2-w/2,top-11,w,16)
