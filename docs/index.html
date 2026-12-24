@@ -2132,7 +2132,7 @@ function arrival101(review=false){
  panel.innerHTML=`<section id="arrival101">
  <header>${portrait101(p)}<div><small>Human &nbsp; ✦ &nbsp; Overseer</small><h2>${name}</h2><span>${escapeTitle(s.title)} · Day ${day()} · Paused</span></div></header>
  ${awakening?`<section class="wild120">
- <small>15.1 · Living Households</small>
+ <small>15.2 · The Social Web</small>
  <p>Seven founders have reached the clearing. ${escapeTitle(s.folk[0].name)} holds out a nearly empty pack.</p>
  <blockquote>“We knew you’d come. But where will we sleep tonight?”</blockquote>
  <strong>${foodCount95()} food · ${s.stock.Ale} ale · ${s.stock.Wood} wood · ${s.stock.Stone} stone</strong>
@@ -10802,6 +10802,7 @@ function exchangeWords(a,b,j,place){
 function peacemaking127(a,b){
  if(a.minor||b.minor||relation(a,b)!=='Rivals')return false
  const p=impression(a,b),q=impression(b,a)
+ if(p?.peace152?.until>=day()||q?.peace152?.until>=day())return true
  return !!(p?.grudge||q?.grudge)&&Math.max(p?.grudge?.until||0,q?.grudge?.until||0,p?.day||0,q?.day||0)<day()
 }
 function conversationTick(){
@@ -13673,7 +13674,7 @@ function experience150(stars=false){
   return '<button data-feed="'+(ops.push(fn)-1)+'">'+esc(text)+'</button>'
  }
  const stages=stages150(b),level=b.stage150||0,next=stages[level+1],done=b.day150||[]
- let html='<small>15.1 · LIVING HOUSEHOLDS &nbsp; / &nbsp; DAY '+day()+'</small><div class="title110">'+esc(s.title)+' · '+stages[level][0]+'</div>'
+ let html='<small>15.2 · THE SOCIAL WEB &nbsp; / &nbsp; DAY '+day()+'</small><div class="title110">'+esc(s.title)+' · '+stages[level][0]+'</div>'
  if(next)html+='<small>Next · '+next[0]+' · '+s.folk.length+'/'+next[1]+' residents · '+(next[2]?'✓ ':'○ ')+next[3]+'</small>'
  const events=events110().filter(e=>!e.muted)
  const card=e=>button((e.critical?'⚠ ':e.favorite?'★ ':'◇ ')+e.title+' · '+timing110(e),()=>directorPanel110(e.key))
@@ -13688,7 +13689,7 @@ function experience150(stars=false){
   if(day()===1)html+='<small>Crews gather fuel, light the fire and survey a home. Your first speaker approaches after camp begins.</small>'
   html+='</details>'
  }
- html+='<div class="tools110">'+button('⌂ Households',House151.panel)+button('All events',inbox110)+button('Promises & milestones',stories60)+button('↻ Refresh',()=>experience150(stars))+'</div>'
+ html+='<div class="tools110">'+button('◎ Social Web',()=>Web152.panel())+button('⌂ Households',House151.panel)+button('All events',inbox110)+button('Promises & milestones',stories60)+button('↻ Refresh',()=>experience150(stars))+'</div>'
  if(events.length)html+='<h3>In progress</h3>'+events.slice(0,3).map(card).join('')
  html+='<h3>Chronicle</h3>'+button(stars?'Show everyone':'★ Favorites only',()=>experience150(!stars))
  const rows=feed150(b,stars)
@@ -15805,10 +15806,12 @@ function answer61(d,f,k){
  return localChoice61(d,'invitation',{accept:appeal+trust*.4,decline:42+fear*12},{invitation:k,from:f.id,trust})==='accept'
 }
 function scene61(kind,a,b,text,delta){
+ const before152=relation(a,b)
  const change={Brawl:-3,Theft:-5,Betrayal:-4,Kindness:1,Truce:2}[kind];
  if(change)standing66(line66(a),change,kind+' · '+a.name);
  const c=circle61(),record=entry60(book60(),text,[a,b],kind);
  if(delta){bond61(a,b,delta>0?delta:Math.ceil(delta/2),text);bond61(b,a,delta,text)}
+ Web152.change(a,b,before152,kind+' · '+s.title)
  c.history.unshift({kind,day:day(),text,a:a.id,b:b.id,record});c.history.length=Math.min(18,c.history.length);
  for(const d of [a,b]){d.last61={kind,until:s.t+26,site:s.slot};d.next61=s.t+65}
  if(['Brawl','Outburst','Theft','Plot exposed','Betrayal','Heartbreak'].includes(kind)&&!c.case&&!selfRule50())
@@ -16112,7 +16115,7 @@ function personalTick61(){
   const a=s.folk[(c.cursor++ + s.slot)%n];
   if(!grown61(a))continue;
   if(a.secret64||a.reckoning64)heartTurn64(a);
-  fellowship61(a,c);
+  Web152.turn(a);fellowship61(a,c);
   const partner=resident(a.partner),known=resident(a.aim61?.peer);
   // Only prioritize reachable people during the existing local scan.
   const leverage=a.crimeNext>s.t?null:leverage67(a)
@@ -16438,7 +16441,7 @@ function tell63(t,a,b){
  if(t.used67||!grown61(owner)||!v||v.doubt||v.hops>=3||t.day+4<day()||t.heard.length>=8||b===owner||t.heard.some(x=>x.id===b.id))return;
  const trust=impression(b,a)?.trust||0,loyalty=impression(a,owner)?.trust||0;
  const [duty,care,drive,fear]=traits(a);
- const leak=localChoice61(a,'confidence',{gossip:32+drive*31+a.lonely*.24-loyalty*.55+(v.hops?18:0)+(feud63(a,owner)?25:0),
+ const leak=localChoice61(a,'confidence',{gossip:32+drive*31+a.lonely*.24+(Web152.common(a,b)?12:0)-(Web152.common(a,owner)?22:0)-loyalty*.55+(v.hops?18:0)+(feud63(a,owner)?25:0),
   wait:18+duty*22+care*24+fear*13+(a.partner===owner.id?28:0)+(obeys62(a,'kin')?18:0)},
   {owner:t.owner,listener:b.id,loyalty,kind:t.kind,hops:v.hops});
  if(leak!=='gossip'){
@@ -16447,7 +16450,7 @@ function tell63(t,a,b){
  }
  const confidence=Math.round(100*v.confidence*bound(.69+trust*.004,.3,.9))/100;
  const regard=impression(b,owner,true);
- const accept=localChoice61(b,'assess rumor',{accept:confidence*80+traits(b)[2]*18-regard.trust*.45,decline:33+traits(b)[0]*22},
+ const accept=localChoice61(b,'assess rumor',{accept:confidence*80+traits(b)[2]*18-regard.trust*.45,decline:33+traits(b)[0]*22+(Web152.common(b,owner)?20:0)},
   {source:a.id,subject:t.owner,trust,confidence,regard:regard.trust})==='accept';
  const text=v.hops?t.spin:t.words;
  t.heard.push({id:b.id,from:a.id,hops:v.hops+1,confidence,text,doubt:!accept});
@@ -16476,7 +16479,7 @@ function tell63(t,a,b){
  }
  if(!t.scandal&&t.heard.filter(h=>h.hops&&!h.doubt).length>=2){
   const msg='Rumor about '+owner.name+' · “'+text+'” Nobody could confirm it. Attendance was excellent.';
-  t.scandal=entry60(book60(),msg,[owner],'Scandal',t.exposed||t.cause);
+  t.scandal=Web152.record('Scandal',msg,[owner],t.exposed||t.cause);
   owner.mood=bound(owner.mood-9);episode(owner,'Scandal',msg,'Anger',18,a,null,null,t.scandal)
  }
  return [(v.hops?'Word is, ':'Between us, ')+text,line]
@@ -32131,7 +32134,7 @@ function citizen(d,tab='Overview'){
  ${fold('Knowledge & Learning','Heritage & languages','<p>'+sheetText(peopleOf(d)?.name)+' · '+sheetText(peopleOf(d)?.origin)+' · '+sheetText(peopleOf(d)?.custom)+'</p><p>'+sheetText(d.faith)+' · Devotion '+d.devotion+'</p><p>'+Object.entries(d.languages).map(([k,n])=>sheetText(k)+' '+n+'%').join(' · ')+'</p>')}
 </div><div data-pane="Mind">${thoughtPanel123(d)}${Minds130.pane(d)}${sheetMind(d,m)}${politicalMind44(d)}</div>
 <div data-pane="Memories">${standing50(d)}${resident49(d)}${heroPanel47(d)}${talesKnown46(d)}${sheetJournal(d,m)}</div>
-<div data-pane="Relationships">${history127(d)}${serviceSheet92(d)}${personalSheet61(d)}${dynastySheet66(d)}${courtSheet67(d)}${houseSheet65(d)}${heartSheet64(d)}${whispersSheet63(d)}<button onclick="communityPanel('Families')">Families</button> <button onclick="socialPanel(${d.id})">Social life &amp; memories</button>${sheetNetwork(d)}</div>
+<div data-pane="Relationships">${history127(d)}${serviceSheet92(d)}${personalSheet61(d)}${dynastySheet66(d)}${courtSheet67(d)}${houseSheet65(d)}${heartSheet64(d)}${whispersSheet63(d)}<button onclick="Web152.panel(${d.id})">Social Web</button><button onclick="communityPanel('Families')">Families</button> <button onclick="socialPanel(${d.id})">Social life &amp; memories</button>${sheetNetwork(d)}</div>
 <div data-pane="Ambitions">${personalSheet61(d)}${sheetAmbitions(d,m)}</div>
 <div data-pane="Possessions"><h3>Equipment</h3><div id="gearInventory"></div>
  <button data-jump84="Wardrobe">${residentIcon('Wardrobe')} Wardrobe &amp; crafting</button><details class="fold56"><summary>${residentIcon('Possessions')} Property &amp; finances · ${balance(account(d))} marks</summary><p>${balance(account(d))} marks · ${guildFor(d)?.name||'Independent'} · ${d.property.length} private items <button id="wallet38" onclick="personalLedger(${d.id})">Finances</button> <button onclick="economicPanel('Property')">Property</button></p>
@@ -37025,7 +37028,7 @@ function socialTopics(a,b){
  const tension=Number(friction)*18+(100-a.mood)*.34+drive*19+(1-care)*20+Math.max(0,-(p?.trust||0))*.4;
  if(!a.minor&&!b.minor&&(a.mood<48||bond<0||p?.trust<0||friction)&&last!=='dispute')options.dispute=tension;
  if(bond<0||p?.trust<0||last==='dispute')options.reconcile=32+care*35+fear*9;
- if(bond>=3&&p?.count>=2&&q?.count>=2&&p.interest>=6&&q.interest>=6&&p.trust>0&&q.trust>0&&openToRomance(a,b)&&!courtship(a,b))
+ if(bond>=3&&p?.count>=3&&q?.count>=3&&p.interest>=6&&q.interest>=6&&p.trust>0&&q.trust>0&&openToRomance(a,b)&&!courtship(a,b))
   options.court=54+drive*14+p.interest*.4;
  if(courtship(a,b)&&openToRomance(a,b))options.date=last==='date'?30:60+care*9;
  return options
@@ -37090,6 +37093,8 @@ function sharedWork127(group,place,fire=false){
    episode(d,'Teamwork',text,'Pride',16,f,place)
    moment127(d,f,text,place,before,old[n],2)
   }
+  Web152.change(a,b,before,'Worked together at '+place+'.')
+  Web152.circle(a,b,place)
  }
 }
 function history127(d){
@@ -37185,7 +37190,14 @@ function rememberExchange(a,b,offer,reply,place,lines,receipts=[]){
    moment127(d,f,text,place,before127,prior127[n],fight?-3:peace?4:ok?offer==='comfort'?3:1:0,lines[1-n].statement)
   }
   const after=relation(a,b)
-  if(after!==before127)log(a.name+' & '+b.name+' · '+before127+' → '+after)
+  Web152.change(a,b,before127,peace?'They made peace.':fight?'An argument at '+place+'.':'After a conversation at '+place+'.')
+  if(offer==='reconcile'){
+   delete impression(a,b,true).peace152;delete impression(b,a,true).peace152
+  }
+  if(ok){
+   Web152.circle(a,b,place)
+   if(offer==='recall'||offer==='comfort'||offer==='mentor')Web152.recommend(a,b)
+  }
  }
  if(fight||peace)landmark('Relationship',a.name+' and '+b.name+(peace?' made peace.':' argued.'),[a,b],{receipts})
 }
@@ -37262,6 +37274,8 @@ function reportMeeting(a,b,motive,receipt){
  if(ok){
   assessNeighbor(a,b,ask?.45:1,true,a.name,.65,ask?'Talked through a disagreement':'Made time to talk')
   r.resolved=ask?'Heard their side in person':'Met in person'
+  const mutual=resident(r.intro152)
+  if(!ask&&mutual)Web152.record('Introduction',mutual.name+' put in a good word. '+a.name+' sought out '+b.name+' at '+place+'.',[mutual,a,b])
   contact.respect=bound(contact.respect+1,-100,100)
   if(a.minor||b.minor)a.bonds[b.id]=(a.bonds[b.id]||0)+1
   a.lonely=Math.max(0,a.lonely-16)
@@ -37275,7 +37289,7 @@ function reportMeeting(a,b,motive,receipt){
 
 function socialPreference(a,b){
  const p=impression(a,b);
- return company61(a,b)+(p?.grudge?.until>=day()?-10:p?.tie==='Confidant'?6:0)+assessment(a,b)*.09+(a.biography?.promise?.to===b.id?14:0)+(p?.trust||0)*.06+(p?.respect||0)*.04+(p?.dating?5:0)+(p?.interest||0)*.035
+ return (Web152.common(a,b)?4:0)+company61(a,b)+(p?.grudge?.until>=day()?-10:p?.tie==='Confidant'?6:0)+assessment(a,b)*.09+(a.biography?.promise?.to===b.id?14:0)+(p?.trust||0)*.06+(p?.respect||0)*.04+(p?.dating?5:0)+(p?.interest||0)*.035
 }
 function personalReflection(d){
  const book=d.socialLife,entry=book?.recent[0],p=book?.contacts[entry?.uid];
@@ -37310,6 +37324,156 @@ function socialPanel(id){
  const d=talker(id);if(!d)return;
  modal(d.name+' · Social life',`<button onclick="communityPanel('Conversations')">All conversations</button>`+historyView(d)+socialSummary(d))
 }
+
+const Web152=(()=>{
+ const friends=(a,b)=>!!a&&!!b&&Math.min(a.bonds[b.id]||0,b.bonds[a.id]||0)>=3&&!feud63(a,b)
+ function data(){return s.web152??={serial:0,groups:{},news:[]}}
+ function record(kind,text,cast,cause){
+  const db=data()
+  const id=entry60(book60(),text,cast,kind,cause)
+  db.news.unshift({day:day(),kind,text,ids:cast.map(d=>d.id),id})
+  db.news.length=Math.min(32,db.news.length);return id
+ }
+ function group(a){
+  const g=s.web152?.groups[a.club152]
+  return g?.ids.includes(a.id)?g:null
+ }
+ function common(a,b){return a.club152!=null&&a.club152===b.club152&&group(a)?.ids.includes(b.id)}
+ function change(a,b,before,why){
+  if(a.minor||b.minor)return
+  const after=relation(a,b)
+  if(after===before||!['Neighbors','Rivals','Friends','Close friends'].includes(after))return
+  const kind=after==='Rivals'?'Rivalry':before==='Rivals'?'Truce':after==='Neighbors'?'Drifting apart':'Friendship'
+  record(kind,a.name+' & '+b.name+' · '+before+' → '+after+'. '+why,[a,b])
+ }
+ function known(a){
+  return Object.keys(a.bonds).filter(i=>a.bonds[i]>=3).sort((i,j)=>a.bonds[j]-a.bonds[i]).slice(0,12).map(i=>resident(+i)).filter(f=>grown61(f)&&friends(a,f))
+ }
+ function join(a,peers){
+  const [duty,care,drive,fear]=traits(a)
+  const strength=peers.reduce((n,b)=>n+Number(friends(a,b)),0)
+  return localChoice61(a,'social circle',{join:25+strength*25+care*25+a.lonely*.4,wait:22+fear*24+a.fatigue*.25+(a.trait==='Solitary'?35:0)},{peers:peers.map(d=>d.id),strength})==='join'
+ }
+ function circle(a,b,place){
+  if(!friends(a,b)||!grown61(a)||!grown61(b))return
+  const g=group(a)||group(b)
+  if(g){
+   if(common(a,b)){
+    if(g.met!==day()){
+     g.met=day();g.meetings++
+     for(const d of [a,b])d.lonely=bound(d.lonely-4)
+     if(g.meetings%5===0)record('Tradition',g.name+' met for the '+g.meetings+'th time. Minutes remain mercifully unavailable.',[a,b])
+    }
+    return
+   }
+   const guest=group(a)?b:a
+   if(group(guest)||g.ids.length>=6||guest.invited152===day())return
+   const peers=g.ids.map(resident).filter(Boolean)
+   if(peers.filter(d=>friends(guest,d)).length<2)return
+   guest.invited152=day()
+   if(join(guest,peers)){
+    guest.club152=g.id;g.ids.push(guest.id)
+    record('Invitation',guest.name+' joined '+g.name+' through '+(guest===a?b:a).name+'.',[a,b])
+   }
+   return
+  }
+  if(a.invited152===day()||b.invited152===day())return
+  const c=known(a).find(d=>d!==b&&!group(d)&&d.invited152!==day()&&friends(b,d))
+  if(!c)return
+  const cast=[a,b,c]
+  for(const d of cast)d.invited152=day()
+  if(!cast.every(d=>join(d,cast.filter(f=>f!==d))))return
+  const db=data(),id=++db.serial
+  const name=a.name+'’s '+(a.role===b.role?'Guild Table':a.faith===b.faith?'Sunday Club':'Late Shift')
+  db.groups[id]={id,name,ids:cast.map(d=>d.id),place,met:day(),meetings:1}
+  for(const d of cast){d.club152=id;remember(d,'Founded '+name,3)}
+  record('Social circle',cast.map(d=>d.name).join(', ')+' founded '+name+' at '+place+'.',cast)
+ }
+ function turn(a){
+  const g=group(a)
+  if(a.review152===day())return
+  a.review152=day()
+  if(!g){
+   if(a.club152!=null)delete a.club152
+   return
+  }
+  const peers=g.ids.filter(id=>id!==a.id).map(resident).filter(Boolean)
+  const allies=peers.filter(b=>friends(a,b)),rival=peers.find(b=>relation(a,b)==='Rivals'||feud63(a,b))
+  if(rival&&allies.length&&g.mediate!==day()){
+   const bridge=allies.find(d=>friends(d,rival))
+   if(bridge){
+    g.mediate=day()
+    const [,care,drive,fear]=traits(bridge)
+    const choice=localChoice61(bridge,'circle disagreement',{mediate:32+care*50,wait:20+fear*25,side:drive*42+Math.max(0,(impression(bridge,a)?.trust||0)-(impression(bridge,rival)?.trust||0))},{circle:g.name,rivals:[a.id,rival.id]})
+    if(choice==='mediate'){
+     for(const [d,f] of [[a,rival],[rival,a]])impression(d,f,true).peace152={from:bridge.id,until:day()+2}
+     record('Mediation',bridge.name+' asked '+a.name+' and '+rival.name+' to talk. Neither has promised to listen.',[bridge,a,rival])
+    }else if(choice==='side'){
+     const before=relation(bridge,rival)
+     bond61(bridge,rival,-6,'Sided with '+a.name)
+     record('Taking sides',bridge.name+' backed '+a.name+' against '+rival.name+'.',[bridge,a,rival])
+     change(bridge,rival,before,'The quarrel spread.')
+    }
+   }
+  }
+  if(peers.length>=2&&allies.length&&day()-g.met<7)return
+  const leave=peers.length<2||localChoice61(a,'social circle',{leave:50+(rival?35:0)+(day()-g.met)*4,stay:30+traits(a)[0]*30+allies.length*12},{circle:g.name,allies:allies.length})==='leave'
+  if(!leave)return
+  delete a.club152
+  g.ids=peers.map(d=>d.id)
+  if(g.ids.length<3){
+   for(const d of peers)delete d.club152
+   delete data().groups[g.id]
+  }
+  record('Parting',a.name+' left '+g.name+(g.ids.length<3?'. The remaining members dissolved it.':'.'),[a,...peers])
+ }
+ function recommend(a,b){
+  if(a.tip152===day()||!friends(a,b))return
+  const c=known(a).find(d=>d!==b&&!impression(b,d)&&d!==a)
+  if(!c)return
+  a.tip152=day()
+  const [,care,drive]=traits(a)
+  if(localChoice61(a,'introduce a friend',{introduce:25+care*42+b.lonely*.45,wait:30+drive*15},{listener:b.id,friend:c.id})!=='introduce')return
+  const v={key:'intro-'+a.id+'-'+c.id+'-'+day(),kind:'gossip',day:day(),text:c.name+' is worth getting to know.',subject:c.id,tone:1,confidence:.92,hops:0,origin:a.name,from:a.name}
+  storeStory(a,v);passStory(a,b,v)
+  const p=impression(b,c)
+  if(p?.lastReport)p.lastReport.intro152=a.id
+ }
+ function panel(id){
+  const esc=sheetText,db=data(),people=s.folk.filter(d=>d.hp>0),by=new Map(people.map(d=>[d.id,d]))
+  const focus=by.get(id),button=d=>'<button onclick="Web152.panel('+d.id+')">'+esc(d.name)+'</button>'
+  let html='<small>15.2 · DAY '+day()+' · '+people.length+' residents</small>'
+  if(focus){
+   html+='<div class="title110">'+esc(focus.name)+'</div><div class="tools110"><button onclick="Web152.panel()">Everyone</button><button onclick="citizenById('+id+')">Inspect</button><button onclick="socialPanel('+id+')">Memories</button></div>'
+  }
+  const groups=Object.values(db.groups).filter(g=>!focus||g.ids.includes(id))
+  html+='<h3>Circles · '+groups.length+'</h3>'+groups.map(g=>'<article><b>'+esc(g.name)+'</b><small>'+esc(g.place)+' · '+g.meetings+' gatherings</small>'+g.ids.map(i=>by.get(i)).filter(Boolean).map(button).join('')+'</article>').join('')
+  if(!groups.length)html+='<p>Three mutual friends can start a circle after working or talking together.</p>'
+  const links=[],seen=new Set()
+  for(const a of focus?[focus]:people)for(const key of focus?new Set([...Object.keys(a.bonds),...people.filter(d=>d.bonds[a.id]!=null).map(d=>String(d.id))]):Object.keys(a.bonds)){
+   const b=by.get(+key)
+   if(!b||a===b)continue
+   const pair=[a.id,b.id].sort().join('/')
+   if(seen.has(pair))continue
+   seen.add(pair)
+   const r=relation(a,b)
+   if(r==='Neighbors'&&!focus)continue
+   links.push({a,b,r})
+  }
+  html+='<h3>Connections · '+links.length+'</h3>'
+  for(const label of ['Rivals','Close friends','Friends','Partners','Courting','Family','Neighbors']){
+   const set=links.filter(l=>l.r===label)
+   if(set.length)html+='<details '+(focus||links.length<8?'open':'')+'><summary>'+label+' · '+set.length+'</summary>'+set.map(({a,b})=>'<div class="tools110">'+(focus?'':button(a)+' ↔ ')+button(b)+'</div>').join('')+'</details>'
+  }
+  if(focus)html+=whispersSheet63(focus)
+  html+='<h3>Social stories</h3>'+db.news.filter(n=>!focus||n.ids.includes(id)).slice(0,8).map(n=>'<article><small>Day '+n.day+' · '+esc(n.kind)+'</small>'+esc(n.text)+'</article>').join('')
+  if(!focus)html+='<details '+(!links.length?'open':'')+'><summary>Find a resident</summary>'+people.map(button).join('')+'</details>'
+  modal('The Social Web','<section id="event110">'+html+'<button onclick="experience150()">← Story feed</button></section>')
+  $('panel').scrollTop=0
+ }
+ return {common,change,circle,turn,recommend,panel,record}
+})()
+
 
 </script><script>
 "use strict";
@@ -38619,7 +38783,7 @@ function* personalTick6159(){
   const a=s.folk[(c.cursor++ + s.slot)%n];
   if(!grown61(a))continue;
   if(a.secret64||a.reckoning64)heartTurn64(a);
-  fellowship61(a,c);
+  Web152.turn(a);fellowship61(a,c);
   const partner=resident(a.partner),known=resident(a.aim61?.peer);
   // Only prioritize reachable people during the existing local scan.
   const leverage=a.crimeNext>s.t?null:leverage67(a)
