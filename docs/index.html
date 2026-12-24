@@ -2132,7 +2132,7 @@ function arrival101(review=false){
  panel.innerHTML=`<section id="arrival101">
  <header>${portrait101(p)}<div><small>Human &nbsp; ✦ &nbsp; Overseer</small><h2>${name}</h2><span>${escapeTitle(s.title)} · Day ${day()} · Paused</span></div></header>
  ${awakening?`<section class="wild120">
- <small>15.0 · The Living Experience</small>
+ <small>15.1 · Living Households</small>
  <p>Seven founders have reached the clearing. ${escapeTitle(s.folk[0].name)} holds out a nearly empty pack.</p>
  <blockquote>“We knew you’d come. But where will we sleep tonight?”</blockquote>
  <strong>${foodCount95()} food · ${s.stock.Ale} ale · ${s.stock.Wood} wood · ${s.stock.Stone} stone</strong>
@@ -6496,7 +6496,7 @@ function tickLocal(){
  if(s.mountain?.climber!=null&&(s.recall||s.enemies.length||!resident(s.mountain.climber)||confined(resident(s.mountain.climber))))delete s.mountain.climber;
  if(s.autoClose&&s.t%12===0)provisionHold();
  for(let d of s.folk){if(d.sailing100)continue;lifeMind(d);vitals(d);if(s.office62?.law)personalOrder62(d);needs(d)}
- careTick128();roadTick129();gatheringTick();FamilyMeals144.tick();prepareTalks();childhoodTick();routineTick();conversationTick();
+ careTick128();roadTick129();gatheringTick();House151.tick();FamilyMeals144.tick();prepareTalks();childhoodTick();routineTick();conversationTick();
  if(s.recall&&!s.enemies.length){if(s.living70)roster90();if(s.depths89?.run)delve89();recallCrew();for(const d of s.folk)behaviorStep122(d);casualties();if(s.t%120===0)dawn();return}
  founding91();Council133.tick();Unified134.tick();Delegation132.tick();survivalTick95();cityTick();
  if(!s.frontier?.opening91||s.frontier.opening91.house!=null)pioneerTurn();
@@ -13673,7 +13673,7 @@ function experience150(stars=false){
   return '<button data-feed="'+(ops.push(fn)-1)+'">'+esc(text)+'</button>'
  }
  const stages=stages150(b),level=b.stage150||0,next=stages[level+1],done=b.day150||[]
- let html='<small>15.0 · THE LIVING EXPERIENCE &nbsp; / &nbsp; DAY '+day()+'</small><div class="title110">'+esc(s.title)+' · '+stages[level][0]+'</div>'
+ let html='<small>15.1 · LIVING HOUSEHOLDS &nbsp; / &nbsp; DAY '+day()+'</small><div class="title110">'+esc(s.title)+' · '+stages[level][0]+'</div>'
  if(next)html+='<small>Next · '+next[0]+' · '+s.folk.length+'/'+next[1]+' residents · '+(next[2]?'✓ ':'○ ')+next[3]+'</small>'
  const events=events110().filter(e=>!e.muted)
  const card=e=>button((e.critical?'⚠ ':e.favorite?'★ ':'◇ ')+e.title+' · '+timing110(e),()=>directorPanel110(e.key))
@@ -13688,7 +13688,7 @@ function experience150(stars=false){
   if(day()===1)html+='<small>Crews gather fuel, light the fire and survey a home. Your first speaker approaches after camp begins.</small>'
   html+='</details>'
  }
- html+='<div class="tools110">'+button('All events',inbox110)+button('Promises & milestones',stories60)+button('↻ Refresh',()=>experience150(stars))+'</div>'
+ html+='<div class="tools110">'+button('⌂ Households',House151.panel)+button('All events',inbox110)+button('Promises & milestones',stories60)+button('↻ Refresh',()=>experience150(stars))+'</div>'
  if(events.length)html+='<h3>In progress</h3>'+events.slice(0,3).map(card).join('')
  html+='<h3>Chronicle</h3>'+button(stars?'Show everyone':'★ Favorites only',()=>experience150(!stars))
  const rows=feed150(b,stars)
@@ -13732,6 +13732,10 @@ function events110(sites=[]){
  const invite=s.director110?.road129?.invite
  if(invite&&invite.due>s.t&&gate129()&&resident(invite.host))add('hospitality',invite.day,51,invite.title,invite.body,{p:invite,due:invite.due,actors:[invite.host],thread:'road129'})
  for(const v of visitors129())if(v.phase==='Visiting')add('visitor',v.id,v.role==='Healer'?72:v.role==='Trader'&&foodCount95()<mouths95()*2?62:26,(v.merchant1212?'Traveling merchant':v.role)+' · '+v.name,v.say,{p:v,due:v.until,i:v.i,thread:'road129'})
+ for(const h of House151.open()){
+  const v=h.life151,p=v.dispute
+  add('home151',p.id,48,p.title,p.body,{p,due:p.due,i:h.i,actors:v.ids,thread:'home151-'+h.i})
+ }
  const alert={category:'Alerts'};
  if(s.enemies.length)add('raid',0,110,'Raid in progress',s.enemies.length+' enemies inside the settlement.',{...alert,i:s.enemies[0].i});
  if(s.hydro?.alert)add('flood',0,104,'Flood warning','Check water levels, drainage and pump crews.',alert);
@@ -13904,7 +13908,14 @@ function directorPanel110(key,message=''){
  if(message)html+='<p role="status">'+esc(message)+'</p>';
  const active=authority62();
  let expiry='',report,detail='',actions='';
- if(k==='settle1210'){
+ if(k==='home151'){
+  const home=roomAt(e.i)
+  if(home.life151.kitchen)actions+=btn('Rotate duties',()=>finish(House151.settle(home,'divide')),'Switch cooks and ask another adult to wash up.',!active,'choice110')
+  actions+=btn('Make time for family',()=>finish(House151.settle(home,'together')),'Prioritize sharing a meal through tomorrow.',!active,'choice110')
+  actions+=btn('Let them work it out',()=>finish(House151.settle(home)),'The family chooses its own routine.',!active)
+  report=House151.panel
+  expiry='If left alone, the family will negotiate before bedtime.'
+ }else if(k==='settle1210'){
   const c=contact1210(p)
   html+='<p>'+esc(c.trait)+' · '+c.visits+' visits · Trust '+c.trust+' · '+foodCount95()+' rations for '+mouths95()+' residents</p><p>'+esc(c.memories.join(' / '))+'</p>'
   actions+=btn('Welcome as a resident',()=>finish(decide1210(p,true)),'Joins your workforce and needs food and shelter.',!active,'choice110')
@@ -22196,9 +22207,10 @@ const FamilyMeals144=(()=>{
   if(!cook){
    const start=adult.filter(a=>activityAt(a)==='Supper'||t>=40&&t<73&&['Work','Leisure'].includes(activityAt(a))||k.dirty&&['Breakfast','Leisure'].includes(activityAt(a)))
    if(!start.length||k.retry>s.t||!k.dirty&&k.served===day())return
-   const score=a=>Number(a.role==='Brewer'||a.role==='Cook')*18+traits(a)[1]*8+(a.craft?.Brewer||0)-range71(a.i,stove.at)*.4
+   const score=a=>(h.life151?.next===a.id?100:0)+Number(a.role==='Brewer'||a.role==='Cook')*18+traits(a)[1]*8+(a.craft?.Brewer||0)-range71(a.i,stove.at)*.4
    cook=start.sort((a,b)=>score(b)-score(a))[0]
    const portions=Math.min(chairs.length,family.length)
+   if(!k.dirty)k.chef151=cook.id
    k.cook=cook.id;k.started=s.t;k.left=k.dirty||k.portions>=portions?2:3
    k.stage=k.dirty?'Washing dishes':k.portions>=portions?'Setting table':k.stock*2+k.portions>=portions||k.stock&&!s.stock.Food?'Cooking':k.portions&&!s.stock.Food?'Setting table':'Fetching groceries'
   }
@@ -22220,7 +22232,7 @@ const FamilyMeals144=(()=>{
    }
    if(!k.source){halt(r,k,family);k.stage='Needs food';k.retry=s.t+8;return}
    if(send(cook,r,k.source,k.stage)){
-    const goods=s.items.filter(o=>o.stored&&!o.offsite&&o.k==='Food'&&o.i===k.source.tile).slice(0,Math.min(s.stock.Food,Math.max(1,Math.ceil((count-k.portions)/2)+1-k.stock)))
+    const goods=s.items.filter(o=>o.stored&&!o.offsite&&o.k==='Food'&&o.i===k.source.tile).slice(0,Math.min(s.stock.Food,Math.max(1,Math.ceil((count-k.portions)/2)+(h.life151?.plan==='reserve'&&s.stock.Food>s.folk.length?2:1)-k.stock)))
     delete k.source
     if(!goods.length)return
     const taken=new Set(goods)
@@ -22236,6 +22248,14 @@ const FamilyMeals144=(()=>{
    }
   }else if(k.stage==='Washing dishes'){
    if(send(cook,r,sink,k.stage)&&--k.left<=0){
+    const p=h.life151,chef=family.find(a=>a.id===k.chef151)
+    if(p&&k.chef151!=null){
+     p.load=k.chef151===cook.id?(p.lastCook===cook.id?p.load+1:1):0
+     p.lastCook=k.chef151
+     if(chef&&chef!==cook)House151.complete(h,'divide',[chef,cook])
+     if(k.stock>=1)House151.complete(h,'reserve',family)
+    }
+    delete k.chef151
     k.dirty=0;k.washed++;halt(r,k,family)
    }
   }else if(k.stage==='Clearing table'){
@@ -22244,6 +22264,10 @@ const FamilyMeals144=(()=>{
    for(const a of available)if(k.seated.includes(a.id))send(a,r,chairs[k.seated.indexOf(a.id)],k.stage)
    if(--k.left<=0){
     for(const a of family)if(a!==cook&&a.domestic144?.site===r.i)cancel(a)
+    if(h.life151?.plan==='divide'){
+     const helper=adult.find(a=>a!==cook&&k.seated.includes(a.id)&&activityAt(a)!=='Sleep')
+     if(helper){cancel(cook);k.cook=helper.id;k.started=s.t}
+    }
     delete k.seated;stage('Clearing table')
    }
   }else{
@@ -22252,10 +22276,10 @@ const FamilyMeals144=(()=>{
     k.ready=s.t;stage('Gathering')
    }
    if(t<55&&activityAt(cook)!=='Supper'&&t>=35){send(cook,r,stove,'Keeping supper warm');return}
-   const guests=[cook,...available.filter(a=>a!==cook&&['Leisure','Supper','Breakfast'].includes(activityAt(a)))].slice(0,Math.min(count,k.portions))
+   const guests=[cook,...available.filter(a=>a!==cook&&['Leisure','Supper','Breakfast'].includes(activityAt(a))).sort((a,b)=>h.life151?.plan==='divide'?Number(a.minor)-Number(b.minor):h.life151?.plan==='together'?b.lonely-a.lonely:0)].slice(0,Math.min(count,k.portions))
    k.seated=guests.map(a=>a.id)
    const arrived=guests.filter((a,n)=>send(a,r,chairs[n],'Sitting at family table'))
-   if(!arrived.includes(cook)||arrived.length<Math.min(count,k.portions)&&s.t-k.ready<22)return
+   if(!arrived.includes(cook)||arrived.length<Math.min(count,k.portions)&&s.t-k.ready<(h.life151?.plan==='together'?30:22))return
    k.seated=guests.map(a=>arrived.includes(a)?a.id:null)
    for(const a of guests)if(!arrived.includes(a))cancel(a)
    for(const a of arrived){
@@ -22264,6 +22288,7 @@ const FamilyMeals144=(()=>{
     if(arrived.length>1)remember(a,'Shared supper with '+arrived.find(b=>b!==a).name,4)
     a.domestic144.kind='Eating together'
    }
+   House151.meal(h,arrived)
    k.portions-=arrived.length;k.dirty=arrived.length;k.served=day();k.meals++;k.last=arrived.map(a=>a.name)
    stage('Eating together',4)
   }
@@ -22309,6 +22334,120 @@ const FamilyMeals144=(()=>{
   return '<details><summary>Family kitchen · '+sheetText(k.stage||'Idle')+'</summary><p>Pantry · '+k.stock+' food · '+k.portions+' portions ready · '+(k.dirty||0)+' dishes to wash</p><p>'+k.meals+' suppers · '+k.washed+' cleanups</p>'+ (k.last?'<p>Last table · '+sheetText(k.last.join(', '))+'</p>':'')+'</details>'
  }
  return {propose,wing,openWing,closeWing,tick,step,pose,panel,design,settings}
+})()
+
+
+const House151=(()=>{
+ const labels={together:'Share a meal',reserve:'Keep a spare ration',divide:'Split cooking and cleanup'}
+ function story(h,text,members){
+  const p=h.life151
+  p.last=text
+  entry60(book60(),text,members,'Household')
+ }
+ function group(h){
+  return (h.life151?.ids||[]).map(resident).filter(a=>a&&homeFor(a)===h)
+ }
+ function open(){
+  return (s.rooms||[]).filter(h=>h.life151?.dispute&&homeOpen82(h)&&group(h).length>=2)
+ }
+ function settle(h,choice){
+  const p=h?.life151,q=p?.dispute
+  if(!q)return false
+  const [a,b]=group(h)
+  if(!a||!b||!homeOpen82(h))return false
+  const auto=!choice
+  if(auto)choice=civicChoice(a,'household',{divide:40+traits(a)[0]*45+p.load*8,together:40+traits(b)[1]*40+b.lonely*.4},{partner:b.name,dispute:q.body},v=>labels[v])||'together'
+  if(!p.kitchen)choice='together'
+  const text=(auto?'Family agreement':'Overseer ruling')+' · '+labels[choice]+'. '+(choice==='divide'?b.name+' takes the next cooking shift.':a.name+' will invite everyone to the table.')
+  if(p.plan!==choice&&p.done){p.done=false;p.excused=day()}
+  p.plan=choice;p.until=day()+1;p.misses=0;p.load=0
+  p.next=choice==='divide'?b.id:undefined
+  for(const d of [a,b]){
+   remember(d,text,2)
+   if(!auto)react49(d,d===a&&choice==='divide'||d===b&&choice==='together'?2:-1,text,q.record)
+  }
+  note110('home151-'+q.id,q.title,text,auto?a.name:'Overseer','home151-'+h.i)
+  director110().history[0].actors=p.ids
+  p.last=text;delete p.dispute
+  return true
+ }
+ function complete(h,reason,people){
+  const p=h?.life151
+  if(!p||p.day!==day()||p.done||p.plan!==reason||people.length<1)return
+  p.done=true
+  if(p.success!==day())p.streak++
+  p.success=day();p.misses=0
+  const names=people.map(a=>a.name).join(' & ')
+  for(const a of people){
+   remember(a,labels[reason]+' · household goal met',3)
+   a.lonely=bound(a.lonely-5)
+   for(const b of people)if(a!==b&&!a.minor&&!b.minor)a.bonds[b.id]=Math.min(100,(a.bonds[b.id]||0)+1)
+  }
+  if(p.streak===1||p.streak===3||p.streak%7===0)
+   story(h,names+' · '+labels[reason]+(p.streak===1?' accomplished.':'. '+p.streak+' days of kept promises. The neighbors suspect sorcery.'),people)
+ }
+ function meal(h,people){
+  if(people.length>=2)complete(h,'together',people)
+ }
+ function review(h,family,k){
+  const adults=family.filter(d=>!d.minor)
+  if(!adults.length||family.length<2){delete h.life151;return}
+  const ids=adults.map(d=>d.id),key=family.map(d=>d.id).sort().join('/')
+  if(h.life151?.key!==key)h.life151={key,ids,streak:0,misses:0,load:0}
+  const p=h.life151
+  if(p.day===day())return
+  if(p.day&&p.excused!==p.day&&!p.done&&!s.enemies.length){
+   p.misses++;p.streak=0
+   if(p.misses===1)story(h,adults[0].name+' missed a household goal · '+labels[p.plan]+'.',adults)
+  }
+  p.day=day();p.done=false;p.kitchen=!!k;p.names=family.map(d=>d.name)
+  const lead=adults.find(d=>d.id===p.lastCook)||adults[0],other=adults.find(d=>d!==lead)
+  p.ids=[lead.id,...ids.filter(id=>id!==lead.id)]
+  if(other&&!p.dispute&&!(p.until>=day())&&(p.load>=2||p.misses>=2)){
+   const title=p.load>=2?'The eternal dishwasher':'Another empty chair'
+   const body=p.load>=2?lead.name+' cooked and cleaned '+p.load+' times running. '+other.name+' considers eating a contribution.':lead.name+' and '+other.name+' missed '+p.misses+' household goals. Their last agreement was “'+labels[p.plan]+'”.'
+   const record=entry60(book60(),body,[lead,other],'Household')
+   p.dispute={id:h.i+'-'+s.t,title,body,record,due:s.t+75}
+   for(const [a,b] of [[lead,other],[other,lead]]){
+    remember(a,body,-3);a.bonds[b.id]=(a.bonds[b.id]||0)-2
+   }
+  }
+  if(p.until>=day())return
+  const votes={together:10}
+  if(k){votes.reserve=0;if(other)votes.divide=0}
+  const lonely=Math.max(...family.map(a=>a.lonely||0))
+  for(const a of adults){
+   const [duty,care,drive,fear]=traits(a)
+   const weights={together:30+care*35+lonely*.6+10*(family.length-adults.length)}
+   if(k){
+    weights.reserve=20+fear*30+(k.stock?0:38)+(s.stock.Food<family.length?12:0)
+    if(other)weights.divide=20+duty*32+p.load*24+a.fatigue*.25
+   }
+   const vote=k?civicChoice(a,'household',weights,{family:family.length,pantry:k.stock,lonely,burden:p.load},v=>labels[v]):'together'
+   for(const key in votes)votes[key]+=weights[key]+(vote===key?30:0)
+  }
+  p.plan=Object.keys(votes).sort((a,b)=>votes[b]-votes[a])[0]
+  p.next=p.plan==='divide'?other?.id:undefined
+  if(!p.last)story(h,p.names.join(' & ')+' agreed on a first goal · '+labels[p.plan]+'.',adults)
+ }
+ function tick(){
+  if(s.t%5===0)for(const h of open())if(h.life151.dispute.due<=s.t)settle(h)
+  if(!s.autonomy||s.sealed)return
+  if(s.t%120===1){
+   const groups=new Map((s.rooms||[]).filter(homeOpen82).map(h=>[h,[]]))
+   if(groups.size)for(const d of [...s.folk,...childrenOf()])if(d.hp>0)groups.get(homeFor(d))?.push(d)
+   for(const [h,f] of groups)review(h,f,FamilyMeals144.wing(h)?.kitchen144)
+  }
+ }
+ function panel(){
+  const esc=sheetText,homes=(s.rooms||[]).filter(h=>homeOpen82(h)&&h.life151).sort((a,b)=>!!b.life151.dispute-!!a.life151.dispute)
+  modal('Living Households','<section id="event110"><small>15.1 · Day '+day()+' · '+homes.length+' families</small>'+homes.map(h=>{
+   const p=h.life151,k=FamilyMeals144.wing(h)?.kitchen144
+   return '<article><b>'+esc(p.names.join(' · '))+'</b>'+(p.done?'✓ ':'○ ')+labels[p.plan]+' · '+p.streak+' day streak<small>'+esc(k?k.stage+' · '+k.stock+' in pantry':'Shared table')+'</small>'+esc(p.last||'')+'<div class="tools110"><button onclick="locate70('+h.i+')">Find home</button>'+(p.dispute?'<button onclick="directorPanel110(\'home151-'+p.dispute.id+'\')">'+esc(p.dispute.title)+'</button>':'')+'</div></article>'
+  }).join('')+(homes.length?'':'<p>Families set goals at dawn once they share a home. A kitchen makes it possible to divide chores and build pantry reserves.</p>')+'<button onclick="experience150()">← Story feed</button></section>')
+  $('panel').scrollTop=0
+ }
+ return {review,tick,complete,meal,settle,open,panel}
 })()
 
 
@@ -36637,6 +36776,10 @@ function housemates(d,home){
 function mealAtHome(d){
  const block=activityAt(d);
  if(block==='Breakfast'||block==='Supper')return !!homeFor(d);
+ if(block==='Leisure'&&s.t%120>=50&&s.t%120<55&&!s.community?.active?.invited?.includes(d.id)){
+  const p=homeFor(d)?.life151
+  if(p?.plan==='together'&&!p.done&&!p.kitchen&&!d.hours?.includes("Supper"))return true
+ }
  if(block!=='Leisure'||d.hours?.includes("Supper")||s.t%120<55||s.t%120>=65||s.community?.active?.invited?.includes(d.id))return false;
  const home=homeFor(d);return !!home&&housemates(d,home).length>0
 }
@@ -36669,7 +36812,7 @@ function familyTable(d){
   cue(d,served?'Eat':'Sit',Math.min(5,end-s.t))
  }
  if(present.length&&d.sharedEnd!==end){
-  familyReminisce(d,present);d.sharedEnd=end;d.lonely=Math.max(0,d.lonely-16);
+  House151.meal(home,[d,...present]);familyReminisce(d,present);d.sharedEnd=end;d.lonely=Math.max(0,d.lonely-16);
   remember(d,label+' with '+present[0].name,4)
  }
  if(!(scenes.get(d)?.end>s.t))cue(d,'Sit',2);
@@ -38778,7 +38921,7 @@ function* tickLocal59(){
  if(s.mountain?.climber!=null&&(s.recall||s.enemies.length||!resident(s.mountain.climber)||confined(resident(s.mountain.climber))))delete s.mountain.climber;
  if(s.autoClose&&s.t%12===0){yield null;provisionHold();}
  for(let d of s.folk){yield null;if(d.sailing100)continue;{yield null;lifeMind(d);}{yield null;vitals(d);}if(s.office62?.law){yield null;personalOrder62(d);}{yield null;(yield* needs59(d))}}
- {yield null;careTick128();}{yield null;roadTick129();}{yield null;gatheringTick();}FamilyMeals144.tick();{yield null;prepareTalks();}{yield null;childhoodTick();}{yield null;routineTick();}{yield null;(yield* conversationTick59());}
+ {yield null;careTick128();}{yield null;roadTick129();}{yield null;gatheringTick();}House151.tick();FamilyMeals144.tick();{yield null;prepareTalks();}{yield null;childhoodTick();}{yield null;routineTick();}{yield null;(yield* conversationTick59());}
  if(s.recall&&!s.enemies.length){if(s.living70){yield null;roster90();}if(s.depths89?.run){yield null;(yield* delve8959());}{yield null;recallCrew();}for(const d of s.folk){yield null;(yield* behaviorStep12259(d));}{yield null;(yield* casualties59());}if(s.t%120===0){yield null;(yield* dawn59());}return}
  {yield null;founding91();}Council133.tick();Unified134.tick();Delegation132.tick();{yield null;survivalTick95();}{yield null;cityTick();}
  if(!s.frontier?.opening91||s.frontier.opening91.house!=null){yield null;pioneerTurn();}
