@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Degen Dungeon 12.18 — The Awakening</title>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Degen Dungeon 12.19 — The Awakening</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#101519;color:#eee2c4;font:14px "Segoe UI",sans-serif;overflow:hidden;--gold:#f5bf65;--line:#384044;--dark:#141b1f}button,select{font:inherit;color:inherit;background:#222b30;border:1px solid #424b4c;border-radius:5px;padding:7px 11px;cursor:pointer}button:hover,button.active{background:#443827;border-color:#db9d4c;color:#ffcf78}button:disabled{opacity:.45;cursor:default}header,footer,.row,#stocks,.group{display:flex;align-items:center;gap:8px}header,footer{height:72px;padding:0 20px;background:#151b1e;border-bottom:1px solid #554630;justify-content:space-between}h1,h2,h3,p{margin:0}h1,h2{font: bold 24px Georgia;color:#ffcf7c}h1{font-size:21px;letter-spacing:1px}small,h3{display:block;font:bold 10px "Segoe UI";letter-spacing:1.5px;text-transform:uppercase;color:#a9ada6}h3{color:#d8b477;font-size:11px;margin-bottom:12px}#stocks{gap:clamp(8px,2vw,38px)}#stocks b{font: bold 17px Georgia}canvas{image-rendering:pixelated}main{display:grid;grid-template-columns:1fr 302px;height:calc(100vh - 158px)}#field{position:relative;overflow:hidden}#map{display:block;width:100%;height:100%;cursor:crosshair;touch-action:none}aside{background:#161d21;overflow:auto;border-left:1px solid #554630;scrollbar-width:thin;scrollbar-color:#504a3f transparent}section{padding:17px 18px;border-bottom:1px solid var(--line)}p{line-height:1.5;color:#c1c7c3;margin-top:6px}.split{justify-content:space-between}.person{display:flex;width:100%;align-items:center;text-align:left;padding:4px;background:none;border:1px solid transparent;gap:9px}.person span{flex:1}.person em{font:12px "Segoe UI";color:#acbdbd}.meter{height:5px;background:#343c40;margin:10px 0 0}.meter div{background:#88b586;height:100%}.person i{width:7px;height:7px;background:#9ac581;border-radius:50%}#history p{font-size:13px}#history b{color:#cea66c;margin-right:7px}.float{position:absolute;background:#10171bee;padding:8px;box-shadow:0 4px 14px #0006;border:1px solid #635439;border-radius:6px}#depth{top:16px;left:16px}#where{bottom:12px;left:16px;color:#e2d7ba;pointer-events:none}#zoom{right:16px;top:16px}footer{height:86px;border-top:1px solid #554630;padding:0 16px}#bar{display:flex;gap:6px;flex:1}#bar button{position:relative;width:90px;padding:4px;font-size:12px}#bar canvas{display:block;margin:auto}kbd{position:absolute;top:4px;left:6px;color:#aaa;font-size:10px}#tip{width:24%;font-size:13px;color:#bfcbc7}dialog{color:inherit;background:#182025;border:1px solid #ba9054;border-radius:8px;width:min(500px,95vw);padding:24px}dialog::backdrop{background:#060a10aa}dialog button{margin-top:12px}dialog h3{margin-top:20px}#notice{position:absolute;bottom:52px;left:50%;transform:translateX(-50%);background:#101519ee;color:#ffd593;padding:9px;pointer-events:none}#notice:empty{display:none}strong{color:var(--gold)}@media(max-width:1150px){#tip,#brand small,#stocks small{display:none}main{grid-template-columns:1fr 250px}#bar button{flex:1}header{padding:0 8px}#stocks{gap:7px}h1{font-size:16px}}@media(max-width:800px){aside,#brand,#stocks canvas{display:none}main{grid-template-columns:1fr}button{padding:5px}footer{overflow:auto}#bar button{min-width:60px}#stocks small{display:block;font-size:8px}}
 dialog:has(#atlas){width:min(700px,96vw)}#atlas{display:block;width:100%;margin-top:14px;background:#102331}input{background:#0d151a;color:#ffcf7c;padding:9px;width:130px;border:1px solid #635439}.scroll{max-height:220px;overflow:auto}.warn{color:#ff9579}#raid{top:70px;left:16px;color:#ffba92}#raid[hidden]{display:none}@media(max-width:800px){aside{display:block;position:absolute;right:0;top:128px;max-height:42vh;width:210px}}#bar{min-width:0}#bar button{flex:1;max-width:90px}#bar{overflow-x:auto}#bar button{min-width:60px}#tip{padding-left:8px}@media(max-width:1080px){aside section button{padding:6px}} dialog:has(#blueprints){width:min(670px,96vw)}.bluecard{border-top:1px solid var(--line);margin:14px 0;padding:0 0 10px}.blueprint{display:grid;gap:2px;line-height:21px;font-family:monospace;text-align:center}.planbody{display:flex;gap:20px;flex-wrap:wrap;align-items:center;margin:15px 0}
@@ -13942,6 +13942,7 @@ function roadTick129(){
  if(!s.frontier||!s.folk.length)return
  const r=road129(),safe=gate129()
  bouts1214()
+ if(r.review1219!==day())morale1219(r)
  festivalTick1218(r,safe)
  if(r.invite&&s.t>=r.invite.due)delete r.invite
  if(safe&&day()<=5&&s.t%120===25&&r.count){
@@ -14028,6 +14029,7 @@ function panel129(){
  ${r.list.map(v=>`<button data-visitor129="${v.id}">${esc(v.name)} · ${v.merchant1212?'Traveling merchant':v.role}<span>${v.petition1210?'Wants to join':v.phase} · ${v.interest1213||v.role}${v.home1215?' · '+esc(v.home1215):''} · Visit ${contact1210(v).visits} · ${esc(v.place)}</span></button>`).join('')||'<p>No travelers here yet.</p>'}
  <h3>Road contacts · ${r.referrals1210||0} referrals</h3>${regulars1210()}
  <h3>Recent encounters</h3>${timeline110('road129')||'<p>No visits recorded yet.</p>'}</section>`)
+ $('laws1219').onclick=lawPanel1219
  $('schedule1213').onclick=()=>agenda1213()
  $('sell1212').onchange=e=>{if(authority62())r.auto1212=e.target.checked}
  $('host1211').onchange=e=>{if(authority62())r.manual1211=!e.target.checked}
@@ -14084,7 +14086,7 @@ function attraction1210(){
 }
 function interval1210(r,a){
  if(r.policyDay===day())return r.market?7:30
- return Math.max(6,18-(r.tip1210?2:0)-Math.trunc((r.reputation1210||0)/10)-a.score)
+ return Math.max(6,18-(r.tip1210?2:0)-Math.trunc(standing1219(r)/10)-a.score)
 }
 function experience1210(v,good,reason){
  const r=road129(),c=contact1210(v)
@@ -14099,8 +14101,8 @@ function experience1210(v,good,reason){
  c.memories.length=Math.min(4,c.memories.length)
  r.reputation1210=bound((r.reputation1210||0)+delta,-50,50)
  if(good){
-  if(!r.tip1210&&r.reputation1210>=3)r.tip1210=c.name
-  if(c.visits>=2&&c.trust>=(c.trait==='Solitary'?8:6)&&r.reputation1210>=5&&r.askDay1210!==day()&&day()>(c.waitUntil||0)){
+  if(!r.tip1210&&standing1219(r)>=3)r.tip1210=c.name
+  if(c.visits>=2&&c.trust>=(c.trait==='Solitary'?8:6)&&standing1219(r)>=5&&r.askDay1210!==day()&&day()>(c.waitUntil||0)){
    v.petition1210=true;r.askDay1210=day();v.until=Math.max(v.until,s.t+40)
    log(c.name+' wants to join the settlement.')
   }
@@ -14133,8 +14135,8 @@ function decide1210(v,accept){
  return true
 }
 function summary1210(r){
- const a=attraction1210(),rep=r.reputation1210||0
- return '<h3>Attraction '+a.score+'/8 · Reputation '+(rep>0?'+':'')+rep+'</h3><p>'+a.taverns+' open taverns or bars (+2 each) · '+a.shows+' entertainment venues (+3 each) · '+a.inns1211+' lodgings (+1 each) · shops +'+Math.min(3,a.shops1212)+' · recent hospitality +'+a.buzz1211+'. About one arrival every '+interval1210(r,a)+' daylight ticks while safe.</p><p>Successful visits earn trust and referrals. Refusals and danger hurt reputation. Regulars may ask to settle.'+(r.tip1210?' Next recommendation from '+sheetText(r.tip1210)+'.':'')+'</p>'
+ const a=attraction1210(),rep=standing1219(r)
+ return '<h3>Attraction '+a.score+'/8 · Reputation '+(rep>0?'+':'')+rep+' (laws '+(r.opinion1219||0)+')</h3><p>'+a.taverns+' open taverns or bars (+2 each) · '+a.shows+' active entertainment venues · '+a.inns1211+' lodgings (+1 each) · shops +'+Math.min(3,a.shops1212)+' · recent hospitality +'+a.buzz1211+'. About one arrival every '+interval1210(r,a)+' daylight ticks while safe.</p><p>Successful visits earn trust and referrals. Refusals and danger hurt reputation. Regulars may ask to settle.'+(r.tip1210?' Next recommendation from '+sheetText(r.tip1210)+'.':'')+'</p>'
 }
 function regulars1210(){
  return Object.values(contacts1210()).filter(c=>c.memories.length).sort((a,b)=>b.last-a.last||b.trust-a.trust).slice(0,16).map(c=>'<details><summary>'+sheetText(c.name)+' · '+c.visits+' visits · Trust '+c.trust+'</summary>'+c.memories.map(m=>'<p>'+sheetText(m)+'</p>').join('')+'</details>').join('')
@@ -14158,7 +14160,7 @@ function venues1211(){
    continue
   }
   const c=program1213(r)
-  if(c&&!c.active||c?.category==='Combat'&&!r.bout1214)continue
+  if(c&&(!c.active||rule1219(r)!=='Public')||c?.category==='Combat'&&!r.bout1214)continue
   const p=planFor71(r),tavern=p?.family==='Tavern'||String(r.ever70).startsWith('Tavern/')
   for(const [n,o] of (r.stations70||[]).entries()){
    if(o.pin90==='off'||!stationOpen82(r,o)||o.at==null)continue
@@ -14298,7 +14300,7 @@ function outlets1212(){
  return out
 }
 function draw1212(r,a){
- return a.shops1212?bound(2+a.score+Math.trunc((r.reputation1210||0)/5),0,16):0
+ return a.shops1212?bound(2+a.score+Math.trunc(standing1219(r)/5),0,16):0
 }
 function lot1212(shop){
  const e=s.economy
@@ -14466,9 +14468,9 @@ function program1213(r){
   (cfg.slot==='All day'||cfg.slot===(h>=6&&h<12?'Morning':h>=12&&h<17?'Afternoon':h>=17&&h<22?'Evening':'Night'))
  const used=visitors129().filter(v=>v.booking1211?.site===r.i).length
  const cap=Math.min(available,cfg.limit)
- const active=open&&scheduled&&cap>0
- const demand=active&&used<cap?Math.max(1,4-Math.floor(cfg.price/3)):0
- return {...cfg,category,cap,max,used,active,demand,status:!open?'Closed':!scheduled?'Off program':!cap?'No seats':used>=cap?'Full':'Open'}
+ const law1219=rule1219(r),active=law1219!=='Closed'&&open&&scheduled&&cap>0
+ const demand=law1219==='Public'&&active&&used<cap?Math.max(1,4-Math.floor(cfg.price/3)):0
+ return {...cfg,category,cap,max,used,active,demand,status:law1219==='Closed'?'Prohibited':!open?'Closed':!scheduled?'Off program':!cap?'No seats':used>=cap?'Full':law1219==='Local'?'Residents only':'Open'}
 }
 function preference1213(role,a,n){
  if(role==='Guest')return 'Hospitality'
@@ -14479,7 +14481,7 @@ function preference1213(role,a,n){
 }
 function profile1213(){
  const a=attraction1210()
- return '<h3>Visitor interests</h3><div class="mix1213">'+Object.entries(a.categories1213).map(([k,w])=>'<div>'+k+' <b>'+w+'</b><meter min="0" max="'+Math.max(8,...Object.values(a.categories1213))+'" value="'+w+'"></meter></div>').join('')+'</div><button id="schedule1213">Manage entertainment</button>'
+ return '<h3>Visitor interests</h3><div class="mix1213">'+Object.entries(a.categories1213).map(([k,w])=>'<div>'+k+' <b>'+w+'</b><meter min="0" max="'+Math.max(8,...Object.values(a.categories1213))+'" value="'+w+'"></meter></div>').join('')+'</div><button id="schedule1213">Manage entertainment</button><button id="laws1219">Entertainment laws</button>'
 }
 function agenda1213(message=''){
  const rooms=(s.rooms||[]).filter(r=>r.built&&category1213(r))
@@ -14539,7 +14541,7 @@ function card1214(d){
  return owner.card1214??={wins:0,losses:0}
 }
 function enter1214(r,ring){
- const cfg=r.program1213||{},road=road129()
+ const cfg=rule1219(r)==='Local'?{...r.program1213,rival1214:'Local'}:r.program1213||{},road=road129()
  const pool=s.folk.filter(fit1214).sort((a,b)=>Number(b.role==='Warden')-Number(a.role==='Warden')||distance(a.i,ring.spots[0])-distance(b.i,ring.spots[0]))
  const tournament1215=cup1215(r),pair=pair1215(tournament1215)
  const home1215=pair?.find(x=>!x.away)
@@ -14550,6 +14552,7 @@ function enter1214(r,ring){
  if(!first)return
  const rival1215=!pair&&cfg.rival1214==='Rival'?Object.entries(a.card1214?.rivals1215||{}).filter(([id])=>pool.some(d=>d.id===+id&&route(d.i,ring.spots[1]))||contacts1210()[id]?.role==='Challenger'&&!protected1215(+id)&&!road.list.some(v=>v.id===+id)).sort((x,y)=>y[1].met-x[1].met)[0]:null
  const away=pair?opponent1215.away:rival1215?!!contacts1210()[rival1215[0]]:cfg.rival1214==='Challenger'||cfg.rival1214!=='Local'&&road.list.length<8&&(!r.last1214?.away||pool.length<2)
+ if(away&&rule1219(r)!=='Public')return
  const b=away?(road.list.length<8&&arrive129(road,'Combat',{goal:ring.spots[1],site:r.i,place:planFor71(r).name},rival1215?+rival1215[0]:opponent1215?.id)):pool.find(x=>x!==a&&(!rival1215||x.id===+rival1215[0])&&(!pair||opponent1215.id===x.id)&&route(x.i,ring.spots[1]))
  if(!b)return
  if(pair&&away)Object.assign(opponent1215,{id:b.id,name:b.name})
@@ -14705,6 +14708,7 @@ function organize1215(r,mode,cfg){
   delete r.cup1215
   return
  }
+ if(rule1219(r)==='Closed'||mode==='open'&&rule1219(r)==='Local')return 'Restricted by entertainment laws.'
  if(cup1215(r))return 'A tournament is already in progress.'
  const pool=s.folk.filter(d=>eligible1215(r,d)).sort((a,b)=>fame1215(b)-fame1215(a))
  const lead=cfg.fighter1214?pool.find(d=>String(d.id)===cfg.fighter1214):pool[0]
@@ -14786,6 +14790,9 @@ function standing1215(d){
 
 // Admission and stakes are separate. Residents use the realm ledger, outsiders bring gold.
 function stake1216(r){
+ return laws1219().Wagers==='Closed'?0:configuredStake1219(r)
+}
+function configuredStake1219(r){
  const n=r.program1213?.stake1216
  return Number.isInteger(n)&&n>=0&&n<=3?n:category1213(r)==='Games'?1:0
 }
@@ -14827,7 +14834,7 @@ function record1216(r,d,game,stake,result,detail,visitor=!!d.visitor129){
 function play1216(r,o,d,quoted=stake1216(r)){
  const visitor=!!d.visitor129,game=game1216(o)
  const funds=visitor?purse1216(d):balance(account(d)),house=visitor?s.stock.Gold:balance(treasury())
- const stake=!d.minor&&funds>=quoted&&house>=quoted?quoted:0
+ const stake=laws1219().Wagers!=='Closed'&&!d.minor&&funds>=quoted&&house>=quoted?quoted:0
  const {result,text}=roll1216(game)
  if(stake&&result){
   if(visitor){change('Gold',-stake*result);d.purse1216+=stake*result}
@@ -14872,7 +14879,7 @@ function settle1216(r,winner){
   }
   if(winner!=null)record1216(r,x,'Fight bet',x.n,result,'Backed '+b.names[x.side],x.visitor)
  }
- if(winner==null)log('Bout canceled · '+bets.length+' bets refunded.')
+ if(winner==null)log('Wagering ended · '+bets.length+' bets refunded.')
 }
 function odds1216(r,field){
  const combat=category1213(r)==='Combat'
@@ -14880,7 +14887,7 @@ function odds1216(r,field){
  const stats=r.wagers1216||{marks:0,gold:0,rounds:0,recent:[]}
  const bets=r.bout1214?.bets1216||[]
  const rules=combat?'Spectators back a fighter before the first point. Even payouts. Canceled bouts refund both sides.':'High die or high card wins. Aces high, ties push. Wheel bets on odd or even lose on zero.'
- return '<section class="bets1216">'+field('stake1216',combat?'Fight stake':'Table stake',[0,1,2,3],stake1216(r))+
+ return '<section class="bets1216">'+field('stake1216',combat?'Fight stake':'Table stake',[0,1,2,3],configuredStake1219(r))+(laws1219().Wagers==='Closed'?'<p>Wagers suspended by law.</p>':'')+
  '<p>'+rules+' Residents stake marks, visitors stake gold. Admission is separate. Zero disables wagering. Both sides must cover the stake or play is free.</p>'+
  '<p>House net · '+stats.marks+' marks · '+stats.gold+' gold · '+stats.rounds+' rounds</p>'+
  bets.map(x=>'<p>'+sheetText(x.name)+' · '+x.n+(x.visitor?' gold':' marks')+' on '+sheetText(r.bout1214.names[x.side])+'</p>').join('')+
@@ -14909,6 +14916,7 @@ function program1218(r,field){
  (last?'<p>Day '+last.day+' · '+summary(last)+(last.cancelled?' · Interrupted':'')+'</p>':'')
 }
 function start1218(r,o,mode,road){
+ if(rule1219(r)!=='Public')return false
  const n=r.stations70.indexOf(o),worker=worker90(r,n)
  if(o.pin90==='off'||!stationOpen82(r,o)||worker&&(worker.i!==o.at||worker.visit70.closed136))return false
  const towns=neighbors().filter(t=>t.name&&t.name!==s.title&&t.pact!=='War')
@@ -14933,7 +14941,7 @@ function start1218(r,o,mode,road){
  const e=road.event1218={site:r.i,n,artist:artist?.id,organizer:worker?.id,title,name,day:day(),since:s.t,guests:[],locals:[],invited:[],gold:0,mode}
  r.eventDay1218=day()
  const audience=r.stations70.filter(p=>PublicRooms136.audience(p,r)===o.action&&stationOpen82(r,p)&&p.pin90!=='off')
- const count=Math.min(cfg.cap-cfg.used,audience.length,8-road.list.length,2+Math.floor(Math.max(0,road.reputation1210||0)/20))
+ const count=Math.min(cfg.cap-cfg.used,audience.length,8-road.list.length,2+Math.floor(Math.max(0,standing1219(road))/20))
  for(let j=0;j<count;j++){
   const town=towns[(day()+r.i+j+1)%towns.length],seat=audience[j]
   const goal=around(seat.at).find(i=>open(i)&&waterDepth(i)<12&&!road.list.some(v=>v.goal===i)&&route(hub,i))??seat.at
@@ -15023,6 +15031,92 @@ function festivalTick1218(road,safe){
  if(s.t>=e.end){end1218(road,r,false);return}
  if(artist)cue(artist,'Celebrate',3)
  if(!host&&artist)PublicRooms136.invite(artist,r,o)
+}
+
+const acts1219={Arts:'Stage arts',Festivals:'Festivals',Combat:'Pit & arena',Games:'Gaming halls',Nightlife:'Dance & cabaret',Companionship:'Private companionship',Wagers:'Table & fight bets'}
+const customs1219={
+ Underground:[1,1,2,1,-1,-2,-1], Pinewood:[2,1,-2,0,1,-1,-2],
+ Desert:[1,2,1,-1,-1,-2,-2], Coast:[1,1,0,1,2,1,2],
+ Meadow:[1,2,-1,1,1,0,-1], Steppe:[0,2,2,0,1,-1,1],
+ Highlands:[2,1,2,-1,0,-1,0], Glacier:[2,1,-1,2,-1,0,1]
+}
+function act1219(r){return night1217(r)==='Companionship'?'Companionship':category1213(r)}
+function laws1219(){return s.director110?.road129?.laws1219||{}}
+function rule1219(r){return laws1219()[act1219(r)]||'Public'}
+function views1219(d){
+ const g=s.regional98?.groups?.[d.region98],home=g?.home||d.region98?.split('/')[0]
+ const values=[...(customs1219[home]||[1,1,0,0,0,0,0])]
+ if(d.trait==='Sociable'){values[4]++;values[1]++}
+ if(d.trait==='Solitary'){values[4]--;values[1]--}
+ const form=s.world.peoples[g?.people??d.people]?.form
+ if(form==='elf')values[0]++
+ if(form==='stone')values[2]++
+ return Object.fromEntries(Object.keys(acts1219).map((k,i)=>[k,bound(values[i],-2,2)]))
+}
+function response1219(code){
+ const present=new Set()
+ for(const r of s.rooms||[]){
+  if(!r.built||!category1213(r))continue
+  const k=act1219(r)
+  present.add(k)
+  if(code[k]!=='Closed'&&['Games','Combat'].includes(k)&&configuredStake1219(r)>0)present.add('Wagers')
+ }
+ const residents=s.folk.filter(d=>d.hp>0&&!d.minor).map(d=>{
+  const views=views1219(d)
+  let score=0
+  for(const k of present)score+=views[k]*(code[k]==='Closed'?-1:code[k]==='Local'?0:1)
+  return {d,views,score:bound(score,-4,4)}
+ })
+ const rep=Math.round(residents.reduce((n,x)=>n+x.score,0)/(residents.length||1))
+ return {residents,rep,present}
+}
+function standing1219(road){return bound((road.reputation1210||0)+(road.opinion1219||0),-50,50)}
+function morale1219(road){
+ const {residents,rep}=response1219(laws1219())
+ road.opinion1219=rep
+ road.review1219=day()
+ for(const {d,score} of residents){
+  if(score)remember(d,score>0?'Our entertainment laws reflect my values':'Our entertainment laws trouble me',score,'laws1219',25)
+  else if(d.feelings123?.events.some(e=>e.key==='laws1219')){
+   d.feelings123.events.find(e=>e.key==='laws1219').until=s.t
+   sync123(d)
+  }
+ }
+}
+function enact1219(code){
+ if(!authority62())return
+ const road=road129()
+ road.laws1219=code
+ for(const r of s.rooms||[]){
+  if(!category1213(r))continue
+  const rule=rule1219(r)
+  if(rule!=='Public'&&road.event1218?.site===r.i)end1218(road,r,true)
+  if(r.bout1214&&(rule==='Closed'||rule==='Local'&&r.bout1214.away))finish1214(r)
+  else if(code.Wagers==='Closed')settle1216(r,null)
+  if(rule==='Closed')for(const d of s.folk)if(d.visit70?.site===r.i)cancel70(d)
+ }
+ morale1219(road)
+ note110('law1219-'+s.t,'Entertainment laws revised',Object.keys(acts1219).map(k=>acts1219[k]+' · '+code[k]).join(', '),'Overseer','road129')
+}
+function lawPanel1219(){
+ const code=laws1219(),keys=Object.keys(acts1219)
+ const sign=x=>x>0?'+'+x:String(x)
+ modal('Entertainment laws','<form id="code1219"><p>Local admits residents only and suspends special shows, festivals and outside challengers. Closing bets refunds outstanding wagers. Admission stays separate.</p><div class="mix1213">'+keys.map(k=>
+  '<label>'+acts1219[k]+' <select name="'+k+'">'+(k==='Wagers'?['Public','Closed']:['Public','Local','Closed']).map(v=>'<option value="'+v+'" '+((code[k]||'Public')===v?'selected':'')+'>'+(k==='Wagers'&&v==='Public'?'Allowed':v)+'</option>').join('')+'</select></label>').join('')+
+  '</div><div id="forecast1219"></div><button type="submit" '+(authority62()?'':'disabled')+'>Apply laws</button> <button type="button" id="back1219">Visitors</button><div id="views1219"></div></form>')
+ const f=$('code1219'),read=()=>Object.fromEntries(new FormData(f))
+ function render(){
+  const {residents,rep,present}=response1219(read())
+  $('forecast1219').innerHTML='<h3>Reputation modifier '+sign(rep)+' · '+residents.filter(x=>x.score>0).length+' support · '+residents.filter(x=>x.score<0).length+' oppose</h3><p>Only built venues and configured bets count. Local is neutral. Morale refreshes daily. Reputation uses the average morale effect.</p>'
+  $('views1219').innerHTML='<h3>Customs & personal values</h3><p>Positive values favor public access. Negative values favor closure. Dim entries have no venue or stake in play.</p>'+residents.map(({d,views,score})=>{
+   const g=s.regional98?.groups?.[d.region98]
+   return '<p><b>'+sheetText(d.name+' · '+(g?regionalName98(g):'Settler')+' · '+d.trait)+'</b> · morale '+sign(score)+'<br>'+keys.map(k=>'<span style="opacity:'+(present.has(k)?1:0.6)+'">'+acts1219[k]+' '+sign(views[k])+'</span>').join(' · ')+'</p>'
+  }).join('')
+ }
+ f.onchange=render
+ f.onsubmit=e=>{e.preventDefault();enact1219(read());panel129()}
+ $('back1219').onclick=()=>panel129()
+ render()
 }
 
 </script><script>
