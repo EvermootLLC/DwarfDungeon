@@ -6489,7 +6489,7 @@ function tickLocal(){
  if(s.mountain?.climber!=null&&(s.recall||s.enemies.length||!resident(s.mountain.climber)||confined(resident(s.mountain.climber))))delete s.mountain.climber;
  if(s.autoClose&&s.t%12===0)provisionHold();
  for(let d of s.folk){if(d.sailing100)continue;lifeMind(d);vitals(d);if(s.office62?.law)personalOrder62(d);needs(d)}
- careTick128();roadTick129();gatheringTick();prepareTalks();childhoodTick();routineTick();conversationTick();
+ careTick128();roadTick129();gatheringTick();FamilyMeals144.tick();prepareTalks();childhoodTick();routineTick();conversationTick();
  if(s.recall&&!s.enemies.length){if(s.living70)roster90();if(s.depths89?.run)delve89();recallCrew();for(const d of s.folk)behaviorStep122(d);casualties();if(s.t%120===0)dawn();return}
  founding91();Council133.tick();Unified134.tick();Delegation132.tick();survivalTick95();cityTick();
  if(!s.frontier?.opening91||s.frontier.opening91.house!=null)pioneerTurn();
@@ -8547,7 +8547,7 @@ function behaviorStep122(d,live=null){
    case 'recall':result=active(s.recall&&!live);break
    case 'alarm':result=live?'success':'failure';break
    case 'combat':defend122(d,live,m);result='running';break
-   case 'camp':result=active(Sanitation140.step(d)||campStep91(d)||campDuty125(d));break
+   case 'camp':result=active(FamilyMeals144.step(d)||Sanitation140.step(d)||campStep91(d)||campDuty125(d));break
    case 'summit':result=active(climb(d));break
    case 'scout':result=active(s.trails88?.scout===d.id&&explore88(d));break
    case 'venue':result=active(s.living70&&step70(d));break
@@ -9520,7 +9520,7 @@ function childhoodTick(){
   let goal=hub;
   if(!safe){c.action='Sheltering';goal=s.recall?s.map.indexOf('I',N):hub;if(goal<0)goal=hub}
   else if(rest){c.action='Sleeping';goal=c.sleepAt??sleepSpot(c)}
-  else if(familyTable(c))continue;
+  else if(FamilyMeals144.step(c)||familyTable(c))continue;
   else if(block==='Temple'&&leisureTrip(c))continue;
   else if(social&&block==="Leisure"){c.action='At '+e.title;goal=gatheringSpot(e,c)??c.i}
   else if(age>=6&&block==='Leisure'&&leisureTrip(c))continue;
@@ -10077,7 +10077,7 @@ function structuralTile(r,i){
  return furnitureAt(r,i)==='bed'?'B':i===r.i?r.court55||r.place54&&r.type===4?'u':suites[r.type].tile:'u'
 }
 function buildingParts(r){return r.anchor==null?[r]:s.rooms.filter(v=>v.anchor===r.anchor)}
-function draftCost(p){return cost71(catalog70[p.ever70],p.levels)}
+function draftCost(p){return cost71(p.plan142?.wing144?p.plan142:catalog70[p.ever70],p.levels)}
 function makeBuilding(i,p){
  if(!p?.ever70||!catalog70[p.ever70]||i<0||i>=3*N||p.levels>1&&Z(i)!==0||s.sealed&&Z(i)!==1)return;
  return stack71(i,p)
@@ -10299,6 +10299,10 @@ function paintPlanCell(g,r,i,x,y,w){
   paintSpan91(g,span,x+(span.x-X(i))*w,y+(span.y-Y(i))*w,w,furnitureAt(r,a),r,a);
   g.restore()
  }else roomArt(g,r.type,n,x,y,w,s.map[i]==='J'&&!Privacy141.holder(i)&&!Bedrooms143.closed(r,i),furnitureAt(r,i),roomCulture(r,i),i,r);
+ if(r.kitchen144&&r.furniture[i]==='table')for(const p of FamilyMeals144.settings(r,i)){
+  g.save();g.translate(x+w*(.5+p.side),y+w*.36);g.scale(w/36,w/36);g.translate(-8,-11)
+  Joinery90.sprite(g,'held137-'+p.item);g.restore()
+ }
  if(tile==='B'&&r.plan142?.suites143){
   const bed=r.stations70.find(o=>o.tile===i)
   if(bed?.keepsake143){
@@ -10725,7 +10729,7 @@ function inspect95(i,message=''){
 // Pair the least recently heard residents first. Dialogue is local to a fortress.
 function talker(id){return resident(id)||childrenOf().find(c=>c.id===id&&c.hp>0)}
 function canChat(d){
- return d&&d.hp>0&&!d.care128&&d.helping128==null&&!inParty89(d)&&!confined(d)&&d.action!=='Sleeping'&&d.plan!=='Resting'&&d.hunger<110&&d.thirst<110
+ return d&&!d.domestic144&&d.hp>0&&!d.care128&&d.helping128==null&&!inParty89(d)&&!confined(d)&&d.action!=='Sleeping'&&d.plan!=='Resting'&&d.hunger<110&&d.thirst<110
 }
 function withinEarshot(a,b){
  if(distance(a.i,b.i)>5)return false;
@@ -19035,7 +19039,8 @@ function project70(i,b,floor=0){
   const j=tile(n);r.furniture[j]=furnishing70(k);r.yaw70[j]=({S:0,W:-1,E:1,N:2}[f]||0)*Math.PI/2;
   return {tile:j,id,k,at:tile(a),action,staff:t==null?null:tile(t),service,room,accepts,capacity}
  });
- if(!p.suites143)fitRooms91(r)
+ if(p.wing144){r.annex=true;r.fixed72=true;r.type=0}
+ if(!p.suites143&&!p.wing144)fitRooms91(r)
  if(b.plan142)r.plan142=p
  for(const q of p.suites143||[]){
   for(const o of r.stations70.filter(a=>a.room===q.room)){
@@ -19057,6 +19062,7 @@ function label70(r,i){
  return [r.sign90||p.name,tier71(r),buildingName98(r),r.stairs[i]?(Z(i)?'Stairs to Main':r.stairs[i]==='S'?'Hatch down':'Stairs up'):null,room?.replace(/-\d+$/,''),o?.action].filter(Boolean).join(' · ')
 }
 function open70(r,silent=false){
+ if(r.plan142?.wing144){FamilyMeals144.openWing(r);if(!silent)log('The family kitchen and dining room are ready.');return}
  const p=planFor71(r);s.living70=true;
  if(!r.type&&!r.floor71){assignHomes();settleHome(r)}
  if(p.family==='Stockpile'){
@@ -19066,6 +19072,7 @@ function open70(r,silent=false){
  if(!silent&&!r.floor71)log(p.name+' opens · '+p.rooms.length*(r.levels71||1)+' rooms on '+(r.levels71||1)+' floor(s).')
 }
 function close70(r){
+ if(r.plan142?.wing144)FamilyMeals144.closeWing(r)
  if(tour1218(r))end1218(road129(),r,true)
  if(r.bout1214)settle1216(r,null)
  for(const i of r.piles70||[]){
@@ -19279,7 +19286,7 @@ function cancel70(d,success=false){
  }
 }
 function available70(d){
- return d.hp>0&&!d.visit70&&!d.path.length&&!d.plan&&!d.chatPause&&!dutyActive(d)&&!confined(d)&&!d.minor&&!s.recall&&!s.enemies.length&&activityAt(d)!=='Sleep'
+ return !d.domestic144&&d.hp>0&&!d.visit70&&!d.path.length&&!d.plan&&!d.chatPause&&!dutyActive(d)&&!confined(d)&&!d.minor&&!s.recall&&!s.enemies.length&&activityAt(d)!=='Sleep'
 }
 const workbench70={blacksmith:'anvil',weaponsmith:'anvil',armorsmith:'rivet bench',toolsmith:'precision bench',carpenter:'saw',tailor:'press',tannery:'vat',bowyer:'bow bench',fletcher:'fletching bench',cooper:'barrel bench',wheelwright:'wheel stand',cabinetmaker:'finishing bench',leatherworker:'cutting table',saddler:'saddle stand',cobbler:'last',weaver:'loom',dyer:'dye vat',embroiderer:'frame',clothier:'form',sawmill:'saw',stoneworks:'bench',smelter:'furnace',charcoalKiln:'kiln',jeweler:'bench',potter:'wheel',glassblower:'furnace',sculptor:'plinth',stonemason:'dressing bench',stonecutter:'stone saw',engraver:'engraving table'};
 function effect70(r,o){
@@ -19316,6 +19323,7 @@ function ready70(p,e){
  return e!=='Drink'||s.stock.Ale>0
 }
 function book70(r,n,who,approaching=false){
+ if(r.plan142?.wing144)return 'Reserved for household meals'
  const o=r.stations70[n],p=stationPlan95(r,o),effect=effect70(r,o);
  if(site95(r.i)!==r||!stationOpen82(r,o))return 'Finish the fixture and connect its work spots to an entrance';
  if(!ready70(p,effect))return 'Missing supplies';
@@ -20094,7 +20102,7 @@ const Sanitation140=(()=>{
  function find(d,toilet){
   const choices=[],home=homeFor(d)
   for(const r of floors95())for(const [n,o] of (r.stations70||[]).entries()){
-   if(!labels[o.k]||toilet!==(o.k==='wc')||o.pin90==='off'||!stationOpen82(r,o))continue
+   if(r.plan142?.wing144||!labels[o.k]||toilet!==(o.k==='wc')||o.pin90==='off'||!stationOpen82(r,o))continue
    const privateRoom=Privacy141.room(r,o)
    if(privateRoom&&home?.i!==r.anchor&&r.host!==d.id)continue
    if(!privateRoom&&occupied90(r,n,d))continue
@@ -21596,6 +21604,7 @@ function review72(c,free){
   if(owner&&needs.bath&&Bedrooms143.plan(r,parts,owner,needs))return
   if(needs.bath&&!needs.short){
    if(owner&&Bedrooms143.furnish(r,owner,needs))return
+   if(owner&&FamilyMeals144.propose(r,owner,needs))return
    continue
   }
   if(owner&&improveHome142(r,parts,owner,needs))return
@@ -21608,7 +21617,7 @@ function review72(c,free){
   const users=people.length+childrenOf().filter(a=>homeFor(a)===r).length;
   const growth=Math.min(100,s.folk.length*4+Math.max(0,users-beds)*32+Math.min(32,demand*2));
   const storage=Math.min(50,loose().length*2+Math.floor((s.stock.Food+s.stock.Grain)/6));
-  const floor=parts.filter(a=>r.type||!a.stations70.some(o=>o.k==='wc'||o.plan95)&&!a.plan142).sort((a,b)=>(a.renovated||a.built)-(b.renovated||b.built)||visits(b)-visits(a))[0];
+  const floor=parts.filter(a=>r.type||!a.passages72?.length&&!a.stations70.some(o=>o.k==='wc'||o.plan95)&&!a.plan142).sort((a,b)=>(a.renovated||a.built)-(b.renovated||b.built)||visits(b)-visits(a))[0];
   if(!floor)continue
   const canAdd=r.type&&!Z(r.i)&&parts.length<3&&afford(price72(r,true));
   const weights={};
@@ -21644,7 +21653,8 @@ function controls72(r){
  const suites=parts.flatMap(a=>a.plan142?.suites143||[])
  const furnishings=b.plan142?.decor143
  const detail=suites.length?'<details><summary>Private bedrooms · '+suites.length+'</summary>'+suites.map(q=>'<p>'+sheetText(q.title+' · '+(q.ids.length===2?'Double bed':'Single bed'))+'<br><small>'+sheetText([q.style,q.tradition,...q.crafts,...q.decor].join(' · '))+'</small></p>').join('')+'</details>':''
- return detail+(furnishings?'<details><summary>Household furnishings</summary><p>'+sheetText(furnishings.style)+'<br>'+sheetText(furnishings.items.join(' · '))+'</p></details>':'')+(home?'<p>⌂ '+home.family.length+' at home · '+home.beds+' beds · '+(home.bath?'Private bathroom':'Bathroom needed')+'</p>':'')+'<details><summary>⚒ Expand & renovate</summary>'+(b.reviewNote72?'<p>'+sheetText(b.reviewNote72)+'</p>':'')+'<p>'+(!Z(b.i)&&parts.length<3?'<button id="grow72">Add '+(parts.length===1?'upper floor':'cellar')+'</button> '+price(true)+'<br>':'')+
+ if(b.kitchen144)return FamilyMeals144.panel(b)
+ return FamilyMeals144.panel(b)+detail+(furnishings?'<details><summary>Household furnishings</summary><p>'+sheetText(furnishings.style)+'<br>'+sheetText(furnishings.items.join(' · '))+'</p></details>':'')+(home?'<p>⌂ '+home.family.length+' at home · '+home.beds+' beds · '+(home.bath?'Private bathroom':'Bathroom needed')+'</p>':'')+'<details><summary>⚒ Expand & renovate</summary>'+(b.reviewNote72?'<p>'+sheetText(b.reviewNote72)+'</p>':'')+'<p>'+(!Z(b.i)&&parts.length<3?'<button id="grow72">Add '+(parts.length===1?'upper floor':'cellar')+'</button> '+price(true)+'<br>':'')+
  '<button id="refit72">Renovate this floor</button> '+price(false)+'</p><button id="fixed72">Resident changes · '+(b.fixed72?'Off':'On')+'</button></details>'
 }
 function wire72(r,i){
@@ -21764,7 +21774,7 @@ function improveHome142(base,parts,d,needs){
  const options=[]
  if(!Z(base.i)&&parts.length<3)options.push({level:parts.length===1?2:1})
  for(const old of parts.slice().reverse()){
-  if(old.plan142?.suites143||old.stations70.some(o=>o.plan95)||old.stations70.some(o=>o.k==='wc')&&bath)continue
+  if(old.passages72?.length||old.plan142?.suites143||old.stations70.some(o=>o.plan95)||old.stations70.some(o=>o.k==='wc')&&bath)continue
   options.push({level:Z(old.i),old})
  }
  let note='No safe space for '+why
@@ -21963,6 +21973,245 @@ const Bedrooms143=(()=>{
   return !change72(base,Z(base.i),false,owner,why,{...p,places,g:grid.join(''),decor143:{items,style}})
  }
  return {groups,plan,layout,assigned,tile,closed,furnish}
+})()
+
+
+// A domestic wing is an Evermoot site with its own delivery queue, connected to the
+// original home through a shared doorway. The household keeps its original deed.
+const FamilyMeals144=(()=>{
+ function design(home,wall,dx,dy,capacity){
+  const length=Math.max(2,Math.ceil(capacity/2)),w=8+length,h=7
+  const width=dx?h:w,height=dx?w:h
+  const index=(x,y)=>dx?(dx>0?y:h-1-y)+x*width:x+(dy>0?y:h-1-y)*width
+  const grid=Array(width*height),places=[]
+  for(let y=0;y<h;y++)for(let x=0;x<w;x++)
+   grid[index(x,y)]=!x||!y||x===w-1||y===h-1||x===4?'#':x<4?'A':'B'
+  const entry=index(2,0)
+  for(const n of [entry,index(4,3),index(w-2,6)])grid[n]='+'
+  function put(x,y,k,action,ax,ay){
+   const i=index(x,y),spot=index(ax,ay)
+   grid[i]='*';places.push([i,'family144-'+i,k,spot===i-1?'W':spot===i+1?'E':spot>i?'S':'N',spot,action,null,null,x<4?0:1,null,null])
+  }
+  put(1,1,'shelf','Stock pantry',2,1)
+  put(1,3,'range','Cook family meal',2,3)
+  put(1,5,'basin','Wash dishes',2,5)
+  put(3,5,'prep','Prepare ingredients',3,4)
+  for(let j=0;j<length;j++){
+   put(6+j,3,'table','Set table',5,3)
+   for(const side of [-1,1])put(6+j,3+side,'bench','Family seat',6+j,3+side*2)
+  }
+  const plan={...catalog70[home.ever70],w:width,h:height,g:grid.join(''),entry,places,rooms:['Kitchen & pantry-0','Dining room-0'],name:'Family kitchen & dining room',idea:'Private meals for the adjoining home',wing144:{home:home.i,wall}}
+  return {...draft70(home.ever70),plan142:plan,widths:[width],height,name70:plan.name,culture:home.culture}
+ }
+ function wing(h){return h&&s.rooms?.find(a=>a.plan142?.wing144?.home===h.i)}
+ function propose(home,d,needs){
+  if(wing(home)||s.city?.plans.some(p=>p.plan?.plan142?.wing144?.home===home.i)||home.after144>s.t||home.annex||!needs.family.length)return false
+  home.after144=s.t+360
+  const family=needs.family.length
+  if(civicChoice(d,'construction',{expand:130+family*12,wait:12},{household:family,trade:d.role,value:leadingValue(d),venue:'Family kitchen and dining room'},k=>k+' · home cooking')!=='expand')return false
+  const edges=[]
+  for(const i of home.cells70)if(home.mask70[i]==='#'&&s.map[i]==='W'&&!s.orders[i]){
+   for(const [dx,dy] of [[0,1],[1,0],[0,-1],[-1,0]]){
+    const step=dx+dy*W,inside=i-step
+    if(home.mask70[i+step]||!open(inside)||!home.mask70[inside]||home.mask70[inside]==='+')continue
+    if(home.stations70.some(o=>['wc','shower'].includes(o.k)&&home.mask70[o.at]===home.mask70[inside]))continue
+    edges.push({i,dx,dy,door:i+step})
+   }
+  }
+  for(const {i,dx,dy,door} of edges.sort((a,b)=>distance(a.i,home.i)-distance(b.i,home.i))){
+   const p=design(home,i,dx,dy,Math.max(6,family))
+   if(orderBuilding(door,p))continue
+   const job=s.city?.plans.find(a=>a.i===door)
+   if(job){job.name=d.name;job.reason='Family kitchen & dining room';job.owner=d.id}
+   home.review72=day()+3
+   cityRecord(d,'Adding a kitchen and dining room for '+family,home.i,home.ward,d.publicChoice?.receipt)
+   return true
+  }
+  home.reviewNote72='Kitchen pending · needs room beside an exterior wall'
+  return false
+ }
+ function openWing(r){
+  const {home,wall}=r.plan142.wing144,h=roomAt(home)
+  if(h?.i===home&&h.mask70[wall]==='#'&&s.map[wall]==='W'){
+   h.mask70[wall]='+';s.map[wall]='H';h.doors.push(wall)
+   ;(h.passages72??=[]).push(wall)
+  }
+  r.kitchen144??={stock:0,portions:0,meals:0,washed:0}
+ }
+ function closeWing(r){
+  const {home,wall}=r.plan142.wing144,h=roomAt(home),k=r.kitchen144
+  if(!k)return
+  if(h?.i===home&&h.mask70[wall]==='+'&&h.passages72?.includes(wall)){
+   h.mask70[wall]='#';s.map[wall]='W';h.doors=h.doors.filter(j=>j!==wall);h.passages72=h.passages72.filter(j=>j!==wall)
+  }
+  const unused=k.stock+(k.cargo||0)
+  if(unused)change('Food',unused)
+  for(const d of [...s.folk,...childrenOf()])if(d.domestic144?.site===r.i)cancel(d)
+  if(k.portions>=2)change('Meal',Math.floor(k.portions/2))
+  delete r.kitchen144
+ }
+
+
+ function cancel(d){
+  if(d?.domestic144){delete d.domestic144;if(!d.plan&&!dutyActive(d))d.path=[]}
+ }
+ function eligible(d){
+  return d&&d.hp>0&&!d.sailing100&&!d.care128&&d.helping128==null&&!d.visit70&&!d.plan&&!d.chatPause&&!dutyActive(d)&&!confined(d)&&!inParty89(d)&&d.thirst<108&&d.fatigue<113&&!(d.bladder>=90)
+ }
+ function send(d,r,o,kind){
+  const dest=o.at
+  if(!open(dest)||waterDepth(dest)>=40)return false
+  if(d.domestic144?.goal!==dest||d.i!==dest&&!d.path.length){
+   const path=route(d.i,dest)
+   if(!path||path.some(i=>waterDepth(i)>=40))return false
+   d.path=path
+  }
+  d.domestic144={site:r.i,goal:dest,target:o.tile,kind,tick:s.t}
+  d.action=kind
+  return d.i===dest
+ }
+ function step(d){
+  const v=d.domestic144
+  if(!v||v.tick!==s.t)return false
+  if(!eligible(d)||s.enemies.length||s.recall){cancel(d);return false}
+  d.action=v.kind
+  if(d.i!==v.goal&&d.path.length&&edges(d.i).includes(d.path.at(-1)))d.i=d.path.pop()
+  return true
+ }
+ function halt(r,k,members){
+  for(const d of members)if(d.domestic144?.site===r.i)cancel(d)
+  if(k.cargo){change('Food',k.cargo);k.cargo=0}
+  delete k.cook;delete k.source;delete k.seated;delete k.left
+  k.stage=k.dirty?'Cleanup pending':'Idle'
+ }
+ function run(r,h,family){
+  const k=r.kitchen144,list=r.stations70
+  const find=key=>list.find(o=>o.k===key),shelf=find('shelf'),stove=find('range'),sink=find('basin'),tables=list.filter(o=>o.k==='table'),chairs=list.filter(o=>o.k==='bench')
+  if(!h||!family.length||s.front||s.recall||s.enemies.length||s.sealed||!s.autonomy||[shelf,stove,sink,...tables,...chairs].some(o=>!o||o.pin90==='off'||waterDepth(o.at)>=40)){
+   if(k.cook!=null)halt(r,k,family)
+   return
+  }
+  const t=s.t%120,finishing=k.cook!=null&&k.dirty&&s.t-k.started<55
+  const available=family.filter(a=>eligible(a)&&(activityAt(a)!=='Sleep'||finishing&&(a.id===k.cook||k.seated?.includes(a.id)))&&(!a.domestic144||a.domestic144.site===r.i))
+  const adult=available.filter(a=>!a.minor)
+  let cook=adult.find(a=>a.id===k.cook)
+  if(!cook&&k.cook!=null)halt(r,k,family)
+  if(!cook){
+   const start=adult.filter(a=>activityAt(a)==='Supper'||t>=40&&t<73&&['Work','Leisure'].includes(activityAt(a))||k.dirty&&['Breakfast','Leisure'].includes(activityAt(a)))
+   if(!start.length||k.retry>s.t||!k.dirty&&k.served===day())return
+   const score=a=>Number(a.role==='Brewer'||a.role==='Cook')*18+traits(a)[1]*8+(a.craft?.Brewer||0)-range71(a.i,stove.at)*.4
+   cook=start.sort((a,b)=>score(b)-score(a))[0]
+   const portions=Math.min(chairs.length,family.length)
+   k.cook=cook.id;k.started=s.t;k.left=k.dirty||k.portions>=portions?2:3
+   k.stage=k.dirty?'Washing dishes':k.portions>=portions?'Setting table':k.stock*2+k.portions>=portions||k.stock&&!s.stock.Food?'Cooking':k.portions&&!s.stock.Food?'Setting table':'Fetching groceries'
+  }
+  const stage=(name,duration=0)=>{k.stage=name;k.left=duration}
+  const count=Math.min(chairs.length,family.length)
+  if(s.t-k.started>55){halt(r,k,family);return}
+  if(['Cooking','Setting table'].includes(k.stage)&&t>=50){
+   const early=available.filter(a=>a!==cook&&['Leisure','Supper'].includes(activityAt(a))).slice(0,count-1)
+   k.seated=[null,...early.map(a=>a.id)]
+   early.forEach((a,n)=>send(a,r,chairs[n+1],'Sitting at family table'))
+  }
+  if(k.stage==='Fetching groceries'){
+   if(!k.source){
+    const sources=[...new Set(s.items.filter(o=>o.stored&&!o.offsite&&o.k==='Food').map(o=>o.i))].sort((a,b)=>range71(a,cook.i)-range71(b,cook.i))
+    for(const tile of sources){
+     const at=[tile,...around(tile)].find(j=>open(j)&&waterDepth(j)<15&&route(cook.i,j))
+     if(at!=null){k.source={tile,at};break}
+    }
+   }
+   if(!k.source){halt(r,k,family);k.stage='Needs food';k.retry=s.t+8;return}
+   if(send(cook,r,k.source,k.stage)){
+    const goods=s.items.filter(o=>o.stored&&!o.offsite&&o.k==='Food'&&o.i===k.source.tile).slice(0,Math.min(s.stock.Food,Math.max(1,Math.ceil((count-k.portions)/2)+1-k.stock)))
+    delete k.source
+    if(!goods.length)return
+    const taken=new Set(goods)
+    s.items=s.items.filter(o=>!taken.has(o));s.stock.Food-=taken.size;recordFlow('Food',-taken.size)
+    k.cargo=taken.size;stage('Stocking pantry')
+   }
+  }else if(k.stage==='Stocking pantry'){
+   if(send(cook,r,shelf,k.stage)){k.stock+=k.cargo;k.cargo=0;stage('Cooking',3)}
+  }else if(k.stage==='Cooking'){
+   if(send(cook,r,stove,'Cooking for family')&&--k.left<=0){
+    const n=Math.min(k.stock,Math.ceil((count-k.portions)/2))
+    k.stock-=n;k.portions+=n*2;practice(cook,'Brewer');stage('Setting table',2)
+   }
+  }else if(k.stage==='Washing dishes'){
+   if(send(cook,r,sink,k.stage)&&--k.left<=0){
+    k.dirty=0;k.washed++;halt(r,k,family)
+   }
+  }else if(k.stage==='Clearing table'){
+   if(send(cook,r,tables[0],k.stage))stage('Washing dishes',2)
+  }else if(k.stage==='Eating together'){
+   for(const a of available)if(k.seated.includes(a.id))send(a,r,chairs[k.seated.indexOf(a.id)],k.stage)
+   if(--k.left<=0){
+    for(const a of family)if(a!==cook&&a.domestic144?.site===r.i)cancel(a)
+    delete k.seated;stage('Clearing table')
+   }
+  }else{
+   if(k.stage==='Setting table'){
+    if(!send(cook,r,tables[0],k.stage)||--k.left>0)return
+    k.ready=s.t;stage('Gathering')
+   }
+   if(t<55&&activityAt(cook)!=='Supper'&&t>=35){send(cook,r,stove,'Keeping supper warm');return}
+   const guests=[cook,...available.filter(a=>a!==cook&&['Leisure','Supper','Breakfast'].includes(activityAt(a)))].slice(0,Math.min(count,k.portions))
+   k.seated=guests.map(a=>a.id)
+   const arrived=guests.filter((a,n)=>send(a,r,chairs[n],'Sitting at family table'))
+   if(!arrived.includes(cook)||arrived.length<Math.min(count,k.portions)&&s.t-k.ready<22)return
+   k.seated=guests.map(a=>arrived.includes(a)?a.id:null)
+   for(const a of guests)if(!arrived.includes(a))cancel(a)
+   for(const a of arrived){
+    a.hunger=bound(a.hunger-55);a.lonely=bound(a.lonely-(arrived.length>1?18:0))
+    a.tableEnd=s.t+blockLeft(a);a.supper144=day()
+    if(arrived.length>1)remember(a,'Shared supper with '+arrived.find(b=>b!==a).name,4)
+    a.domestic144.kind='Eating together'
+   }
+   k.portions-=arrived.length;k.dirty=arrived.length;k.served=day();k.meals++;k.last=arrived.map(a=>a.name)
+   stage('Eating together',4)
+  }
+ }
+ function tick(){
+  const kitchens=s.rooms?.filter(r=>r.built&&r.kitchen144)
+  if(!kitchens?.length)return
+  const byHome=new Map(kitchens.map(r=>[r.plan142.wing144.home,[]]))
+  const people=[...s.folk,...childrenOf()]
+  for(const d of people)if(d.hp>0)byHome.get(homeFor(d)?.i)?.push(d)
+  for(const r of kitchens){
+   const i=r.plan142.wing144.home
+   run(r,roomAt(i),byHome.get(i))
+  }
+  for(const d of people)if(d.domestic144&&d.domestic144.tick!==s.t)cancel(d)
+ }
+ function pose(d){
+  const v=d.domestic144
+  if(!v||v.tick!==s.t||v.goal!==d.i)return
+  const r=roomAt(v.site),k=r?.kitchen144
+  if(!k)return
+  const n=k.seated?.indexOf(d.id)??-1
+  if(n>=0&&v.kind!=='Clearing table'&&v.kind!=='Washing dishes'){
+   const tile=r.stations70.filter(o=>o.k==='table')[Math.floor(n/2)].tile
+   return {kind:k.stage==='Eating together'?'Eat':'Sit',seat137:true,target:v.target,dish138:['Gathering','Eating together'].includes(k.stage)?{tile,item:'loaf',side:n%2?.18:-.18}:null}
+  }
+  return {kind:'Talk',target:v.target,item137:v.kind==='Cooking for family'?'pan':v.kind==='Washing dishes'?'mug':'loaf',job138:'Cook',serving90:true}
+ }
+ function settings(r,tile){
+  const k=r.kitchen144
+  if(!k||!['Setting table','Gathering','Eating together','Clearing table'].includes(k.stage))return []
+  const n=r.stations70.filter(o=>o.k==='table').findIndex(o=>o.tile===tile)
+  if(n<0)return []
+  const count=k.dirty||Math.min(k.portions,k.seated?.length||1)
+  const items=[]
+  for(let j=0;j<2&&n*2+j<count;j++)items.push({side:j?.2:-.2,item:k.stage==='Clearing table'?'mug':'loaf'})
+  return items
+ }
+ function panel(home){
+  const r=home.kitchen144?home:wing(home),k=r?.kitchen144
+  if(!r)return ''
+  if(!k)return '<p>Kitchen and dining room under construction</p>'
+  return '<details><summary>Family kitchen · '+sheetText(k.stage||'Idle')+'</summary><p>Pantry · '+k.stock+' food · '+k.portions+' portions ready · '+(k.dirty||0)+' dishes to wash</p><p>'+k.meals+' suppers · '+k.washed+' cleanups</p>'+ (k.last?'<p>Last table · '+sheetText(k.last.join(', '))+'</p>':'')+'</details>'
+ }
+ return {propose,wing,openWing,closeWing,tick,step,pose,panel,design,settings}
 })()
 
 
@@ -35314,6 +35563,7 @@ function socialPose(d){
  const hit=reaction&&s.t-reaction.start<3?reaction:null;
  if(strike&&s.t-strike.start<3||hit)return {kind:'Combat',strike:strike&&s.t-strike.start<3?strike:null,hit};
  if(d.enemy||s.enemies.length)return null;
+ if(d.domestic144)return FamilyMeals144.pose(d)
  if(d.cheer1214>s.t)return {kind:'Celebrate'}
  if(d.plan==='Resting'&&d.until&&d.i===(d.destination??d.i)||d.minor&&d.action==='Sleeping'&&d.i===d.sleepAt)return {kind:'Sleep'};
  if(visibleTask(d))return null;
@@ -35356,7 +35606,7 @@ function drawInteraction(g,d,x,y,clock,pose){
  const line=(...a)=>strokeTool(g,...a);
  const ink='#211d29',gold='#ffd06c',cream='#fff5d1',aqua='#99e4d7',red='#ec7161';
  const phase=(clock/1060+n*.31)%1,beat=Math.sin(phase*Math.PI*2);
- if(pose.dish138){
+ if(pose.dish138&&!d.domestic144){
   const {tile,item,side}=pose.dish138
   g.save();g.translate(x+(X(tile)-X(d.i)+.5+side)*size,y+((Y(tile)-Y(d.i))*rowScale+.34)*size)
   g.scale(size/36,size/36);g.translate(-8,-11);Joinery90.sprite(g,'held137-'+item);g.restore()
@@ -36294,7 +36544,9 @@ function mealAtHome(d){
  const home=homeFor(d);return !!home&&housemates(d,home).length>0
 }
 function familyTable(d){
- if(!mealAtHome(d))return false;
+ if(!mealAtHome(d)||d.supper144===day()&&activityAt(d)!=='Breakfast')return false;
+ const kitchen=FamilyMeals144.wing(homeFor(d))?.kitchen144
+ if(kitchen?.cook!=null&&activityAt(d)!=='Breakfast')return false;
  const home=homeFor(d),block=activityAt(d),seat=breakfastSpot(d,home);
  const path=route(d.i,seat);if(!path)return false;
  const label=block==='Breakfast'?'Breakfast':'Supper';
@@ -38429,7 +38681,7 @@ function* tickLocal59(){
  if(s.mountain?.climber!=null&&(s.recall||s.enemies.length||!resident(s.mountain.climber)||confined(resident(s.mountain.climber))))delete s.mountain.climber;
  if(s.autoClose&&s.t%12===0){yield null;provisionHold();}
  for(let d of s.folk){yield null;if(d.sailing100)continue;{yield null;lifeMind(d);}{yield null;vitals(d);}if(s.office62?.law){yield null;personalOrder62(d);}{yield null;(yield* needs59(d))}}
- {yield null;careTick128();}{yield null;roadTick129();}{yield null;gatheringTick();}{yield null;prepareTalks();}{yield null;childhoodTick();}{yield null;routineTick();}{yield null;(yield* conversationTick59());}
+ {yield null;careTick128();}{yield null;roadTick129();}{yield null;gatheringTick();}FamilyMeals144.tick();{yield null;prepareTalks();}{yield null;childhoodTick();}{yield null;routineTick();}{yield null;(yield* conversationTick59());}
  if(s.recall&&!s.enemies.length){if(s.living70){yield null;roster90();}if(s.depths89?.run){yield null;(yield* delve8959());}{yield null;recallCrew();}for(const d of s.folk){yield null;(yield* behaviorStep12259(d));}{yield null;(yield* casualties59());}if(s.t%120===0){yield null;(yield* dawn59());}return}
  {yield null;founding91();}Council133.tick();Unified134.tick();Delegation132.tick();{yield null;survivalTick95();}{yield null;cityTick();}
  if(!s.frontier?.opening91||s.frontier.opening91.house!=null){yield null;pioneerTurn();}
@@ -38534,7 +38786,7 @@ function* behaviorStep12259(d,live=null){
    case 'recall':result=active(s.recall&&!live);break
    case 'alarm':result=live?'success':'failure';break
    case 'combat':defend122(d,live,m);result='running';break
-   case 'camp':result=active(Sanitation140.step(d)||campStep91(d)||campDuty125(d));break
+   case 'camp':result=active(FamilyMeals144.step(d)||Sanitation140.step(d)||campStep91(d)||campDuty125(d));break
    case 'summit':result=active(climb(d));break
    case 'scout':result=active(s.trails88?.scout===d.id&&(yield* explore8859(d)));break
    case 'venue':result=active(s.living70&&step70(d));break
@@ -45652,7 +45904,7 @@ window.ClayGame=(()=>{
   }
   const pose=socialPose(d)||visibleTask(d)
   let state=walking&&pose?.kind!=='Haul'?1:actions[pose?.kind]||0
-  if(!walking&&pose?.dish138){
+  if(!walking&&pose?.dish138&&!d.domestic144){
    const {tile,item,side}=pose.dish138,tx=X(tile)+.5+side,ty=Y(tile)+.5
    stage.put('work-held137-'+item,tx,ty,floor58(tx,ty)+.64,0,.67,1,0,0,0,1,{held:true})
   }
@@ -45990,6 +46242,9 @@ window.ClayGame=(()=>{
      let furniture=r?.built||placed?furnitureAt(r,i):null
      if(r?.place54==='Workshop'&&furniture==='counter')piece='craft'
      const station=furniture&&r?.stations70?.find(o=>o.tile===i)
+     if(r?.kitchen144&&station?.k==='table'){
+      for(const p of FamilyMeals144.settings(r,i))stage.put('work-held137-'+p.item,x+p.side,y,.65,0,.55,1,0,0,0,1,{held:true})
+     }
      if(station?.keepsake143){
       const accents=[station.keepsake143,station.tradition143]
       if(station.roomStyle143===2)accents.push('candles')
