@@ -2784,6 +2784,7 @@ function modelHuman102(stage,place){
  stage.shadow(x,y,1,base+.008);
  const hands=window.avatar56?.hands,kind=hands?.job?.kind;
  const [action,tool]=({Mine:[5,7],Chop:[6,9],Craft:[7,8],Build:[7,8],Gather:[8,10],Forage:[8,10]})[kind]||[pose==null?0:1,0];
+ colors[5]='dd-origins-H'+(p.face===1?'F':'M')
  stage.put('folk-human'+(p.face===1?'-female':''),x,y,base,Math.PI-yaw,[p.face===2?1.1:1,1.06,1],1,action,kind&&!speed?hands.progress*2:0,tool,kit,colors)
 }
 
@@ -5542,14 +5543,15 @@ function wardrobeControls(host,group,d,refresh,founding){
  const build=document.createElement('label'),slider=document.createElement('input'),value=document.createElement('output')
  build.textContent='3D build'
  slider.type='range';slider.id='wear-figure';slider.max=100;slider.step=1;slider.style.cssText='min-width:55px;width:100%;max-width:145px'
+ const usingOrigins=()=>OriginsDD.races[form]&&!d.attire?.kit3D
  function describe(){
   const female=bodyVariant(d),v=Number(slider.value)
-  value.textContent=v===0?'Base':(v<0?'Lean ':'Full ')+Math.abs(v)+'%'
+  value.textContent=v===0?'Base':(v<0?(usingOrigins()?'Muscle ':'Lean '):'Full ')+Math.abs(v)+'%'
   slider.setAttribute('aria-valuetext',value.textContent)
  }
  function resetFigure(){
-  slider.min=bodyVariant(d)?0:-100
-  slider.value=figure3D(d);describe()
+  slider.min=usingOrigins()||!bodyVariant(d)?-100:0
+  slider.value=usingOrigins()?d.attire?.[bodyVariant(d)?'figureF':'figureM']??0:figure3D(d);describe()
  }
  resetFigure()
  slider.oninput=()=>{(d.attire??={})[bodyVariant(d)?'figureF':'figureM']=Number(slider.value);describe();previewBody()}
@@ -5558,7 +5560,8 @@ function wardrobeControls(host,group,d,refresh,founding){
  build.append(slider,value)
  const kit=document.createElement('label'),wear=document.createElement('select')
  kit.textContent='3D outfit';wear.id='wear-kindred'
- wear.add(new Option('Automatic · role & kindred', ''))
+ wear.add(new Option(OriginsDD.races[form]?'Origins · Kunai animations':'Automatic · role & kindred', ''))
+ if(OriginsDD.races[form])wear.add(new Option('Automatic · role & kindred','role'))
  if(typeof Fantasy83!=='undefined')Fantasy83.wearOptions(wear)
  const classic=document.createElement('optgroup')
  classic.label='Classic full outfits'
@@ -5579,9 +5582,9 @@ function wardrobeControls(host,group,d,refresh,founding){
   local.disabled=!!fixed
   local.title=fixed?'Choose automatic or work clothes to change cultural dress':'Applies local dyes and accessories'
   const job=typeof Fantasy83==='undefined'?d.role:Fantasy83.resolve(group,d,form,{...style,kit3D:''}).job
-  wear.options[0].text='Automatic · '+job
+  wear.options[OriginsDD.races[form]?1:0].text='Automatic · '+job
  }
- wear.onchange=()=>{(d.attire??={}).kit3D=wear.value;sync();refresh();previewBody()}
+ wear.onchange=()=>{(d.attire??={}).kit3D=wear.value;resetFigure();sync();refresh();previewBody()}
  local.onchange=()=>{(d.attire??={}).culture3D=local.value;refresh();previewBody()}
  sync();kit.append(wear)
  const pack=document.createElement('label'),box=document.createElement('input')
@@ -44698,7 +44701,7 @@ window.MapOrders=(()=>{
 })();
 
 </script><!--clay:start--><script>
-window.kitSource59="clay59.js?v=bac5c20e7125";
+window.kitSource59="clay59.js?v=6c7fe4a91510";
 </script><script>
 
 </script><script>
@@ -48057,6 +48060,329 @@ const WorkMotion=(()=>{
 })()
 
 </script><script>
+
+</script><script>
+// DD Origins • rigged character meshes, motion streaming and WebGL pose palettes.
+const OriginsDD=(()=>{
+ const races={human:'H',elf:'E',stone:'D',orc:'O',goblin:'G'}
+ const codes=['HM','HF','EM','EF','DM','DF','OM','OF','GM','GF']
+ const meshes=new Map(),motion=new Map(),requests=new Map(),packs=new Map()
+ const bytes=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0))
+ const short=s=>new Int16Array(bytes(s).buffer)
+ function mesh(code){
+  if(meshes.has(code))return meshes.get(code)
+  const model=OriginsData.meshes[code],j=model.j,p=short(model.p),m=new Int8Array(bytes(model.m).buffer)
+  const skin=Array.from(bytes(model.s)),idx=Array.from(new Uint16Array(bytes(model.f).buffer)),data=[],morph=[]
+  const crown=model.h,hip=j[0][3],shoulder=j[6][3],female=code[1]==='F'
+  const unit=.79
+  const leather=[.35,.193,.124],gold=[.97,.68,.31],ink=[.125,.081,.074],pants=[.225,.185,.206]
+  const white=[1,1,1],warm=[.93,.80,.68]
+  function add(x,y,z,nx,ny,nz,col,tag,bone){
+   data.push(x*unit,y*unit,z*unit,nx,ny,nz,...col,tag)
+   if(bone!=null){skin.push(bone,0,0,0,255,0,0,0);morph.push(0,0,0,0,0,0,0)}
+  }
+  for(let v=0,u=0;u<p.length;v++,u+=6){
+   const x=p[u]/12000,y=p[u+2]/12000,z=-p[u+1]/12000,b=skin[v*8]
+   const arm=b>=5&&b<=12,leg=b>=13,head=b===4
+   const tag=arm?(b<9?4:3):leg?(b<17?5:6):head?1:0
+   let dye=1,col=white
+   if(b===4&&v>= (female?2768:2674)){col=warm;dye=0}
+   else if(arm){
+    const a=(b-5)%4
+    if(a<2){col=white;dye=3}
+    else if(a===2&&y<j[b+1][3]+.1){col=leather;dye=0}
+   }else if(y<hip+.06){col=y<.117+(hip-.117)*.34?leather:pants;dye=0}
+   else if(y<hip+.128){col=leather;dye=0}
+   else if(y<shoulder+.115||y<shoulder+.17&&Math.abs(x)>.098){col=white;dye=3}
+   add(x,y,z,p[u+3]/12000,p[u+5]/12000,-p[u+4]/12000,col,tag+32*dye)
+   morph.push(m[u]*.00079,m[u+2]*.00079,-m[u+1]*.00079,m[u+3]*.00079,m[u+5]*.00079,-m[u+4]*.00079,0)
+  }
+  // Small faceted clay pieces, attached in bind space. Tags match the wardrobe shader.
+  function oval(x,y,z,w,h,d,color,tag=0,bone=4,roll=0){
+   const first=data.length/10,n=8
+   for(let r=0;r<=5;r++){
+    const phi=Math.PI*(r/5-.5),c=Math.cos(roll),s=Math.sin(roll)
+    for(let k=0;k<n;k++){
+     const a=k*Math.PI/4,X=Math.cos(phi)*Math.cos(a),Y=Math.sin(phi),Z=Math.cos(phi)*Math.sin(a)
+     add(x+X*w*c-Y*h*s,y+Y*h*c+X*w*s,z+Z*d,X*c-Y*s,Y*c+X*s,Z,color,tag,bone)
+     if(r){
+      const u=first+(r-1)*n+k,v=first+(r-1)*n+(k+1)%n
+      idx.push(u,u+n,v,v,u+n,v+n)
+     }
+    }
+   }
+  }
+  const face=female?.184:.188
+  for(const side of [-1,1]){
+   oval(side*.049,crown-.177,face-.009,.024,.03,.021,ink)
+   oval(side*.048,crown-.165,face+.009,.006,.008,.004,warm)
+   oval(side*.055,crown-.135,face+.017,.045,.014,.012,white,65,4,side*.14)
+   oval(side*.098,crown-.104,.104,.047,.091,.075,white,65)
+   oval(side*.052,crown-.294,.168,.072,.105,.07,white,66,4,side*-.41)
+   oval(side*.045,crown-.257,.201,.06,.027,.03,white,66,4,side*-.2)
+   oval(side*.129,crown-.207,.052,.04,.115,.063,white,81)
+  }
+  oval(0,crown-.059,.048,.151,.099,.151,white,65)
+  oval(.025,crown-.07,.154,.119,.05,.054,white,65,4,.185)
+  oval(0,crown-.107,-.051,.145,.154,.094,white,65)
+  oval(0,crown+.017,-.034,.08,.08,.084,white,82)
+  oval(0,crown-.34,.174,.074,.104,.065,white,66)
+  oval(0,crown-.402,.18,.051,.022,.054,gold,2)
+  oval(0,hip+.091,code[0]==='D'?.185:.146,.048,.041,.025,gold,0,0)
+  // Working tools use the right hand, so they follow both pitch and wrist roll.
+  const hx=j[12][1]-.012,hy=j[12][3]-.094,hz=-j[12][2]+.052
+  for(let tag=7;tag<=11;tag++){
+   oval(hx,hy,hz+.11,.029,.029,.431,leather,tag,12)
+   if(tag===11)continue
+   if(tag===7)for(const side of [-1,1])oval(hx+side*.176,hy,hz+.466,.104,.027,.026,[.52,.57,.62],tag,12)
+   oval(hx,hy,hz+.497,tag===7?.236:.115,.041,.045,[.62,.65,.67],tag,12)
+   if(tag===9||tag===10)oval(hx-.08,hy,hz+.492,.079,.034,.095,[.64,.69,.69],tag,12)
+  }
+  const asset={origin:code,female,idx:new Uint32Array(idx),data:new Float32Array(data),skin:new Uint8Array(skin),morph:new Float32Array(morph),anchors:[(crown-.3)*unit,shoulder*unit,hip*unit,Number(female)],scale:[j[6][1]*unit,(j[8][3]-.08)*unit,-3]}
+  meshes.set(code,asset);return asset
+ }
+ function core(id){
+  if(!motion.has(id)&&OriginsData.core[id])motion.set(id,short(OriginsData.core[id]))
+  return motion.get(id)
+ }
+ async function install(group,s){
+  const pending=requests.get(group)
+  if(!pending)return
+  try{
+   const stream=new Blob([bytes(s)]).stream().pipeThrough(new DecompressionStream('gzip'))
+   const data=new Int16Array(await new Response(stream).arrayBuffer())
+   const n=data.length/272
+   if(n!==OriginsData.clips.filter(r=>r&&r[4]===group).reduce((a,r)=>a+r[3],0))throw Error('Invalid animation pack')
+   packs.set(group,data)
+   while(packs.size>3)packs.delete(packs.keys().next().value)
+   pending.resolve(data)
+  }catch(e){pending.reject(e)}
+ }
+ async function load(id){
+  if(core(id))return core(id)
+  const [, , ,n,g,offset]=OriginsData.clips[id]
+  let data=packs.get(g)
+  if(!data){
+   if(!requests.has(g)){
+    const script=document.createElement('script'),job={}
+    job.promise=new Promise((resolve,reject)=>{job.resolve=resolve;job.reject=reject})
+    requests.set(g,job)
+    script.src=(window.kitSource59?'motion/':'Clay/motion/')+OriginsData.packs[g]
+    script.onerror=()=>job.reject(Error('Animation pack unavailable'))
+    script.onload=()=>script.remove()
+    document.head.append(script)
+    job.promise.then(()=>requests.delete(g),()=>requests.delete(g))
+   }
+   data=await requests.get(g).promise
+  }
+  const frames=new Int16Array(n*272),stride=data.length/272
+  for(let col=0;col<272;col++){
+   let value=0
+   for(let j=0;j<n;j++)frames[j*272+col]=value+=data[col*stride+offset+j]
+  }
+  return frames
+ }
+ // Packed samples contain the two common local rotations, per-preset arm
+ // corrections and ten pelvis tracks. Build one palette per visible actor.
+ function mul(a,b){
+  const [w,x,y,z]=a,[u,v,t,r]=b
+  return [w*u-x*v-y*t-z*r,w*v+x*u+y*r-z*t,w*t-x*r+y*u+z*v,w*r+x*t-y*v+z*u]
+ }
+ function matrix([w,x,y,z]){
+  return [1-2*(y*y+z*z),2*(x*y-w*z),2*(x*z+w*y),2*(x*y+w*z),1-2*(x*x+z*z),2*(y*z-w*x),2*(x*z-w*y),2*(y*z+w*x),1-2*(x*x+y*y)]
+ }
+ function shift(m,o,x,y,z){
+  return [0,1,2].map(k=>o[k]+m[3*k]*x+m[3*k+1]*y+m[3*k+2]*z)
+ }
+ function palette(out,at,code,frames,t,twoHanded){
+  const k=codes.indexOf(code),bones=OriginsData.meshes[code].j
+  const f=t*(frames.length/272-1),a=Math.floor(f)*272,b=Math.ceil(f)*272,u=f%1
+  const val=i=>frames[a+i]*(1-u)+frames[b+i]*u,root=232+4*k
+  const qs=[],centers=[],linear=[]
+  for(let i=0;i<21;i++){
+   const joint=bones[i],parent=joint[0]
+   const r=k>1&&(i===6||i===10)?168+(k-2)*8+(i===10?4:0):84*(k%2)+4*i
+   const d=[val(r),val(r+1),val(r+2),val(r+3)],len=Math.hypot(...d)||1
+   for(let n=0;n<4;n++)d[n]/=len
+   const q=parent<0?d:mul(qs[parent],d)
+   qs.push(q);linear.push(matrix(q))
+   const xy=n=>Math.min(.26,Math.max(-.26,(val(root+n)-frames[root+n])*.001))
+   const c=parent<0?[xy(0),xy(1),(val(root+2)+frames[a+root+3]*2*Math.min(u,1-u))*.001]:shift(linear[parent],centers[parent],joint[4],joint[5],joint[6])
+   centers.push(c)
+   const m=matrix(mul(q,joint.slice(7))),p=shift(m,c,-joint[1],-joint[2],-joint[3])
+   out.set([m[0],m[2],-m[1],p[0]*.79,m[6],m[8],-m[7],p[2]*.79,-m[3],-m[5],m[4],-p[1]*.79],at+i*12)
+  }
+  if(twoHanded)fitGrip(out,at,bones)
+ }
+ // Bring the palms onto the tool shaft. Apply the same affine correction to
+ // the three arm bones to keep the elbow connected and the shoulder fixed.
+ function fitGrip(out,at,bones){
+  const xyz=[0,1,2],dot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2]
+  const delta=(a,b)=>xyz.map(i=>a[i]-b[i])
+  function point(b,palm=false){
+   const [,x,y,z]=bones[b]
+   return xyz.map(i=>{
+    const k=at+b*12+i*4
+    return out[k+3]+.79*(out[k]*(x+(palm?Math.sign(x)*.012:0))+out[k+1]*(z-(palm?.094:0))+out[k+2]*(-y+(palm?.052:0)))
+   })
+  }
+  const l=point(8,true),r=point(12,true)
+  const axis=xyz.map(i=>out[at+12*12+4*i+2])
+  const gap=xyz.map(i=>(r[i]-l[i]-axis[i]*.135)*.5)
+  for(const hand of [8,12]){
+   const s=point(hand-2),arm=delta(hand===8?l:r,s),den=Math.max(.033,dot(arm,arm))
+   const d=gap.map(n=>hand===8?n:-n)
+   for(let b=hand-2;b<=hand;b++)for(let col=0;col<4;col++){
+    const start=at+b*12+col
+    const v=xyz.map(i=>out[start+4*i]-(col===3?s[i]:0))
+    const u=dot(v,arm)/den
+    for(const i of xyz)out[start+4*i]+=u*d[i]
+   }
+  }
+ }
+ // Hold a load while retaining the clip's hips, spine, legs and feet.
+ function hold(out,at,bones,[lateral,height,depth,span]){
+  const xyz=[0,1,2],dot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2]
+  const delta=(a,b)=>xyz.map(i=>a[i]-b[i])
+  const unit=a=>a.map(n=>n/Math.max(.00001,Math.hypot(...a)))
+  const cross=([x,y,z],[a,b,c])=>[y*c-z*b,z*a-x*c,x*b-y*a]
+  function point(b,palm=false){
+   const [,x,y,z]=bones[b]
+   return xyz.map(i=>{
+    const k=at+b*12+i*4
+    return out[k+3]+.79*(out[k]*(x+(palm?Math.sign(x)*.012:0))+out[k+1]*(z-(palm?.094:0))+out[k+2]*(-y+(palm?.052:0)))
+   })
+  }
+  for(const hand of [8,12]){
+   const side=hand===8?1:-1,A=point(hand-2),E=point(hand-1),P=point(hand,true)
+   const T=[lateral+side*span,height,depth],a=Math.hypot(...delta(A,E)),b=Math.hypot(...delta(E,P))
+   const ray=delta(T,A),axis=unit(ray),pole=[side*.53,-1,-.3],normal=unit(cross(axis,cross(pole,axis)))
+   const dist=Math.max(Math.abs(a-b)+.002,Math.min(a+b-.001,Math.hypot(...ray)))
+   const along=(a*a-b*b+dist*dist)/(2*dist),lift=Math.sqrt(Math.max(0,a*a-along*along))
+   const elbow=xyz.map(i=>A[i]+along*axis[i]+lift*normal[i])
+   function aim(first,p,q,target){
+    const src=unit(delta(q,p)),dst=unit(delta(target,p)),w=cross(src,dst),den=Math.max(.0001,1+dot(src,dst))
+    for(let bone=first;bone<=hand;bone++)for(let col=0;col<4;col++){
+     const start=at+bone*12+col,v=xyz.map(i=>out[start+i*4]-(col===3?p[i]:0))
+     const u=cross(w,v),r=cross(w,u)
+     for(const i of xyz)out[start+i*4]+=u[i]+r[i]/den
+    }
+   }
+   aim(hand-2,A,E,elbow);aim(hand-1,point(hand-1),point(hand,true),T)
+  }
+ }
+ const actionIDs=[19,23,133,591,19,1540,1427,1421,1540,23,925,133,19,370,1556,409,1509,1468,133,19,19,19]
+ function pose(stage,code,action,phase,outfit){
+  const preview=outfit?.motion,carry=action===9&&outfit[3]<0
+  const id=preview?.id||outfit?.clip||(carry?19:actionIDs[action])||19
+  const meta=OriginsData.clips[id],frames=preview?.frames||core(id)
+  const gait=[1,9,15,17].includes(action)&&outfit?.[3]>=1
+  const t=preview?preview.t:gait?outfit[3]-1:((stage.time+phase)/Math.max(.001,meta[2]))%1
+  if(stage.lastOrigins?.outfit===outfit)return stage.lastOrigins.row
+  const row=stage.originCount++
+  stage.lastOrigins={outfit,row}
+  if(!stage.originBuffer||stage.originBuffer.length<(row+1)*252){
+   const tmp=new Float32Array(Math.max(16,row*2)*252)
+   if(stage.originBuffer)tmp.set(stage.originBuffer)
+   stage.originBuffer=tmp
+  }
+  palette(stage.originBuffer,row*252,code,frames,Math.min(1,Math.max(0,t)),[1421,1427,1540].includes(id))
+  if(outfit.hold)hold(stage.originBuffer,row*252,OriginsData.meshes[code].j,outfit.hold)
+  return row
+ }
+ function upload(stage){
+  const gl=stage.g
+  gl.activeTexture(gl.TEXTURE3)
+  if(!stage.originTex)stage.originTex=gl.createTexture()
+  gl.bindTexture(gl.TEXTURE_2D,stage.originTex)
+  if(!stage.originSize||stage.originCount>stage.originSize){
+   stage.originSize=stage.originBuffer?.length/252||1
+   gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA32F,63,stage.originSize,0,gl.RGBA,gl.FLOAT,null)
+   for(const p of [gl.TEXTURE_MIN_FILTER,gl.TEXTURE_MAG_FILTER])gl.texParameteri(gl.TEXTURE_2D,p,gl.NEAREST)
+  }
+  if(stage.originCount)gl.texSubImage2D(gl.TEXTURE_2D,0,0,0,63,stage.originCount,gl.RGBA,gl.FLOAT,stage.originBuffer)
+  gl.activeTexture(gl.TEXTURE0)
+ }
+ async function open(){
+  modal('Kunai motions',`<section id="originsLab">
+   <style>
+    #originsLab{display:grid;gap:10px;padding-top:8px;grid-template-columns:minmax(0,1fr)}
+    #originsLab :is(input,select,button){width:100%;box-sizing:border-box;min-width:0;margin:0}
+    #originsLab canvas{width:100%;height:min(37vh,380px);border-radius:9px;background:radial-gradient(ellipse at 50% 68%,#695446,#30292a 75%);object-fit:contain}
+    #originsLab .pair{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;align-items:center}
+    #originsLab .bar{display:grid;grid-template-columns:86px minmax(0,1fr) 60px;gap:8px;align-items:center}
+    #originsLab small{font-size:12px;overflow-wrap:anywhere}
+    #originsLab input[type=range]{accent-color:#eda94f;padding:0}
+    @media(max-width:540px){#panel:has(#originsLab){max-height:88dvh}#originsLab canvas{height:min(32vh,290px)}}
+   </style>
+   <div class="pair"><select aria-label="Character" id="originsBody"></select><input id="originsFind" type="search" placeholder="Search motions" aria-label="Search by name, pack or ID"></div>
+   <select aria-label="Animation" id="originsClip"></select>
+   <small id="originsInfo">Loading character models…</small>
+   <canvas width="640" height="520" id="originsFrame"></canvas>
+   <div class="bar"><button id="originsPlay">Pause</button><input id="originsTime" aria-label="Playback position" type="range" min="0" max="1000" value="0"><output id="originsClock"></output></div>
+   <div class="pair"><label>Turn<input type="range" id="originsTurn" min="-180" max="180" value="-15"></label><label>Zoom<input type="range" id="originsZoom" min="45" max="160" value="100"></label></div>
+  </section>`)
+  const lab=$('originsLab'),body=$('originsBody'),filter=$('originsFind'),list=$('originsClip'),info=$('originsInfo')
+  const canvas=$('originsFrame'),ctx=canvas.getContext('2d'),play=$('originsPlay'),clock=$('originsClock'),time=$('originsTime'),turn=$('originsTurn'),zoom=$('originsZoom')
+  const active=()=>lab.isConnected&&$('panel').open
+  let stage
+  try{await ClayGame.assets59();stage=ClayRender.preview()}catch(e){info.textContent=e.message;return}
+  const names={H:'Human',E:'Elf',D:'Dwarf',O:'Orc',G:'Goblin'}
+  for(const c of codes)body.add(new Option(names[c[0]]+' · '+(c[1]==='F'?'Female':'Male'),c))
+  body.value='DM'
+  const items=OriginsData.clips.flatMap((r,i)=>r?[{id:i,label:'K'+String(i).padStart(4,'0')+'   '+r[0].replaceAll('_',' ')+' · '+r[1]}]:[])
+  let current,playing=true,previous=performance.now(),request=0,dirty=true
+  function setPlay(on){playing=on;play.textContent=on?'Pause':'Play';dirty=true}
+  async function select(){
+   const ticket=++request,id=Number(list.value)
+   current=null;ctx.clearRect(0,0,640,520);clock.value='';time.value=0
+   if(!id){info.textContent='No matches. Try a different name or clip ID.';return}
+   const row=OriginsData.clips[id]
+   info.textContent='Loading '+row[0]+'…'
+   try{
+    const frames=await load(id)
+    if(ticket!==request||!active())return
+    current={id,frames,t:0}
+    info.textContent=list.options.length.toLocaleString()+' motions · '+row[1]+' · '+row[2].toFixed(2)+'s · '+row[3]+' samples'
+    previous=performance.now();setPlay(true)
+   }catch(e){if(ticket===request)info.textContent=e.message+' · Check connection and reselect the clip.'}
+  }
+  function search(){
+   const query=filter.value.toLowerCase().replaceAll('_',' ').trim(),old=list.value||'23',options=document.createDocumentFragment()
+   for(const {id,label} of items)if(label.toLowerCase().includes(query))options.append(new Option(label,id,false,String(id)===old))
+   list.replaceChildren(options);select()
+  }
+  let timer
+  filter.oninput=()=>{clearTimeout(timer);timer=setTimeout(()=>{if(active())search()},270)}
+  list.onchange=select;play.onclick=()=>setPlay(!playing)
+  time.oninput=()=>{if(current){current.t=time.valueAsNumber/1000;setPlay(false)}}
+  turn.oninput=zoom.oninput=body.onchange=()=>dirty=true
+  function frame(now){
+   if(!active())return
+   const elapsed=Math.min(.12,(now-previous)*.001);previous=now
+   if(current&&(dirty||playing)){
+    dirty=false
+    const {id}=current,seconds=Math.max(.01,OriginsData.clips[id][2]),code=body.value,r=code[0],female=code[1]==='F'
+    if(playing)current.t=(current.t+Math.max(0,elapsed)/seconds)%1
+    time.value=Math.round(current.t*1000);clock.value=(seconds*current.t).toFixed(2)+'s'
+    const colors=[({D:0xd6986a,E:0xefbd8e,H:0xb87656,O:0x899454,G:0x87a665})[r],({D:0x92452c,E:0xd69e60,H:0x47322b,O:0x352932,G:0x443337})[r],({D:0x426481,E:0x396967,H:0x883d36,O:0x934b37,G:0xa56439})[r],-1,0,'dd-origins-'+code]
+    colors.motion=current
+    const tool=({1540:7,1421:9,1427:9})[id]||0
+    const kit=(female?18:r==='D'?0:2),h=OriginsData.meshes[code].h*.79,px=(tool?390:525)/(h+.28)*zoom.valueAsNumber*.01
+    stage.begin(640,520,px,0,-(h+.05)*.43/.34,now*.001,0,.34)
+    stage.shadow(0,0,.95)
+    stage.put('folk-human'+(female?'-female':''),0,0,0,turn.valueAsNumber*Math.PI/180,1,1,0,0,tool,kit,colors)
+    stage.finish();ctx.clearRect(0,0,640,520);ctx.drawImage(stage.canvas,0,0)
+   }
+   requestAnimationFrame(frame)
+  }
+  search();requestAnimationFrame(frame)
+ }
+ return {mesh,races,pose,upload,install,open,load}
+})()
+
+
+</script><script>
 // Orthographic map projection and independent first-person and preview cameras.
 const ClayRender=(()=>{
 let library
@@ -48107,6 +48433,7 @@ layout(location=14) in vec4 raceB;
 layout(location=15) in vec4 raceC;
 flat out int clayRegion;
 uniform highp sampler2D rigTexture;
+uniform highp sampler2D originsTex;
 uniform vec3 rigScale;
 uniform vec2 idleLoop;
 uniform vec4 screen;
@@ -48181,7 +48508,7 @@ void raceShape(inout vec3 v,inout vec3 n,int j,float weight){
   vec2 face=racePair(raceB.y);
   float jaw=(1.-smoothstep(.02,.155,pos.y-joint.x))*smoothstep(-.19,-.05,pos.y-joint.x);
   v.x*=1.+.22*jaw*face.x;
-  float tip=layer<0.?max(0.,abs(pos.x)-.168):rigScale.z>=0.?max(0.,abs(pos.x)-.121):0.;
+  float tip=rigScale.z== -3.?max(0.,abs(pos.x)-.105):layer<0.?max(0.,abs(pos.x)-.168):rigScale.z>=0.?max(0.,abs(pos.x)-.121):0.;
   v.x+=side*tip*.78*face.y;
   return;
  }
@@ -48259,6 +48586,7 @@ void workPose(inout vec3 v,inout vec3 n,int j,int accent){
         dawn?vec3(female?.243:.28,.696,.054):
         vec3((female?.475:.476)*rigScale.x,(female?.733:.576)*rigScale.y,.087);
  H.x*=side;
+ if(rigScale.z== -3.){S.x=side*rigScale.x;H=vec3(side*(rigScale.x+.163),rigScale.y,.067);}
  vec3 axis=normalize(H-S);
  float len=length(H-S);
  vec3 A=S;
@@ -48297,7 +48625,33 @@ void main(){
  float t=cam.w+anim.y,b=sin(t*4.),a=0.;
  bool walk=state==1,work=state>=5&&state<=8||state==13,carry=state==9;
  col=mat.rgb*stretch.w;
- if(style==3&&rigScale.x>0.){
+ if(style==3&&rigScale.z== -3.){
+  int accent=state>>5;state=state&31;
+  int packedKit=int(anim.w+.1),kit=packedKit&1023;
+  float figure=float((packedKit>>10)-100)*.01;
+  v+=fuller*max(figure,0.)+leaner*max(-figure,0.);
+  if((i==2&&(kit&2)!=0)||(i==17&&(kit&8)==0)||(i==18&&(kit&16)==0)){
+   gl_Position=vec4(2.,2.,2.,1.);return;
+  }
+  if(i==2&&(kit&64)!=0)v.y=joint.x+.04+(v.y-joint.x-.04)*.6;
+  int rgb=int(dye==1?outfit.x:dye==2?outfit.y:dye==3?outfit.z:0.);
+  if(rgb>0)col*=vec3(rgb>>16,(rgb>>8)&255,rgb&255)/255.;
+  if(dye==3&&(kit&1)!=0)col=mix(col,vec3(.53,.62,.69),.62);
+  if(raceC.w>0.)raceShape(v,n,i,1.);
+  if(state==21)workPose(v,n,i,accent);
+  else{
+   mat3x4 skin=mat3x4(0.);
+   int row=int(outfit.w+.5);
+   for(int k=0;k<4;k++){
+    if(weights[k]==0.)break;
+    int x=3*int(boneIDs[k]);
+    skin+=weights[k]*mat3x4(texelFetch(originsTex,ivec2(x,row),0),texelFetch(originsTex,ivec2(x+1,row),0),texelFetch(originsTex,ivec2(x+2,row),0));
+   }
+   v=vec4(v,1.)*skin;n=vec4(n,0.)*skin;
+   if(state==10)v.y-=.15;
+   if(state==14||(accent&8)!=0)v.y+=.058;
+  }
+ }else if(style==3&&rigScale.x>0.){
   int accent=state>>5;state=state&31;walk=state==1;work=state>=5&&state<=8||state==13;carry=state==9;
   if(state==21){t=0.;b=0.;}
   int packedKit=int(anim.w+.1),kit=packedKit&1023;
@@ -48936,6 +49290,7 @@ class Stage{
   if(!g.getProgramParameter(program,g.LINK_STATUS))throw Error(g.getProgramInfoLog(program))
   g.useProgram(program)
   g.uniform1i(g.getUniformLocation(program,'clayMap'),cacheScenery?1:0)
+  g.uniform1i(g.getUniformLocation(program,'originsTex'),3)
   this.rise=g.getUniformLocation(program,'rise')
   for(let name of ['eyeView','cam','screen','filmShift','joint','style','depthOnly','extent','softness','rigScale','idleLoop'])this[name]=g.getUniformLocation(program,name)
   g.enable(g.DEPTH_TEST);g.depthFunc(g.LEQUAL);g.blendFunc(g.SRC_ALPHA,g.ONE_MINUS_SRC_ALPHA)
@@ -48965,7 +49320,7 @@ class Stage{
   let key=wardrobe?.startsWith('dd-')?wardrobe:(dynamic?'@':'')+id+(far?'!':'')+(wardrobe||''),batch=this.cache.get(key)
   const dawn=wardrobe?.startsWith('dd-dawn-')
   const smallDawn=dawn&&this.cacheScenery&&(!this.first||remote)&&this.px<105
-  const lod=this.cacheScenery&&!dawn&&wardrobe?.startsWith('dd-')&&(!this.first||remote)&&(this.px<82||remote)
+  const lod=this.cacheScenery&&!dawn&&!wardrobe?.startsWith('dd-origins-')&&wardrobe?.startsWith('dd-')&&(!this.first||remote)&&(this.px<82||remote)
   const step=lod?(this.px<42||remote ? .049:.034):0
   if(lod){key+=':lod'+step;batch=this.cache.get(key)}
   if(/^land87-(pine|cedar|fir|rime)$/.test(id)&&this.px<42){key+=':small';batch=this.cache.get(key)}
@@ -48975,7 +49330,7 @@ class Stage{
   const custom=typeof Terrain57!=='undefined'&&Object.hasOwn(Terrain57.materials,id)
   if(!custom&&!entry&&!plane)throw Error('Unknown model '+id)
   const sculpt=(this.cacheScenery||id==='wall-lamp')&&typeof Terrain57!=='undefined'&&Terrain57.sculpt(id,this.px<42)
-  const asset=sculpt||(typeof HearthProps!=='undefined'&&HearthProps.mesh(id))||(entry?.work90?Joinery90.bake(entry.work90):fantasy&&Fantasy83.mesh(id,wardrobe,this.models,smallDawn))
+  const asset=(wardrobe?.startsWith('dd-origins-')?OriginsDD.mesh(wardrobe.slice(-2)):null)||sculpt||(typeof HearthProps!=='undefined'&&HearthProps.mesh(id))||(entry?.work90?Joinery90.bake(entry.work90):fantasy&&Fantasy83.mesh(id,wardrobe,this.models,smallDawn))
   const {data,idx,morph,skin}=asset||(custom?Terrain57.mesh(id):plane?{data:new Float32Array([[-.5,-.5],[-.5,.5],[.5,.5],[.5,-.5]].flatMap(([x,y])=>[x,0,y,0,1,0,1,1,1,0])),idx:new Uint32Array([0,1,2,0,2,3])}:this.models.bake(id,far,wardrobe))
   if(!sculpt&&id.startsWith('land87-'))softenScenery(data)
   let vao=g.createVertexArray();g.bindVertexArray(vao)
@@ -49006,6 +49361,7 @@ class Stage{
   }
   batch={figure:entry?.figure,dynamic,vao,buffer,n:parts.n,style,stride,instances:new Float32Array(stride*8),count:0,anchors:[j?.head?.[1]||0,j?.armL?.[1]||0,j?.legR?.[1]||0,j?.hinge?.[2]||0]}
   if(skin)batch.rigScale=[j.armR[0]/.18,j.armR[1]/1.065,entry.body==='Female'?this.models.motion.width/2:0]
+  if(asset?.origin){batch.origin=asset.origin;batch.rigScale=asset.scale;batch.anchors=asset.anchors}
   if(asset?.character){
    batch.rigScale=[1,.76,-1]
    batch.anchors=asset.female?[.905,.816,.46,0]:[.903,.807,.47,0]
@@ -49027,6 +49383,7 @@ class Stage{
   this.cache.set(key,batch);return batch
  }
  begin(width,height,px,cx,cy,time,yaw=0,aspect=1,eye=null){
+  this.originCount=0;this.lastOrigins=null
   const g=this.g,c=this.canvas
   if(this.lost||g.isContextLost())throw Error('WebGL context lost')
   if(c.width!==width||c.height!==height){c.width=width;c.height=height}
@@ -49086,6 +49443,8 @@ class Stage{
    const pair=k=>q(hands[0][k],v[i+4+k])*4096+q(hands[1][k],v[i+4+k])
    v[i+8]=21+32*(Math.round(bend*500)+256*Math.round(127.5+turn*500))
    v[i+9]=pair(0);v[i+10]=pair(1);v[i+15]=pair(2)
+  }else if(b.origin){
+   v[i+15]=OriginsDD.pose(this,b.origin,action,phase,outfit)
   }else if(b.rigScale?.[2]<0){
    if(action===1||action===15||action===17)v[i+10]=-(outfit?.[6]||0)
   }else if(b.rigScale){
@@ -49117,6 +49476,7 @@ class Stage{
   g.bindFramebuffer(g.FRAMEBUFFER,null)
  }
  finish(){
+  OriginsDD.upload(this)
   const g=this.g,w=this.canvas.width,h=this.canvas.height
   if(!this.cacheScenery){this.lastKey=null;this.pass(this.batches,null,true);return}
   this.targets(w,h)
@@ -49201,7 +49561,7 @@ window.ClayGame=(()=>{
  surface.style.cssText='position:absolute;inset:0;width:100%;height:100%;pointer-events:none;image-rendering:auto;display:none'
  map.before(surface);map.style.position='relative'
  let enabled=false,active=false,stage,roof='Cut',lastWorld,lookup,chunks=new Map(),lastRooms
- try{enabled=localStorage.getItem('dd.clay.view')==='3d'}catch{}
+ try{enabled=localStorage.getItem('dd.clay.view')!=='2d'}catch{}
  const angle=Math.PI/2,hits=[],actorHeights=new WeakMap()
  const tiltPanel=document.createElement('div')
  tiltPanel.id='clayTiltPanel'
@@ -49229,7 +49589,12 @@ window.ClayGame=(()=>{
   let kit=Number(!!armor)+(beard?2:0)+(suit.cut===3?8:suit.cut===2?16:0)+(suit.outfit===2?32:0)+(suit.beard===1?64:0)
   colors[4]=figure3D(d)
   if(!suit.dye)colors[2]=0
-  if(!d.enemy&&suit.kit3D==='dawnwatch'){
+  if(OriginsDD.races[form]&&!suit.kit3D){
+   colors[5]='dd-origins-'+OriginsDD.races[form]+(female?'F':'M')
+   const jobDye={Miner:0x426581,Forester:0x637147,Builder:0x995b36,Farmer:0xa77637,Smith:0x694753,Brewer:0x7c4053,Warden:0x405562}
+   colors[2]=!suit.dye&&jobDye[d.role]||parseInt(choices.dye[1][suit.dye]?.slice(1)||'6d8499',16)
+   colors[4]=d.attire?.[female?'figureF':'figureM']??0
+  }else if(!d.enemy&&suit.kit3D==='dawnwatch'){
    colors[5]=female?'dd-dawn-F':'dd-dawn-M'
    if(d.attire?.skin==null&&form==='human')colors[0]=0
    if(d.attire?.hair==null&&colors[1]!==0xddd0b8)colors[1]=0
@@ -49283,9 +49648,12 @@ window.ClayGame=(()=>{
    const p=portraitStage,{id,kit,colors}=appearance(group,d)
    const view=Number(host.dataset.facing93||0)
    const facing=[-.18,-1.38,-2.98,1.38][view]
-   if(colors[5]?.startsWith('dd-'))p.begin(208,240,formZoom(id),0,-2.15,0,0,.34)
+   if(colors[5]?.startsWith('dd-origins-')){
+    const h=OriginsData.meshes[colors[5].slice(-2)].h*.79
+    p.begin(208,240,Math.min(160,221/(h+.12)),0,-(h+.04)*.43/.34,0,0,.34)
+   }else if(colors[5]?.startsWith('dd-'))p.begin(208,240,formZoom(id),0,-2.15,0,0,.34)
    else p.begin(208,240,136,0,-1.08,0,0,.61)
-   const [width,tall]=stature(id)
+   const [width,tall]=colors[5]?.startsWith('dd-origins-')?[1,1]:stature(id)
    p.put(id,0,0,0,facing,[width,tall,1],1,0,0,0,kit,colors);p.finish()
    const canvas=document.createElement('canvas')
    canvas.width=208;canvas.height=240;canvas.style.cssText='display:block;width:100%;height:auto;border-radius:8px;image-rendering:auto'
@@ -49376,9 +49744,12 @@ window.ClayGame=(()=>{
    (state===2&&currentLine(d)?.speaking===false?128:0)|(Math.round(walk.progress*31)<<8)|((32+Math.round(glance/.021))<<13)
   const fantasy=colors[5]?.startsWith('dd-')
   const head=fantasy?.904:stage.models.entries[id]?.joints.head[1]||1
-  const [width,tall]=stature(id)
+  const [width,tall]=colors[5]?.startsWith('dd-origins-')?[1,1]:stature(id)
   // Keep the full tap target and breathing room for speech over short residents' hair.
-  const height=state===10?.81:(colors[5]?.startsWith('dd-dawn')?1.55:fantasy?1.43:1.22*head)*scale*Math.max(1,tall)*(colors.race?.rise||1)+.08-(seat?.31:0)
+  if(seat)colors.clip=1556
+  if(state===13&&!pose?.hit)colors.clip=1421
+  if(pose?.hit&&!walking&&!work)colors.clip=439
+  const height=state===10?.81:(colors[5]?.startsWith('dd-origins-')?OriginsData.meshes[colors[5].slice(-2)].h*.79:colors[5]?.startsWith('dd-dawn')?1.55:fantasy?1.43:1.22*head)*scale*Math.max(1,tall)*(colors.race?.rise||1)+.08-(seat?.31:0)
   const breadth=stage.first||state===10?1:1.17
   const base=floor58(x,y),rise=ClayRender.mapRise/ClayRender.mapDepth
   const projected=height*rise
@@ -49402,6 +49773,11 @@ window.ClayGame=(()=>{
     colors.grip={hands:[[lateral-span,carried.lift,carried.reach],[lateral+span,carried.lift+pluck,carried.reach]],bend:carried.bend??(.08+carried.twist*.05),turn:bound(lateral*.45+carried.twist*.1,-.24,.24)}
     state=21
    }
+  }
+  if(colors[5]?.startsWith('dd-origins-')&&state!==21){
+   if(carried)colors.hold=[(carried.side||0)/(scale*breadth),carried.lift/scale,carried.reach/(scale*breadth),.138]
+   else if(state===9&&d.load?.k)colors.hold=[0,.64,.315,.154]
+   else if(state===11)colors.hold=[0,.81*head-.073*Math.sin((motionTime*.001+d.id*.863)*4)-(seat?.34/scale:0),.315,.075]
   }
   stage.put(stage.models.entries[id]?id:'folk-stone',x,y,state===10?(bed?.539:.177):base,state===10?angle:yaw,[scale*width*breadth,scale*tall,scale*breadth],d.enemy?.79:1,state,d.id*.863||0,toolsFor[state]||0,state===10?kit|128:kit,colors)
   if(carried){
@@ -51063,7 +51439,10 @@ window.hud56=(()=>{
  const raceButton=document.createElement('button');
  raceButton.id='raceView';raceButton.textContent='Race Editor';
  raceButton.onclick=()=>{hide();RaceEditor.open()};
- camera.append($('depth'),$('zoom'),$('clayTiltPanel'),$('miniToggle'),$('clayRoof'),raceButton);
+ const motions=document.createElement('button');
+ motions.id='originsView';motions.textContent='Kunai motions';
+ motions.onclick=()=>{hide();OriginsDD.open()};
+ camera.append($('depth'),$('zoom'),$('clayTiltPanel'),$('miniToggle'),$('clayRoof'),raceButton,motions);
  $('depth').children[0].append(' Up');$('depth').children[1].append(' Down');
  const inventory=control(document.createElement('button'),'Economy','Supplies',stocks);
  inventory.id='inventory56';inventory.replaceChildren(...Array.from($('stocks').children).slice(0,2));
