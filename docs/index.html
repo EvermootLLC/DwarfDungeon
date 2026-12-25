@@ -1681,6 +1681,8 @@ section#profile91{display:block}
  #sites84 #care162 small{display:none}
 }
 
+#gardenMenu [data-sow],#gardenMenu [data-garden]{display:block;width:100%;text-align:left;padding:10px 14px;margin:6px 0;line-height:1.55;white-space:normal}
+#gardenMenu b{color:#aeebca}#gardenMenu small{color:#c9dbdf;font-size:13px}
 </style><style>/* Evermoot drafting table */
 #panel:has(#studio85){width:min(1140px,96vw);max-height:94dvh;padding:14px 18px;box-sizing:border-box;background:#15252e}
 #panel:has(#studio85)>.row:first-child h2{margin:0;color:#ffe1ac;font:700 clamp(17px,2.2vw,25px) Georgia}
@@ -6374,7 +6376,7 @@ function campReserved170(i){
  return !!(s.frontier?.camp170&&s.frontier.opening91?.cells?.includes(i))
 }
 function order(i,k,preview=false,charge132=false,allowWait160=false){
- if(campReserved170(i))return false;
+ if(campReserved170(i)||k!==9&&Growing.atCell(i))return false;
  if(s.reserved172?.[i]){
   const p=s.shelters172[s.reserved172[i]-1]
   return k===9&&!preview&&p.pieces.some(v=>!v.done&&v.cells.includes(i))&&cancel172(p)
@@ -6513,6 +6515,7 @@ function harvestTile103(j,k,d){
 // Link a completed job to its actual output. Stored goods may be consumed
 // immediately, so the arrival also gets recorded by the hauler.
 function label171(o){
+ if(o.garden)return ({Grain:'Sow',Tend:'Tend',Gather:'Harvest'})[o.fieldWork]+' '+o.zoneCrop
  return o.food95||(o.k===1?'Mine':o.k===2?'Chop':tools[o.k]?.[0]||'Construction')
 }
 function receipt171(d,i,o,first){
@@ -6575,7 +6578,7 @@ if(o.variant)(s.finishes??={})[j]=o.variant;
 if(o.publicLink)publicLanding(d,j,o);
 if(Z(j)===1||o.k===8)discover(d);
 if(d.toolUse>0)d.toolUse--;
-if(!o.food95)practice(d,(['','Miner','Forester'][o.k]||'Builder'));
+if(!o.food95&&!o.garden)practice(d,(['','Miner','Forester'][o.k]||'Builder'));
 else if(o.k===3)practice(d,'Farmer');
 if(o.district)creditCrew(d,o);
 if(o.firstOrder101&&!s.frontier?.camp170?.reportedFood){
@@ -6631,6 +6634,7 @@ function splitLanding172(){
 function conflict172(i){
  if(i===hub||s.piles[i])return 'Move the stockpile or choose ground away from the landing.'
  if(s.reserved172?.[i]||s.orders[i])return 'Another order is here. Move the outline or cancel that order.'
+ if(Growing.atCell(i))return 'Remove the growing zone before building here.'
  if(fieldAt(i)&&!fieldAt(i).stump)return 'A managed plot occupies this tile. Clear the plot first.'
  if(s.finishes?.[i])return 'Remove the existing finish or choose bare ground.'
  const kit=s.frontier?.kit160
@@ -7526,7 +7530,7 @@ function tickLocal(){
  for(let d of s.folk){if(d.sailing100)continue;lifeMind(d);vitals(d);if(s.office62?.law)personalOrder62(d);needs(d)}
  careTick128();roadTick129();gatheringTick();House151.tick();FamilyMeals144.tick();prepareTalks();childhoodTick();routineTick();conversationTick();
  if(s.recall&&!s.enemies.length){if(s.living70)roster90();if(s.depths89?.run)delve89();recallCrew();for(const d of s.folk)behaviorStep122(d);casualties();if(s.t%120===0)dawn();settleFootTraffic();return}
- founding91();Camp160.tick();Supply161.tick();Council133.tick();Unified134.tick();Delegation132.tick();survivalTick95();cityTick();
+ founding91();Camp160.tick();Supply161.tick();Growing.tick();Council133.tick();Unified134.tick();Delegation132.tick();survivalTick95();cityTick();
  if(s.shelters172?.length)shelterTick172()
  // Player-led camps still execute approved work, but do not commission districts.
  if(!s.frontier?.camp170){
@@ -7725,6 +7729,7 @@ function dropLoad(d){
  delete d.load;delete d.carrying;d.path=[]
 }
 function zone(i,filter){
+ if(Growing.atCell(i))return false;
  if(s.reserved172?.[i])return false;
  if(campReserved170(i))return false;
  if(s.space95?.[i]!=null)return false;
@@ -11376,7 +11381,7 @@ function buildingSite(rooms,work={},project=null){
   if(s.reserved172?.[i])return 'A shelter is being built here';
   if(s.space95?.[i]!=null||s.yardPart91?.[i]!=null||s.city?.network73?.reserved[i]||s.finishes?.[i]||s.city?.roads[i]||reserved.has(i))return 'Road or reserved plot';
   if(Z(i)===2&&s.map[i]!==' ')return 'Upper floor requires open sky';
-  if(berth100(i)||fieldAt(i)||s.drive?.parts[i]||s.hydro?.plants[i]||i===hub||roomAt(i)||s.orders[i]&&!clearingOrder76(i)||s.piles[i]||parcelAt(i)||prisonAt(i)||s.orders[i-N]?.k===8||s.orders[i-2*N]?.k===13||i===s.ecology?.herd?.i)return 'Site already in use';
+  if(berth100(i)||Growing.atCell(i)||fieldAt(i)||s.drive?.parts[i]||s.hydro?.plants[i]||i===hub||roomAt(i)||s.orders[i]&&!clearingOrder76(i)||s.piles[i]||parcelAt(i)||prisonAt(i)||s.orders[i-N]?.k===8||s.orders[i-2*N]?.k===13||i===s.ecology?.herd?.i)return 'Site already in use';
   if(Z(i)===2)continue;
   if(s.map[i]==='~'||waterDepth(i)>=15)return 'Water in the footprint';
   if(!'.,T#og'.includes(s.map[i]))return 'Existing feature in the footprint'
@@ -20428,6 +20433,7 @@ function startZone78(uses,q=null){
 }
 function zoneAction78(a,i){
  const b=brush78;
+ if(b.garden)return chooseGarden(a,i)
  if(!b.uses){
   const q=propertyAt78(i);
   return q?zones78(q):zones78()
@@ -20439,6 +20445,7 @@ function zoneAction78(a,i){
 function paintZones78(){
  const b=brush78;
  if(b&&b.fort!==s)return stopZone78();
+ if(b?.garden)return paintGardens(b)
  if(!b&&tool!==designTool)return;
  ctx.save();
  function rect({rect:[x,y,w,h]},color,text){
@@ -20474,6 +20481,103 @@ function paintZones78(){
  }
  ctx.restore()
 }
+
+function startGardenBrush(){
+ if($('panel').open)$('panel').close()
+ DwarfSelection.close();OrderBoard171.close();Shelter172.close();closeSurvey170()
+ select(0);commandHUD.detach();commandHUD.toggle(false);hover=-1
+ brush78={fort:s,garden:true,uses:[],first:null}
+ $('field').insertAdjacentHTML('beforeend','<div id="zoneBar78"><div id="zoneHint78" aria-live="polite"></div><div class="buttons78"><button id="gardenList">My zones</button><button id="gardenReset">Reset</button><button id="gardenDone">Done</button></div></div>')
+ $('gardenDone').onclick=()=>{select(0);draw()}
+ $('gardenReset').onclick=()=>{brush78.first=brush78.preview=null;draw()}
+ $('gardenList').onclick=()=>gardenPanel()
+ draw()
+}
+function chooseGarden(a,i){
+ const b=brush78
+ if(a===i&&b.first==null){
+  const old=Growing.atCell(i)
+  if(old)return gardenPanel(old)
+  b.preview=null;b.first=i;draw();return
+ }
+ if(a===i&&Z(b.first)===z)a=b.first
+ b.first=null;b.preview=region(a,i)
+ draw()
+ gardenPanel(null,b.preview)
+}
+function paintGardens(b){
+ if(b.first!=null&&Z(b.first)!==z)b.first=null
+ for(const g of Growing.list()){
+  if(Z(g.cells[0])!==z)continue
+  ctx.save();ctx.fillStyle='#55dc933e';ctx.strokeStyle='#91e6b0';ctx.lineWidth=2
+  ctx.beginPath()
+  for(const i of g.cells){
+   const x=ox+X(i)*size,y=oy+Y(i)*size
+   ctx.fillRect(x,y,size,size)
+   for(const [j,u,v,dx,dy] of [[i-W,0,0,1,0],[i+W,0,1,1,0],[i-1,0,0,0,1],[i+1,1,0,0,1]]){
+    if(Growing.atCell(j)===g&&distance(i,j)===1)continue
+    ctx.moveTo(x+u*size,y+v*size);ctx.lineTo(x+(u+dx)*size,y+(v+dy)*size)
+   }
+  }
+  ctx.stroke()
+  const first=g.cells[0],x=ox+X(first)*size,y=oy+Y(first)*size,name='#'+g.id+' '+g.crop
+  ctx.font='bold 13px system-ui';ctx.fillStyle='#132d26';ctx.fillRect(x,y,ctx.measureText(name).width+12,21)
+  ctx.fillStyle='#b2ffcc';ctx.fillText(name,x+6,y+15);ctx.restore()
+ }
+ const start=drag??b.first
+ const cells=start!=null&&hover>=0?region(start,hover):b.preview||[]
+ let text='Drag or tap two corners · Tap a zone to edit'
+ if(cells.length){
+  ctx.save()
+  for(const i of cells){
+   ctx.fillStyle=Growing.available(i)?'#73f7ab68':'#fe78585e'
+   ctx.fillRect(ox+X(i)*size,oy+Y(i)*size,size,size)
+  }
+  ctx.restore()
+  text=b.first!=null?'Tap the opposite corner · Tap again for one tile':cells.length+' tiles selected · Red tiles skipped'
+ }
+ if($('zoneHint78').textContent!==text)$('zoneHint78').textContent=text
+}
+function gardenPanel(old=null,cells=null){
+ const town=s,l=landState()
+ const summary=g=>{
+  const plots=g.cells.map(fieldAt).filter(Boolean),ripe=plots.filter(p=>p.progress>=100).length
+  const jobs=g.cells.map(i=>s.orders[i]).filter(o=>o?.garden===g.id)
+  const names={Grain:'sowing',Gather:'harvesting',Tend:'tending'}
+  const work=Object.entries(names).map(([k,v])=>[jobs.filter(o=>o.fieldWork===k).length,v]).filter(a=>a[0]).map(a=>a.join(' ')).join(' · ')
+  return '<b>#'+g.id+' '+g.crop+' · '+floorName(g.cells[0])+'</b><br>'+plots.length+'/'+g.cells.length+' planted · '+ripe+' ripe · '+g.harvests+' harvested<br>'+(work||(!l.seeds&&!s.stock.Grain&&plots.length<g.cells.length?'Waiting for seed or grain':'No queued work'))
+ }
+ const list=Growing.list()
+ const choices=old?new Map(localCrops(old.cells[0]).filter(k=>old.cells.every(i=>localCrops(i).includes(k))).map(k=>[k,old.cells])):cells?Growing.options(cells):null
+ let html='<section id="gardenMenu"><p>Seeds '+l.seeds+' · Grain '+s.stock.Grain+' · 1 per planting</p>'
+ if(old)html+='<p>'+summary(old)+'</p><button id="findGarden">Locate</button> <button id="removeGarden">Remove zone</button><p>Changing crops takes effect after harvest. Removing a zone leaves existing plants.</p>'
+ if(choices){
+  html+='<h3>'+(old?'Next planting':'Choose a crop')+'</h3>'
+  for(const [name,tiles] of choices){
+   const [rate,grain,food,color]=crops[name]
+   html+='<button data-sow="'+name+'" style="border-left:4px solid '+color+'"><b>'+name+(old?.crop===name?' ✓':'')+'</b> · '+tiles.length+'/'+(cells||old.cells).length+' suitable<br><small>'+food+' food · '+grain+' grain · ~'+Math.ceil(100/rate)+' days</small></button>'
+  }
+  html+=choices.size?'<p>Only suitable, reachable tiles are included. Farmers sow, tend, harvest and replant. Tending speeds growth by 25%. Weather affects harvest time.</p>':'<p>No suitable soil. Try reachable, open ground away from structures and supplies.</p>'
+  html+='<button id="redrawGarden">Draw another area</button>'
+ }else html+=list.map(g=>'<button data-garden="'+g.id+'">'+summary(g)+'</button>').join('')||'<p>Drag across open ground or tap two corners to create your first growing zone.</p>'
+ modal(old?'Growing zone '+old.id:'Growing zones',html+'</section>')
+ const finish=msg=>{if(brush78?.garden)brush78.preview=null;$('panel').close();update();draw();tell(msg);save()}
+ for(const el of $('gardenMenu').querySelectorAll('[data-sow]'))el.onclick=()=>{
+  if(s!==town||!brush78?.garden)return
+  const name=el.dataset.sow
+  if(old){Growing.changeCrop(old,name);finish('Zone '+old.id+' · Next crop '+name);return}
+  const g=Growing.create(cells,name)
+  if(!g)return gardenPanel(null,cells)
+  finish(name+' · '+g.cells.length+' growing tiles')
+ }
+ for(const el of $('gardenMenu').querySelectorAll('[data-garden]'))el.onclick=()=>gardenPanel(list.find(g=>g.id===+el.dataset.garden))
+ if(choices)$('redrawGarden').onclick=startGardenBrush
+ if(old){
+  $('findGarden').onclick=()=>{locate(old.cells[0]);draw()}
+  $('removeGarden').onclick=()=>{Growing.remove(old);finish('Zone removed · Existing plants kept')}
+ }
+}
+
 
 </script><script>
 "use strict";
@@ -20618,7 +20722,7 @@ function surveyLand79(floor){
  const stride=W+1,ban=new Int32Array(stride*(H+1)),trees=new Int32Array(ban.length);
  for(let y=0;y<H;y++)for(let x=0;x<W;x++){
   const j=at(x,y,floor),u=(y+1)*stride+x+1;
-  const blocked=s.reserved172?.[j]||berth100(j)||fireRing91(j)||s.space95?.[j]!=null||s.yardPart91?.[j]!=null||!'.,T#og'.includes(s.map[j])||reserved.has(j)||s.orders[j]||s.piles[j]||s.city.network73?.reserved[j]||s.city.roads[j]||fieldAt(j)||s.drive?.parts[j]||s.hydro?.plants[j]||s.finishes?.[j]||parcelAt(j)||prisonAt(j);
+  const blocked=Growing.atCell(j)||s.reserved172?.[j]||berth100(j)||fireRing91(j)||s.space95?.[j]!=null||s.yardPart91?.[j]!=null||!'.,T#og'.includes(s.map[j])||reserved.has(j)||s.orders[j]||s.piles[j]||s.city.network73?.reserved[j]||s.city.roads[j]||fieldAt(j)||s.drive?.parts[j]||s.hydro?.plants[j]||s.finishes?.[j]||parcelAt(j)||prisonAt(j);
   ban[u]=ban[u-1]+ban[u-stride]-ban[u-stride-1]+Number(!!blocked);
   trees[u]=trees[u-1]+trees[u-stride]-trees[u-stride-1]+(open(j)?0:s.map[j]==='T'?1:5)
  }
@@ -26952,7 +27056,7 @@ function cityState(){
 function cityRunning(){
  return s.autonomy&&!s.city?.paused&&!s.recall&&!s.front&&!s.enemies.length&&s.folk.length&&!s.over
 }
-function urbanReserved(i){return !!s.reserved172?.[i]||!!berth100(i)||s.space95?.[i]!=null||s.yardPart91?.[i]!=null||s.city?.network73?.reserved[i]||i===s.ecology?.herd?.i||s.finishes?.[i]||fieldAt(i)||s.city?.plans.some(p=>p.cells.includes(i))}
+function urbanReserved(i,zoned=false){return !zoned&&!!Growing.atCell(i)|| !!s.reserved172?.[i]||!!berth100(i)||s.space95?.[i]!=null||s.yardPart91?.[i]!=null||s.city?.network73?.reserved[i]||i===s.ecology?.herd?.i||s.finishes?.[i]||fieldAt(i)||s.city?.plans.some(p=>p.cells.includes(i))}
 function roadAt(i){return s.city?.roads[i]&&'.,='.includes(s.map[i])&&!roomAt(i)}
 function cityRecord(d,what,i,ward,receipt){
  const c=cityState();
@@ -28905,16 +29009,16 @@ function cutStand(i,d){
   activatePlot(i,'Grove',d?.id??null);l.plots[i].stump=true
  }
 }
-function fieldSite(i,kind){
+function fieldSite(i,kind,zoned=false){
  return !s.reserved172?.[i]&&!campReserved170(i)&&s.space95?.[i]==null&&s.yardPart91?.[i]==null&&!s.finishes?.[i]&&i!==hub&&fieldNames[kind]&&'.,'.includes(s.map[i])&&!fieldAt(i)&&!s.orders[i]&&!roomAt(i)&&!s.piles[i]&&!s.hydro?.plants[i]&&!s.drive?.parts[i]&&
-  !urbanReserved(i)&&!roadAt(i)&&!parcelAt(i)&&!prisonAt(i)&&waterDepth(i)<15&&(!s.sealed||Z(i)===1)&&
+  !urbanReserved(i,zoned)&&!roadAt(i)&&!parcelAt(i)&&!prisonAt(i)&&waterDepth(i)<15&&(!s.sealed||Z(i)===1)&&
   (kind==='Mine'?Z(i)===1:kind==='Grove'?Z(i)!==1:true)
 }
-function fieldOrder(i,kind,receipt,crop){
+function fieldOrder(i,kind,receipt,crop,zoned=false){
  const l=landState(),p=fieldAt(i);
  if(kind==='Gather'){
   if(!p||p.progress<100||waterDepth(i)>=15||s.sealed&&Z(i)!==1)return false
- }else if(!fieldSite(i,kind)||kind==='Grain'&&!l.seeds&&!s.stock.Grain)return false;
+ }else if(!fieldSite(i,kind,zoned)||kind==='Grain'&&!l.seeds&&!s.stock.Grain)return false;
  const cost=kind==='Mine'?{Wood:2,Stone:2}:{};
  if(!route(hub,i)||!cityJob(i,landTool,cost,kind==='Mine'?15:kind==='Gather'&&p.kind==='Mine'?12:5,{fieldWork:kind,receipt,crop}))return false;
  if(kind==='Grain'){if(l.seeds)l.seeds--;else change('Grain',-1)}
@@ -28946,13 +29050,28 @@ function fieldYield(p,motor=false,worker){
   const k=loads.find(o=>o.k==='Food'&&s.stock.Food<s.folk.length||o.k==='Stone'&&s.stock.Stone<10)?.k||loads[0]?.k;
   gatherLoad124(worker,i,first,k)
  }
- resolveCrop(p,false);rotateField(p);p.progress=0;
+ resolveCrop(p,false)
+ const g=Growing.atCell(i)
+ if(g&&p.kind==='Grain'){
+  g.harvests++;l.cycles++;if(motor)l.motor++
+  delete l.plots[i]
+  landNote((worker?.name||'Harvester')+' harvested '+p.crop+' · Zone '+g.id,i,p.receipt)
+  return
+ }
+ rotateField(p);p.progress=0;
  forecastCrop(p,resident(p.rotationBy)||worker||resident(p.actor),p.rotation||p.receipt);p.rounds++;p.harvest=day();l.cycles++;if(motor)l.motor++;
  landNote((motor?harvestMachines[motor.kind]:worker.name)+' · '+(p.kind==='Grove'?'cut and replanted':p.kind==='Grain'?(p.crop||'Grain')+' harvested and resown':'excavated depth '+p.depth),i,p.receipt)
 }
 function finishField(d,i,o){
  if(o.food95&&foodBlock171(i,o)){holdFood171(i,o);return false}
  const kind=o.fieldWork,p=fieldAt(i);
+ if(kind==='Tend'){
+  const g=Growing.atCell(i)
+  if(!g||p?.kind!=='Grain'||p.tendedZone||waterDepth(i)>=15){cancelCityJob(i);return false}
+  p.tendedZone=true;g.care++;practice(d,'Farmer')
+  landNote(d.name+' tended '+p.crop+' · Zone '+g.id,i)
+  return true
+ }
  if(!open(i)||waterDepth(i)>=15||kind==='Gather'&&(!p||p.progress<100)||kind!=='Gather'&&p){cancelCityJob(i);return false}
  if(kind==='Gather')fieldYield(p,false,d);
  else{
@@ -28976,6 +29095,7 @@ function fieldGrowth(){
   if(p.kind!=='Mine'){
    if(s.world.geography&&Z(i)!==1)rate*=landscape(s.world,siteInfo().i).season;
    rate*=soilGrowth(p,wet);
+   if(p.tendedZone)rate*=1.25;
    if(wet)rate*=1.45;
    if(winter&&Z(i)!==1)rate*=.65;
    if(Z(i)===1)rate*=.72
@@ -29209,6 +29329,90 @@ function gardenSites(candidates){
  }
  return ranked.sort((a,b)=>b.score-a.score||a.i-b.i).map(o=>o.i)
 }
+
+
+// Growing zones own planting decisions. Existing field jobs still handle
+// travel, seed reservations, work priorities, yield and delivery.
+const Growing=(()=>{
+ const index=new WeakMap()
+ const list=()=>s.growing?.zones||[]
+ function atCell(i){
+  if(!s.growing)return
+  let m=index.get(s.growing)
+  if(!m){
+   m=new Map()
+   for(const g of list())for(const j of g.cells)m.set(j,g)
+   index.set(s.growing,m)
+  }
+  return m.get(i)
+ }
+ function available(i){
+  if(atCell(i)||s.orders[i]||!open(i)||waterDepth(i)>=15||atTrail88(i)||fireRing91(i))return false
+  const kit=s.frontier?.kit160
+  if(kit&&[kit.wash,kit.wc,kit.wc2,...Object.values(kit.rolls)].includes(i))return false
+  return fieldAt(i)?.kind==='Grain'||fieldSite(i,'Grain')
+ }
+ function options(cells){
+  const reach=flood(new Set()),byCrop=new Map()
+  const unavailable=new Set([...activePlans().flatMap(footprint),...s.items.filter(a=>!a.offsite).map(a=>a.i)])
+  for(const i of cells){
+   if(!reach.has(i)||unavailable.has(i)||!available(i))continue
+   for(const k of localCrops(i)){
+    if(!byCrop.has(k))byCrop.set(k,[])
+    byCrop.get(k).push(i)
+   }
+  }
+  return byCrop
+ }
+ function create(cells,crop){
+  const accepted=options([...new Set(cells)]).get(crop)
+  if(!accepted?.length)return
+  const l=s.growing??={serial:0,zones:[]}
+  const g={id:++l.serial,cells:accepted,crop,harvests:0,care:0}
+  l.zones.push(g);index.delete(l)
+  tick(true);return g
+ }
+ function changeCrop(g,crop){
+  if(!list().includes(g)||!g.cells.every(i=>localCrops(i).includes(crop)))return
+  for(const i of g.cells)if(s.orders[i]?.garden===g.id&&s.orders[i].fieldWork==='Grain')cancelCityJob(i)
+  g.crop=crop;tick(true)
+ }
+ function remove(g){
+  if(!list().includes(g))return
+  for(const i of g.cells)if(s.orders[i]?.garden===g.id)cancelCityJob(i)
+  s.growing.zones=list().filter(v=>v!==g);index.delete(s.growing)
+ }
+ function tick(now=false){
+  if(!list().length||!now&&s.t%6!==1||s.over||s.enemies.length||s.recall)return
+  let slots=Math.min(10,Math.max(3,Math.ceil(s.folk.length/2)))
+  for(const [key,o] of Object.entries(s.orders))if(o.garden){
+   const i=+key,p=fieldAt(i)
+   if(!open(i)||waterDepth(i)>=15||!atCell(i)||o.fieldWork==='Tend'&&(!p||p.progress>=100)||o.fieldWork==='Gather'&&!p)cancelCityJob(i)
+   else slots--
+  }
+  if(slots<=0)return
+  const queues=[[],[],[]]
+  for(const g of list())for(const i of g.cells){
+   if(s.orders[i]||!open(i)||waterDepth(i)>=15||s.sealed&&Z(i)!==1)continue
+   const p=fieldAt(i)
+   if(!p)queues[1].push(i)
+   else if(p.kind==='Grain'){
+    if(p.progress>=100)queues[0].push(i)
+    else if(!p.tendedZone)queues[2].push(i)
+   }
+  }
+  for(const [priority,cells] of queues.entries())for(const i of cells){
+   const g=atCell(i)
+   if(priority===1&&!landState().seeds&&!s.stock.Grain)break
+   const ok=priority===2?route(hub,i)&&cityJob(i,landTool,{},3,{fieldWork:'Tend'}):
+    fieldOrder(i,priority?'Grain':'Gather',null,priority?g.crop:null,true)
+   if(!ok)continue
+   Object.assign(s.orders[i],{garden:g.id,zoneCrop:fieldAt(i)?.crop||g.crop})
+   if(--slots<=0)return
+  }
+ }
+ return {list,atCell,available,options,create,changeCrop,remove,tick}
+})()
 
 
 </script><script>
@@ -39887,6 +40091,7 @@ function dockMenu(name,index=null){
   panel('City plan','W','City','Roads & districts');panel('Library','s','Library','Books & research');panel('Culture','v','Culture & Knowledge','Discoveries')
  }else if(name==='Work'){
   basic(2,'Chop','Trees or groves');basic(1,'Mine','Rock & veins')
+  item('Growing zone','F','Drag · choose crop',()=>startGardenBrush())
   for(const [kind,pic,hint] of [['Forage','Food','Gather wild food'],['Hunt','Food','Find nearby game'],['Farm','F','Plant or harvest']]){
    if(s.frontier){item(kind,pic,hint,()=>pickFood171(kind));continue}
    const job=Object.keys(s.orders).find(i=>s.orders[i].food95===kind);
@@ -41152,7 +41357,7 @@ function* tickLocal59(){
  for(let d of s.folk){yield null;if(d.sailing100)continue;{yield null;lifeMind(d);}{yield null;vitals(d);}if(s.office62?.law){yield null;personalOrder62(d);}{yield null;(yield* needs59(d))}}
  {yield null;careTick128();}{yield null;roadTick129();}{yield null;gatheringTick();}House151.tick();FamilyMeals144.tick();{yield null;prepareTalks();}{yield null;childhoodTick();}{yield null;routineTick();}{yield null;(yield* conversationTick59());}
  if(s.recall&&!s.enemies.length){if(s.living70){yield null;roster90();}if(s.depths89?.run){yield null;(yield* delve8959());}{yield null;recallCrew();}for(const d of s.folk){yield null;(yield* behaviorStep12259(d));}{yield null;(yield* casualties59());}if(s.t%120===0){yield null;(yield* dawn59());}{yield null;settleFootTraffic();}return}
- {yield null;founding91();}Camp160.tick();Supply161.tick();Council133.tick();Unified134.tick();Delegation132.tick();{yield null;survivalTick95();}{yield null;cityTick();}
+ {yield null;founding91();}Camp160.tick();Supply161.tick();Growing.tick();Council133.tick();Unified134.tick();Delegation132.tick();{yield null;survivalTick95();}{yield null;cityTick();}
  if(s.shelters172?.length){yield null;shelterTick172()}
  // Player-led camps still execute approved work, but do not commission districts.
  if(!s.frontier?.camp170){
@@ -43231,6 +43436,7 @@ function guide(){modal('Field guide',`
 function point(e){
  const r=map.getBoundingClientRect(),x=e.clientX-r.left,y=(e.clientY-r.top)/rowScale;
  const tx=(x-ox)/size,ty=(y-oy)/size,a=Math.floor(tx),b=Math.floor(ty);
+ if(brush78?.garden)return a>=0&&a<W&&b>=0&&b<H?at(a,b,z):-1
  if(window.DwarfSelection?.active()){
   const i=a>=0&&a<W&&b>=0&&b<H?at(a,b,z):-1
   // Work targets stay on the ground, including when a 3D model overlaps.
@@ -45801,7 +46007,7 @@ window.Court18=(()=>{
   if(g.mode==='area'){hover=point(e);redraw();return}
   const dx=e.clientX-g.x,dy=e.clientY-g.y;
   if(g.mode==='tap'&&Math.hypot(dx,dy)<9)return;
-  if(g.mode==='tap'&&g.draft&&g.draft===Shelter172.active()&&g.tile>=0){
+  if(g.mode==='tap'&&(brush78?.garden||g.draft&&g.draft===Shelter172.active())&&g.tile>=0){
    g.mode='area';drag=g.tile;hover=point(e);redraw();return
   }
   clearTimeout(holdTimer);if(g.mode!=='pan')commandHUD.detach();g.mode='pan';hover=-1;
