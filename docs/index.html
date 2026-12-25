@@ -5655,6 +5655,7 @@ function wardrobeControls(host,group,d,refresh,founding){
  kit.textContent='3D outfit';wear.id='wear-kindred'
  wear.add(new Option(OriginsDD.races[form]?'Origins · Fantasy uniforms':'Automatic · role & kindred', ''))
  if(OriginsDD.races[form])wear.add(new Option('Automatic · role & kindred','role'))
+ if(OriginsDD.races[form])Tailoring.options(wear)
  if(typeof Fantasy83!=='undefined')Fantasy83.wearOptions(wear)
  const classic=document.createElement('optgroup')
  classic.label='Classic full outfits'
@@ -49281,11 +49282,231 @@ const FantasyArms={"1":[9,"DarkFantasy / Axe 01"],"2":[9,"DarkFantasy / Axe 02"]
 </script><script>
 
 </script><script>
+// Fitted work clothes in the Origins bind pose. All dimensions are in Blender
+// metres until emission. Joined panels use the same deformation at each seam.
+const Tailoring=(()=>{
+ const styles=['Forgehand','Wayfarer','Hearth linen']
+ const jobs={Miner:1,Smith:1,Builder:1,Forester:2,Hauler:2,Brewer:3,Farmer:3,Servant:3,Civilian:2}
+ const dyes=[0,0xaa3741,0x526888,0xb48a61]
+ const mix=(a,b,t)=>a+(b-a)*t,clamp=t=>Math.max(0,Math.min(1,t))
+ function options(select){
+  const group=document.createElement('optgroup');group.label='Tailored work clothes'
+  styles.forEach((name,i)=>group.append(new Option(name,'tailor-'+(1+i))))
+  select.append(group)
+ }
+ function make(code,style,bind,result){
+  const j=OriginsData.meshes[code].j,f=code[1]==='F',r=code[0]
+  const hip=j[0][3],shoulder=j[6][3],height=shoulder-hip
+  const forge=style===1,vest=style===2
+  // Waist, chest, hem, waist depth and chest depth across the five builds.
+  const [waist,chest,hem,depth,bust]=({
+   H:f?[.165,.18,.258,.145,.173]:[.181,.218,.232,.145,.167],
+   E:f?[.15,.166,.23,.125,.156]:[.153,.197,.211,.133,.15],
+   D:f?[.247,.225,.272,.19,.208]:[.235,.259,.262,.196,.222],
+   O:f?[.234,.247,.292,.169,.202]:[.236,.277,.284,.18,.22],
+   G:f?[.136,.155,.214,.12,.146]:[.144,.174,.197,.119,.142]
+  })[r]
+  const data=[],idx=[],skin=[],morph=[],regions=[]
+  const cloth=[0xffffff,11,3],linen=[0xe5cfaa,11],binding=[0xc3ae86,11],shade=[0x49302a,12]
+  const hide=[0x825239,12],tan=[0xb77347,12],grain=[0x9f623f,12],edge=[0xc88b57,12]
+  const bronze=[0xdca85a,13],light=[0xf1cb83,13],iron=[0xafa99e,13],boot=[0x614032,12],sole=[0x3c2926,12]
+  const colors=new Map()
+  function rgb(c){
+   if(!colors.has(c))colors.set(c,[c>>16,c>>8&255,c&255].map(v=>v/255))
+   return colors.get(c)
+  }
+  const vertex=(x,y,z,w,tag=0,delta=[0,0,0,0,0,0])=>({x,y,z,w,tag,delta})
+  function face(mat,a,b,c,d){
+   const ux=b.x-a.x,uy=b.y-a.y,uz=b.z-a.z,vx=c.x-a.x,vy=c.y-a.y,vz=c.z-a.z
+   let nx=uy*vz-uz*vy,ny=uz*vx-ux*vz,nz=ux*vy-uy*vx
+   const len=Math.hypot(nx,ny,nz)
+   if(len<1e-9)return
+   const start=data.length/10
+   for(const p of d?[a,b,c,d]:[a,b,c]){
+    data.push(p.x*.79,p.y*.79,p.z*.79,nx/len,ny/len,nz/len,...rgb(mat[0]),p.tag+32*(mat[2]||0))
+    regions.push(mat[1]);bind(skin,p.w)
+    for(const v of p.delta)morph.push(v*.79)
+    morph.push(0)
+   }
+   idx.push(start,start+1,start+2)
+   if(d)idx.push(start,start+2,start+3)
+  }
+  // Consecutive bands share a cut line. No floating cylinders for trim.
+  function bands(rows,n,point,closed=true){
+   let last
+   for(const row of rows){
+    const ring=Array.from({length:n+(closed?0:1)},(_,i)=>point(row,i/n))
+    if(last)for(let i=0;i<n;i++){
+     const k=(i+1)%ring.length
+     if(last[i]===last[k])face(row[0],last[i],ring[k],ring[i])
+     else face(row[0],last[i],last[k],ring[k],ring[i])
+    }
+    last=ring
+   }
+   return last
+  }
+  const tau=Math.PI*2
+  const bodyPoint=(t,x,z)=>{
+   const lower=clamp((.33-t)/.25),upper=clamp((t-.48)/.4)
+   const thigh=.5*clamp(-t/.34),left=clamp(.5+x/.24)
+   const w={0:lower-thigh,1:1-lower-upper,2:upper,13:thigh*left,17:thigh*(1-left)}
+   const gut=clamp(1-Math.abs(t-.43)*1.78),pec=clamp(1-Math.abs(t-.85)*2.5)
+   const drop=t<0?Math.min(height,(hip-j[14][3])*.99):height
+   return vertex(x,hip+t*drop,z,w,0,[x*.4*gut,0,(z*.36+.021)*gut,x*.18*pec,.011*pec,z*.17*pec])
+  }
+  const cut=[
+   [-.285,hem*1.025,depth+.046],[-.23,hem,depth+.04],[.03,hem*.96,depth+.024],
+   [.26,waist*1.03,depth],[.38,waist,depth],[.52,waist*1.02,depth+.008],
+   [.76,chest,bust],[.92,chest,bust*.94],[1.045,chest*.98,bust*.77],
+   [1.117,.106,.113],[1.17,.098,.102]
+  ]
+  function profile(t,k){
+   let i=1;while(i<cut.length-1&&cut[i][0]<t)i++
+   const a=cut[i-1],b=cut[i]
+   return mix(a[k],b[k],clamp((t-a[0])/(b[0]-a[0])))
+  }
+  const mid=t=>(r==='D'?.064:.043)-clamp((t-.91)*5)*.031
+  const front=(t,x)=>mid(t)+profile(t,2)*Math.sqrt(Math.max(.02,1-(x/profile(t,1))**2))
+  const panel=(t,x,extra=0)=>bodyPoint(t,x,front(t,x)+extra)
+  const bandPoint=([,t,extra=0],u)=>bodyPoint(t,(profile(t,1)+extra)*Math.sin(u*tau),mid(t)+(profile(t,2)+extra)*Math.cos(u*tau))
+  bands(cut.map(([t],i)=>[i===1?binding:i===10?(vest?cloth:linen):cloth,t]),16,bandPoint)
+  bands([[null,1.17,0],[vest?cloth:linen,1.17,-.041]],16,bandPoint)
+  bands([[null,.232,.003],[shade,.244,.013],[hide,.39,.014],[grain,.405,.009],[shade,.408,-.006]],16,bandPoint)
+  function strip(rows,segments=4){
+   bands(rows,segments,([,t,lo,hi,lift],u)=>panel(t,mix(lo,hi,u),lift),false)
+  }
+  // Bevelled leatherwork and metal fittings, anchored to the torso surface.
+  function piece(x,t,w,h,offset,thick,mat,wall=shade,angle=0,anchor=front(t,x)){
+   const ring=(s,d)=>[[-.82,-1],[.82,-1],[1,-.79],[1,.79],[.82,1],[-.82,1],[-1,.79],[-1,-.79]].map(([a,b])=>{
+    const dx=s*w*a/2,dz=d-thick*.5
+    const z=anchor+offset+thick*.5
+    return bodyPoint(t+b*s*h/(2*height),x+dx*Math.cos(angle)+dz*Math.sin(angle),z+dz*Math.cos(angle)-dx*Math.sin(angle))
+   })
+   const back=ring(.97,0),rim=ring(1,thick*.75),top=ring(.91,thick)
+   for(let i=0;i<8;i++){
+    const k=(i+1)%8
+    face(wall,back[i],back[k],rim[k],rim[i])
+    face(mat,rim[i],rim[k],top[k],top[i])
+    if(i>0&&i<7){face(mat,top[0],top[i],top[k]);face(wall,back[0],back[k],back[i])}
+   }
+  }
+  function buckle(x,t,w,h,lift,metal){
+   piece(x,t,w,h,lift,.018,metal,hide)
+   piece(x,t,w*.62,h*.52,lift+.018,.005,shade)
+   piece(x+w*.21,t,w*.49,h*.114,lift+.023,.005,metal)
+  }
+  if(forge){
+   // Wide wrap apron, turned hem, pocket and matching suspender straps.
+   const a=chest*.59
+   strip([[null,-.30,-a*1.22,a*1.22,.012],[bronze,-.25,-a*1.21,a*1.21,.017],
+    [tan,.03,-a*1.17,a*1.17,.014],[grain,.26,-a,a,.009],[grain,.4,-a,a,.009],
+    [tan,.52,-a,a,.014],[tan,.76,-a,a,.014],[edge,.8,-a,a,.014]],8)
+   for(const s of [-1,1]){
+    // Wrap one strap over each shoulder, then cross the pair at the back.
+    const rows=[[null,.76,.77,1],[grain,.92,.82,1],[grain,1.045,.89,1],
+     [grain,1.109,.93,.58],[grain,1.117,.93,0],[grain,1.109,.93,-.58],
+     [grain,1.045,.89,-1],[grain,.92,.73,-1],[grain,.76,.32,-1],
+     [grain,.62,-.1,-1],[grain,.52,-.45,-1],[grain,.397,-.77,-1]]
+    bands(rows,2,([,t,k,dir],u)=>{
+     const x=s*a*k+.055*(u-.5)
+     const rise=clamp((t-.92)/.18)
+     const span=t>1.05?bust*.59:Math.max(front(t,x)-mid(t),bust*.7*rise)
+     const v=bodyPoint(t,x,mid(t)+dir*(span+.019)+(s===1&&dir<0?-.006:0))
+     v.y+=rise*.017
+     return v
+    },false)
+    buckle(s*a*.77,.81,.072,.069,.028,light)
+   }
+   piece(0,.609,a*.92,height*.206,.013,.029,grain,hide)
+   piece(0,.691,a*.97,.019,.029,.015,edge,grain)
+  }else{
+   // Linen placket and folded lapels with a tied cord.
+   const w=vest?.109:.063
+   strip([[null,.57,-.003,.003,.009],[linen,.78,-w*.52,w*.52,.011],[linen,.95,-w*.78,w*.78,.012],[linen,1.045,-w*.85,w*.85,.012],[linen,1.115,-.067,.067,.009]],6)
+   for(const s of [-1,1]){
+    strip([[null,.59,s*.004,s*.014,.017],[vest?shade:binding,.78,s*w*.52,s*(w*.52+.018),.016],
+     [vest?shade:binding,.95,s*w*.78,s*(w*.78+.023),.017],[vest?cloth:binding,1.05,s*w*.82,s*(w*.82+.032),.015]],2)
+    strip([[null,.78,s*.026-.007,s*.026+.007,.02],[hide,.88,-s*.026-.007,-s*.026+.007,.022]],1)
+    if(vest)strip([[null,-.27,s*.050,s*.07,.012],[binding,-.1,s*.028,s*.048,.012],[binding,.04,s*.012,s*.03,.012],[binding,.25,0,s*.016,.012]],1)
+   }
+  }
+  buckle(0,.318,.108,.079,.021,forge?bronze:iron)
+  const bagX=waist*.78,bagZ=front(.17,bagX)
+  // All three pouch parts share the same local plane and belt anchor.
+  piece(bagX,.17,.128,.153,.003,.061,hide,shade,.62,bagZ)
+  piece(bagX+.023,.235,.14,.073,.055,.027,grain,hide,.62,bagZ)
+  piece(bagX+.037,.19,.044,.041,.077,.014,light,grain,.62,bagZ)
+  if(forge){
+   // A short open-jawed spanner sits in a leather keeper.
+   const toolX=-bagX-.018
+   piece(toolX,.218,.04,.199,.042,.031,iron,boot,-.5,bagZ)
+   for(const end of [-1,1]){
+    const t=.218+end*.088/height
+    piece(toolX,t,.082,.036,.04,.035,iron,boot,-.5,bagZ)
+    for(const jaw of [-1,1])piece(toolX+jaw*.026,t+end*.03/height,.023,.037,.043+jaw*.014,.028,iron,boot,-.5,bagZ)
+   }
+   piece(toolX-.012,.30,.084,.045,.074,.025,grain,hide,-.5,bagZ)
+  }
+  for(const side of [1,-1]){
+   const arm=side>0?6:10,leg=side>0?13:17
+   const joint=(b)=>[j[b][1],j[b][3],-j[b][2]]
+   const width=({O:1.18,D:1.03,H:1,E:.91,G:.84})[r]*(f?.89:1)
+   // Sleeves, turned cuffs and gauntlets run perpendicular to each limb.
+   function sleeve(b,rows){
+    const A=joint(b),B=joint(b+1)
+    const ang=Math.atan2(B[0]-A[0],A[1]-B[1])
+    bands(rows,10,([,t,radius],u)=>{
+     const a=u*tau,R=width*radius,dx=R*Math.sin(a),dz=R*Math.cos(a)
+     const x=mix(A[0],B[0],t)+dx*Math.cos(ang),y=mix(A[1],B[1],t)+dx*Math.sin(ang)
+     const z=mix(A[2],B[2],t)+dz
+     const cap=b===arm?.45*clamp(1-t*2.6):0
+     const w={[b]:1-cap,[b-1]:cap}
+     return vertex(x,y,z,w,side>0?4:3,[0,0,0,dx*.24,0,dz*.24])
+    })
+   }
+   sleeve(arm,[[null,-.24,.024],[cloth,-.13,.087],[cloth,.1,.116],
+    [vest?linen:cloth,.31,.115],[vest?linen:cloth,.56,.105],
+    [binding,.58,.118],[linen,.82,.111],[binding,.84,.089],[shade,.82,.058]])
+   sleeve(arm+1,[[null,.26,.051],[shade,.28,.089],[hide,.37,.099],
+    [forge?grain:hide,.74,.075],[shade,.8,.086],[boot,1.02,.071],[shade,1.03,.049]])
+   const foot=joint(leg+2),knee=joint(leg+1)
+   const R=({H:1,E:.93,G:.87,O:1.17,D:1.03})[r],cuff=mix(foot[1],knee[1],vest?.76:.65)
+   const heightAt=t=>mix(.111,cuff,t)
+   function shoe(x,y,z){
+    const step=clamp((y-.11)/.058)
+    const toe=(1-step)*clamp((z-.098)/.084)
+    return vertex(x,y,z,{[leg+1]:step,[leg+2]:1-step-toe,[leg+3]:toe},side>0?5:6)
+   }
+   const bottom=shoe(foot[0],.003,foot[2]+.06)
+   bands([[null,.003,0,0,.06],[sole,.003,.079,.163,.06],[sole,.009,.104,.19,.063],[sole,.043,.104,.19,.063],
+    [hide,.05,.102,.186,.062],[boot,.092,.093,.173,.058],[boot,.129,.088,.122,.025],
+    [shade,.136,.092,.121,.024],[hide,.155,.091,.11,.015],[boot,heightAt(.63),.099,.107,.01],
+    [shade,heightAt(.66),.117,.125,.01],[hide,heightAt(.96),.123,.127,.01],
+    [grain,cuff,.12,.123,.01],[shade,cuff,.043,.045,.01]],12,([,y,w,d,z],u)=>{
+     if(w===0)return bottom
+     const k=clamp((y-foot[1])/(knee[1]-foot[1]))
+     const x=mix(foot[0],knee[0],k),a=u*tau
+     const square=v=>Math.sign(v)*Math.abs(v)**.76
+     return shoe(x+w*R*square(Math.sin(a)),y,z+mix(foot[2],knee[2],k)+R*d*square(Math.cos(a)))
+   })
+   // A single low-relief strap clasp, large enough to survive the map grid.
+   const bx=foot[0],by=.136,bz=.024+foot[2]+.12*R
+   for(const [mat,w,h,d] of [[bronze,.072,.038,.005],[shade,.043,.017,.007]]){
+    const corners=[[-1,-1],[1,-1],[1,1],[-1,1]].map(([x,y])=>shoe(bx+x*w*R*.5,by+y*h*.5,bz+d-y*.009))
+    face(mat,...corners)
+   }
+  }
+  return {...result(code,data,idx,skin,morph),regions:new Uint8Array(regions)}
+ }
+ return {make,options,dyes,jobs}
+})()
+
+
+</script><script>
 // Multiplai Fantasy gear in the DD Origins bind pose. Coordinates before
 // the final .79 conversion are in the original Origins rig's metres.
 const FantasyFit=(()=>{
- const supported=value=>!value||value==='role'||/^(job:|dd-\d+$)/.test(value)
- const names=['Top','Legs','Boots','Arms','Overlayer','Belt','Collar','Shoulders','Back']
+ const supported=value=>!value||value==='role'||/^(job:|dd-\d+$|tailor-[123]$)/.test(value)
  const armour=[
   {Top:13,Legs:4,Arms:5,Shoulders:6,Boots:5,Collar:7,Overlayer:2},
   {Top:16,Legs:6,Arms:8,Shoulders:8,Boots:6,Overlayer:12},
@@ -49314,11 +49535,20 @@ const FantasyFit=(()=>{
    if(m)slots[m[1]]=+m[2]
   }
   if(mail)Object.assign(slots,armour[mail.type])
-  const layers=['dd-fit-'+code+':Under']
-  for(const key of names){
-   if(!slots[key]||key==='Back'&&suit.pack3D===false||suit.extras3D===false&&['Collar','Shoulders'].includes(key))continue
-   layers.push('dd-fit-'+code+':'+key+slots[key])
+  const custom=pick.startsWith('tailor-')?Number(pick.slice(7)):0
+  const cut=!mail&&!preset&&(custom||Tailoring.jobs[job])
+  const prefix='dd-fit-'+code+':',layers=[prefix+(cut?'Liner':'Under')]
+  if(cut){
+   layers.push(prefix+'Work'+cut)
+   if(!suit.dye)colors[2]=custom?Tailoring.dyes[cut]:({Miner:0x496075,Builder:0x9d583b,Forester:0x52674c,Hauler:0x566578,Brewer:0x975944})[job]||Tailoring.dyes[cut]
+  }else{
+   // Keep replaceable accessories independent, assemble matching panels once.
+   const set=keys=>keys.filter(key=>slots[key]).map(key=>key+slots[key]).join('+')
+   layers.push(prefix+set(['Top','Arms']),prefix+set(['Legs','Boots']))
+   const detail=set(suit.extras3D===false?['Overlayer','Belt']:['Overlayer','Belt','Collar','Shoulders'])
+   if(detail)layers.push(prefix+detail)
   }
+  if(slots.Back&&suit.pack3D!==false)layers.push(prefix+'Back'+slots.Back)
   colors.layers=layers
   colors.fit={code,lining:lining[slots.Top],arm:arm?tags[arm.type]:0,weapon:suit.weapon3D||0,material:arm?.material,job}
   if(preset&&!suit.dye)colors[2]=0
@@ -49567,7 +49797,7 @@ const FantasyFit=(()=>{
  }
  // Keep a modest underlayer around seams and cuffs. The uncostumed body
  // remains available in the viewer. Boots supply the entire outer silhouette.
- function underwear(code){
+ function underwear(code,tailored){
   const body=OriginsDD.mesh(code),data=body.data.slice(),morph=body.morph.slice(),bones=OriginsData.meshes[code].j
   const n=OriginsData.meshes[code].body
   for(let i=0;i<n;i++){
@@ -49591,12 +49821,59 @@ const FantasyFit=(()=>{
     morph[i*7+6]=clamp((bones[b][3]-.098-y)/.125)
    }
   }
-  return {...body,data,morph,under:true}
+  // A belt now supplies its own buckle. Drop the bare model's placeholder.
+  const firstExtra=atob(OriginsData.meshes[code].s).length/8
+  const idx=[]
+  for(let k=0;k<body.idx.length;k+=3){
+   const v=body.idx[k]
+   if(v>=firstExtra&&body.skin[v*8]===0)continue
+   idx.push(v,body.idx[k+1],body.idx[k+2])
+  }
+  const regions=new Uint8Array(data.length/10)
+  if(tailored)for(let i=0;i<n;i++){
+   const p=i*10,b=body.skin[i*8],y=data[p+1]/.79
+   const paint=(r,g,blue)=>{data.set([r,g,blue],p+6);data[p+9]%=32}
+   if(b>=13)paint(.29,.24,.205)
+   // Elbows below the rolled sleeve and fingertips share the wearer's skin.
+   if(b===5||b===6||b===9||b===10)data[p+1]-=.034*clamp((y-bones[6][3]+.065)/.12)
+   if(b>=6&&b<=12&&b!==9&&y<bones[6][3]-.36*(bones[6][3]-bones[7][3])){
+    data.set([1,1,1],p+6)
+    data[p+9]=data[p+9]%32+32
+    regions[i]=15
+   }
+   if(b<=2&&y<bones[6][3]+.04){
+    data[p]*=.87;data[p+2]=mix(data[p+2],.035,.24)
+   }
+  }
+  return {...body,idx:new Uint32Array(idx),data,morph,regions,under:true}
+ }
+ function assemble(code,slots){
+  const data=[],skin=[],idx=[],morph=[],regions=[]
+  for(const slot of slots){
+   const g=garment(code,slot),base=data.length/10
+   for(const i of g.idx)idx.push(base+i)
+   for(const v of g.skin)skin.push(v)
+   for(const v of g.morph)morph.push(v)
+   for(let i=0;i<g.data.length;i+=10){
+    const [x,y,z,nx,ny,nz,r,gc,b,tag]=g.data.subarray(i,i+10)
+    const l=.27*r+.59*gc+.14*b
+    const brass=r>.7&&r>gc*1.13&&b<gc*.78
+    const leather=/^(Arms|Boots|Belt)/.test(slot)&&r>b*1.12
+    const metal=brass||(!leather&&l>.48&&b>r*.98&&!(tag>>5))
+    const region=metal?13:leather?12:11
+    const value=brass?[.82,.62,.35]:[r,gc,b]
+    const sat=metal?.61:leather?.75:.82
+    const tint=value.map((v,c)=>mix(l,v,sat)*(.86+.08*(1-l))+.032-[0,.006,.012][c])
+    data.push(x,y,z,nx,ny,nz,...tint,tag);regions.push(region)
+   }
+  }
+  return {...result(code,data,idx,skin,morph),regions:new Uint8Array(regions)}
  }
  function mesh(key){
   const [code,slot]=key.slice(7).split(':')
-  if(slot==='Under')return underwear(code)
-  return slot.startsWith('W')?weapon(code,Number(slot.slice(1))):garment(code,slot)
+  if(slot==='Under'||slot==='Liner')return underwear(code,slot==='Liner')
+  if(slot.startsWith('Work'))return Tailoring.make(code,+slot.slice(4),bind,result)
+  return slot.startsWith('W')?weapon(code,Number(slot.slice(1))):assemble(code,slot.split('+'))
  }
  return {dress,weaponFor,mesh,supported,list,tags}
 })()
@@ -50002,6 +50279,7 @@ const OriginsDD=(()=>{
   for(const c of codes)body.add(new Option(names[c[0]]+' · '+(c[1]==='F'?'Female':'Male'),c))
   body.value='DM'
   const look=$('originsLook'),weapon=$('originsWeapon')
+  Tailoring.options(look)
   Fantasy83.options(look)
   look.add(new Option('Base clothes','base'))
   FantasyFit.list(weapon,null,true)
@@ -50578,6 +50856,12 @@ void main(){
  v.xz=rot(-loc.w)*v.xz;n.xz=rot(-loc.w)*n.xz;
  p=v+loc.xyz;normal=normalize(n);
  clayRegion=int(materialRegion);
+ if(style==3&&rigScale.z== -3.&&clayRegion>=11){
+  // Pattern coordinates are fixed to the unposed garment. Include depth
+  // so the grain continues over sleeves, shoulders and the tops of boots.
+  uv=pos.xy+pos.z*vec2(.44,-.55);
+  if(clayRegion==15)uv=vec2(pos.x,pos.y-rigScale.y);
+ }
  if(style==1&&p.y<-.076)p.y+=.009*sin(p.z*7.-2.*cam.w+p.x*4.);
  vec2 origin=p.xz-cam.xy;
  vec3 light=vec3((origin+vec2(.65,-.48)*p.y)/extent,-p.y*.1);
@@ -50721,6 +51005,7 @@ void main(){
  vec3 n=style<4&&area2>1.e-18?face*inversesqrt(area2):normalize(normal);
  bool dawn=style==3&&rigScale.z< -1.5;
  if(dawn)n=normalize(mix(n,faceforward(normalize(normal),-n,normalize(normal)),.90));
+ bool garment=dawn&&rigScale.z== -3.&&clayRegion>=11&&clayRegion<=13;
  if(alpha<.999&&hash(gl_FragCoord.xy+filmShift)>alpha)discard;
  vec2 coord=p.xz+vec2(.47,.69)*p.y;
  float grain=noise(coord*(clayMap?12.:9.))-.5;
@@ -50731,7 +51016,7 @@ void main(){
    grain+=.31*sin(140.*(p.z+p.y)+6.*noise(coord*5.));
   if(style<4&&dot(normal,normal)>.0001){
    vec3 smoothN=normalize(normal);
-   n=normalize(mix(n,faceforward(smoothN,-n,smoothN),style==3?.89:.94));
+   n=normalize(mix(n,faceforward(smoothN,-n,smoothN),garment?.42:style==3?.89:.94));
   }
   if(style!=3)n=normalize(n+vec3(.046*grain,.032*grit,-.069*grain));
  }
@@ -50780,6 +51065,28 @@ void main(){
   if(clayRegion==8)paint=col;
  }
  paint*=dawn?mix(vec3(1.),shade,clayRegion==8?.15:.6):shade;
+ if(garment){
+  // Broad changes of value survive the map grid. Fade the finer weave
+  // before the sampling footprint becomes larger than a thread.
+  float dist=length(fwidth(uv));
+  float broad=noise(uv*16.)-.5;
+  float thread=(noise(uv*vec2(110.,185.))-.5)*(1.-smoothstep(.003,.011,dist));
+  if(clayRegion==13){
+   float gleam=smoothstep(.78,.98,dot(n,vec3(-.38,.72,.58)));
+   paint=paint*(.97+.07*broad)+vec3(.116,.093,.063)*gleam;
+  }else{
+   float tooth=clayRegion==12?noise(uv*vec2(26.,63.))-.5:thread;
+   paint*=1.+.065*broad+.038*tooth;
+  }
+ }
+ if(style==3&&rigScale.z== -3.&&clayRegion==15){
+  // A fingerless glove cut in bind space stays locked to the hand as it curls.
+  float cuff=uv.y+.053+.35*max(0.,abs(uv.x)-.355);
+  if(cuff>=0.&&uv.y<.089){
+   vec3 leather=cuff<.009?vec3(.515,.323,.203):vec3(.37,.231,.165);
+   paint=leather*(.64+.46*sun+.08*n.y)*mix(vec3(1.),shade,.6);
+  }
+ }
  if(style==3&&rigScale.z== -3.&&surfaceID>=8){
   if(surfaceID==10){
    // Same iris proportions and glint placement as Origins | Hazel eyes.
