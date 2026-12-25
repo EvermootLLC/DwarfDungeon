@@ -7269,10 +7269,10 @@ let routeScratch;
 function route(i,goal,hostile=false,occupied=null){
  if(!Number.isInteger(i)||i<0||i>=3*N||!Number.isInteger(goal)||goal<0||goal>=3*N)return null;
  if(i===goal)return [];
- const {heap,pos,seen,back,cost,score,first}=routeScratch??={
+ const {heap,pos,seen,back,cost,score,offset}=routeScratch??={
   heap:new Int32Array(3*N),pos:new Int32Array(3*N),seen:new Uint32Array(3*N),
   back:new Int32Array(3*N),cost:new Int32Array(3*N),score:new Int32Array(3*N),
-  first:new Uint8Array(3*N),epoch:0
+  offset:new Int32Array(3*N),epoch:0
  };
  if(routeScratch.epoch===0xffffffff){seen.fill(0);routeScratch.epoch=0}
  const epoch=++routeScratch.epoch;
@@ -7280,14 +7280,20 @@ function route(i,goal,hostile=false,occupied=null){
  // Every edge costs one step. Vertical links keep x/y and can skip a
  // level, so a different floor contributes only one guaranteed step.
  const estimate=j=>Math.abs(X(j)-x)+Math.abs(Y(j)-y)+Number(Z(j)!==z);
- // On equal estimates, keep the same first-step preference as the BFS
- // job search, then favor the tile closest to the goal on that branch.
- const before=(a,b)=>score[a]<score[b]||score[a]===score[b]&&
-  (first[a]<first[b]||first[a]===first[b]&&cost[a]>cost[b]);
+ // Among shortest routes, advance toward the goal and stay near the
+ // straight line. This distributes turns instead of tracing two long axes.
+ const vx=x-X(i),vy=y-Y(i)
+ // In traffic and reserved worksites retain the job search's first-step
+ // preference so crews queue consistently at a shared approach.
+ const queue=occupied||s.reserved172?.[i]||s.reserved172?.[goal]
+ const before=(a,b)=>score[a]<score[b]||score[a]===score[b]&&(queue?
+  offset[a]<offset[b]||offset[a]===offset[b]&&cost[a]>cost[b]:
+  cost[a]>cost[b]||cost[a]===cost[b]&&offset[a]<offset[b]);
  let size=0;
- function offer(j,g,parent,branch){
+ function offer(j,g,parent,branch=0){
   let p=seen[j]===epoch?pos[j]:size++;
-  seen[j]=epoch;back[j]=parent;cost[j]=g;score[j]=g+estimate(j);first[j]=branch;
+  seen[j]=epoch;back[j]=parent;cost[j]=g;score[j]=g+estimate(j);
+  offset[j]=queue?branch:Math.abs(vx*(y-Y(j))-vy*(x-X(j)))
   while(p>0){
    const up=(p-1)>>1,other=heap[up];
    if(!before(j,other))break;
@@ -7295,7 +7301,7 @@ function route(i,goal,hostile=false,occupied=null){
   }
   heap[p]=j;pos[j]=p
  }
- offer(i,0,-1,0);
+ offer(i,0,-1);
  while(size){
   const current=heap[0];
   if(current===goal){
@@ -7317,11 +7323,11 @@ function route(i,goal,hostile=false,occupied=null){
   }
   pos[current]=-1;
   const g=cost[current]+1;
-  let branch=0;
+  let branch=0
   for(const next of edges(current)){
    if(hostile&&s.map[next]==='H'||occupied&&next!==goal&&occupied.has(next))continue;
    if(seen[next]===epoch&&(pos[next]<0||cost[next]<=g))continue;
-   offer(next,g,current,current===i?branch++:first[current])
+   offer(next,g,current,current===i?branch++:offset[current])
   }
  }
  return null
@@ -37034,7 +37040,7 @@ function drawResident(g,d,x,y,clock,pose,walk){
  const dir=pose?.target??d.path.at(-1)??state.buddy?.i??d.i;
  const dx=X(dir)-X(d.i),dy=Y(dir)-Y(d.i),face=(walk?.moving?walk.dx:dx)<0?-1:1;
  const hurt=d.wounds?.leg||d.hp<36;
- const gait=moving?Math.sin(walk?walk.progress*Math.PI*4:clock*.018+d.id):0,bounce=Math.abs(gait)*(hurt&&gait<0?.3:2);
+ const gait=moving?Math.sin(walk?(walk.phase??walk.progress)*Math.PI*4:clock*.018+d.id):0,bounce=Math.abs(gait)*(hurt&&gait<0?.3:2);
  const cycle=pose?.kind==='Fish'?1060:pose?.kind==='Build'?390:560;
  const phase=(clock/cycle+d.id*.37)%1;
  const lean=busy&&pose.kind!=='Fish'?Math.max(0,1-Math.abs(phase-.72)*4):0;
@@ -37082,7 +37088,7 @@ function freezeWalkPulse(){
 }
 function travelSpan(d){
  // Direct daily routines and the last step finish before the next activity.
- if(d.plan==='Resting'&&d.scheduledRest)return 1;
+ if(d.visitor129||d.plan==='Resting'&&d.scheduledRest)return 1;
  let interval=1;
  if(d.enemy||s.enemies.length)interval=d.wounds?.leg?4:2;
  else if(d.minor)interval=2;
@@ -37091,17 +37097,79 @@ function travelSpan(d){
   interval=d.chatPause?.mode==='walk'?d.chatPause.step:walkInterval(d);
  return interval-s.t%interval
 }
+// A travel leg follows the real route, including every reserved cell. A
+// straight line fits a prefix when at each step its position is at most half
+// a tile from that step's center on each axis. Intersect the allowable slopes
+// incrementally, stopping at a corner without clearance or a floor change.
+function walkingLine(from,to,path,tail){
+ const ax=X(from),ay=Y(from)
+ let x=X(to)-ax,y=Y(to)-ay,n=1
+ const clear=i=>'.,='.includes(s.map[i])&&waterDepth(i)<6
+ if(!clear(from)||!clear(to)||tail<0)return {x,y,n}
+ let last=to,prev=from,low=x ? .5 : 0,high=x ? 1 : .5
+ for(let k=2;tail>=0;tail--,k++){
+  const i=path[tail]
+  if(!Number.isInteger(i)||distance(last,i)!==1||!clear(i))break
+  const dx=X(i)-ax,dy=Y(i)-ay,u=Math.abs(dx)
+  if(u+Math.abs(dy)!==k)break
+  // Include both sides of a diagonal. Never shave a wall or bypass a door.
+  if(i-last!==last-prev&&!clear(prev+(i-last)))break
+  low=Math.max(low,(u-.5)/k);high=Math.min(high,(u+.5)/k)
+  if(low>high)break
+  if(u/k>=low&&u/k<=high){x=dx/k;y=dy/k;n=k}
+  prev=last;last=i
+ }
+ return {x,y,n}
+}
+function walkingStep(d,last){
+ const from=last.i,to=d.i,path=d.path,tail=(path?.length||0)-1
+ const next=path?.[tail],goal=path?.[0]
+ const continuous=last.next===to&&(tail<0||last.goal===goal)&&last.tail===tail+1&&s.t===last.tick+last.span
+ let leg=continuous?last.ahead:null
+ if(leg&&(Math.abs(last.bx+leg.x-X(to))>.501||Math.abs(last.by+leg.y-Y(to))>.501))leg=null
+ // A route can change while crossing a cell. Rejoin it from the actual
+ // position, without carrying an old heading through a redirect or a wait.
+ const x=leg?last.bx:last.endX,y=leg?last.by:last.endY
+ leg??=walkingLine(from,to,path,tail)
+ const dx=leg.x,dy=leg.y
+ let ahead
+ if(leg.n>1)ahead={x:dx,y:dy,n:leg.n-1}
+ else if(next!=null&&distance(to,next)===1)ahead=walkingLine(to,next,path,tail-1)
+ const bx=leg.n>1?x+dx:X(to),by=leg.n>1?y+dy:Y(to)
+ // Uniform cubic B-spline across the bend, linear along clear stretches.
+ // Center the last step exactly on the work or interaction target.
+ const bend=ahead&&leg.n===1&&'.,='.includes(s.map[to])
+ const endX=bx+(bend?(ahead.x-dx)/6:0),endY=by+(bend?(ahead.y-dy)/6:0)
+ // Let a footfall cross cell boundaries. A diagonal leg covers less ground
+ // per reserved cell, so advancing a whole gait cycle each tick would slide.
+ const phase=continuous?last.endPhase:0
+ const endPhase=(phase+Math.hypot(endX-last.endX,endY-last.endY))%1
+ return {world:s,i:to,tick:s.t,span:travelSpan(d),next,goal,tail,ahead,phase,endPhase,
+  x,y,bx,by,endX,endY,dx,dy,startX:last.endX,startY:last.endY}
+}
 function walkerPose(d){
- let w=walkerMotion.get(d);
+ let w=walkerMotion.get(d)
  if(!w||w.world!==s||w.i!==d.i||w.tick>s.t){
-  const step=w&&w.world===s&&w.tick<=s.t&&distance(w.i,d.i)===1;
-  const from=step?w.i:d.i;
-  w={world:s,i:d.i,from,tick:s.t,span:step?travelSpan(d):1,dx:X(d.i)-X(from),dy:Y(d.i)-Y(from)};
+  const step=w&&w.world===s&&w.tick<=s.t&&distance(w.i,d.i)===1
+  w=step?walkingStep(d,w):{world:s,i:d.i,tick:s.t,span:0,endX:X(d.i),endY:Y(d.i)}
   walkerMotion.set(d,w)
  }
- const progress=w.from===w.i?1:Math.min(1,(s.t-w.tick+walkFraction)/w.span);
- const stride=progress+(d.wounds?.leg?.038:0)*Math.sin(2*Math.PI*progress);
- return {x:X(w.from)+w.dx*stride,y:Y(w.from)+w.dy*stride,dx:w.dx,dy:w.dy,progress,moving:progress<1}
+ if(!w.span)return {x:w.endX,y:w.endY,dx:0,dy:0,progress:1,moving:false}
+ const age=s.t-w.tick+walkFraction
+ // If traffic interrupts the leg, settle onto the reserved cell.
+ if(age>w.span&&w.ahead){
+  const t=Math.min(1,(age-w.span)*2)
+  const x=w.endX+(X(w.i)-w.endX)*t,y=w.endY+(Y(w.i)-w.endY)*t
+  if(t>=1){w.span=0;w.endX=x;w.endY=y;w.ahead=null}
+  return {x,y,dx:w.dx,dy:w.dy,progress:1,moving:false}
+ }
+ const progress=Math.min(1,age/w.span)
+ const t=progress+(d.wounds?.leg?.038:0)*Math.sin(2*Math.PI*progress),u=1-t
+ const sx=w.startX-w.x,sy=w.startY-w.y,ex=w.endX-w.bx,ey=w.endY-w.by
+ const x=w.x*u+w.bx*t+sx*u*u*u+ex*t*t*t,y=w.y*u+w.by*t+sy*u*u*u+ey*t*t*t
+ const vx=w.bx-w.x-3*sx*u*u+3*ex*t*t,vy=w.by-w.y-3*sy*u*u+3*ey*t*t
+ const len=Math.hypot(vx,vy),phase=(w.phase+Math.hypot(x-w.startX,y-w.startY))%1
+ return {x,y,dx:len>.001?vx/len:w.dx,dy:len>.001?vy/len:w.dy,phase,progress,moving:progress<1}
 }
 function openTurfMap(r){
  if(window.avatar56?.firstPerson)avatar56.leave(false)
@@ -43433,6 +43501,15 @@ function guide(){modal('Field guide',`
 <h3>Realm</h3><p>See the elected steward, families, trades, colonies and treaties. Close foreign spending there to reserve supplies. Click the fortress name to switch maps. All holds advance together while the clock runs.</p><h3>Citizens and construction</h3><p>Hold lists workshop recipes, recent output and discovered caves. Use Upstairs on Main and extend the landing with Deck on Above. Projects coordinates up to three crews. They sink stair galleries, mine veins and carve rooms. Dashed outlines show plans. Use Show on map to visit each level. Disable it to reserve construction choices for yourself. ${freeBuild86()?'Free construction is on for testing. Toggle it in the build catalog under Planning &amp; settings.':'Wall (Q) costs one stone. Door (E) costs one wood.'} Use Inspect to toggle public access. Citizens can pass either way. Use Remove to dismantle.</p><h3>Supplies and travel</h3><p>Only stored goods are spendable. Paint stockpiles near farms and mines. Haulers can carry twelve units per trip. AMP shows what each citizen knows and lets you favor building or supply trips. You guide the realm as its Overseer. Open Overseer to hear petitions. Compare residents’ advice, choose a ruling and give your reason. Your precedent shapes later advice.</p><h3>Restore the runes</h3><p>Build a hatch on open ground on Main, then use ▼. Dig to the turquoise rune on Underground at ${[1,2,3].map(j=>"("+(39+(W-60)*.6+j*2)+","+(H/2-2+j)+")").join(", ")}. The upper stair connects Main to Above. All orders need a reachable approach.</p>
 <h3>Dungeons</h3><p>Inspect a skull marker or open Manage → World → Dungeons. Request a party, choose a strategy and let time run. Two or three residents descend, make camp, fight and check traps. Recall the party to bring survivors home. Cleared rooms stay open. Relics reach the Quest hall only after the party returns.</p><h3>Exploration · Lost Places</h3><p>Inspect gold markers or open Manage → World → Lost Places. Request one scout at a time, or follow the markers in Avatar. Press F or tap the action near each clue. Use the hatch to enter the caves. Preserving a find lowers the risk of future expeditions. Selling it pays more gold.</p><h3>Walking and first person</h3><p>Choose Walk to control your human. Use WASD or the stick to move. Approach a follower and press F or tap Talk to ask about their work or offer help. Stand beside loose goods, a wild food patch, a tree, rock or an unfinished blueprint. Tap the highlighted action or press R to work. Q switches targets. Move to stop. Open Pack with B to find work or storage. Walk beside a matching stockpile to unload. Choose First person or press V to change views. In older worlds, Avatar opens the free camera. Drag to look. Walk with WASD or the touch stick. Hold Shift to move faster. You can explore while paused.</p><p>Stand on a hatch, stairway, mountain trail or powered elevator and press E or tap the destination. Choose Overseer or press Esc to return to your map. To visit another settlement, switch fortresses on the map first.</p><h3>Building on the surface</h3><p>Build previews a shelter near camp. Tap open ground to move it, drag a rectangle to resize, or tap a wall to move the door. Red crosses mark obstacles. Find clear ground searches nearby. Build &amp; play starts time, while Queue keeps the game paused. Customize changes materials and beds. Open More for the full catalog.</p><h3>Talk to someone</h3><p>Select a follower and choose Talk, or tap a visiting guest or child. Ask a question in English or try one of the suggested lines. Conversation pauses the clock. Hear one request at a time and ask for details before you decide. Later postpones the conversation. Urgent messages remain in Notifications.</p><h3>Give a follower a job</h3><p>Tap a follower or their portrait. Tap a tree to chop it, rock to mine it, a food marker to forage, or a pending order to assign it. Choose a tool in the bottom row to specify the job. Use Work on the selection card to adjust priorities. Close the card or press Esc to return to normal map controls.</p><h3>Controls and saves</h3><p>Inspect a tile for local actions. Choose Follow to track a resident. M toggles the map. Undo or Ctrl/⌘ Z cancels your last unfinished orders in this fortress. Demolition and finished work are permanent.</p><p>On touchscreens, swipe to pan and pinch to zoom. Tap a tile to inspect or use the selected tool. Hold a tile with a work or construction tool, then drag to mark an area. Tap Inspect to stop placing orders.</p><p>Space pauses. Number keys choose tools. Right-drag or WASD pans, the wheel zooms, and [ ] changes depth. Esc selects Inspect. This browser saves locally every 15 seconds and when you leave. </p>
 <button onclick="atlas()">Choose a new world</button>`)}
+function actorHit(x,y){
+ if(window.ClayGame?.active)return ClayGame.pickActor(x,y)
+ if(tool||frontierCursor||driveCursor||fieldCursor||waterCursor||districtBrush||brush78||surveying===s||jailSite===s)return
+ for(const d of [...s.folk,...childrenOf(),...visitors129()]){
+  if(d.sailing100||Z(d.i)!==z||Math.abs(X(d.i)-x)>2||Math.abs(Y(d.i)-y)>2)continue
+  const p=walkerPose(d)
+  if(Math.hypot(x-p.x-.5,y-p.y-.5)<.43)return d.i
+ }
+}
 function point(e){
  const r=map.getBoundingClientRect(),x=e.clientX-r.left,y=(e.clientY-r.top)/rowScale;
  const tx=(x-ox)/size,ty=(y-oy)/size,a=Math.floor(tx),b=Math.floor(ty);
@@ -43442,11 +43519,11 @@ function point(e){
   // Work targets stay on the ground, including when a 3D model overlaps.
   if(i>=0&&MapOrders.kind()==='Auto'&&'.,'.includes(s.map[i])&&!s.orders[i]&&!s.reserved172?.[i]&&
    !s.food95?.patches.some(p=>p.i===i)&&!s.items.some(p=>p.i===i)&&!fieldAt(i)&&!s.ecology?.animals?.some(p=>p.i===i))
-   return window.ClayGame?.pickActor(tx,ty)??i
+   return actorHit(tx,ty)??i
   return i
  }
  if(choosing170()||OrderBoard171.picking()||Shelter172.active()||tool||frontierCursor||fieldCursor||driveCursor||waterCursor)return a>=0&&a<W&&b>=0&&b<H?at(a,b,z):-1
- return trailHit88(x,y)??window.ClayGame?.pickActor(tx,ty)??(a>=0&&a<W&&b>=0&&b<H?at(a,b,z):-1)
+ return trailHit88(x,y)??actorHit(tx,ty)??(a>=0&&a<W&&b>=0&&b<H?at(a,b,z):-1)
 }
 map.oncontextmenu=e=>e.preventDefault();
 map.onpointerdown=e=>{map.setPointerCapture(e.pointerId);hover=point(e);if(e.button!=0)pan=[e.clientX,e.clientY,cx,cy];else if(hover>=0)drag=hover;draw()};
@@ -45934,7 +46011,7 @@ window.Court18=(()=>{
   if(!active())return
   const d=session.d
   if(!Number.isInteger(d.i)||Z(d.i)!==z)return
-  const x=ox+(X(d.i)+.5)*size,y=oy+(Y(d.i)+.5)*size
+  const pos=walkerPose(d),x=ox+(pos.x+.5)*size,y=oy+(pos.y+.5)*size
   const lift=window.ClayGame?.active?ClayGame.height(d):.6
   ctx.save();ctx.scale(1,1/rowScale)
   const edge=(y-lift*size)*rowScale-5
@@ -53003,11 +53080,15 @@ window.ClayGame=(()=>{
   // Ease changes of heading and the idle/stride handoff without resetting between adjacent steps.
   const previous=turns.get(d),dt=previous?Math.max(0,motionTime-previous.time):Infinity
   if(!work&&previous&&dt<400){
-   const delta=yaw-previous.yaw
-   yaw=previous.yaw+Math.atan2(Math.sin(delta),Math.cos(delta))*(1-Math.exp(-dt/65))
+   // Hold the last bearing on arrival. Follow the tangent around bends
+   // and turn through the short arc at a bounded rate on sudden reversals.
+   if(!walking&&!watching&&!seat&&!pose&&target==null)yaw=previous.yaw
+   const delta=yaw-previous.yaw,arc=Math.atan2(Math.sin(delta),Math.cos(delta))
+   const limit=dt*(walking ? .0065 : .008)
+   yaw=previous.yaw+bound(arc*(1-Math.exp(-dt/(walking?105:85))),-limit,limit)
   }
   const gait=[1,15,17].includes(state),stand=state===0||state===16
-  let phase=walk.progress
+  let phase=walk.phase??walk.progress
   if(gait||stand){
    const mix=previous&&dt<400?Math.max(0,Math.min(1,previous.mix+(gait?1:-1)*dt/145)):Number(gait)
    if(stand&&mix>0){state=previous.gait;phase=previous.phase}
