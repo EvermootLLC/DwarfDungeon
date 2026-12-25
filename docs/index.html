@@ -5630,7 +5630,11 @@ function wardrobeControls(host,group,d,refresh,founding){
  selectBody.value=bodyVariant(d)
  const portrait=document.createElement('div')
  portrait.style.cssText='display:flex;align-items:center;justify-content:center'
- const previewBody=()=>window.ClayGame?.portrait(portrait,group,d)
+ let paintControls
+ const previewBody=()=>{
+  if(paintControls)paintControls(ClayGame.appearance(group,d).colors.tailor)
+  window.ClayGame?.portrait(portrait,group,d)
+ }
  selectBody.onchange=()=>{(d.attire??={}).body=Number(selectBody.value);refresh();previewBody()}
  const build=document.createElement('label'),slider=document.createElement('input'),value=document.createElement('output')
  build.textContent='3D build'
@@ -5703,6 +5707,10 @@ function wardrobeControls(host,group,d,refresh,founding){
  body.append(selectBody);
  if(!founding&&$('model84')){$('model84').append(portrait);host.append(kit,culture,body,build,pack)}
  else host.append(body,portrait,build,kit,culture,pack)
+ if(OriginsDD.races[form]){
+  paintControls=Tailoring.controls(host,d.attire??={},()=>{refresh();previewBody()},'wear-')
+  paintControls(ClayGame.appearance(group,d).colors.tailor)
+ }
  const race=document.createElement('button')
  race.type='button';race.id='wear-race';race.textContent='Race Editor'
  race.onclick=()=>RaceEditor.open(group,d,previewBody)
@@ -5719,6 +5727,7 @@ function wardrobeControls(host,group,d,refresh,founding){
   const colors=options[0].startsWith('#');
   const apply=index=>{
    if(index>=0)(d.attire??={})[key]=index;
+   if(key==='dye')d.attire.cloth3D=''
    if(key==='arm')syncWeapon?.()
    if(founding&&(key==='mail'||key==='arm')){
     const gear=key==='mail'?'armor':'axe';
@@ -5769,7 +5778,7 @@ function citizenWardrobe(d){
   }
  };
  const refresh=()=>{
-  for(const key of ['body','cut','skin','hair','beard','dye','outfit','kit3D','culture3D','figureM','figureF','pack3D','extras3D','weapon3D'])if(draft.attire[key]!=null)(d.attire??={})[key]=draft.attire[key];
+  for(const key of ['body','cut','skin','hair','beard','dye','outfit','kit3D','culture3D','figureM','figureF','pack3D','extras3D','weapon3D','cloth3D','trim3D','ink3D','crest3D'])if(draft.attire[key]!=null)(d.attire??={})[key]=draft.attire[key];
   const preview={...draft,armor:true,warAxe:true,gear:null};
   $('dressPreview').replaceChildren(kinIcon(group,preview,104));
   $('citizenPortrait').innerHTML=expressiveBadge(group,d,96);
@@ -49285,19 +49294,84 @@ const FantasyArms={"1":[9,"DarkFantasy / Axe 01"],"2":[9,"DarkFantasy / Axe 02"]
 // Fitted work clothes in the Origins bind pose. All dimensions are in Blender
 // metres until emission. Joined panels use the same deformation at each seam.
 const Tailoring=(()=>{
- const styles=['Forgehand','Wayfarer','Hearth linen']
- const jobs={Miner:1,Smith:1,Builder:1,Forester:2,Hauler:2,Brewer:3,Farmer:3,Servant:3,Civilian:2}
- const dyes=[0,0xaa3741,0x526888,0xb48a61]
+ const catalog=[
+  // Name, profession, main dye, trim, maker's mark
+  ['Forgehand','Smith',0xaa3741,0xefc177,5],
+  ['Wayfarer','Civilian',0x526888,0xd8ba84,12],
+  ['Hearth linen','',0xb48a61,0x723f35,0],
+  ['Lamplighter','Miner',0x40566a,0xe4a43e,1],
+  ['Pinewatch','Forester',0x355647,0x94a05c,2],
+  ['Keystone','Builder',0x985036,0xe2ad62,3],
+  ['Harvest smock','Farmer',0x808347,0xe8b75a,4],
+  ['Copper cask','Brewer',0x783749,0xe0a563,6],
+  ['Oathkeeper','Warden',0x32496a,0xd6ac58,7],
+  ['Sanctuary','Healer',0x326a67,0xd4ae60,8],
+  ['Trailbound','Hauler',0x386579,0xc47a43,9],
+  ['Gatewatch','Guard',0x793440,0xe9bd6e,10],
+  ['Steward','Servant',0x4b405f,0xd09d69,11],
+  ['Iron bastion','Plate',0x982e31,0xe7b674,13],
+  ['Drake mantle','Scales',0x37605f,0xcc8f48,14],
+  ['Border brigandine','Guard armor',0x364e70,0xd8be86,15],
+  ['Clan breaker','Heavy hide',0xb53531,0xb87940,3]
+ ]
+ const jobs=Object.fromEntries(catalog.slice(0,13).flatMap(([,role],i)=>role?[[role,i+1]]:[]))
+ const icons=['None','Pick','Pine','Hammer','Wheat','Anvil','Tankard','Tower','Cross','Parcel','Spear','Key','Star','Crown','Scales','Shield']
+ // Rows of a small, filterable 8 x 8 stencil, top to bottom.
+ const masks=['0000000000000000','007c3e0f1b316000','183c7e183c7e1818','003e7f7f18181818','00185a3c5a3c1818','007fff7e3c187e00','007c7f557f7c7c00','006b7f3e36367f00','0018187e7e181800','00183c7e5a7e3c18','00183c7e18183c18','003c66663c18381c','18183cff3c3c6610','001899dbff7e007e','003c667e3c667e3c','003c7e4242663c18']
+ const valid=value=>/^tailor-([1-9]|1[0-7])$/.test(value)
  const mix=(a,b,t)=>a+(b-a)*t,clamp=t=>Math.max(0,Math.min(1,t))
  function options(select){
-  const group=document.createElement('optgroup');group.label='Tailored work clothes'
-  styles.forEach((name,i)=>group.append(new Option(name,'tailor-'+(1+i))))
-  select.append(group)
+  let group
+  catalog.forEach(([name,job],i)=>{
+   if(i===0||i===13){
+    group=document.createElement('optgroup')
+    group.label=i?'Tailored armor':'Tailored work clothes'
+    select.append(group)
+   }
+   group.append(new Option(name+(job?' · '+job:''),'tailor-'+(1+i)))
+  })
+ }
+ function scheme(id,suit={},mark){
+  const [,,base,trim,icon]=catalog[id-1]
+  const color=(key,fallback)=>/^#[a-f\d]{6}$/i.test(suit[key])?parseInt(suit[key].slice(1),16):fallback
+  const symbol=icons[suit.crest3D]?+suit.crest3D:mark??icon
+  return {main:color('cloth3D',base),trim:color('trim3D',trim),ink:color('ink3D',0xffdf97),symbol}
+ }
+ function controls(host,suit,change,prefix){
+  const panel=document.createElement('div')
+  panel.style.cssText='display:flex;align-items:center;flex-wrap:wrap;gap:6px;grid-column:1/-1'
+  const inputs={}
+  for(const [key,label] of [['cloth3D','Cloth'],['trim3D','Trim'],['ink3D','Ink']]){
+   const tag=document.createElement('label'),input=inputs[key]=document.createElement('input')
+   tag.style.cssText='display:flex;align-items:center;gap:4px;font-size:12px'
+   input.type='color';input.id=prefix+key;input.style.cssText='width:32px;min-width:0;height:26px;padding:1px;cursor:pointer'
+   input.oninput=()=>{suit[key]=input.value;change()}
+   tag.append(label,input);panel.append(tag)
+  }
+  const sign=document.createElement('select'),reset=document.createElement('button')
+  sign.style.cssText='width:auto;min-width:0;flex:1;max-width:145px'
+  sign.id=prefix+'crest3D';sign.setAttribute('aria-label','Outfit symbol')
+  sign.add(new Option('Job symbol','-1'))
+  icons.forEach((name,i)=>sign.add(new Option(name,i)))
+  sign.onchange=()=>{suit.crest3D=+sign.value;change()}
+  reset.type='button';reset.textContent='Reset';reset.title='Restore outfit colors and symbol'
+  reset.style.cssText='width:auto;min-width:0;padding:5px 8px'
+  reset.onclick=()=>{Object.keys(inputs).forEach(k=>suit[k]='');suit.crest3D=-1;change()}
+  panel.append(sign,reset);host.append(panel)
+  return palette=>{
+   panel.style.display=palette?'flex':'none'
+   if(!palette)return
+   for(const [i,value] of [palette.main,palette.trim,palette.ink].entries())Object.values(inputs)[i].value='#'+value.toString(16).padStart(6,'0')
+   sign.value=suit.crest3D??-1
+  }
  }
  function make(code,style,bind,result){
   const j=OriginsData.meshes[code].j,f=code[1]==='F',r=code[0]
   const hip=j[0][3],shoulder=j[6][3],height=shoulder-hip
-  const forge=style===1,vest=style===2
+  const forge=style===1,vest=style===2,miner=style===4,hunter=style===5,builder=style===6
+  const farmer=style===7,brewer=style===8,warden=style===9,healer=style===10,porter=style===11
+  const guard=style===12,steward=style===13,plate=style===14,scale=style===15,brig=style===16,clan=style===17
+  const heavy=clan||plate,armored=style>=14||guard||warden
   // Waist, chest, hem, waist depth and chest depth across the five builds.
   const [waist,chest,hem,depth,bust]=({
    H:f?[.165,.18,.258,.145,.173]:[.181,.218,.232,.145,.167],
@@ -49306,8 +49380,9 @@ const Tailoring=(()=>{
    O:f?[.234,.247,.292,.169,.202]:[.236,.277,.284,.18,.22],
    G:f?[.136,.155,.214,.12,.146]:[.144,.174,.197,.119,.142]
   })[r]
-  const data=[],idx=[],skin=[],morph=[],regions=[]
-  const cloth=[0xffffff,11,3],linen=[0xe5cfaa,11],binding=[0xc3ae86,11],shade=[0x49302a,12]
+  const data=[],idx=[],skin=[],morph=[],regions=[],uvs=[]
+  const cloth=[0xffffff,11,3],linen=[0xe5cfaa,11],binding=[0xf9e5cc,11,8],shade=[0x49302a,12]
+  const accent=[0xffffff,11,8],brass=[0xfff5da,13,8],dark=[0x373038,12],steel=[0x60616b,13],silver=[0xada89e,13],rim=[0x393c49,13]
   const hide=[0x825239,12],tan=[0xb77347,12],grain=[0x9f623f,12],edge=[0xc88b57,12]
   const bronze=[0xdca85a,13],light=[0xf1cb83,13],iron=[0xafa99e,13],boot=[0x614032,12],sole=[0x3c2926,12]
   const colors=new Map()
@@ -49325,6 +49400,8 @@ const Tailoring=(()=>{
    for(const p of d?[a,b,c,d]:[a,b,c]){
     data.push(p.x*.79,p.y*.79,p.z*.79,nx/len,ny/len,nz/len,...rgb(mat[0]),p.tag+32*(mat[2]||0))
     regions.push(mat[1]);bind(skin,p.w)
+    // Keep grain in bind space. The heraldic panel has its own square UV island.
+    uvs.push(mat[1],...(p.uv||[p.x+.44*p.z,p.y-.55*p.z]))
     for(const v of p.delta)morph.push(v*.79)
     morph.push(0)
    }
@@ -49366,12 +49443,22 @@ const Tailoring=(()=>{
    return mix(a[k],b[k],clamp((t-a[0])/(b[0]-a[0])))
   }
   const mid=t=>(r==='D'?.064:.043)-clamp((t-.91)*5)*.031
-  const front=(t,x)=>mid(t)+profile(t,2)*Math.sqrt(Math.max(.02,1-(x/profile(t,1))**2))
+  // A flat front and back, with chamfered corners. Panels follow the same planes.
+  const outline=[[0,1],[.51,.92],[.94,.54],[1,0],[.94,-.54],[.51,-.92],[0,-1],[-.51,-.92],[-.94,-.54],[-1,0],[-.94,.54],[-.51,.92]]
+  const front=(t,x)=>{
+   const v=Math.abs(x)/profile(t,1)
+   return mid(t)+profile(t,2)*(v<.51?1-.08*v/.51:v<.94?.92-.38*(v-.51)/.43:.54-.4*clamp((v-.94)/.06))
+  }
   const panel=(t,x,extra=0)=>bodyPoint(t,x,front(t,x)+extra)
-  const bandPoint=([,t,extra=0],u)=>bodyPoint(t,(profile(t,1)+extra)*Math.sin(u*tau),mid(t)+(profile(t,2)+extra)*Math.cos(u*tau))
-  bands(cut.map(([t],i)=>[i===1?binding:i===10?(vest?cloth:linen):cloth,t]),16,bandPoint)
-  bands([[null,1.17,0],[vest?cloth:linen,1.17,-.041]],16,bandPoint)
-  bands([[null,.232,.003],[shade,.244,.013],[hide,.39,.014],[grain,.405,.009],[shade,.408,-.006]],16,bandPoint)
+  const bandPoint=([,t,extra=0],u)=>{
+   const [x,z]=outline[Math.round(u*12)]
+   return bodyPoint(t,(profile(t,1)+extra)*x,mid(t)+(profile(t,2)+extra)*z)
+  }
+  const wrap=rows=>bands(rows,12,bandPoint)
+  const base=plate||warden?steel:clan||porter?boot:brig||guard||miner?dark:healer||farmer?linen:cloth
+  wrap(cut.map(([t],i)=>[i===1?binding:i===10?(vest?cloth:linen):base,t]))
+  wrap([[null,1.17,0],[vest?cloth:linen,1.17,-.041]])
+  wrap([[null,.232,.003],[shade,.244,.018],[hide,.39,.02],[grain,.405,.014],[shade,.408,-.006]])
   function strip(rows,segments=4){
    bands(rows,segments,([,t,lo,hi,lift],u)=>panel(t,mix(lo,hi,u),lift),false)
   }
@@ -49419,7 +49506,7 @@ const Tailoring=(()=>{
    }
    piece(0,.609,a*.92,height*.206,.013,.029,grain,hide)
    piece(0,.691,a*.97,.019,.029,.015,edge,grain)
-  }else{
+  }else if(style<=3){
    // Linen placket and folded lapels with a tied cord.
    const w=vest?.109:.063
    strip([[null,.57,-.003,.003,.009],[linen,.78,-w*.52,w*.52,.011],[linen,.95,-w*.78,w*.78,.012],[linen,1.045,-w*.85,w*.85,.012],[linen,1.115,-.067,.067,.009]],6)
@@ -49430,12 +49517,140 @@ const Tailoring=(()=>{
     if(vest)strip([[null,-.27,s*.050,s*.07,.012],[binding,-.1,s*.028,s*.048,.012],[binding,.04,s*.012,s*.03,.012],[binding,.25,0,s*.016,.012]],1)
    }
   }
-  buckle(0,.318,.108,.079,.021,forge?bronze:iron)
+  // Each panel attaches to the same spine or thigh weights as its lining.
+  const sides=[-1,1]
+  function sash(s,from,to,width,material,lift=.024){
+   const rows=[.40,.52,.64,.76,.92,...(heavy?[.977,1.018]:[1.045,1.10])].map(t=>{
+    const x=s*mix(from,to,(t-.4)/.7)*profile(t,1)
+    const depth=heavy?mix(lift,.003,clamp((t-.92)/.098)):lift
+    return [material,t,x-width/2,x+width/2,depth]
+   })
+   strip(rows,3)
+   for(const edge of [2,3])bands(rows.map(row=>[shade,...row.slice(1)]),1,(row,u)=>panel(row[1],row[edge],u*row[4]),false)
+  }
+  function tails(s,w,offset,tip,mat,border){
+   strip([[null,tip,s*offset-.012,s*offset+.012,.032],
+    [border,tip+.105,s*offset-w,s*offset+w,.032],
+    [mat,.015,s*offset-w*.94,s*offset+w*.94,.024],
+    [mat,.245,s*offset*.78-w*.81,s*offset*.78+w*.81,.016]],4)
+  }
+  if(style>3){
+   if(miner){
+    wrap([[null,.45,.005],[steel,.52,.013],[cloth,.76,.02],[cloth,.94,.014],[rim,.98,.01]])
+    wrap([[null,.92,.02],[accent,1.045,.027],[binding,1.14,.029],[accent,1.19,.018]])
+    for(const s of sides)sash(s,.68,.57,.042,hide,.043)
+   }
+   if(hunter||warden||healer){
+    const mantle=healer?cloth:warden?rim:accent
+    // Pointed shoulder cape with a stepped hem and standing collar.
+    bands([[null,.8,.044],[binding,.86,.043],[mantle,1.044,.054],[mantle,1.132,.034],[mantle,1.22,.036],[binding,1.23,.012]],12,(row,u)=>{
+     const v=bandPoint(row,u)
+     if(row[1]<.9)v.y-=(Math.round(u*12)%2?.018:.069)
+     if(row[1]<1.1&&u>.25&&u<.75)v.y-=hunter?.088:.05
+     return v
+    })
+    if(hunter)sash(1,-.68,.61,.068,grain,.072)
+    if(healer)for(const s of sides){
+     sash(s,.52,.56,.071,cloth,.067)
+     tails(s,hem*.16,hem*.46,-.52,cloth,accent)
+    }
+   }
+   if(builder||porter||warden){
+    if(builder)strip([[null,-.22,-hem*.67,hem*.67,.018],[tan,.03,-hem*.65,hem*.65,.01],[grain,.22,-waist*.68,waist*.68,.01]],6)
+    if(porter)wrap([[null,.46,.003],[cloth,.55,.01],[cloth,.97,.012],[accent,1.05,.015]])
+    for(const s of sides)sash(s,builder?.46:-.59,.60,heavy?.086:porter?.072:.052,s>0?grain:hide,(warden?.067:.027)+(s>0?.012:0))
+    if(builder)for(const i of [-1,0,1])piece(.063*i,.082,.042,.09,.024,.018,hide)
+   }
+   if(farmer||brewer||steward){
+    const apron=farmer?cloth:linen,w=hem*(steward?.42:brewer?.38:.74),x=brewer?-hem*.32:0
+    strip([[null,-.49,x-w,x+w,.021],[binding,-.398,x-w,x+w,.023],
+     [apron,-.21,x-w*.97,x+w*.97,.022],[apron,.04,x-w*.91,x+w*.91,.018],[apron,.26,x-w*.8,x+w*.8,.016]],8)
+    for(const s of sides)sash(s,steward?.09:.48,.54,steward?.072:.05,farmer?cloth:brewer?hide:linen)
+    if(farmer)strip([[null,.4,-waist*.56,waist*.56,.011],[cloth,.76,-chest*.53,chest*.53,.015],[accent,.81,-chest*.53,chest*.53,.018]],4)
+    if(steward)wrap([[null,.42,.01],[accent,.51,.013],[binding,.53,.008]])
+   }
+   if(guard||brig||scale||plate){
+    for(let i=0;i<3;i++){
+     const t=.425+i*.173
+     wrap([[null,t,.02],[brig?brass:rim,t+.03,.032],[scale?grain:guard?cloth:brig?boot:steel,t+.174,.009]])
+     for(const s of sides)piece(s*profile(t,1)*.61,t+.094,.025,.026,.031,.01,brass)
+    }
+   }
+   if(armored){
+    // Stepped hip guards frame a split banner. The skirt follows the thighs.
+    const metal=clan?tan:scale?brass:brig?hide:steel
+    for(const s of sides){
+     for(let i=0;i<(guard?1:3);i++){
+      const t=-.28+i*.154,w=hem*.255,x=s*hem*(.64-.042*i)
+      strip([[null,t-.061,x-.012,x+.012,.043],[clan?edge:rim,t,x-w,x+w,.046],
+       [metal,t+.177,x-w*.87,x+w*.87,.022]],4)
+     }
+     tails(s,hem*.156,hem*.153,s>0?-.49:-.61,cloth,heavy?cloth:accent)
+    }
+    if(heavy||guard){
+     const strap=clan?.028:plate?.054:.044
+     if(heavy)sash(-1,-.71,.66,.073,clan?cloth:hide,strap-.014)
+     sash(1,-.67,.58,.078,heavy?grain:hide,strap)
+     for(const t of [.51,.68,.919]){
+      const x=mix(-.67,.58,(t-.4)/.7)*profile(t,1)
+      piece(x,t,.023,.023,strap+.002,.009,silver)
+     }
+     buckle(chest*.19,.858,.087,.065,strap+.002,heavy?silver:brass)
+    }
+    if(clan||plate){
+     wrap([[null,.965,.044],[clan?tan:rim,1.049,.054],[clan?edge:steel,1.132,.046],[hide,1.17,.029]])
+    }
+    if(scale)for(let i=0;i<3;i++)for(const s of sides){
+     const x=s*chest*.49,t=.49+i*.16
+     strip([[null,t-.075,x-.005,x+.005,.058],[brass,t,x-.063,x+.063,.054],[steel,t+.16,x-.06,x+.06,.03]],4)
+    }
+   }
+  }
+  // Framed dyeable field. Its UVs stay identical across shapes and skin poses.
+  const banner=heavy||guard||scale||warden||porter
+  const apron=farmer||hunter||steward||style===2||style===3
+  const markT=banner||apron?-.039:forge?.592:healer?.595:miner?.697:.73
+  const markW=banner?Math.min(hem*.609,(hip-j[14][3])*.46):apron?hem*.557:forge?chest*.455:Math.min(chest*.704,height*(healer?.305:.355))
+  const markX=style===2||style===3||hunter?-hem*.425:0
+  const markH=markW/(markT<0?mix(height,Math.min(height,(hip-j[14][3])*.99),.58):height)
+  const lift=banner?.042:apron?.029:forge?.05:healer?.072:brig?.039:miner?.029:.017
+  const field=[0xe4dcd4,14,3]
+  const piping=armored?brass:binding
+  const crestRows=[[null,-.60,.19],[piping,-.48,.5],[field,0,.5],[field,.48,.5],[piping,.535,.49]]
+  // Turn the edges under so a side view never sees an unsupported decal.
+  for(const s of sides)bands(crestRows.map(([m,...rest])=>[m?shade:null,...rest]),1,([,dy,w],u)=>{
+   return panel(markT+dy*markH,markX+s*w*markW,u*lift)
+  },false)
+  for(const [,dy,w] of [crestRows[0],crestRows.at(-1)]){
+   const row=[[null,0],[shade,lift]]
+   bands(row,4,([,z],u)=>panel(markT+dy*markH,markX+markW*w*(u*2-1),z),false)
+  }
+  bands(crestRows,4,([,dy,w],u)=>{
+   const v=panel(markT+dy*markH,markX+markW*w*(u*2-1),lift)
+   v.uv=[u,clamp(.5+dy/.96)]
+   return v
+  },false)
+  buckle(0,.318,heavy?.147:.108,heavy?.095:.079,.028,heavy?silver:forge||brewer?bronze:iron)
+  if(heavy)for(const s of sides)for(const x of [.49,.72])piece(s*x*waist,.32,.024,.024,.022,.012,silver)
   const bagX=waist*.78,bagZ=front(.17,bagX)
   // All three pouch parts share the same local plane and belt anchor.
   piece(bagX,.17,.128,.153,.003,.061,hide,shade,.62,bagZ)
   piece(bagX+.023,.235,.14,.073,.055,.027,grain,hide,.62,bagZ)
   piece(bagX+.037,.19,.044,.041,.077,.014,light,grain,.62,bagZ)
+  // Trade tools ride on the opposite hip to the pouch.
+  if(miner||healer||brewer||porter||builder){
+   const x=-bagX,body=miner?[0xffb641,13]:healer?[0x58b5a9,13]:brewer?grain:tan
+   if(builder){
+    piece(x,.16,.036,.24,.041,.024,tan,hide,-.53,bagZ)
+    piece(x,.365,.142,.067,.046,.039,steel,rim,-.53,bagZ)
+   }else{
+    const w=healer?.076:porter?.18:.115
+    piece(x,.142,w,.133,.024,.055,body,boot,-.55,bagZ)
+    for(const t of [.018,.26])piece(x-.008,t,w*1.08,.03,.056,.034,miner?rim:porter?hide:brass,boot,-.55,bagZ)
+    if(healer||brewer)piece(x,.323,w*.49,.05,.04,.031,tan,hide,-.55,bagZ)
+    if(porter||miner)piece(x-.024,.14,.026,.137,.084,.02,porter?hide:rim,boot,-.55,bagZ)
+   }
+  }
   if(forge){
    // A short open-jawed spanner sits in a leather keeper.
    const toolX=-bagX-.018
@@ -49452,11 +49667,12 @@ const Tailoring=(()=>{
    const joint=(b)=>[j[b][1],j[b][3],-j[b][2]]
    const width=({O:1.18,D:1.03,H:1,E:.91,G:.84})[r]*(f?.89:1)
    // Sleeves, turned cuffs and gauntlets run perpendicular to each limb.
-   function sleeve(b,rows){
+   function sleeve(b,rows,flare=0){
     const A=joint(b),B=joint(b+1)
     const ang=Math.atan2(B[0]-A[0],A[1]-B[1])
-    bands(rows,10,([,t,radius],u)=>{
-     const a=u*tau,R=width*radius,dx=R*Math.sin(a),dz=R*Math.cos(a)
+    bands(rows,8,([,t,radius],u)=>{
+     const a=u*tau+Math.PI/8,R=width*radius,dx=R*Math.sin(a),dz=R*Math.cos(a)
+     t+=flare*(Math.round(u*8)%2?1:0)
      const x=mix(A[0],B[0],t)+dx*Math.cos(ang),y=mix(A[1],B[1],t)+dx*Math.sin(ang)
      const z=mix(A[2],B[2],t)+dz
      const cap=b===arm?.45*clamp(1-t*2.6):0
@@ -49464,11 +49680,26 @@ const Tailoring=(()=>{
      return vertex(x,y,z,w,side>0?4:3,[0,0,0,dx*.24,0,dz*.24])
     })
    }
-   sleeve(arm,[[null,-.24,.024],[cloth,-.13,.087],[cloth,.1,.116],
-    [vest?linen:cloth,.31,.115],[vest?linen:cloth,.56,.105],
-    [binding,.58,.118],[linen,.82,.111],[binding,.84,.089],[shade,.82,.058]])
-   sleeve(arm+1,[[null,.26,.051],[shade,.28,.089],[hide,.37,.099],
-    [forge?grain:hide,.74,.075],[shade,.8,.086],[boot,1.02,.071],[shade,1.03,.049]])
+   const shirt=vest||farmer||healer||brewer||steward?linen:clan?boot:cloth
+   const turned=farmer||brewer||steward
+   sleeve(arm,[[null,-.24,.024],[base,-.13,.093],[base,.1,.126],
+    [shirt,.31,turned?.14:.123],[shirt,.56,turned?.132:.114],
+    [binding,.58,.122],[armored?hide:linen,clan?.61:.82,.117],[binding,clan?.64:.84,.095],[shade,clan?.65:.82,.058]])
+   const cap=heavy||scale||warden||porter||brig||((miner||builder||guard)&&side===1)
+   if(cap){
+    const layers=clan&&side===-1?2:heavy?3:scale||warden?2:1
+    const shell=clan?tan:builder||brig?hide:porter?grain:scale?steel:plate?steel:rim
+    for(let i=layers-1;i>=0;i--){
+     const k=i*(clan?.225:.191),R=(heavy?.191:porter?.159:.17)-i*.012
+     sleeve(arm,[[null,k-.35,.031],[shell,k-.24,R*.82],[shell,k-.09,R],
+      [clan&&i===1?hide:shell,k+.16,R*1.04],[clan?edge:scale?brass:porter?hide:silver,k+.225,R*1.06],
+      [clan?hide:rim,k+.25,R*.72]],clan?.18:scale?.085:0)
+    }
+   }
+   const guardMat=clan?cloth:armored?steel:healer?cloth:forge?grain:hide
+   sleeve(arm+1,[[null,.21,.051],[shade,.24,.098],[armored?iron:hide,.33,.111],
+    [guardMat,.49,.103],[heavy?shade:guardMat,.56,.097],[guardMat,.74,.089],
+    [armored?iron:shade,.81,.095],[boot,1.02,.079],[shade,1.03,.049]])
    const foot=joint(leg+2),knee=joint(leg+1)
    const R=({H:1,E:.93,G:.87,O:1.17,D:1.03})[r],cuff=mix(foot[1],knee[1],vest?.76:.65)
    const heightAt=t=>mix(.111,cuff,t)
@@ -49479,16 +49710,36 @@ const Tailoring=(()=>{
    }
    const bottom=shoe(foot[0],.003,foot[2]+.06)
    bands([[null,.003,0,0,.06],[sole,.003,.079,.163,.06],[sole,.009,.104,.19,.063],[sole,.043,.104,.19,.063],
-    [hide,.05,.102,.186,.062],[boot,.092,.093,.173,.058],[boot,.129,.088,.122,.025],
+    [hide,.05,.102,.186,.062],[heavy?iron:boot,.092,.093,.173,.058],[heavy?steel:boot,.129,.088,.122,.025],
     [shade,.136,.092,.121,.024],[hide,.155,.091,.11,.015],[boot,heightAt(.63),.099,.107,.01],
     [shade,heightAt(.66),.117,.125,.01],[hide,heightAt(.96),.123,.127,.01],
-    [grain,cuff,.12,.123,.01],[shade,cuff,.043,.045,.01]],12,([,y,w,d,z],u)=>{
+    [armored?iron:grain,cuff,.12,.123,.01],[shade,cuff,.043,.045,.01]],8,([,y,w,d,z],u)=>{
      if(w===0)return bottom
      const k=clamp((y-foot[1])/(knee[1]-foot[1]))
-     const x=mix(foot[0],knee[0],k),a=u*tau
-     const square=v=>Math.sign(v)*Math.abs(v)**.76
+     const x=mix(foot[0],knee[0],k),a=u*tau+Math.PI/8
+     const square=v=>Math.sign(v)*Math.abs(v)**.57
      return shoe(x+w*R*square(Math.sin(a)),y,z+mix(foot[2],knee[2],k)+R*d*square(Math.cos(a)))
    })
+   if(armored||miner){
+    // Six-sided poleyn with a raised ridge and two articulated shin bands.
+    const shape=[[0,-1],[-.94,-.49],[-.85,.57],[0,.95],[.85,.57],[.94,-.49]]
+    function kneePoint(x,y,z){
+     return vertex(knee[0]+x*R,knee[1]+y*R,knee[2]+z*R,{[leg]:.33,[leg+1]:.67},side>0?5:6)
+    }
+    const peak=kneePoint(0,0,.183),outer=shape.map(([x,y])=>kneePoint(x*.116,y*.119,.083))
+    const inner=shape.map(([x,y])=>kneePoint(x*.091,y*.096,.138))
+    for(let i=0;i<6;i++){
+     const k=(i+1)%6
+     face(rim,outer[k],outer[i],inner[i],inner[k])
+     face(heavy?silver:scale?brass:steel,inner[k],inner[i],peak)
+    }
+    if(armored)for(const t of [.44,.72]){
+     bands([[null,t,.108],[shade,t+.025,.129],[heavy?grain:steel,t+.113,.127],[rim,t+.131,.095]],8,([,h,w],u)=>{
+      const a=tau*u+Math.PI/8
+      return shoe(mix(foot[0],knee[0],h)+w*R*Math.sin(a),mix(foot[1],knee[1],h),mix(foot[2],knee[2],h)+w*R*Math.cos(a)+.014)
+     })
+    }
+   }
    // A single low-relief strap clasp, large enough to survive the map grid.
    const bx=foot[0],by=.136,bz=.024+foot[2]+.12*R
    for(const [mat,w,h,d] of [[bronze,.072,.038,.005],[shade,.043,.017,.007]]){
@@ -49496,9 +49747,9 @@ const Tailoring=(()=>{
     face(mat,...corners)
    }
   }
-  return {...result(code,data,idx,skin,morph),regions:new Uint8Array(regions)}
+  return {...result(code,data,idx,skin,morph),regions:new Uint8Array(regions),tailorUV:new Float32Array(uvs)}
  }
- return {make,options,dyes,jobs}
+ return {make,options,jobs,scheme,controls,valid,masks,catalog}
 })()
 
 
@@ -49506,7 +49757,7 @@ const Tailoring=(()=>{
 // Multiplai Fantasy gear in the DD Origins bind pose. Coordinates before
 // the final .79 conversion are in the original Origins rig's metres.
 const FantasyFit=(()=>{
- const supported=value=>!value||value==='role'||/^(job:|dd-\d+$|tailor-[123]$)/.test(value)
+ const supported=value=>!value||value==='role'||/^(job:|dd-\d+$)/.test(value)||Tailoring.valid(value)
  const armour=[
   {Top:13,Legs:4,Arms:5,Shoulders:6,Boots:5,Collar:7,Overlayer:2},
   {Top:16,Legs:6,Arms:8,Shoulders:8,Boots:6,Overlayer:12},
@@ -49535,12 +49786,16 @@ const FantasyFit=(()=>{
    if(m)slots[m[1]]=+m[2]
   }
   if(mail)Object.assign(slots,armour[mail.type])
-  const custom=pick.startsWith('tailor-')?Number(pick.slice(7)):0
-  const cut=!mail&&!preset&&(custom||Tailoring.jobs[job])
+  const custom=Tailoring.valid(pick)?Number(pick.slice(7)):0
+  const trade=Tailoring.jobs[job]
+  const cut=preset?0:mail&&custom<14?14+(mail.type||0):custom||trade
   const prefix='dd-fit-'+code+':',layers=[prefix+(cut?'Liner':'Under')]
   if(cut){
    layers.push(prefix+'Work'+cut)
-   if(!suit.dye)colors[2]=custom?Tailoring.dyes[cut]:({Miner:0x496075,Builder:0x9d583b,Forester:0x52674c,Hauler:0x566578,Brewer:0x975944})[job]||Tailoring.dyes[cut]
+   const palette=Tailoring.scheme(cut,suit,mail&&custom<14?Tailoring.catalog[trade-1]?.[4]:undefined)
+   if(suit.dye&&!suit.cloth3D&&colors[2])palette.main=colors[2]
+   colors[2]=palette.main
+   colors.tailor=palette
   }else{
    // Keep replaceable accessories independent, assemble matching panels once.
    const set=keys=>keys.filter(key=>slots[key]).map(key=>key+slots[key]).join('+')
@@ -50256,6 +50511,7 @@ const OriginsDD=(()=>{
    <div class="pair"><select aria-label="Character" id="originsBody"></select><input id="originsFind" type="search" placeholder="Search motions" aria-label="Search by name, pack or ID"></div>
    <select aria-label="Animation" id="originsClip"></select>
    <div class="pair"><select aria-label="Fantasy outfit" id="originsLook"></select><select aria-label="Fantasy weapon" id="originsWeapon"></select></div>
+   <div id="originsDyes"></div>
    <div class="pair"><small id="originsInfo">Loading character models…</small><select id="originsPixels" aria-label="Preview pixel shader"></select></div>
    <canvas width="640" height="520" id="originsFrame"></canvas>
    <div class="bar"><button id="originsPlay">Pause</button><input id="originsTime" aria-label="Playback position" type="range" min="0" max="1000" value="0"><output id="originsClock"></output></div>
@@ -50323,7 +50579,14 @@ const OriginsDD=(()=>{
   filter.oninput=()=>{clearTimeout(timer);timer=setTimeout(()=>{if(active())search()},270)}
   list.onchange=select;play.onclick=()=>setPlay(!playing)
   time.oninput=()=>{if(current){current.t=time.valueAsNumber/1000;setPlay(false)}}
-  pixel.onchange=look.onchange=weapon.onchange=turn.oninput=zoom.oninput=body.onchange=()=>dirty=true
+  const custom={}
+  const updateDyes=Tailoring.controls($('originsDyes'),custom,()=>look.onchange(),'lab-')
+  look.onchange=()=>{
+   updateDyes(Tailoring.valid(look.value)?Tailoring.scheme(+look.value.slice(7),custom):null)
+   dirty=true
+  }
+  look.onchange()
+  pixel.onchange=weapon.onchange=turn.oninput=zoom.oninput=body.onchange=()=>dirty=true
   function frame(now){
    if(!active())return
    const elapsed=Math.min(.12,(now-previous)*.001);previous=now
@@ -50335,7 +50598,7 @@ const OriginsDD=(()=>{
     const colors=[({D:0xd6986a,E:0xefbd8e,H:0xb87656,O:0x899454,G:0x87a665})[r],({D:0x92452c,E:0xd69e60,H:0x47322b,O:0x352932,G:0x443337})[r],({D:0x426481,E:0x396967,H:0x883d36,O:0x934b37,G:0xa56439})[r],-1,0,'dd-origins-'+code]
     colors.motion=current
     const tool=prop(id)
-    if(look.value!=='base')FantasyFit.dress(colors,{id:0},forms[r],{kit3D:look.value,weapon3D:+weapon.value},null)
+    if(look.value!=='base')FantasyFit.dress(colors,{id:0},forms[r],{...custom,kit3D:look.value,weapon3D:+weapon.value},null)
     else{colors.layers=[colors[5]];colors.fit={code,weapon:+weapon.value}}
     colors.fit.arm=tool
     if(tool===12&&!+weapon.value&&KunaiDD.twoHands.has(id))colors.fit.weapon=72
@@ -50401,7 +50664,8 @@ layout(location=8) in vec3 leaner;
 layout(location=9) in float layer;
 layout(location=10) in vec4 boneIDs;
 layout(location=11) in vec4 weights;
-layout(location=12) in float materialRegion;
+layout(location=12) in vec3 materialRegion;
+flat out vec3 markInk;
 layout(location=13) in vec4 raceA;
 layout(location=14) in vec4 raceB;
 layout(location=15) in vec4 raceC;
@@ -50602,19 +50866,19 @@ void main(){
  if(style==3&&rigScale.z== -3.){
   if(layer>=8.)col=vec3(stretch.w);
   int accent=state>>5;state=state&31;
-  int packedKit=int(anim.w+.1),kit=packedKit&1023;
+  int packedKit=int(anim.w+.1)&262143,kit=packedKit&1023;
   float figure=float((packedKit>>10)-100)*.01;
   v+=fuller*max(figure,0.)+leaner*max(-figure,0.);
   if((i==2&&(kit&2)!=0)||(i==17&&(kit&8)==0)||(i==18&&(kit&16)==0)){
    gl_Position=vec4(2.,2.,2.,1.);return;
   }
   if(i==2&&(kit&64)!=0)v.y=joint.x+.04+(v.y-joint.x-.04)*.6;
-  int rgb=int(dye==1?outfit.x:dye==2?outfit.y:dye==3||dye==4?outfit.z:0.);
-  if(rgb>0){
+  int rgb=int(dye==1?outfit.x:dye==2||dye==8?outfit.y:dye==3||dye==4?outfit.z:0.);
+  if(rgb>0||dye==8||(dye==3&&anim.w>=8388608.)){
    vec3 dyeColor=vec3(rgb>>16,(rgb>>8)&255,rgb&255)/255.;
    col=dye==4?mix(col,dyeColor*(.45+dot(col,vec3(.32,.52,.16))),.73):col*dyeColor;
   }
-  if(dye==3&&(kit&1)!=0)col=mix(col,vec3(.53,.62,.69),.62);
+  if(dye==3&&(kit&1)!=0&&anim.w<8388608.)col=mix(col,vec3(.53,.62,.69),.62);
   if(raceC.w>0.&&i!=19)raceShape(v,n,i,1.);
   if(layer>0.&&anim.z>0.&&(i==3||(i==4&&anim.z>1.))){
    v.x-=sign(v.x)*.043*layer;
@@ -50855,11 +51119,16 @@ void main(){
  v*=stretch.xyz;n/=stretch.xyz;
  v.xz=rot(-loc.w)*v.xz;n.xz=rot(-loc.w)*n.xz;
  p=v+loc.xyz;normal=normalize(n);
- clayRegion=int(materialRegion);
+ clayRegion=int(materialRegion.x);
  if(style==3&&rigScale.z== -3.&&clayRegion>=11){
   // Pattern coordinates are fixed to the unposed garment. Include depth
   // so the grain continues over sleeves, shoulders and the tops of boots.
-  uv=pos.xy+pos.z*vec2(.44,-.55);
+  uv=anim.w>=8388608.?materialRegion.yz:pos.xy+pos.z*vec2(.44,-.55);
+  if(clayRegion==14){
+   int ink=int(outfit.x);
+   markInk=vec3(ink>>16,(ink>>8)&255,ink&255)*stretch.w/255.;
+   surfaceID=-((int(anim.w)>>18)&15);
+  }
   if(clayRegion==15)uv=vec2(pos.x,pos.y-rigScale.y);
  }
  if(style==1&&p.y<-.076)p.y+=.009*sin(p.z*7.-2.*cam.w+p.x*4.);
@@ -50893,6 +51162,15 @@ uniform vec2 filmShift;
 uniform float rise;
 uniform vec3 rigScale;
 flat in highp int clayRegion;
+flat in vec3 markInk;
+// Each heraldic stencil is two groups of four eight-bit scanlines.
+const highp uvec2 marks[16]=uvec2[16](${Tailoring.masks.map(m=>'uvec2(0x'+m.slice(0,8)+'u,0x'+m.slice(8)+'u)').join(',')});
+float stamp(highp int id,vec2 st){
+ ivec2 cell=ivec2(floor(st*8.));
+ if(any(lessThan(cell,ivec2(0)))||any(greaterThan(cell,ivec2(7))))return 0.;
+ highp uint rows=marks[id][1-cell.y/4];
+ return float((rows>>((cell.y%4)*8+7-cell.x))&1u);
+}
 flat in highp int surfaceID;
 in vec3 col,normal,p;
 in vec2 uv;
@@ -51004,8 +51282,8 @@ void main(){
  float area2=dot(face,face);
  vec3 n=style<4&&area2>1.e-18?face*inversesqrt(area2):normalize(normal);
  bool dawn=style==3&&rigScale.z< -1.5;
- if(dawn)n=normalize(mix(n,faceforward(normalize(normal),-n,normalize(normal)),.90));
- bool garment=dawn&&rigScale.z== -3.&&clayRegion>=11&&clayRegion<=13;
+ bool garment=dawn&&rigScale.z== -3.&&clayRegion>=11&&clayRegion<=14;
+ if(dawn)n=normalize(mix(n,faceforward(normalize(normal),-n,normalize(normal)),garment?.08:rigScale.z== -3.?.46:.90));
  if(alpha<.999&&hash(gl_FragCoord.xy+filmShift)>alpha)discard;
  vec2 coord=p.xz+vec2(.47,.69)*p.y;
  float grain=noise(coord*(clayMap?12.:9.))-.5;
@@ -51016,7 +51294,7 @@ void main(){
    grain+=.31*sin(140.*(p.z+p.y)+6.*noise(coord*5.));
   if(style<4&&dot(normal,normal)>.0001){
    vec3 smoothN=normalize(normal);
-   n=normalize(mix(n,faceforward(smoothN,-n,smoothN),garment?.42:style==3?.89:.94));
+   if(!dawn)n=normalize(mix(n,faceforward(smoothN,-n,smoothN),style==3?.89:.94));
   }
   if(style!=3)n=normalize(n+vec3(.046*grain,.032*grit,-.069*grain));
  }
@@ -51071,7 +51349,13 @@ void main(){
   float dist=length(fwidth(uv));
   float broad=noise(uv*16.)-.5;
   float thread=(noise(uv*vec2(110.,185.))-.5)*(1.-smoothstep(.003,.011,dist));
-  if(clayRegion==13){
+  if(clayRegion==14){
+   vec2 st=(uv-.5)*1.17+.5;
+   vec2 d=min(vec2(.11),.24*fwidth(st));
+   highp int id=clamp(-surfaceID,0,15);
+   float glyph=(stamp(id,st+d)+stamp(id,st-d)+stamp(id,st+vec2(d.x,-d.y))+stamp(id,st+vec2(-d.x,d.y)))*.25;
+   paint=mix(paint,markInk*(.74+.34*sun)*shade,glyph);
+  }else if(clayRegion==13){
    float gleam=smoothstep(.78,.98,dot(n,vec3(-.38,.72,.58)));
    paint=paint*(.97+.07*broad)+vec3(.116,.093,.063)*gleam;
   }else{
@@ -51456,13 +51740,15 @@ class Stage{
   if(stride===28)for(let i=0;i<3;i++)attr(13+i,4,stride*4,64+i*16,1)
   const j=entry?.joints
   const style=custom?Terrain57.materials[id]:id==='grid'?5:id==='shadow'?4:entry.category==='Characters'?3:entry.states.includes('flow')?1:entry.category==='Terrain'?2:0
-  if(asset?.regions){
+  if(asset?.tailorUV){
+   bind(g.ARRAY_BUFFER,asset.tailorUV);attr(12,3,12,0)
+  }else if(asset?.regions){
    bind(g.ARRAY_BUFFER,asset.regions)
    g.enableVertexAttribArray(12);g.vertexAttribPointer(12,1,g.UNSIGNED_BYTE,false,1,0)
   }
   batch={figure:entry?.figure,dynamic,vao,buffer,n:parts.n,style,stride,instances:new Float32Array(stride*8),count:0,anchors:[j?.head?.[1]||0,j?.armL?.[1]||0,j?.legR?.[1]||0,j?.hinge?.[2]||0]}
   if(skin)batch.rigScale=[j.armR[0]/.18,j.armR[1]/1.065,entry.body==='Female'?this.models.motion.width/2:0]
-  if(asset?.origin){batch.under=asset.under;batch.origin=asset.origin;batch.rigScale=asset.scale;batch.anchors=asset.anchors}
+  if(asset?.origin){batch.tailored=!!asset.tailorUV;batch.under=asset.under;batch.origin=asset.origin;batch.rigScale=asset.scale;batch.anchors=asset.anchors}
   if(asset?.character){
    batch.rigScale=[1,.76,-1]
    batch.anchors=asset.female?[.905,.816,.46,0]:[.903,.807,.47,0]
@@ -51542,6 +51828,12 @@ class Stage{
   if(outfit?.race&&action!==10)v[i+5]*=outfit.race.height
   v[i+7]=tone;v[i+8]=action+32*(outfit?.[7]||0);v[i+9]=phase;v[i+10]=tool;v[i+11]=b.style===3?opacity+1024*(100+(outfit?.[4]??b.figure??0)):opacity
   v[i+12]=outfit?.[0]||0;v[i+13]=outfit?.[1]||0;v[i+14]=outfit?.[2]||0;v[i+15]=outfit?.[3]||0
+  // A garment batch contains no hair or skin. Reuse those instance fields
+  // and the four bits above the kit and figure for the stencil index.
+  if(b.tailored&&outfit?.tailor){
+   v[i+12]=outfit.tailor.ink;v[i+13]=outfit.tailor.trim
+   v[i+11]+=8388608+outfit.tailor.symbol*262144
+  }
   if(b.under){
    if(!v[i+14])v[i+14]=outfit.fit.lining
    v[i+10]=outfit.grasp||0
