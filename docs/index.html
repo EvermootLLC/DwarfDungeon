@@ -2870,6 +2870,7 @@ function modelHuman102(stage,place){
  const action=({Mine:5,Chop:6,Craft:7,Build:7,Gather:8,Forage:8})[kind]??(pose==null?0:1)
  const code='H'+(p.face===1?'F':'M')
  colors[5]='dd-origins-'+code
+ FantasyFit.dress(colors,p,'human',{kit3D:'job:Hauler',dye:1,...p.attire},null)
  const tool=KunaiDD.select(p,{state:action,code,now:stage.time,walking:action===1,
   saw:kind==='Craft'&&hands.job.k==='Wood',gather:action===8,manual:kind?hands.progress:null},colors)
  stage.put('folk-human'+(p.face===1?'-female':''),x,y,base,Math.PI-yaw,[p.face===2?1.1:1,1.06,1],1,action,kind&&!speed?hands.progress*2:0,tool,kit,colors)
@@ -5630,7 +5631,8 @@ function wardrobeControls(host,group,d,refresh,founding){
  const build=document.createElement('label'),slider=document.createElement('input'),value=document.createElement('output')
  build.textContent='3D build'
  slider.type='range';slider.id='wear-figure';slider.max=100;slider.step=1;slider.style.cssText='min-width:55px;width:100%;max-width:145px'
- const usingOrigins=()=>OriginsDD.races[form]&&!d.attire?.kit3D
+ let syncWeapon
+ const usingOrigins=()=>OriginsDD.races[form]&&FantasyFit.supported(d.attire?.kit3D)
  function describe(){
   const female=bodyVariant(d),v=Number(slider.value)
   value.textContent=v===0?'Base':(v<0?(usingOrigins()?'Muscle ':'Lean '):'Full ')+Math.abs(v)+'%'
@@ -5647,7 +5649,7 @@ function wardrobeControls(host,group,d,refresh,founding){
  build.append(slider,value)
  const kit=document.createElement('label'),wear=document.createElement('select')
  kit.textContent='3D outfit';wear.id='wear-kindred'
- wear.add(new Option(OriginsDD.races[form]?'Origins · Kunai animations':'Automatic · role & kindred', ''))
+ wear.add(new Option(OriginsDD.races[form]?'Origins · Fantasy uniforms':'Automatic · role & kindred', ''))
  if(OriginsDD.races[form])wear.add(new Option('Automatic · role & kindred','role'))
  if(typeof Fantasy83!=='undefined')Fantasy83.wearOptions(wear)
  const classic=document.createElement('optgroup')
@@ -5663,7 +5665,7 @@ function wardrobeControls(host,group,d,refresh,founding){
  local.value=d.attire?.culture3D||''
  culture.append(local)
  const sync=()=>{
-  const fixed=wear.value&&!wear.value.startsWith('job:')
+  const fixed=wear.value&&wear.value!=='role'&&!wear.value.startsWith('job:')
   culture.hidden=!!fixed
   culture.style.display=fixed?'none':''
   local.disabled=!!fixed
@@ -5674,6 +5676,21 @@ function wardrobeControls(host,group,d,refresh,founding){
  wear.onchange=()=>{(d.attire??={}).kit3D=wear.value;resetFigure();sync();refresh();previewBody()}
  local.onchange=()=>{(d.attire??={}).culture3D=local.value;refresh();previewBody()}
  sync();kit.append(wear)
+ if(OriginsDD.races[form]){
+  const weapon=document.createElement('label'),choose=document.createElement('select')
+  weapon.textContent='3D weapon style';choose.id='wear-weapon3D'
+  const updateStyle=()=>{
+   const active=d.gear?.arm
+   FantasyFit.list(choose,FantasyFit.tags[active?.type??d.attire?.arm??0])
+   choose.value=String(d.attire?.weapon3D||0)
+   if(choose.selectedIndex<0)choose.value='0'
+   weapon.hidden=!usingOrigins()
+  }
+  wear.addEventListener('change',updateStyle)
+  syncWeapon=updateStyle
+  choose.onchange=()=>{(d.attire??={}).weapon3D=+choose.value;refresh();previewBody()}
+  updateStyle();weapon.append(choose);host.append(weapon)
+ }
  const pack=document.createElement('label'),box=document.createElement('input')
  box.type='checkbox';box.id='wear-pack';box.checked=d.attire?.pack3D!==false
  box.onchange=()=>{(d.attire??={}).pack3D=box.checked;refresh();previewBody()}
@@ -5697,6 +5714,7 @@ function wardrobeControls(host,group,d,refresh,founding){
   const colors=options[0].startsWith('#');
   const apply=index=>{
    if(index>=0)(d.attire??={})[key]=index;
+   if(key==='arm')syncWeapon?.()
    if(founding&&(key==='mail'||key==='arm')){
     const gear=key==='mail'?'armor':'axe';
     d[gear]=index>=0;host.closest('#profileEdit').querySelector('[data-gear="'+gear+'"]').checked=d[gear]
@@ -5746,7 +5764,7 @@ function citizenWardrobe(d){
   }
  };
  const refresh=()=>{
-  for(const key of ['body','cut','skin','hair','beard','dye','outfit','kit3D','culture3D','figureM','figureF','pack3D','extras3D'])if(draft.attire[key]!=null)(d.attire??={})[key]=draft.attire[key];
+  for(const key of ['body','cut','skin','hair','beard','dye','outfit','kit3D','culture3D','figureM','figureF','pack3D','extras3D','weapon3D'])if(draft.attire[key]!=null)(d.attire??={})[key]=draft.attire[key];
   const preview={...draft,armor:true,warAxe:true,gear:null};
   $('dressPreview').replaceChildren(kinIcon(group,preview,104));
   $('citizenPortrait').innerHTML=expressiveBadge(group,d,96);
@@ -45657,7 +45675,7 @@ window.Court18=(()=>{
 })();
 
 </script><!--clay:start--><script>
-window.kitSource59="clay59.js?v=6c7fe4a91510";
+window.kitSource59="clay59.js?v=a172aeaa9a58";
 </script><script>
 
 </script><script>
@@ -48440,7 +48458,7 @@ const Fantasy83=(()=>{
   }
   return {data,idx,morph,character:!!set,female}
  }
- return {install,options,wearOptions,resolve,dress,mesh,station}
+ return {install,options,wearOptions,resolve,dress,mesh,station,assemble}
 })()
 
 </script><script>
@@ -49018,7 +49036,7 @@ const WorkMotion=(()=>{
 </script><script>
 
 </script><script>
-window.kunaiSource="kunai.js?v=4bb3ba83dcc2";
+window.kunaiSource="kunai.js?v=630451ab7f49";
 </script><script>
 // Degen Dungeon • motion selection is visual only. No gameplay RNG or save mutations.
 const KunaiDD=(()=>{
@@ -49044,6 +49062,7 @@ const KunaiDD=(()=>{
   dig:[1540],mineStart:[1542],chop:[1427,17,1426],saw:[21],build:[1421,17],farm:[1540,1421],fish:[19,1356],
   stir:[2502,2505],pull:[1379,1380],push:[1384],inspect:[575,590,1356],door:[1536],chest:[1535],down:[1520],up:[1529],
   axeIdle:[1419],axeWalk:[1425],axeRun:[1420],axeAttack:[1421,1422,1423,1424],axeBlock:[1151,1154,1266],
+  greatIdle:[2166],greatWalk:[2218],greatRun:[2192],greatAttack:[2086,2088,2090,2092,2094,2104],greatBlock:[1151,1154,1266],
   swordIdle:[532,1354,1582],swordWalk:[1608,1609],swordRun:[1585,1588],
   swordAttack:[526,527,528,529,530,1344,1346,1347,1348,1349,1351,1352,1675,1677],swordBlock:[1156,1157],
   spearIdle:[1280],spearWalk:[1282],spearRun:[1281],spearAttack:[1279],spearBlock:[1156],
@@ -49067,7 +49086,8 @@ const KunaiDD=(()=>{
   saw:'saw',slab:'saw',stir:'stir',brew:'stir',feed:'stir',pump:'push',press:'push',lever:'pull',hoist:'pull',ring:'pull',
   winch:'pull',quench:'low',bake:'low',heat:'reach',cast:'reach',measure:'inspect',sharpen:'inspect',weave:'reach',
   spin:'reach',sew:'inspect',stitch:'inspect',throw:'inspect',sift:'reach',knead:'push',grind:'push'}
- const twoHands=new Set([17,1419,1420,1421,1422,1423,1424,1425,1426,1427,1540,1542,1151,1154,1266])
+ const greatClips=new Set([...pools.greatIdle,...pools.greatWalk,...pools.greatRun,...pools.greatAttack])
+ const twoHands=new Set([...greatClips,17,1419,1420,1421,1422,1423,1424,1425,1426,1427,1540,1542,1151,1154,1266])
  const sessions=new WeakMap()
  function plan(d,c){
   const {state:n,seat,bed,work,hug,feeling,watching,armed,code}=c,p=c.pose||{}
@@ -49075,6 +49095,7 @@ const KunaiDD=(()=>{
   const moving=[1,15,17].includes(n)||n===9&&c.walking
   const go=(pool,tool=0,opts)=>({pool,tool,...opts})
   const gear=weapon(d),activity=p.activity||d.action||''
+  const family=w=>w==='sword'&&[72,73,74,75,162,163,164,165,166,167,168,169,170,171,172,173].includes(+d.attire?.weapon3D)?'great':gob&&w==='hammer'?'club':w
   const hit=p.hit,strike=p.strike
   const event=hit&&(!strike||hit.clock>=strike.clock)?hit:strike
   if(c.dead)return go('death',0,{once:true,event:c.dead,duration:1.45})
@@ -49082,9 +49103,9 @@ const KunaiDD=(()=>{
   if(event){
    const defending=event===hit
    const w=defending?gear:weapons[event.weapon]||'fist'
-   const weaponName=gob&&w==='hammer'?'club':w
+   const weaponName=family(w)
    const tool=tags[w]
-   if(!defending)return go(weaponName+'Attack',tool,{event,duration:w==='hammer'?.92:w==='sword'?.62:.76})
+   if(!defending)return go(weaponName+'Attack',tool,{event,duration:weaponName==='great'?1.1:w==='hammer'?.92:w==='sword'?.62:.76})
    const opts={event,duration:.55}
    if(hit.outcome==='Miss')return go(gob?'gMiss':'miss',tool,opts)
    if(hit.outcome==='Block')return go(weaponName+'Block',tool,opts)
@@ -49103,12 +49124,12 @@ const KunaiDD=(()=>{
    if(d.plan==='Fleeing')return go(gob?'gRun':'flee')
    if(armed||gear!=='fist'){
     if(gob&&gear==='fist')return go(n===15?'gRun':'gWalk')
-    const w=gob&&gear==='hammer'?'club':gear
+    const w=family(gear)
     return go(w+(n===15?'Run':'Walk'),tags[gear])
    }
    return go(n===15?(gob?'gRun':'run'):gob?'gWalk':'walk')
   }
-  if(/practice (strikes|footwork)/i.test(activity))return go(gear+'Attack',item?0:tags[gear])
+  if(/practice (strikes|footwork)/i.test(activity))return go(family(gear)+'Attack',item?0:tags[gear])
   if(n===5)return go('dig',7,c.manual==null?{intro:'mineStart'}:null)
   if(n===6)return go('chop',9)
   if(n===7&&!item)return c.saw?go('saw',15):go('build',8)
@@ -49151,7 +49172,7 @@ const KunaiDD=(()=>{
   if(n===19||n===20)return go('inspect')
   if(d.sneaking||d.stealth===true)return go('crouch')
   if(armed||gear!=='fist'||n===13){
-   const w=gob&&gear==='hammer'?'club':gear
+   const w=family(gear)
    return go(w+'Idle',tags[gear])
   }
   if(['Hurt','Exhausted'].includes(mood))return go('tired')
@@ -49246,9 +49267,323 @@ const KunaiDD=(()=>{
   outfit.automatic={...sample,from:blend<1?s.before:null,blend,tool}
   return tool
  }
- return {pools,select,plan,frames,warm,twoHands}
+ return {pools,select,plan,frames,warm,twoHands,greatClips}
 })()
 if(typeof module!=='undefined'&&module.exports)module.exports=KunaiDD
+
+</script><script>
+const FantasyArms={"1":[9,"DarkFantasy / Axe 01"],"2":[9,"DarkFantasy / Axe 02"],"3":[9,"DarkFantasy / Cleaver 01"],"8":[13,"DarkFantasy / Halberd 01"],"9":[13,"DarkFantasy / Halberd 02"],"10":[8,"DarkFantasy / Hammer 01"],"11":[8,"DarkFantasy / Mace 01"],"12":[8,"DarkFantasy / Mace 02"],"13":[10,"DarkFantasy / Pitchfork 01"],"14":[13,"DarkFantasy / Polearm 01"],"18":[10,"DarkFantasy / Shovel 01"],"21":[12,"DarkFantasy / Sword 01"],"22":[12,"DarkFantasy / Sword 02"],"23":[12,"DarkFantasy / Sword 03"],"24":[9,"DarkFortress / Axe 01"],"26":[8,"DarkFortress / Club 01"],"27":[8,"DarkFortress / Hammer 01"],"28":[8,"DarkFortress / Mace 01"],"29":[8,"DarkFortress / Mace 02"],"30":[15,"DarkFortress / Saw 01"],"38":[12,"DarkFortress / Sword 01"],"39":[12,"DarkFortress / Sword 02"],"40":[12,"DarkFortress / Sword 03"],"41":[9,"Dungeon / Axe 01"],"42":[9,"Dungeon / Axe Nature 01"],"43":[9,"Dungeon / Axe Rune 01"],"52":[13,"Dungeon / Crysta Halberdl 01"],"53":[9,"Dungeon / Crystal Axe 01"],"54":[9,"Dungeon / Crystal Axe Large 01"],"56":[12,"Dungeon / Crystal Ornate Straightsword 01"],"57":[12,"Dungeon / Cutlass 01"],"58":[9,"Dungeon / Goblin Axe 01"],"59":[9,"Dungeon / Goblin Axe Large 01"],"60":[9,"Dungeon / Goblin Axe Spikes 01"],"61":[9,"Dungeon / Goblin Bone Axe 01"],"62":[8,"Dungeon / Goblin Club 01"],"63":[8,"Dungeon / Goblin Gem Hammer 01"],"64":[13,"Dungeon / Goblin Halberd 01"],"65":[8,"Dungeon / Goblin Mace 01"],"66":[12,"Dungeon / Goblin Machete 01"],"67":[12,"Dungeon / Goblin Machete Spikes 01"],"70":[13,"Dungeon / Goblin Spear 01"],"72":[12,"Dungeon / GreatSword 01"],"73":[12,"Dungeon / Greatsword Curved 01"],"74":[12,"Dungeon / Greatsword Round 01"],"75":[12,"Dungeon / Greatsword Straight 01"],"76":[13,"Dungeon / Halberd 06"],"77":[8,"Dungeon / Hammer Large Metal 01"],"78":[8,"Dungeon / Hammer Large Metal 010"],"79":[8,"Dungeon / Hammer Large Stone 01"],"80":[8,"Dungeon / Hammer Large Wood 01"],"81":[8,"Dungeon / Hammer Mace Sphere 01"],"82":[8,"Dungeon / Hammer Mace Spikes 01"],"83":[8,"Dungeon / Hammer Mace Stone 01"],"84":[8,"Dungeon / Hammer Small 01"],"85":[8,"Dungeon / Hammer Small 02"],"86":[9,"Dungeon / HandAxe 01"],"89":[8,"Dungeon / Mace Blades 01"],"90":[9,"Dungeon / Ornate Axe 01"],"91":[9,"Dungeon / Ornate Axe 02"],"92":[9,"Dungeon / Ornate GreatAxe 01"],"93":[13,"Dungeon / Ornate Spear 01"],"96":[12,"Dungeon / Ornate Sword 01"],"97":[12,"Dungeon / Ornate Sword 02"],"109":[13,"Dungeon / Spear 01"],"110":[13,"Dungeon / Spear 02"],"113":[12,"Dungeon / Straightsword 01"],"114":[9,"DungeonRealms / Axe Large 01"],"115":[9,"DungeonRealms / Axe Large 02"],"116":[9,"DungeonRealms / Axe Large 03"],"117":[9,"DungeonRealms / Axe Large 04"],"118":[9,"DungeonRealms / Axe Large 05"],"119":[9,"DungeonRealms / Axe Large 06"],"120":[9,"DungeonRealms / Axe Large 07"],"121":[9,"DungeonRealms / Axe Small 01"],"122":[9,"DungeonRealms / Axe Small 02"],"123":[9,"DungeonRealms / Axe Small 03"],"124":[9,"DungeonRealms / Axe Small 04"],"125":[9,"DungeonRealms / Axe Small 05"],"126":[9,"DungeonRealms / Axe Small 06"],"132":[8,"DungeonRealms / Mace Large 01"],"133":[8,"DungeonRealms / Mace Large 02"],"134":[8,"DungeonRealms / Mace Large 03"],"135":[8,"DungeonRealms / Mace Large 05"],"136":[8,"DungeonRealms / Mace Medium 01"],"137":[8,"DungeonRealms / Mace Medium 02"],"138":[8,"DungeonRealms / Mace Medium 03"],"139":[7,"DungeonRealms / PickAxe Large 01"],"148":[13,"DungeonRealms / Spear 01"],"149":[13,"DungeonRealms / Spear 02"],"150":[13,"DungeonRealms / Spear 03"],"151":[13,"DungeonRealms / Spear 04"],"152":[13,"DungeonRealms / Spear 05"],"153":[13,"DungeonRealms / Spear 06"],"154":[13,"DungeonRealms / Spear 07"],"155":[13,"DungeonRealms / Spear 08"],"162":[12,"DungeonRealms / Sword Large 01"],"163":[12,"DungeonRealms / Sword Large 02"],"164":[12,"DungeonRealms / Sword Large 03"],"165":[12,"DungeonRealms / Sword Large 04"],"166":[12,"DungeonRealms / Sword Large 05"],"167":[12,"DungeonRealms / Sword Large 06"],"168":[12,"DungeonRealms / Sword Large 07"],"169":[12,"DungeonRealms / Sword Large 08"],"170":[12,"DungeonRealms / Sword Large 09"],"171":[12,"DungeonRealms / Sword Large 10"],"172":[12,"DungeonRealms / Sword Large 11"],"173":[12,"DungeonRealms / Sword Large 12"],"174":[12,"DungeonRealms / Sword Medium 01"],"175":[12,"DungeonRealms / Sword Medium 02"],"176":[12,"DungeonRealms / Sword Medium 03"],"177":[12,"DungeonRealms / Sword Medium 04"],"178":[12,"DungeonRealms / Sword Medium 05"],"179":[12,"DungeonRealms / Sword Medium 06"],"180":[12,"DungeonRealms / Sword Medium 07"],"181":[12,"DungeonRealms / Sword Medium 08"],"182":[12,"DungeonRealms / Sword Medium 09"],"183":[12,"DungeonRealms / Sword Small 01"],"184":[12,"DungeonRealms / Sword Small 02"],"185":[12,"DungeonRealms / Sword Small 03"],"186":[12,"DungeonRealms / Sword Small 04"],"187":[12,"DungeonRealms / Sword Small 05"],"188":[12,"DungeonRealms / Sword Small 06"],"189":[8,"DungeonRealms / WarHammer Large 01"],"190":[8,"DungeonRealms / WarHammer Large 02"],"191":[8,"DungeonRealms / WarHammer Large 03"],"192":[8,"DungeonRealms / WarHammer Large 04"],"193":[8,"DungeonRealms / WarHammer Small 01"],"194":[8,"DungeonRealms / WarHammer Small 02"],"199":[9,"ElvenRealm / Axe 01"],"200":[9,"ElvenRealm / Axe 02"],"201":[9,"ElvenRealm / Axe 03"],"202":[9,"ElvenRealm / Axe 04"],"203":[9,"ElvenRealm / Axe 05"],"204":[9,"ElvenRealm / Axe 06"],"205":[9,"ElvenRealm / Axe 07"],"218":[13,"ElvenRealm / Glaive 01"],"219":[13,"ElvenRealm / Glaive 02"],"220":[8,"ElvenRealm / Hammer 01"],"223":[13,"ElvenRealm / Spear 01"],"226":[12,"ElvenRealm / Sword 01"],"227":[12,"ElvenRealm / Sword 02"],"228":[12,"ElvenRealm / Sword 03"],"229":[12,"ElvenRealm / Sword 04"],"230":[12,"ElvenRealm / Sword 05"],"231":[12,"ElvenRealm / Sword 06"],"232":[12,"ElvenRealm / Sword 07"],"235":[9,"GoblinWarCamp / Axe 01"],"236":[9,"GoblinWarCamp / Axe 02"],"241":[9,"GoblinWarCamp / Cleaver 01"],"242":[9,"GoblinWarCamp / Cleaver 02"],"243":[8,"GoblinWarCamp / Club 01"],"244":[8,"GoblinWarCamp / Club 02"],"245":[8,"GoblinWarCamp / Club 03"],"246":[8,"GoblinWarCamp / Club 04"],"248":[7,"GoblinWarCamp / PickAxe 01"],"252":[10,"GoblinWarCamp / Shovel 01"],"253":[13,"GoblinWarCamp / Spear 01"],"254":[13,"GoblinWarCamp / Spear 02"],"257":[12,"GoblinWarCamp / Sword 01"],"258":[12,"GoblinWarCamp / Sword 02"],"259":[12,"GoblinWarCamp / Sword 03"],"261":[12,"Knights / Broadsword 01"],"262":[13,"Knights / Halberd 01"],"263":[12,"Knights / Rapier 01"],"268":[12,"Knights / Zweihander 01"]};
+
+</script><script>
+
+</script><script>
+// Multiplai Fantasy gear in the DD Origins bind pose. Coordinates before
+// the final .79 conversion are in the original Origins rig's metres.
+const FantasyFit=(()=>{
+ const supported=value=>!value||value==='role'||/^(job:|dd-\d+$)/.test(value)
+ const names=['Top','Legs','Boots','Arms','Overlayer','Belt','Collar','Shoulders','Back']
+ const armour=[
+  {Top:13,Legs:4,Arms:5,Shoulders:6,Boots:5,Collar:7,Overlayer:2},
+  {Top:16,Legs:6,Arms:8,Shoulders:8,Boots:6,Overlayer:12},
+  {Top:3,Legs:3,Arms:2,Shoulders:1,Boots:2,Overlayer:2}
+ ]
+ // Primary cloth swatches from Fantasy/palette, indexed by Top.
+ const lining=[0,0x1c545a,0xa3333a,0x2d3b4c,0x6f436c,0xf2d59c,0x39456c,0xeae3cc,0x2a2836,0x4a607a,0x1c545a,0x65293d,0x704135,0x2d3b4c,0xf2d59c,0x442d38,0x2d3b4c]
+ const tags=[9,12,13,8],profiles={
+  H:[41,113,109,77],D:[92,261,93,189],E:[42,96,151,190],G:[58,66,70,63],O:[59,57,64,79]
+ }
+ function equipped(d,slot){
+  const actual=d.gear?.[slot]
+  if(actual)return actual.hp>0?actual:null
+  if(slot==='arm'?d.warAxe||d.axe:d.armor)return {type:d.attire?.[slot]??0,material:d.materials?.[slot]??2}
+ }
+ function dress(colors,d,form,suit,group){
+  const code=colors[5].slice(-2),sex=code[1]
+  const pick=String(suit.kit3D||''),number=Number(pick.replace('dd-',''))
+  const preset=number>=1&&number<=30?number:d.enemy?(d.armor?20:19):0
+  const {job,culture}=Fantasy83.resolve(group,d,form,suit)
+  const mail=equipped(d,'mail'),arm=equipped(d,'arm')
+  const base=Fantasy83.assemble(sex,form,culture,job,preset,0,0,suit.outfit||0,!!mail,suit.weave98)
+  const slots={}
+  for(const part of base){
+   const m=part.match(/:(\w+?)(\d+)$/)
+   if(m)slots[m[1]]=+m[2]
+  }
+  if(mail)Object.assign(slots,armour[mail.type])
+  const layers=['dd-fit-'+code+':Under']
+  for(const key of names){
+   if(!slots[key]||key==='Back'&&suit.pack3D===false||suit.extras3D===false&&['Collar','Shoulders'].includes(key))continue
+   layers.push('dd-fit-'+code+':'+key+slots[key])
+  }
+  colors.layers=layers
+  colors.fit={code,lining:lining[slots.Top],arm:arm?tags[arm.type]:0,weapon:suit.weapon3D||0,material:arm?.material,job}
+  if(preset&&!suit.dye)colors[2]=0
+ }
+ function weaponFor(fit,tool){
+  const {code,weapon,material,job}=fit
+  if(FantasyArms[weapon]?.[0]===tool)return Number(weapon)
+  const race=code[0],type=tags.indexOf(tool)
+  if(tool===7)return race==='D'||race==='O'?248:139
+  if(tool===10)return race==='G'?18:252
+  if(tool===15)return 30
+  if(tool===14)return 62
+  if(type<0)return 0
+  if(tool!==fit.arm&&tool===8)return job==='Smith'?77:193
+  if(tool!==fit.arm&&tool===9)return race==='G'?61:41
+  if(material===3)return [43,97,93,191][type]
+  if(material===1&&tool===8)return 79
+  if(material===0&&tool===8)return 80
+  return profiles[race][type]
+ }
+ function list(select,tag,all=false){
+  const old=select.value
+  select.replaceChildren(new Option(all?'Automatic weapon':'Automatic · fitted weapon','0'))
+  if(all)select.add(new Option('Empty hands','-1'))
+  const groups={}
+  for(const [id,[kind,label]] of Object.entries(FantasyArms)){
+   if(!all&&tag!==kind)continue
+   const category=({9:'Axes',8:'Hammers and clubs',12:'Swords',13:'Spears and polearms',7:'Tools',10:'Tools',15:'Tools'})[kind]
+   if(!groups[category]){
+    const opt=document.createElement('optgroup');opt.label=category;groups[category]=opt;select.append(opt)
+   }
+   groups[category].append(new Option(label.split(' / ').reverse().join(' · ')+' · '+id,id))
+  }
+  if(Array.from(select.options).some(o=>o.value===old))select.value=old
+ }
+ const clamp=x=>Math.max(0,Math.min(1,x)),mix=(a,b,t)=>a+(b-a)*t
+ function curve(x,...points){
+  for(let i=2;i<points.length;i+=2)if(x<=points[i]||i===points.length-2)return mix(points[i-1],points[i+1],(x-points[i-2])/(points[i]-points[i-2]))
+ }
+ function result(code,data,idx,skin,morph){
+  const base=OriginsDD.mesh(code)
+  return {origin:code,female:base.female,anchors:base.anchors,scale:base.scale,
+    data:new Float32Array(data),idx:new Uint32Array(idx),skin:new Uint8Array(skin),morph:new Float32Array(morph)}
+ }
+ const size={H:[1,1,1],D:[1.24,1.4,1.03],O:[1.26,1.32,1.19],E:[.87,.91,.91],G:[.78,.84,.8]}
+ function weapon(code,id){
+  const bytes=Uint8Array.from(atob(FantasyArmsData[id]),x=>x.charCodeAt(0)),b=new DataView(bytes.buffer)
+  const joint=OriginsData.meshes[code].j[12],tag=FantasyArms[id][0]
+  const pts=[],data=[],idx=[],skin=[],morph=[],n=b.getUint16(0,true)
+  let start=2,lo=0,hi=0
+  for(let i=0;i<n;i++){
+   const pt=[0,2,4].map(k=>b.getInt16(start+k,true)/8000)
+   pts.push(pt);lo=Math.min(lo,pt[2]);hi=Math.max(hi,pt[2]);start+=6
+  }
+  // The exported shaft points along +Z. Its origin, not its bounds, is the grip.
+  const great=tag===12&&/GreatSword|Sword Large/i.test(FantasyArms[id][1])
+  const reach=({H:1,D:.9,O:1.1,G:.8,E:1})[code[0]]
+  const length=({7:.59,8:.61,9:.61,10:.64,12:great?1.04:.78,13:1.03,15:.48})[tag]*reach
+  const factor=length/hi,wide=Math.max(.88,Math.min(factor,1.9))
+  const butt=great?.32:[7,8,9,10].includes(tag)?Math.max(.275,Math.min(.36,-lo*factor)):tag===13?.54*reach:Math.min(.21,-lo*factor)
+  for(const p of pts){
+   const [x,y,z]=p
+   p[0]=(joint[1]-.012+x*wide)*.79
+   p[1]=(joint[3]-.094+y*wide)*.79
+   p[2]=(-joint[2]+.052+z*(z<0?butt/-lo:factor))*.79
+  }
+  while(start<bytes.length){
+   const count=bytes[start++],rgb=Array.from(bytes.subarray(start,start+3),v=>Math.min(1,v/255*1.06+.025));start+=3
+   const face=[]
+   for(let i=0;i<count;i++,start+=2)face.push(pts[b.getUint16(start,true)])
+   const [a,c,d]=face,u=c.map((x,i)=>x-a[i]),v=d.map((x,i)=>x-a[i])
+   const norm=[u[1]*v[2]-u[2]*v[1],u[2]*v[0]-u[0]*v[2],u[0]*v[1]-u[1]*v[0]]
+   const len=Math.hypot(...norm)||1,base=data.length/10
+   for(const p of face){
+    data.push(...p,...norm.map(x=>x/len),...rgb,19)
+    skin.push(12,0,0,0,255,0,0,0);morph.push(0,0,0,0,0,0,0)
+   }
+   for(let i=2;i<count;i++)idx.push(base,base+i-1,base+i)
+  }
+  return result(code,data,idx,skin,morph)
+ }
+ // Transfer the local surface deformation of the actual fitted body. Restrict
+ // the neighbourhood to the appropriate limb so a cuff can't bind to the hip.
+ const surfaces=new Map()
+ function surface(code){
+  if(surfaces.has(code))return surfaces.get(code)
+  const b=OriginsDD.mesh(code),zones=Array.from({length:5},()=>[])
+  const n=atob(OriginsData.meshes[code].s).length/8
+  for(let i=0;i<n;i++){
+   const k=b.skin[i*8]
+   if(k===4)continue
+   const zone=k<5?0:k<9?1:k<13?2:k<17?3:4
+   zones[zone].push(i)
+  }
+  for(const zone of zones)zone.sort((a,c)=>b.data[a*10+1]-b.data[c*10+1])
+  const query=(x,y,z,zone,morph)=>{
+   const list=zones[zone],p=b.data
+   let left=0,right=list.length
+   while(left<right){const j=(left+right)>>1;if(p[list[j]*10+1]<y)left=j+1;else right=j}
+   let near=[-1,-1,-1,-1],dist=[Infinity,Infinity,Infinity,Infinity]
+   for(const step of [-1,1])for(let t=left+(step<0?-1:0);t>=0&&t<list.length;t+=step){
+    const index=list[t],a=index*10,dy=p[a+1]-y
+    if(dy*dy>dist[3])break
+    const d=(p[a]-x)**2+dy*dy+(p[a+2]-z)**2
+    if(d>=dist[3])continue
+    let j=3
+    while(j&&dist[j-1]>d){near[j]=near[j-1];dist[j]=dist[j-1];j--}
+    dist[j]=d;near[j]=index
+   }
+   let total=0
+   const delta=[0,0,0,0,0,0],weights={}
+   for(let j=0;j<4;j++){
+    const i=near[j],w=1/(dist[j]+.00008)
+    total+=w
+    for(let k=0;k<6;k++)delta[k]+=b.morph[i*7+k]*w
+    for(let k=0;k<4;k++){
+     const bone=b.skin[i*8+k]
+     weights[bone]=(weights[bone]||0)+b.skin[i*8+4+k]*w
+    }
+   }
+   for(const value of delta)morph.push(value/total)
+   morph.push(0)
+   return weights
+  }
+  surfaces.set(code,query);return query
+ }
+ function bind(skin,weights){
+  const a=Object.entries(weights).sort((a,b)=>b[1]-a[1]).slice(0,4)
+  while(a.length<4)a.push([0,0])
+  const total=a.reduce((s,b)=>s+b[1],0),v=a.map(o=>Math.round(o[1]*255/total))
+  v[0]+=255-v.reduce((s,x)=>s+x,0)
+  skin.push(...a.map(o=>+o[0]),...v)
+ }
+ function garment(code,slot){
+  const f=code[1]==='F',m=OriginsData.meshes[code],j=m.j
+  const source=Fantasy83.mesh('folk-human','dd-'+code[1]+':'+slot)
+  const data=source.data,idx=source.idx,morph=[],skin=[],query=surface(code)
+  const [width,depth,limb]=size[code[0]],hip=j[0][3],knee=j[14][3],ankle=j[15][3]
+  const shoulder=j[6][3],elbow=j[7][3],wrist=j[8][3],torso=shoulder-hip
+  const belt=f?.576:.58,top=f?.747:.807,part=slot.replace(/\d+$/,'')
+  const torsoY=y=>curve(y,0,0,.245,knee,.45,hip,belt,hip+torso*.305,top,shoulder,top+.095,shoulder+.116)
+  const legY=y=>curve(y,0,.003,f?.099:.084,ankle,.244,knee,.45,hip,belt,hip+torso*.305)
+  const waistX=(f?2.13:1.235)*width,waistZ=(f?1.73:1.075)*depth
+  const sleeve=y=>curve(y,f?.509:.54,wrist+.02,f?.607:.65,elbow,top,shoulder)
+  for(let a=0;a<data.length;a+=10){
+   const x=data[a],y=data[a+1],z=data[a+2],side=x<0?-1:1,ax=Math.abs(x)
+   const tag=data[a+9]|0,joint=tag%32,sourceWeight=1-(data[a+9]-tag)*2
+   let X,Y,Z,zone=0,weights,region=0
+   const arm=joint===3||joint===4
+   const up=clamp((y-belt)/(top-belt))
+   const trunk=()=>{
+    const narrow=f?1-.27*up:1-.08*up
+    X=x*waistX*narrow
+    Y=torsoY(y)
+    Z=(z-(f?.034:-.003))*waistZ*(1-(f?.17:.15)*up)+(.039+.013*up)*depth
+   }
+   trunk()
+   if(part==='Boots'||part==='Legs'&&y<.445){
+    const boot=part==='Boots'
+    Y=legY(y)
+    const t=clamp((y-.325)/.12)
+    const center=curve(Y,0,j[15][1],ankle,j[15][1],knee,j[14][1],hip,j[13][1])
+    const src=curve(y,0,f?.106:.147,.12,f?.096:.122,.245,f?.081:.107,.45,f?.067:.082)
+    const r=limb*(f?1.97:1.34)
+    X=side*mix(center+(ax-src)*r,x*side*(f?1.85:1.32)*width,t)
+    const lift=clamp(1-y/.126)
+    Z=(z-(f?.016:.001))*r*(f?.84:.97)+lift*.062+(1-lift)*.014
+    if(boot){
+     X+=side*(ax-src)*.12
+     Y=Math.max(.002,Y)
+     Z+=Math.max(0,z)*lift*(f?.35:.51)
+    }
+    zone=x>0?3:4;region=x>0?5:6
+   }else if(part==='Legs'){
+    X*=1.035;Z+=.009
+    if(y<.495&&ax>.028){zone=x>0?3:4;region=x>0?5:6}
+   }else if(part==='Arms'){
+    Y=sleeve(y)
+    const t=clamp((elbow-Y)/(elbow-wrist))
+    const r=limb*(f?1.64:1.15)
+    X=side*(mix(j[7][1],j[8][1],t)+(ax-(f?.172:.245))*r)
+    Z=(z-(f?.018:-.021))*r+mix(-j[7][2],-j[8][2],t)
+    zone=side>0?1:2;region=side>0?4:3
+    const bone=side>0?7:11
+    weights={[bone]:1}
+   }else if(part==='Shoulders'){
+    const rr=limb*(f?1.48:1.01),bone=side>0?6:10
+    X=side*(j[6][1]+(ax-(f?.123:.205))*rr)
+    Y=shoulder+(y-top)*rr-.001
+    Z=(z-(f?.01:-.022))*rr
+    zone=side>0?1:2;region=side>0?4:3
+    weights={[bone]:.8,[bone-1]:.2}
+   }else if(part==='Top'&&arm){
+    const w=clamp(sourceWeight)
+    const h=sleeve(y),t=clamp((shoulder-h)/(shoulder-elbow)),r=(f?1.91:1.32)*limb
+    const xx=mix(j[6][1],j[7][1],t)+(ax-mix(f?.114:.202,f?.152:.224,t))*r
+    X=mix(X,side*xx,w);Y=mix(Y,h,w)
+    Z=mix(Z,(z-(f?.007:-.03))*r-.01,w)
+    if(w>.43){zone=side>0?1:2;region=side>0?4:3}
+   }else if(part==='Collar'){
+    Y=shoulder+(y-top)*(f?1.08:.89)+.007
+    X=x*(f?1.53:.91)*width
+    Z=(z-(f?.046:.017))*(f?1.12:.79)*depth+.037
+    weights={2:1}
+   }else if(part==='Back'){
+    X=x*(f?1.39:1.08)*width
+    const pack=slot==='Back5'||slot==='Back6'
+    // Pin the shoulder seam to the scapulae. Let the hem lag the spine.
+    const seam=clamp((y-top+.13)/.11)
+    Z=((z+(f?.08:.156))*(f?1.12:.96)-(f?.073:.098))*depth
+    Z+=seam*(pack?.014:.039)
+    Y=torsoY(y)-.025*seam
+    const weight=pack?.68+.32*up:.12+.88*up
+    weights={2:weight,1:1-weight}
+   }else if(part==='Belt'){
+    X*=1.04;Z*=1.065;weights={0:.4,1:.6}
+   }else if(part==='Overlayer'||part==='Top'&&y<.51){
+    const t=clamp((.55-y)/.16),front=z>(f?.03:0)
+    X=x*mix(waistX,(f?1.78:1.34)*limb,t)
+    Z=(z-(f?.034:0))*waistZ+.037+(front?.035:-.022)*t
+    Y=legY(y)
+    if(t>0){
+     const left=clamp(.5+x/.19)
+     weights={0:1-t,13:t*left,17:t*(1-left)}
+     if(ax>.04){zone=side>0?3:4;region=side>0?5:6}
+    }
+   }
+   data[a]=X*.79;data[a+1]=Y*.79;data[a+2]=Z*.79
+   const near=query(data[a],data[a+1],data[a+2],zone,morph)
+   bind(skin,weights||near)
+   const dye=tag>>5
+   data[a+9]=region+32*(dye===3||dye===4?4:0)
+  }
+  return result(code,data,idx,skin,morph)
+ }
+ // Keep a modest underlayer around seams and cuffs. The uncostumed body
+ // remains available in the viewer. Boots supply the entire outer silhouette.
+ function underwear(code){
+  const body=OriginsDD.mesh(code),data=body.data.slice(),morph=body.morph.slice(),bones=OriginsData.meshes[code].j
+  const n=atob(OriginsData.meshes[code].s).length/8
+  for(let i=0;i<n;i++){
+   const j=i*10,b=body.skin[i*8],side=Math.sign(data[j])
+   const y=data[j+1]/.79
+   if(b>=13){
+    const ankle=bones[15]
+    const boot=clamp((ankle[3]+.087-y)/.102)
+    data[j]=mix(data[j],side*ankle[1]*.79,.52*boot)
+    data[j+1]=mix(data[j+1],ankle[3]*.58,.57*boot)
+    data[j+2]=mix(data[j+2],.02,.52*boot)
+    for(let k=0;k<6;k++)morph[i*7+k]*=1-.65*boot
+   }else if(b<=2||b===5||b===9){
+    const t=clamp((y-bones[0][3]+.04)/.16)
+    data[j]*=1-.065*t
+    data[j+2]=mix(data[j+2],.025,.09*t)
+    data[j+1]-=.022*clamp((y-bones[2][3])/.15)
+   }else if(b===8||b===12){
+    morph[i*7+6]=clamp((bones[b][3]-.098-y)/.125)
+   }
+  }
+  return {...body,data,morph,under:true}
+ }
+ function mesh(key){
+  const [code,slot]=key.slice(7).split(':')
+  if(slot==='Under')return underwear(code)
+  return slot.startsWith('W')?weapon(code,Number(slot.slice(1))):garment(code,slot)
+ }
+ return {dress,weaponFor,mesh,supported,list,tags}
+})()
+
 
 </script><script>
 // DD Origins • rigged character meshes, motion streaming and WebGL pose palettes.
@@ -49448,6 +49783,41 @@ const OriginsDD=(()=>{
   }
   if(twoHanded)fitGrip(out,at,bones)
  }
+ // Nodachi travel clips leave the off-hand clear. Solve the second grip in
+ // front of the breastplate, preserving the weapon hand's animated roll.
+ function swordGrip(out,at,bones,id){
+  const xyz=[0,1,2],w=at+12*12
+  function point(b,palm=false){
+   const [,x,y,z]=bones[b]
+   return xyz.map(i=>{
+    const k=at+b*12+i*4
+    return out[k+3]+.79*(out[k]*(x+(palm?Math.sign(x)*.012:0))+out[k+1]*(z-(palm?.094:0))+out[k+2]*(-y+(palm?.052:0)))
+   })
+  }
+  const r=point(12,true),l=point(8,true),shoulder=point(6),hip=point(0)
+  const axis=xyz.map(i=>out[w+4*i+2]),mid=xyz.map(i=>(r[i]+l[i])/2)
+  const width=bones[6][1]*.79,guard=id===2166||id===2218||id===2192
+  const rot=out.slice(w,w+12)
+  const gap=.131
+  const radius=.178+width*.73
+  const dx=mid[0]-hip[0],dz=mid[2]-hip[2]
+  if(guard){
+   mid[0]=hip[0]-.043+dx*.25
+   mid[1]=hip[1]+(shoulder[1]-hip[1])*.38+(r[1]-hip[1])*.24
+   mid[2]=hip[2]+radius+.035+.12*dz
+  }else if(mid[1]<shoulder[1]+.08&&Math.hypot(dx,dz)<radius){
+   const offset=Math.sqrt(Math.max(0,radius*radius-dx*dx))
+   mid[2]=hip[2]+(dz<-.12?-offset:offset)
+  }
+  const targets=[-1,1].map(s=>xyz.map(i=>mid[i]+s*axis[i]*gap*.5))
+  hold(out,at,bones,[],targets)
+  for(const i of xyz){
+   const ix=w+4*i
+   out.set(rot.subarray(i*4,i*4+3),ix)
+  }
+  const after=point(12,true)
+  for(const i of xyz)out[w+4*i+3]+=targets[1][i]-after[i]
+ }
  // Bring the palms onto the tool shaft. Apply the same affine correction to
  // the three arm bones to keep the elbow connected and the shoulder fixed.
  function fitGrip(out,at,bones){
@@ -49467,6 +49837,7 @@ const OriginsDD=(()=>{
    const s=point(hand-2),arm=delta(hand===8?l:r,s),den=Math.max(.033,dot(arm,arm))
    const d=gap.map(n=>hand===8?n:-n)
    for(let b=hand-2;b<=hand;b++)for(let col=0;col<4;col++){
+    if(b===hand){if(col===3)for(const i of xyz)out[at+b*12+4*i+3]+=d[i];continue}
     const start=at+b*12+col
     const v=xyz.map(i=>out[start+4*i]-(col===3?s[i]:0))
     const u=dot(v,arm)/den
@@ -49532,8 +49903,10 @@ const OriginsDD=(()=>{
    if(stage.originBuffer)tmp.set(stage.originBuffer)
    stage.originBuffer=tmp
   }
-  const both=choice?choice.tool!==0&&KunaiDD.twoHands.has(id):[1421,1427,1540].includes(id)
-  palette(stage.originBuffer,row*252,code,frames,Math.min(1,Math.max(0,t)),both,from,choice?.blend,!!choice)
+  const both=choice?choice.tool!==0&&KunaiDD.twoHands.has(id):KunaiDD.twoHands.has(id)
+  const great=both&&KunaiDD.greatClips.has(id)
+  palette(stage.originBuffer,row*252,code,frames,Math.min(1,Math.max(0,t)),both&&!great,from,choice?.blend,!!choice)
+  if(great)swordGrip(stage.originBuffer,row*252,OriginsData.meshes[code].j,id)
   if(hands||outfit.hold)hold(stage.originBuffer,row*252,OriginsData.meshes[code].j,outfit.hold||[],hands)
   return row
  }
@@ -49564,6 +49937,7 @@ const OriginsDD=(()=>{
    </style>
    <div class="pair"><select aria-label="Character" id="originsBody"></select><input id="originsFind" type="search" placeholder="Search motions" aria-label="Search by name, pack or ID"></div>
    <select aria-label="Animation" id="originsClip"></select>
+   <div class="pair"><select aria-label="Fantasy outfit" id="originsLook"></select><select aria-label="Fantasy weapon" id="originsWeapon"></select></div>
    <small id="originsInfo">Loading character models…</small>
    <canvas width="640" height="520" id="originsFrame"></canvas>
    <div class="bar"><button id="originsPlay">Pause</button><input id="originsTime" aria-label="Playback position" type="range" min="0" max="1000" value="0"><output id="originsClock"></output></div>
@@ -49577,6 +49951,24 @@ const OriginsDD=(()=>{
   const names={H:'Human',E:'Elf',D:'Dwarf',O:'Orc',G:'Goblin'}
   for(const c of codes)body.add(new Option(names[c[0]]+' · '+(c[1]==='F'?'Female':'Male'),c))
   body.value='DM'
+  const look=$('originsLook'),weapon=$('originsWeapon')
+  Fantasy83.options(look)
+  look.add(new Option('Base clothes','base'))
+  FantasyFit.list(weapon,null,true)
+  const forms={H:'human',E:'elf',G:'goblin',O:'orc',D:'stone'}
+  const defaults={axe:9,great:12,sword:12,spear:13,hammer:8,club:8}
+  function prop(id){
+   if(weapon.value==='-1')return 0
+   if(+weapon.value)return FantasyArms[weapon.value][0]
+   if([1540,1541,1542].includes(id))return 7
+   if(id===21)return 15
+   if(KunaiDD.greatClips.has(id))return 12
+   if(KunaiDD.twoHands.has(id))return 9
+   for(const [key,group] of Object.entries(KunaiDD.pools)){
+    if(group.includes(id))return defaults[key.match(/^[a-z]+/)?.[0]]||0
+   }
+   return 0
+  }
   const items=OriginsData.clips.flatMap((r,i)=>r?[{id:i,label:'K'+String(i).padStart(4,'0')+'   '+r[0].replaceAll('_',' ')+' · '+r[1]}]:[])
   let current,playing=true,previous=performance.now(),request=0,dirty=true
   function setPlay(on){playing=on;play.textContent=on?'Pause':'Play';dirty=true}
@@ -49603,7 +49995,7 @@ const OriginsDD=(()=>{
   filter.oninput=()=>{clearTimeout(timer);timer=setTimeout(()=>{if(active())search()},270)}
   list.onchange=select;play.onclick=()=>setPlay(!playing)
   time.oninput=()=>{if(current){current.t=time.valueAsNumber/1000;setPlay(false)}}
-  turn.oninput=zoom.oninput=body.onchange=()=>dirty=true
+  look.onchange=weapon.onchange=turn.oninput=zoom.oninput=body.onchange=()=>dirty=true
   function frame(now){
    if(!active())return
    const elapsed=Math.min(.12,(now-previous)*.001);previous=now
@@ -49614,7 +50006,11 @@ const OriginsDD=(()=>{
     time.value=Math.round(current.t*1000);clock.value=(seconds*current.t).toFixed(2)+'s'
     const colors=[({D:0xd6986a,E:0xefbd8e,H:0xb87656,O:0x899454,G:0x87a665})[r],({D:0x92452c,E:0xd69e60,H:0x47322b,O:0x352932,G:0x443337})[r],({D:0x426481,E:0x396967,H:0x883d36,O:0x934b37,G:0xa56439})[r],-1,0,'dd-origins-'+code]
     colors.motion=current
-    const tool=({1540:7,1421:9,1427:9})[id]||0
+    const tool=prop(id)
+    if(look.value!=='base')FantasyFit.dress(colors,{id:0},forms[r],{kit3D:look.value,weapon3D:+weapon.value},null)
+    else{colors.layers=[colors[5]];colors.fit={code,weapon:+weapon.value}}
+    colors.fit.arm=tool
+    if(tool===12&&!+weapon.value&&KunaiDD.twoHands.has(id))colors.fit.weapon=72
     const kit=(female?18:r==='D'?0:2),h=OriginsData.meshes[code].h*.79,px=(tool?390:525)/(h+.28)*zoom.valueAsNumber*.01
     stage.begin(640,520,px,0,-(h+.05)*.43/.34,now*.001,0,.34)
     stage.shadow(0,0,.95)
@@ -49881,10 +50277,17 @@ void main(){
    gl_Position=vec4(2.,2.,2.,1.);return;
   }
   if(i==2&&(kit&64)!=0)v.y=joint.x+.04+(v.y-joint.x-.04)*.6;
-  int rgb=int(dye==1?outfit.x:dye==2?outfit.y:dye==3?outfit.z:0.);
-  if(rgb>0)col*=vec3(rgb>>16,(rgb>>8)&255,rgb&255)/255.;
+  int rgb=int(dye==1?outfit.x:dye==2?outfit.y:dye==3||dye==4?outfit.z:0.);
+  if(rgb>0){
+   vec3 dyeColor=vec3(rgb>>16,(rgb>>8)&255,rgb&255)/255.;
+   col=dye==4?mix(col,dyeColor*(.45+dot(col,vec3(.32,.52,.16))),.73):col*dyeColor;
+  }
   if(dye==3&&(kit&1)!=0)col=mix(col,vec3(.53,.62,.69),.62);
-  if(raceC.w>0.)raceShape(v,n,i,1.);
+  if(raceC.w>0.&&i!=19)raceShape(v,n,i,1.);
+  if(layer>0.&&anim.z>0.&&(i==3||(i==4&&anim.z>1.))){
+   v.x-=sign(v.x)*.043*layer;
+   v.y+=.067*layer*layer;
+  }
   if(state==21)workPose(v,n,i,accent);
   else{
    mat3x4 skin=mat3x4(0.);
@@ -50567,7 +50970,7 @@ class Stage{
   let key=wardrobe?.startsWith('dd-')?wardrobe:(dynamic?'@':'')+id+(far?'!':'')+(wardrobe||''),batch=this.cache.get(key)
   const dawn=wardrobe?.startsWith('dd-dawn-')
   const smallDawn=dawn&&this.cacheScenery&&(!this.first||remote)&&this.px<105
-  const lod=this.cacheScenery&&!dawn&&!wardrobe?.startsWith('dd-origins-')&&wardrobe?.startsWith('dd-')&&(!this.first||remote)&&(this.px<82||remote)
+  const lod=this.cacheScenery&&!dawn&&!wardrobe?.startsWith('dd-origins-')&&!wardrobe?.startsWith('dd-fit-')&&wardrobe?.startsWith('dd-')&&(!this.first||remote)&&(this.px<82||remote)
   const step=lod?(this.px<42||remote ? .049:.034):0
   if(lod){key+=':lod'+step;batch=this.cache.get(key)}
   if(/^land87-(pine|cedar|fir|rime)$/.test(id)&&this.px<42){key+=':small';batch=this.cache.get(key)}
@@ -50577,7 +50980,7 @@ class Stage{
   const custom=typeof Terrain57!=='undefined'&&Object.hasOwn(Terrain57.materials,id)
   if(!custom&&!entry&&!plane)throw Error('Unknown model '+id)
   const sculpt=(this.cacheScenery||id==='wall-lamp')&&typeof Terrain57!=='undefined'&&Terrain57.sculpt(id,this.px<42)
-  const asset=(wardrobe?.startsWith('dd-origins-')?OriginsDD.mesh(wardrobe.slice(-2)):null)||sculpt||(typeof HearthProps!=='undefined'&&HearthProps.mesh(id))||(entry?.work90?Joinery90.bake(entry.work90):fantasy&&Fantasy83.mesh(id,wardrobe,this.models,smallDawn))
+  const asset=(wardrobe?.startsWith('dd-fit-')?FantasyFit.mesh(wardrobe):wardrobe?.startsWith('dd-origins-')?OriginsDD.mesh(wardrobe.slice(-2)):null)||sculpt||(typeof HearthProps!=='undefined'&&HearthProps.mesh(id))||(entry?.work90?Joinery90.bake(entry.work90):fantasy&&Fantasy83.mesh(id,wardrobe,this.models,smallDawn))
   const {data,idx,morph,skin}=asset||(custom?Terrain57.mesh(id):plane?{data:new Float32Array([[-.5,-.5],[-.5,.5],[.5,.5],[.5,-.5]].flatMap(([x,y])=>[x,0,y,0,1,0,1,1,1,0])),idx:new Uint32Array([0,1,2,0,2,3])}:this.models.bake(id,far,wardrobe))
   if(!sculpt&&id.startsWith('land87-'))softenScenery(data)
   let vao=g.createVertexArray();g.bindVertexArray(vao)
@@ -50608,7 +51011,7 @@ class Stage{
   }
   batch={figure:entry?.figure,dynamic,vao,buffer,n:parts.n,style,stride,instances:new Float32Array(stride*8),count:0,anchors:[j?.head?.[1]||0,j?.armL?.[1]||0,j?.legR?.[1]||0,j?.hinge?.[2]||0]}
   if(skin)batch.rigScale=[j.armR[0]/.18,j.armR[1]/1.065,entry.body==='Female'?this.models.motion.width/2:0]
-  if(asset?.origin){batch.origin=asset.origin;batch.rigScale=asset.scale;batch.anchors=asset.anchors}
+  if(asset?.origin){batch.under=asset.under;batch.origin=asset.origin;batch.rigScale=asset.scale;batch.anchors=asset.anchors}
   if(asset?.character){
    batch.rigScale=[1,.76,-1]
    batch.anchors=asset.female?[.905,.816,.46,0]:[.903,.807,.47,0]
@@ -50661,7 +51064,10 @@ class Stage{
   const far=!!distant||seamlessGround.has(id)||this.px<35||this.cacheScenery&&this.px<64&&!!this.models.entries[id]?.body||this.px<64&&['Vegetation','Terrain'].includes(this.models.entries[id]?.category)&&!id.includes('vein')&&id!=='cliff'
   // Share each garment across wearers. Never bake a copy of the body per outfit.
   if(outfit?.layers){
-   for(const layer of outfit.layers)this.instance(this.create(id,false,layer,false,distant),x,z,y,yaw,scale,tone,action,phase,tool,opacity,outfit)
+   const held=outfit.fit&&tool?FantasyFit.weaponFor(outfit.fit,tool):0
+   if(outfit.fit)outfit.grasp=held?(KunaiDD.twoHands.has(outfit.motion?.id||outfit.automatic?.id)?2:1):0
+   for(const layer of outfit.layers)this.instance(this.create(id,false,layer,false,distant),x,z,y,yaw,scale,tone,action,phase,held?0:tool,opacity,outfit)
+   if(held)this.instance(this.create(id,false,'dd-fit-'+outfit.fit.code+':W'+held,false,distant),x,z,y,yaw,scale,tone,action,phase,0,opacity,outfit)
   }else this.instance(this.create(id,far,outfit?.[5],outfit?.held===true||id==='door'||id==='reinforced',distant),x,z,y,yaw,scale,tone,action,phase,tool,opacity,outfit)
  }
  instance(b,x,z,y,yaw,scale,tone,action,phase,tool,opacity,outfit){
@@ -50683,6 +51089,10 @@ class Stage{
   if(outfit?.race&&action!==10)v[i+5]*=outfit.race.height
   v[i+7]=tone;v[i+8]=action+32*(outfit?.[7]||0);v[i+9]=phase;v[i+10]=tool;v[i+11]=b.style===3?opacity+1024*(100+(outfit?.[4]??b.figure??0)):opacity
   v[i+12]=outfit?.[0]||0;v[i+13]=outfit?.[1]||0;v[i+14]=outfit?.[2]||0;v[i+15]=outfit?.[3]||0
+  if(b.under){
+   if(!v[i+14])v[i+14]=outfit.fit.lining
+   v[i+10]=outfit.grasp||0
+  }
   if(action===21&&outfit?.grip&&b.origin&&outfit.automatic){
    const hands=outfit.grip.hands.map(hand=>hand.map((x,k)=>x/v[i+4+k]))
    v[i+8]=0
@@ -50840,11 +51250,12 @@ window.ClayGame=(()=>{
   let kit=Number(!!armor)+(beard?2:0)+(suit.cut===3?8:suit.cut===2?16:0)+(suit.outfit===2?32:0)+(suit.beard===1?64:0)
   colors[4]=figure3D(d)
   if(!suit.dye)colors[2]=0
-  if(OriginsDD.races[form]&&!suit.kit3D){
+  if(OriginsDD.races[form]&&FantasyFit.supported(suit.kit3D)){
    colors[5]='dd-origins-'+OriginsDD.races[form]+(female?'F':'M')
    const jobDye={Miner:0x426581,Forester:0x637147,Builder:0x995b36,Farmer:0xa77637,Smith:0x694753,Brewer:0x7c4053,Warden:0x405562}
    colors[2]=!suit.dye&&jobDye[d.role]||parseInt(choices.dye[1][suit.dye]?.slice(1)||'6d8499',16)
    colors[4]=d.attire?.[female?'figureF':'figureM']??0
+   if(typeof FANTASY_DATA!=='undefined')FantasyFit.dress(colors,d,form,suit,group)
   }else if(!d.enemy&&suit.kit3D==='dawnwatch'){
    colors[5]=female?'dd-dawn-F':'dd-dawn-M'
    if(d.attire?.skin==null&&form==='human')colors[0]=0
@@ -50905,7 +51316,9 @@ window.ClayGame=(()=>{
    }else if(colors[5]?.startsWith('dd-'))p.begin(208,240,formZoom(id),0,-2.15,0,0,.34)
    else p.begin(208,240,136,0,-1.08,0,0,.61)
    const [width,tall]=colors[5]?.startsWith('dd-origins-')?[1,1]:stature(id)
-   p.put(id,0,0,0,facing,[width,tall,1],1,0,0,0,kit,colors);p.finish()
+   const tool=colors.fit?.arm||0
+   if(tool)KunaiDD.select({...d},{state:0,code:colors.fit.code,now:0},colors)
+   p.put(id,0,0,0,facing,[width,tall,1],1,0,0,tool,kit,colors);p.finish()
    const canvas=document.createElement('canvas')
    canvas.width=208;canvas.height=240;canvas.style.cssText='display:block;width:100%;height:auto;border-radius:8px;image-rendering:auto'
    canvas.setAttribute('aria-label',p.models.entries[id].body+' 3D body preview')
@@ -50935,7 +51348,7 @@ window.ClayGame=(()=>{
   for(const [d,f] of falling){
    if(f.world!==s||motionTime<f.at||motionTime-f.at>1450){falling.delete(d);continue}
    if(!visible(f.i)||crowd.includes(d))continue
-   const colors=f.colors.slice()
+   const colors=Object.assign(f.colors.slice(),{layers:f.colors.layers,fit:f.colors.fit})
    KunaiDD.select(d,{state:13,code:colors[5].slice(-2),now:motionTime*.001,dead:f},colors)
    stage.put(f.id,f.x,f.y,f.base,f.yaw,f.scale,1,13,0,0,f.kit,colors)
   }
