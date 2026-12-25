@@ -7614,43 +7614,94 @@ function expeditionWorld(seed){
 function mapPeople(){
  return [...s.folk,...childrenOf(),...visitors129(),...s.enemies,...guardians89()].filter(a=>!a.sailing100&&Number.isInteger(a.i))
 }
-const footTraffic=new WeakMap()
+const footTraffic=new WeakMap(),passingStep=new WeakMap()
 function beginFootTraffic(){
- const people=mapPeople()
- const frame={tick:s.t+1,previous:new Map(people.map(a=>[a,a.i])),tiles:new Map(people.map(a=>[a.i,a]))}
- footTraffic.set(s,frame)
+ const people=mapPeople(),tiles=new Map(),intent=new Set()
+ for(const a of people){
+  tiles.set(a.i,a)
+  if(a.path?.length)intent.add(a.path.at(-1))
+ }
+ footTraffic.set(s,{tick:s.t+1,previous:new Map(people.map(a=>[a,a.i])),tiles,intent,moved:new Set()})
 }
-function walkStep(d){
- const frame=footTraffic.get(s),next=d.path.at(-1)
- if(!frame||frame.tick!==s.t){d.i=d.path.pop();return}
- const tiles=frame.tiles,other=tiles.get(next)
+function laneOpen(frame,i){
+ return !frame.tiles.has(i)&&!frame.intent.has(i)&&'.,='.includes(s.map[i])&&waterDepth(i)<6&&
+  !s.orders[i]&&!s.reserved172?.[i]&&!campReserved170(i)
+}
+// Keep the far end of the route. Look for a short parallel lane, rejoining
+// after the obstruction. Do not take shortcuts across doors, ramps or beds.
+function passingLane(frame,d,path){
+ if(path.length<2)return false
+ const first=path.at(-1),second=path.at(-2),step=first-d.i
+ if(distance(d.i,first)!==1||second-first!==step||distance(first,second)!==1)return false
+ const near=frame.tiles.get(first),far=frame.tiles.get(second)
+ const blocker=near||far
+ if(!blocker||blocker===d||blocker.i!==(near?first:second))return false
+ const their=blocker.path?.at(-1)
+ // Let a moving queue advance. Oncoming walkers use complementary sides.
+ if(their!=null&&their!==blocker.i-step)return false
+ if(!near&&path.length<3)return false
+ const right=step===1?W:step===-1?-W:step===W?-1:1
+ for(const side of [right,-right]){
+  const bypass=[]
+  for(let n=0;n<=Math.min(path.length,5);n++){
+   const base=n===0?d.i:path.at(-n)
+   if(base!==d.i+step*n||distance(d.i,base)!==n||distance(base,base+side)!==1||
+      !'.,='.includes(s.map[base])||!laneOpen(frame,base+side))break
+   bypass.push(base+side)
+   if(n<2||!laneOpen(frame,base))continue
+   // The last bypass cell is beside the original route's rejoin point.
+   path.splice(path.length-n+1,n-1,...bypass.reverse())
+   return true
+  }
+ }
+ return false
+}
+function walkStep(d,path=d.path){
+ const frame=footTraffic.get(s)
+ if(!path?.length)return
+ if(!frame||frame.tick!==s.t){d.i=path.pop();return}
+ if(frame.moved.has(d))return
+ const {tiles,moved}=frame
+ function advance(actor,to){
+  if(tiles.get(actor.i)===actor)tiles.delete(actor.i)
+  actor.i=to;tiles.set(to,actor);moved.add(actor)
+  delete actor.waitTile
+ }
+ passingLane(frame,d,path)
+ const next=path.at(-1),other=tiles.get(next)
  if(other&&other!==d&&other.i===next){
-  if(d.path.length>1&&other.path?.at(-1)!==d.i){
-   const bypass=route(d.i,d.path[0],false,tiles)
-   if(bypass?.length&&bypass.length<=d.path.length+(other.care128||other.plan||!s.folk.includes(other)?6:0)&&Z(bypass.at(-1))===Z(d.i)&&s.map[bypass.at(-1)]!=='H'&&waterDepth(bypass.at(-1))<40){
-    d.path=bypass;delete d.waitTile;tiles.delete(d.i);d.i=d.path.pop();tiles.set(d.i,d);return
+  const swap=other.path?.at(-1)===d.i
+  if(path.length>1&&!swap){
+   const bypass=route(d.i,path[0],false,tiles)
+   if(bypass?.length&&bypass.length<=path.length+(other.care128||other.plan||!s.folk.includes(other)?6:0)&&
+      Z(bypass.at(-1))===Z(d.i)&&!'HJ'.includes(s.map[bypass.at(-1)])&&waterDepth(bypass.at(-1))<40){
+    path.splice(0,path.length,...bypass)
+    advance(d,path.pop());return
    }
   }
-  if(!s.folk.includes(other)||Z(next)!==Z(d.i)||!open(d.i))return
-  // Exchange positions with approaching traffic. A stationary worker keeps
-  // their place for a turn before a waiting carrier can pass.
-  const swap=other.path?.at(-1)===d.i
+  if(Z(next)!==Z(d.i)||!open(d.i)||moved.has(other)||other.care128||
+     other.plan==='Resting'&&!other.path?.length||other.chatPause||other.enemy||other.guardian89){
+   if(d.plan==='Resting'&&path.length===1){d.destination=d.i;path.length=0}
+   return
+  }
+  // Take the opening at the side of a busy path instead of displacing the
+  // walker behind us. In a one-cell passage, pair both halves of the pass.
   if(!swap){
+   if(!s.folk.includes(other))return
    const busy=other.job!=null||other.load||other.visit70||other.path?.length
    if(busy&&d.waitTile!==next){d.waitTile=next;return}
-   if(other.care128||other.plan==='Resting'&&!other.path?.length||other.chatPause){
-    if(d.plan==='Resting'&&d.path.length===1){d.destination=d.i;d.path=[]}
-    return
-   }
+   const spare=around(next).find(j=>laneOpen(frame,j)&&j!==path.at(-2))
+   if(spare==null&&other.visit70)return
+   if(busy)other.path.push(next)
+   advance(other,spare??d.i)
+  }else{
+   other.path.pop()
+   advance(other,d.i)
   }
-  const spare=!swap?around(next).find(j=>!tiles.has(j)&&'.,'.includes(s.map[j])&&waterDepth(j)<12&&!s.reserved172?.[j]&&!campReserved170(j)&&!s.orders[j]):null
-  if(swap)other.path.pop()
-  else if(other.job!=null||other.load||other.visit70||other.path?.length)other.path.push(next)
-  other.i=spare??d.i;tiles.set(other.i,other)
+  passingStep.set(other,s.t)
+  passingStep.set(d,s.t)
  }
- delete d.waitTile
- if(tiles.get(d.i)===d)tiles.delete(d.i)
- d.i=d.path.pop();tiles.set(d.i,d)
+ advance(d,path.pop())
 }
 // Arrivals, scripted encounters and family routines also move people outside
 // walkStep. Resolve simultaneous arrivals before the map is presented.
@@ -9657,7 +9708,7 @@ const BT122=(()=>{
   }
   const next=m.path.steps.at(-1)
   if(!edges(d.i).includes(next)||waterDepth(next)>=15){delete m.path;return 'Blocked'}
-  if(s.t%walkInterval(d)===0){d.i=m.path.steps.pop();m.path.from=d.i}
+  if(s.t%walkInterval(d)===0){walkStep(d,m.path.steps);m.path.from=d.i}
   return d.i===i?'In position':'Moving'
  }
  function follow(d,v){
@@ -10749,7 +10800,7 @@ function walkTo(c,goal){
  if(c.target!==goal||!c.path.length||!edges(c.i).includes(c.path.at(-1))){
   c.path=route(c.i,goal)||[];c.target=goal
  }
- if(c.path.length&&s.t%2===0)c.i=c.path.pop();
+ if(c.path.length&&s.t%2===0)walkStep(c);
  return c.i===goal
 }
 function trainingRoom(c){
@@ -15537,7 +15588,7 @@ function roadTick129(){
    const goal=v.phase==='Leaving'?v.start:v.goal
    if(v.i!==goal){
     if(!edges(v.i).includes(v.path.at(-1)))v.path=route(v.i,goal)||[]
-    if(v.path.length)v.i=v.path.pop()
+    if(v.path.length)walkStep(v)
     continue
    }
    v.phase='Visiting';v.until=s.t+45
@@ -15799,7 +15850,7 @@ function service1211(v){
  }
  if(v.i!==b.at){
   if(!edges(v.i).includes(v.path.at(-1)))v.path=route(v.i,b.at)||[]
-  if(v.path.length)v.i=v.path.pop()
+  if(v.path.length)walkStep(v)
   return
  }
  v.phase=labels1217[k]||({Meal:'Eating',Ale:'Drinking',Games:'Playing games',Show:'Watching the show',Room:'Checking in'})[k]
@@ -15910,7 +15961,7 @@ function shopStep1212(v){
  if(v.i!==b.at){
   if(!edges(v.i).includes(v.path.at(-1)))v.path=route(v.i,b.at)||[]
   if(!v.path.length||waterDepth(v.path.at(-1))>=40)return cancel()
-  v.i=v.path.pop();return
+  walkStep(v);return
  }
  const d=resident(b.host)
  if(!b.ready){b.ready=s.t+3;cue(v,'Talk',3);if(!b.firm)cue(d,'Talk',3,v);return}
@@ -16590,7 +16641,7 @@ function festivalTick1218(road,safe){
  if(artist&&artist.i!==artist.goal){
   if(!edges(artist.i).includes(artist.path.at(-1)))artist.path=route(artist.i,artist.goal)||[]
   if(!artist.path.length||waterDepth(artist.path.at(-1))>=40){end1218(road,r,true);return}
-  artist.i=artist.path.pop();return
+  walkStep(artist);return
  }
  if(!e.end){
   e.end=Math.max(s.t+30,(e.doors||s.t)+12)
@@ -21618,7 +21669,7 @@ const Dining138=(()=>{
    }
    if(a.i!==v.goal){
     if(!edges(a.i).includes(a.path.at(-1))||waterDepth(a.path.at(-1))>=40){delete a.visit70;a.path=[];continue}
-    a.i=a.path.pop()
+    walkStep(a)
    }
   }
  }
@@ -23716,7 +23767,7 @@ const FamilyMeals144=(()=>{
   if(!v||v.tick!==s.t)return false
   if(!eligible(d)||s.enemies.length||s.recall){cancel(d);return false}
   d.action=v.kind
-  if(d.i!==v.goal&&d.path.length&&edges(d.i).includes(d.path.at(-1)))d.i=d.path.pop()
+  if(d.i!==v.goal&&d.path.length&&edges(d.i).includes(d.path.at(-1)))walkStep(d)
   return true
  }
  function halt(r,k,members){
@@ -37088,7 +37139,7 @@ function freezeWalkPulse(){
 }
 function travelSpan(d){
  // Direct daily routines and the last step finish before the next activity.
- if(d.visitor129||d.plan==='Resting'&&d.scheduledRest)return 1;
+ if(passingStep.get(d)===s.t||d.visitor129||d.domestic144||d.plan==='Resting'&&d.scheduledRest)return 1;
  let interval=1;
  if(d.enemy||s.enemies.length)interval=d.wounds?.leg?4:2;
  else if(d.minor)interval=2;
@@ -37147,7 +37198,7 @@ function walkingStep(d,last){
  return {world:s,i:to,tick:s.t,span:travelSpan(d),next,goal,tail,ahead,phase,endPhase,
   x,y,bx,by,endX,endY,dx,dy,startX:last.endX,startY:last.endY}
 }
-function walkerPose(d){
+function travelPose(d){
  let w=walkerMotion.get(d)
  if(!w||w.world!==s||w.i!==d.i||w.tick>s.t){
   const step=w&&w.world===s&&w.tick<=s.t&&distance(w.i,d.i)===1
@@ -37171,6 +37222,97 @@ function walkerPose(d){
  const len=Math.hypot(vx,vy),phase=(w.phase+Math.hypot(x-w.startX,y-w.startY))%1
  return {x,y,dx:len>.001?vx/len:w.dx,dy:len>.001?vy/len:w.dy,phase,progress,moving:progress<1}
 }
+// All views and hit tests share the same sub-tile positions. Only local
+// neighbors on this floor take part, with no changes to paths or save data.
+const CrowdMotion=(()=>{
+ const poses=new WeakMap()
+ function pose(d){
+  const p=poses.get(d)
+  return p&&p.world===s&&p.time===s.t+walkFraction&&p.i===d.i?p.walk:travelPose(d)
+ }
+ function space(p,x,y){
+  // Keep a shoulder inside the wall, including at a diagonal corner.
+  const left=Math.floor(x+.34),right=Math.floor(x+.66)
+  const top=Math.floor(y+.34),bottom=Math.floor(y+.66)
+  if(left<0||right>=W||top<0||bottom>=H)return false
+  for(let a=left;a<=right;a++)for(let b=top;b<=bottom;b++){
+   const i=at(a,b,p.floor)
+   if(i!==p.i&&(!open(i)||waterDepth(i)>=40))return false
+  }
+  return true
+ }
+ function shift(p,x,y){
+  if(!p.mobility)return
+  const ox=p.walk.x,oy=p.walk.y
+  for(const f of [1,.75,.5,.25]){
+   const tx=ox+x*f,ty=oy+y*f
+   if(Math.hypot(tx-p.x,ty-p.y)>.51||!space(p,tx,ty))continue
+   p.walk.x=tx;p.walk.y=ty
+   return
+  }
+ }
+ function steer(a,b){
+  const x=b.x-a.x,y=b.y-a.y
+  const vx=a.vx-b.vx,vy=a.vy-b.vy,speed=Math.hypot(vx,vy)
+  if(speed<.2)return
+  // Predict closest approach along the relative velocity. Pass on the
+  // existing side when offset, otherwise each walker keeps to their right.
+  const nx=-vy/speed,ny=vx/speed,lateral=x*nx+y*ny
+  const range=Math.abs((x*vx+y*vy)/speed)
+  const gap=a.radius+b.radius-Math.abs(lateral)
+  if(gap<=0||range>1.65)return
+  const t=bound((1.65-range)/1.35,0,1)
+  const push=(lateral>.04?-1:1)*gap*t*t*(3-2*t)/(a.mobility+b.mobility)
+  a.sx+=nx*push*a.mobility;a.sy+=ny*push*a.mobility
+  b.sx-=nx*push*b.mobility;b.sy-=ny*push*b.mobility
+ }
+ function separate(a,b){
+  const x=a.walk.x-b.walk.x,y=a.walk.y-b.walk.y
+  const dist=Math.hypot(x,y),gap=a.radius+b.radius-.09-dist
+  if(gap<=0)return
+  const nx=dist>.001?x/dist:0,ny=dist>.001?y/dist:1
+  const push=gap/(a.mobility+b.mobility)
+  shift(a,nx*push*a.mobility,ny*push*a.mobility)
+  shift(b,-nx*push*b.mobility,-ny*push*b.mobility)
+ }
+ function sample(){
+  const time=s.t+walkFraction,people=[],cells=new Map(),pairs=[]
+  for(const d of mapPeople()){
+   const floor=Z(d.i)
+   if(floor!==z)continue
+   const prev=poses.get(d),walk=travelPose(d),{x,y}=walk
+   const dt=prev?.world===s&&prev.floor===floor?time-prev.time:Infinity
+   const carry=dt>=0&&dt<1.1&&distance(d.i,prev.i)<=1
+   const mobility=!walk.moving?0:d.carrying ? .65:1
+   const p={world:s,time,i:d.i,floor,walk,x,y,mobility,radius:d.minor ? .29 : d.carrying ? .44:.39,
+    vx:walk.moving?walk.dx:0,vy:walk.moving?walk.dy:0,sx:0,sy:0,
+    ox:carry?prev.walk.x-prev.x:0,oy:carry?prev.walk.y-prev.y:0,dt:carry?dt:1}
+   const cell=Math.floor(x/2)+Math.floor(y/2)*W
+   for(const k of [cell-W,cell,cell+W])for(let j=k-1;j<=k+1;j++){
+    const list=cells.get(j)
+    if(!list)continue
+    for(const q of list){
+     if(!(mobility||q.mobility)||(x-q.x)**2+(y-q.y)**2>4)continue
+     steer(p,q);pairs.push(p,q)
+    }
+   }
+   if(!cells.has(cell))cells.set(cell,[])
+   cells.get(cell).push(p);people.push(p);poses.set(d,p)
+  }
+  for(const p of people){
+   const dx=p.sx-p.ox,dy=p.sy-p.oy
+   // Never snap across a lane as a neighbor changes direction at a junction.
+   const blend=Math.min(1-Math.exp(-p.dt*13),1.55*p.dt/Math.max(.001,Math.hypot(dx,dy)))
+   const x=p.ox+dx*blend,y=p.oy+dy*blend
+   if(Math.abs(x)+Math.abs(y)>.0001)shift(p,x,y)
+  }
+  // A second relaxation handles three-way bottlenecks and walls that
+  // prevented one walker from taking their full share of a sidestep.
+  for(let i=0;i<2;i++)for(let j=0;j<pairs.length;j+=2)separate(pairs[j],pairs[j+1])
+ }
+ return {sample,pose}
+})()
+function walkerPose(d){return CrowdMotion.pose(d)}
 function openTurfMap(r){
  if(window.avatar56?.firstPerson)avatar56.leave(false)
  window.commandHUD?.detach()
@@ -37408,7 +37550,7 @@ function animateWorkers(now){
  sampleWalkClock(now);
  readingTime+=Math.min(100,now-lastPaint);
  motionTime+=Math.min(80,now-lastPaint)*Math.min(speed,2.5);lastPaint=now;
- if(window.ClayGame?.active||window.commandHUD?.following())draw();else drawActors()
+ if(window.ClayGame?.active||window.commandHUD?.following())draw();else{CrowdMotion.sample();drawActors()}
 }
 
 // Presentation state stays outside saves and never consumes simulation randomness.
@@ -43325,7 +43467,7 @@ function zoom(d){size=Math.max(16,Math.min(window.ClayGame?.active?120:64,size+d
 function region(i,j){let a=[];if(i<0||j<0)return a;for(let x=Math.min(X(i),X(j));x<=Math.max(X(i),X(j));x++)for(let y=Math.min(Y(i),Y(j));y<=Math.max(Y(i),Y(j));y++)a.push(at(x,y,z));return a}
 function draw(){
 if(!s)return;
-window.avatar56?.check();window.commandHUD?.track();HatchMotion.observe();
+window.avatar56?.check();CrowdMotion.sample();window.commandHUD?.track();HatchMotion.observe();
 let w=map.clientWidth,h=map.clientHeight;if(map.width!=w||map.height!=h){map.width=w;map.height=h}
 ctx.imageSmoothingEnabled=false;ctx.fillStyle='#10151a';ctx.fillRect(0,0,w,h);
 rowScale=1;ox=Math.round(w/2-cx*size);oy=Math.round(h/2-cy*size);
