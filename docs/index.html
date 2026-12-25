@@ -7262,7 +7262,7 @@ function remember(d,text,delta,key=null,hours=12){
 // A* for a known destination. Reuse memory, never paths or terrain between
 // searches. A failed search leaves the reachable component in seen for crews.
 let routeScratch;
-function route(i,goal,hostile=false){
+function route(i,goal,hostile=false,occupied=null){
  if(!Number.isInteger(i)||i<0||i>=3*N||!Number.isInteger(goal)||goal<0||goal>=3*N)return null;
  if(i===goal)return [];
  const {heap,pos,seen,back,cost,score,first}=routeScratch??={
@@ -7315,7 +7315,7 @@ function route(i,goal,hostile=false){
   const g=cost[current]+1;
   let branch=0;
   for(const next of edges(current)){
-   if(hostile&&s.map[next]==='H')continue;
+   if(hostile&&s.map[next]==='H'||occupied&&next!==goal&&occupied.has(next))continue;
    if(seen[next]===epoch&&(pos[next]<0||cost[next]<=g))continue;
    offer(next,g,current,current===i?branch++:first[current])
   }
@@ -7348,14 +7348,14 @@ function move(d){
  }
  if(Z(d.i)!==Z(d.path.at(-1))&&s.drive?.parts[d.i]?.kind==='Elevator'){
   if(!liftLandings(d.i).includes(d.path.at(-1))){release(d);return}
-  s.drive.parts[d.i].riderUntil=s.t+6;factoryState().rides++;d.i=d.path.pop();return
+  const from=d.i;walkStep(d);if(d.i!==from){s.drive.parts[from].riderUntil=s.t+6;factoryState().rides++}return
  }
  const road=roadAt(d.i)&&(s.city.roads[d.i].condition??100)>40;
  if(waterDepth(d.path.at(-1))>=40&&!s.orders[d.job]?.hydraulic){release(d);return}
  if(s.t%(d.chatPause?.mode==='walk'?d.chatPause.step:walkInterval(d))===0){
   if(road)s.city.roads[d.i].traffic++;
   else if(s.city&&'.,'.includes(s.map[d.i])){const paths=s.city.paths??={};paths[d.i]=Math.min(100,(paths[d.i]||0)+1)}
-  d.i=d.path.pop()
+  walkStep(d)
  }
 }
 function needs(d){
@@ -7400,7 +7400,7 @@ function personalTime(d){
   if(d.plan==='Resting'&&d.scheduledRest){
    d.action='Walking home';
    if(!edges(d.i).includes(d.path.at(-1))){release(d);return true}
-   d.i=d.path.pop()
+   walkStep(d)
   }else move(d);
   return true
  }
@@ -7518,14 +7518,14 @@ function casualties(){
 }
 function tickLocal(){
  if(s.over)return;
- s.t++;seaTick100();officeTick62();waterTick();natureTick();pollTick();
+ beginFootTraffic();s.t++;seaTick100();officeTick62();waterTick();natureTick();pollTick();
  if(s.t%120===54&&s.economy?.firms.some(f=>!f.closed&&f.inventory.length))retailMorning(true);
  if(!s.mountain&&!s.sealed&&s.t%120===0)formMountain();
  if(s.mountain?.climber!=null&&(s.recall||s.enemies.length||!resident(s.mountain.climber)||confined(resident(s.mountain.climber))))delete s.mountain.climber;
  if(s.autoClose&&s.t%12===0)provisionHold();
  for(let d of s.folk){if(d.sailing100)continue;lifeMind(d);vitals(d);if(s.office62?.law)personalOrder62(d);needs(d)}
  careTick128();roadTick129();gatheringTick();House151.tick();FamilyMeals144.tick();prepareTalks();childhoodTick();routineTick();conversationTick();
- if(s.recall&&!s.enemies.length){if(s.living70)roster90();if(s.depths89?.run)delve89();recallCrew();for(const d of s.folk)behaviorStep122(d);casualties();if(s.t%120===0)dawn();return}
+ if(s.recall&&!s.enemies.length){if(s.living70)roster90();if(s.depths89?.run)delve89();recallCrew();for(const d of s.folk)behaviorStep122(d);casualties();if(s.t%120===0)dawn();settleFootTraffic();return}
  founding91();Camp160.tick();Supply161.tick();Council133.tick();Unified134.tick();Delegation132.tick();survivalTick95();cityTick();
  if(s.shelters172?.length)shelterTick172()
  // Player-led camps still execute approved work, but do not commission districts.
@@ -7542,6 +7542,7 @@ function tickLocal(){
  if(!s.over&&movement68())tick68();
  if(s.civic?.plot67||s.t%120===38)intrigue67();
  if(!s.over&&s.t%120==0)dawn();else if(!s.over&&s.t%40===0)clearMarket()
+ settleFootTraffic()
 }
 
 function landscape(world,i){
@@ -7597,6 +7598,82 @@ function expeditionWorld(seed){
  recommend98(w);
  return w
 }
+
+// A path is a stack with the next step at the end. Keep destinations intact
+// when a doorway is busy, including jobs with a reserved pickup or work tile.
+function mapPeople(){
+ return [...s.folk,...childrenOf(),...visitors129(),...s.enemies,...guardians89()].filter(a=>!a.sailing100&&Number.isInteger(a.i))
+}
+const footTraffic=new WeakMap()
+function beginFootTraffic(){
+ const people=mapPeople()
+ const frame={tick:s.t+1,previous:new Map(people.map(a=>[a,a.i])),tiles:new Map(people.map(a=>[a.i,a]))}
+ footTraffic.set(s,frame)
+}
+function walkStep(d){
+ const frame=footTraffic.get(s),next=d.path.at(-1)
+ if(!frame||frame.tick!==s.t){d.i=d.path.pop();return}
+ const tiles=frame.tiles,other=tiles.get(next)
+ if(other&&other!==d&&other.i===next){
+  if(d.path.length>1&&other.path?.at(-1)!==d.i){
+   const bypass=route(d.i,d.path[0],false,tiles)
+   if(bypass?.length&&bypass.length<=d.path.length+(other.care128||other.plan||!s.folk.includes(other)?6:0)&&Z(bypass.at(-1))===Z(d.i)&&s.map[bypass.at(-1)]!=='H'&&waterDepth(bypass.at(-1))<40){
+    d.path=bypass;delete d.waitTile;tiles.delete(d.i);d.i=d.path.pop();tiles.set(d.i,d);return
+   }
+  }
+  if(!s.folk.includes(other)||Z(next)!==Z(d.i)||!open(d.i))return
+  // Exchange positions with approaching traffic. A stationary worker keeps
+  // their place for a turn before a waiting carrier can pass.
+  const swap=other.path?.at(-1)===d.i
+  if(!swap){
+   const busy=other.job!=null||other.load||other.visit70||other.path?.length
+   if(busy&&d.waitTile!==next){d.waitTile=next;return}
+   if(other.care128||other.plan==='Resting'&&!other.path?.length||other.chatPause){
+    if(d.plan==='Resting'&&d.path.length===1){d.destination=d.i;d.path=[]}
+    return
+   }
+  }
+  const spare=!swap?around(next).find(j=>!tiles.has(j)&&'.,'.includes(s.map[j])&&waterDepth(j)<12&&!s.reserved172?.[j]&&!campReserved170(j)&&!s.orders[j]):null
+  if(swap)other.path.pop()
+  else if(other.job!=null||other.load||other.visit70||other.path?.length)other.path.push(next)
+  other.i=spare??d.i;tiles.set(other.i,other)
+ }
+ delete d.waitTile
+ if(tiles.get(d.i)===d)tiles.delete(d.i)
+ d.i=d.path.pop();tiles.set(d.i,d)
+}
+// Arrivals, scripted encounters and family routines also move people outside
+// walkStep. Resolve simultaneous arrivals before the map is presented.
+function settleFootTraffic(){
+ const prev=footTraffic.get(s)?.previous,occupied=new Map(),waiting=[]
+ for(const a of mapPeople()){
+  const b=occupied.get(a.i)
+  if(!b){occupied.set(a.i,a);continue}
+  if(prev?.get(a)===a.i&&prev?.get(b)!==b.i){occupied.set(a.i,a);waiting.push(b)}
+  else waiting.push(a)
+ }
+ for(const a of waiting){
+  const origin=a.i,old=prev?.get(a),parents=new Map([[origin,null]])
+  let free
+  for(const i of parents.keys()){
+   const cells=edges(i)
+   if(i===origin&&cells.includes(old)&&!occupied.has(old))cells.unshift(old)
+   for(const j of cells){
+    if(parents.has(j)||waterDepth(j)>=40||Z(j)!==Z(origin)&&j!==old)continue
+    parents.set(j,i)
+    if(!occupied.has(j)){free=j;break}
+   }
+   if(free!=null)break
+  }
+  if(free==null)continue
+  const retry=[]
+  for(let j=free;j!==origin;j=parents.get(j))retry.unshift(parents.get(j))
+  if(a.path?.length||a.job!=null||a.load)a.path=[...(a.path||[]),...retry]
+  a.i=free;occupied.set(free,a)
+ }
+ footTraffic.delete(s)
+}
+
 
 </script><script>
 "use strict";
@@ -7758,7 +7835,7 @@ function delivered171(item,d,site=false){
  if(item.batch171==null)return
  const r=s.receipts171?.find(a=>a.items[0]===item.batch171)
  if(r){
-  r.delivered[item.id]=d.i
+  r.delivered[item.id]=site?d.i:(item.to??d.i)
   const carriers=r.carriers??=[]
   if(!carriers.includes(d.name))carriers.push(d.name)
   if(site)r.toSite=true
@@ -7767,12 +7844,14 @@ function delivered171(item,d,site=false){
 }
 function hauling(d){
  const h=d.load;d.action=(d.carrying?'Haul ':'Fetch ')+h.k;
- if(d.path.length){move(d);return}
- if(d.i!==(d.carrying?h.to:h.from)){dropLoad(d);return}
+ const target=d.carrying?h.to:h.from
+ const beside=!h.feed&&h.plot77==null&&s.piles[target]&&d.path.length===1&&d.path[0]===target&&edges(d.i).includes(target)&&footTraffic.get(s)?.tiles.has(target)
+ if(d.path.length&&!beside){move(d);return}
+ if(!beside&&d.i!==target){dropLoad(d);return}
  if(!h.feed&&h.plot77==null&&h.shelter172==null){
   const batch=s.items.filter(o=>o.owner===d.id)
   if(!matches(h.to,h.k)||room(h.to)<0||batch.length!==h.n||
-     batch.some(o=>o.stored||o.k!==h.k||o.to!==h.to||!d.carrying&&o.i!==d.i)){
+     batch.some(o=>o.stored||o.k!==h.k||o.to!==h.to||!d.carrying&&o.i!==h.from)){
    dropLoad(d);return
   }
  }
@@ -7801,7 +7880,7 @@ function hauling(d){
    continue
   }
   delivered171(o,d)
-  o.i=d.i;o.stored=true;s.stock[o.k]++;if(!h.transfer161)recordFlow(o.k,1);delete o.owner;delete o.to;delete o.supplyFor
+  o.i=h.to;o.stored=true;s.stock[o.k]++;if(!h.transfer161)recordFlow(o.k,1);delete o.owner;delete o.to;delete o.supplyFor
  }
  practice(d,'Hauler');advanceAspiration(d,'delivery');d.deliveries=(d.deliveries||0)+h.n;
  confirmWork(d,'haul',h.n+' '+h.k+(h.shelter172!=null?' delivered to shelter':h.plot77!=null?' delivered to blueprint':h.feed?' delivered to machine':' stored'));
@@ -7939,13 +8018,13 @@ function careTick128(){
    if(helper.id!==m.helper){pause128(helper);m.helper=helper.id;m.progress=0}
    helper.helping128=d.id
    delete m.carried
-   if(helper.i!==d.i){
+   if(helper.i!==d.i&&!edges(d.i).includes(helper.i)){
     helper.action='Going to help '+d.name
     helper.i=route(helper.i,d.i).pop()
    }else if(!settled){
     for(const wound of Object.values(d.damage))wound.bleed=0
     helper.action='Carrying '+d.name
-    d.i=helper.i=route(d.i,m.bed).pop()
+    helper.i=d.i;d.i=route(d.i,m.bed).pop()
     m.carried=true
    }else{
     helper.action='Treating '+d.name
@@ -7972,7 +8051,7 @@ function careTick128(){
     delete m.bed;delete d.destination;settled=true
    }
   }
-  d.action=m.carried?'Being carried by '+helper.name:m.down&&!m.treated?(helper?.i===d.i?'Receiving first aid':'Awaiting rescue'):settled?'Resting for recovery':'Seeking a bed'
+  d.action=m.carried?'Being carried by '+helper.name:m.down&&!m.treated?(helper&&(helper.i===d.i||edges(d.i).includes(helper.i))?'Receiving first aid':'Awaiting rescue'):settled?'Resting for recovery':'Seeking a bed'
   if(settled&&!m.carried){
    const comfort=bed(d.i)?covered125(d.i)?2:3:1
    d.fatigue=Math.max(0,d.fatigue-1-comfort)
@@ -10720,12 +10799,12 @@ function childhoodTick(){
    const school=roomAt(c.i);
    edu[subject]+=s.map[c.i]==='s'||school?.ever70&&planFor71(school).family==='School'?3:1;lesson54(c,subject);classLearning(c,subject);remember(c,'Studied '+(subject==='math'?'arithmetic':'reading'),3)
   }
-  if(tutorial&&tutorial.i===c.i&&tutorial.action==='Teaching '+c.name&&edu.lastPractice!==day()){
+  if(tutorial&&Z(tutorial.i)===Z(c.i)&&distance(tutorial.i,c.i)<=1&&tutorial.action==='Teaching '+c.name&&edu.lastPractice!==day()){
    edu.lastPractice=day();edu.sessions++;shareLesson(tutorial,c,"Apprenticeship",edu.trade);c.craft[edu.trade]=(c.craft[edu.trade]||0)+3;
    share1221(c,tutorial,'Mentor')
    c.bonds[tutorial.id]=(c.bonds[tutorial.id]||0)+1;practice(tutorial,edu.trade);remember(c,'Practiced '+edu.trade+' with '+tutorial.name,5)
   }
-  const playmate=kids.find(k=>k!==c&&k.i===c.i)||s.folk.find(d=>d.i===c.i);
+  const playmate=kids.find(k=>k!==c&&Z(k.i)===Z(c.i)&&distance(k.i,c.i)<=1)||s.folk.find(d=>Z(d.i)===Z(c.i)&&distance(d.i,c.i)<=1);
   if(guardian&&distance(c.i,guardian.i)<4)c.lonely=Math.max(0,c.lonely-1);
   if(playmate){c.lonely=Math.max(0,c.lonely-1);if(t===70){c.bonds[playmate.id]=(c.bonds[playmate.id]||0)+1;playmate.bonds[c.id]=(playmate.bonds[c.id]||0)+1}}
   if(t===74)c.mood=bound(c.mood+(c.lonely<60?4:-6)-(c.hunger>110?5:0))
@@ -14986,10 +15065,11 @@ function site110(a){
  for(let x=-9;x<=9;x++)for(let y=-9;y<=9;y++){
   const i=hub+x+y*W;
   if(Math.abs(X(i)-X(hub))>9||Z(i)!==Z(hub)||!yardClear91(i)||fieldAt(i))continue;
-  const rank=yardScore91(i,k)+distance(i,hub);
+  const rank=k===3?0:yardScore91(i,k)+distance(i,hub);
   if(Number.isFinite(rank))places.push({rank,i})
  }
- for(const {i} of places.sort((a,b)=>a.rank-b.rank)){
+ const ranked=k===3?gardenSites(places.map(o=>o.i)):places.sort((a,b)=>a.rank-b.rank).map(o=>o.i)
+ for(const i of ranked){
   if(order(i,k,true)&&route(hub,i)&&order(i,k)){
    a.order110=i;
    note110('order-'+a.record,goals60[a.k][1],'Work ordered near camp. Completion depends on the crew.','Builders',a.thread110);
@@ -15240,7 +15320,7 @@ function gate129(){
  return !!(s.frontier&&!s.sealed&&!s.recall&&!s.front&&!s.occupation&&!s.enemies.length&&!s.hydro?.alert)
 }
 function stop129(role,interest1213){
- const used=new Set(visitors129().map(v=>v.goal))
+ const used=new Set([...visitors129().map(v=>v.goal),...mapPeople().map(a=>a.i)])
  const effects={Patron:['Eat','Drink','Music','Games','Performance','Dance'],Shopper:['Trade'],Guest:['Lodging'],Trader:['Trade']}[role]
  const rooms1213=[...(s.rooms||[])].sort((a,b)=>Number(category1213(b)===interest1213)-Number(category1213(a)===interest1213))
  for(const r of rooms1213){
@@ -15253,7 +15333,10 @@ function stop129(role,interest1213){
   }
  }
  const center=s.frontier.fire91??hub
- const goal=[...around(center),...around(hub),...around(center).flatMap(i=>around(i))].find(i=>!used.has(i)&&open(i)&&waterDepth(i)<12&&route(hub,i))
+ const camp=Camp160.active()
+ const seats=new Set([center,hub,...around(center),camp?.wash,camp?.wc,camp?.wc2,...Object.values(camp?.rolls||{})])
+ const approach=[...around(center).flatMap(i=>around(i)),...around(hub),...around(hub).flatMap(i=>around(i))]
+ const goal=approach.find(i=>!seats.has(i)&&!used.has(i)&&'.,'.includes(s.map[i])&&!s.orders[i]&&!s.reserved172?.[i]&&!fieldAt(i)&&!roadAt(i)&&!s.piles[i]&&waterDepth(i)<12&&route(hub,i))
  return {goal:goal??hub,place:center===hub?'Camp':'Campfire'}
 }
 function arrive129(r,night1213=null,challenge1214=null,guest1215=null,town1215=null,show1218=null){
@@ -15278,7 +15361,8 @@ function arrive129(r,night1213=null,challenge1214=null,guest1215=null,town1215=n
  const target=show1218||challenge1214||stop129(role==='Healer'?'Guest':role,interest1213)
  const near=new Set([hub])
  for(const i of near)if(distance(i,hub)<13)for(const j of edges(i))if(Z(j)===0)near.add(j)
- const edge=[...near].filter(i=>Z(i)===0&&distance(i,hub)>=8&&distance(i,hub)<=13&&s.map[i]==='.'&&waterDepth(i)<12)
+ const busy=new Set(mapPeople().map(a=>a.i))
+ const edge=[...near].filter(i=>!busy.has(i)&&Z(i)===0&&distance(i,hub)>=8&&distance(i,hub)<=13&&s.map[i]==='.'&&waterDepth(i)<12)
  if(!edge.length)return
  const seed=(s.world.seed+Math.imul(n+1,7919)+s.slot*73)>>>0
  const start=edge[seed%edge.length],path=route(start,target.goal)
@@ -18881,10 +18965,7 @@ function foodFarm95(){
  const l=landState();
  const ripe=Object.values(l.plots).find(p=>p.kind==='Grain'&&p.progress>=100&&!s.orders[p.i]&&Z(p.i)===0&&waterDepth(p.i)<15&&route(hub,p.i));
  if(ripe&&fieldOrder(ripe.i,'Gather'))return ripe.i;
- const rank=i=>distance(i,hub)+yardScore91(i,3);
- const plots=clearings95().filter(i=>!propertyAt78(i)&&!s.items.some(o=>o.i===i)&&
-  !activePlans().some(p=>footprint(p).includes(i))&&Number.isFinite(rank(i)));
- for(const i of plots.sort((a,b)=>rank(a)-rank(b))){
+ for(const i of gardenSites(clearings95().filter(i=>!propertyAt78(i)))){
   const crop=localCrops(i).slice().sort((a,b)=>crops[b][2]-crops[a][2])[0];
   if(order(i,3)){s.orders[i].crop=crop;return i}
   if((l.seeds||s.stock.Grain)&&fieldOrder(i,'Grain',null,crop))return i
@@ -20537,7 +20618,7 @@ function surveyLand79(floor){
  const stride=W+1,ban=new Int32Array(stride*(H+1)),trees=new Int32Array(ban.length);
  for(let y=0;y<H;y++)for(let x=0;x<W;x++){
   const j=at(x,y,floor),u=(y+1)*stride+x+1;
-  const blocked=berth100(j)||fireRing91(j)||s.space95?.[j]!=null||s.yardPart91?.[j]!=null||!'.,T#og'.includes(s.map[j])||reserved.has(j)||s.orders[j]||s.piles[j]||s.city.network73?.reserved[j]||s.city.roads[j]||fieldAt(j)||s.drive?.parts[j]||s.hydro?.plants[j]||s.finishes?.[j]||parcelAt(j)||prisonAt(j);
+  const blocked=s.reserved172?.[j]||berth100(j)||fireRing91(j)||s.space95?.[j]!=null||s.yardPart91?.[j]!=null||!'.,T#og'.includes(s.map[j])||reserved.has(j)||s.orders[j]||s.piles[j]||s.city.network73?.reserved[j]||s.city.roads[j]||fieldAt(j)||s.drive?.parts[j]||s.hydro?.plants[j]||s.finishes?.[j]||parcelAt(j)||prisonAt(j);
   ban[u]=ban[u-1]+ban[u-stride]-ban[u-stride-1]+Number(!!blocked);
   trees[u]=trees[u-1]+trees[u-stride]-trees[u-stride-1]+(open(j)?0:s.map[j]==='T'?1:5)
  }
@@ -20561,7 +20642,7 @@ function site70(id,levels=1,budget=Infinity,zone=null,survey={}){
   const i=at(x+p.entry%w,y+Math.floor(p.entry/w),floor);
   if(survey.exact94!=null&&survey.exact94!==i)continue;
   const match=rank?rank(x,y):0;if(match<0)continue;
-  opts.push([i,distance(i,hub)*2+sum(trees,u)*2-bias(i),match])
+  opts.push([i,distance(i,hub)*2+sum(trees,u)*(survey.first91?6:2)-bias(i),match])
  }
  if(!opts.length)return;
  const reachable=survey.reach??=flood(new Set()),ranked=opts.sort((a,b)=>b[2]-a[2]||a[1]-b[1]);
@@ -26525,7 +26606,7 @@ function vaultModels89(stage,visible){
 function drawVaults89(clay){
  for(const v of s.depths89?.list||[]){
   const ink=hues89[v.theme],active=s.depths89.run?.site===v.id;
-  if(z===0&&(s.map[v.gate]==='S'||wildTile88(v.gate))){
+  if((!s.hideLandmarks||active)&&z===0&&(s.map[v.gate]==='S'||wildTile88(v.gate))){
    const x=ox+(X(v.gate)+.5)*size,y=oy+(Y(v.gate)+.5)*size;
    const k=Math.max(10,Math.min(size*.47,19));
    ctx.save();ctx.translate(x,y);ctx.scale(k,k);ctx.lineWidth=.115;
@@ -26691,6 +26772,7 @@ function drawTrails88(clay){
    }
    ctx.restore()
   }
+  if(s.hideLandmarks&&!q.trip&&q.id!==s.trails88.tracked)continue;
   const i=lead88(q);if(q.result||Z(i)!==z||concealed(i)||!wildTile88(i))continue;
   const x=ox+(X(i)+.5)*size,y=oy+(Y(i)+.5)*size;
   if(x<-size||x>map.width||y<-size||y*rowScale>map.height)continue;
@@ -28824,7 +28906,7 @@ function cutStand(i,d){
  }
 }
 function fieldSite(i,kind){
- return i!==hub&&fieldNames[kind]&&'.,'.includes(s.map[i])&&!fieldAt(i)&&!s.orders[i]&&!roomAt(i)&&!s.piles[i]&&!s.hydro?.plants[i]&&!s.drive?.parts[i]&&
+ return !s.reserved172?.[i]&&!campReserved170(i)&&s.space95?.[i]==null&&s.yardPart91?.[i]==null&&!s.finishes?.[i]&&i!==hub&&fieldNames[kind]&&'.,'.includes(s.map[i])&&!fieldAt(i)&&!s.orders[i]&&!roomAt(i)&&!s.piles[i]&&!s.hydro?.plants[i]&&!s.drive?.parts[i]&&
   !urbanReserved(i)&&!roadAt(i)&&!parcelAt(i)&&!prisonAt(i)&&waterDepth(i)<15&&(!s.sealed||Z(i)===1)&&
   (kind==='Mine'?Z(i)===1:kind==='Grove'?Z(i)!==1:true)
 }
@@ -28941,12 +29023,14 @@ function runHarvest(){
  }
 }
 function selectField(kind,r,plots){
+ if(kind==='Grain'&&!s.sealed){const place=gardenSites(r.floors[0].filter(i=>distance(i,hub)<=18))[0];if(place!=null)return place}
  const levels=kind==='Mine'?[1]:kind==='Grove'?[0,2]:[0,2,1];
  const bins=Object.keys(s.piles).map(Number);
  const anchors=Object.values(s.drive?.parts||{}).filter(p=>freightNode(p)||harvestMachines[p.kind]||factoryKinds[p.kind]);
  const count=z=>plots.filter(p=>p.kind===kind&&Z(p.i)===z).length;
  const options=[];
  for(const z of levels){
+  if(kind==='Grain'&&z===0)continue;
   const local=[...bins,...anchors.map(a=>a.i)].filter(j=>Z(j)===z);
   for(const i of r.floors[z]){
    if(!'.,'.includes(s.map[i])||i===hub)continue;
@@ -29031,7 +29115,7 @@ function paintFields(g,unit,left,top){
   if(Z(p.i)!==z||concealed(p.i))continue;
   g.save();g.translate(left+X(p.i)*unit,top+Y(p.i)*unit);g.scale(unit/16,unit/16);
   const h=3+Math.floor(p.progress*.08);
-  g.fillStyle=p.wet?'#42332d':'#643e29';g.fillRect(1,1,14,14);
+  if(p.kind!=='Grove'){g.fillStyle=p.wet?'#42332d':'#643e29';g.fillRect(0,0,16,16)}
   if(p.kind==='Grain'){
    if(p.progress>=100)cropArt(g,p.crop||cropFor(p.i));
    else for(const x of [3,7,11]){
@@ -29093,6 +29177,39 @@ function resourcePanel(){
  '<h3>In storage · harvested to date</h3>'+['Grain','Wood','Ore','Stone','Food'].map(k=>k+' '+(s.stock[k]||0)+' / '+(l.produced[k]||0)).join(' &nbsp; · &nbsp; ')+
  '<h3>Work log</h3>'+l.history.slice(0,8).map(h=>'<div>Day '+h.day+' · '+floorTitles[Z(h.i)]+' · '+h.text+'</div>').join('')+'</section>'
 }
+
+// Keep annual crops and permanent farms in the same contiguous garden.
+// Rank an entire batch at once so pending plants count as occupied rows.
+function gardenSites(candidates){
+ const cargo=new Set(s.items.filter(o=>!o.offsite).map(o=>o.i))
+ const kit=s.frontier?.kit160
+ const blocked=new Set([kit?.wash,kit?.wc,kit?.wc2,...Object.values(kit?.rolls||{}),...cargo])
+ for(const p of s.city?.plans||[])for(const j of p.cells||[])blocked.add(j)
+ for(const p of activePlans())for(const j of footprint(p))blocked.add(j)
+ const planted=j=>s.map[j]==='F'||fieldAt(j)?.kind==='Grain'||s.orders[j]?.k===3||s.orders[j]?.fieldWork==='Grain'
+ const plots=new Set(candidates.filter(i=>Z(i)===0&&distance(i,hub)>=4&&
+  !blocked.has(i)&&!s.reserved172?.[i]&&s.space95?.[i]==null&&s.yardPart91?.[i]==null&&
+  !s.finishes?.[i]&&!s.yard91?.[i]&&!fireRing91(i)&&!atTrail88(i)&&fieldSite(i,'Grain')&&
+  !around(i).some(j=>'HSUJR!'.includes(s.map[j])||s.piles[j]||s.orders[j]?.k===11)))
+ const ranked=[]
+ for(const i of plots){
+  const near=around(i),edges=near.filter(planted).length
+  // Reward filled corners over extending long single-file rows.
+  let corners=0,space=0
+  for(const x of [-1,1])for(const y of [-W,W]){
+   if(!near.includes(i+x)||!near.includes(i+y))continue
+   const block=[i+x,i+y,i+x+y]
+   if(block.every(planted))corners++
+   if(block.every(j=>plots.has(j)||planted(j)))space++
+  }
+  const horizontal=near.some(j=>Math.abs(j-i)===1&&planted(j))
+  const access=near.some(j=>roadAt(j)||s.map[j]==='~')
+  const score=edges*1000+corners*200+space*12+Number(horizontal)*3+Number(access)*2-Math.abs(distance(i,hub)-7)
+  ranked.push({i,score})
+ }
+ return ranked.sort((a,b)=>b.score-a.score||a.i-b.i).map(o=>o.i)
+}
+
 
 </script><script>
 "use strict";
@@ -31839,7 +31956,7 @@ function restoreFortresses(){
  for(const f of s.holds){
   linkWorld(f);atFort(f,()=>upgrade())
  }
- resumeRealm();realizeTowns();establishNations()
+ resumeRealm();realizeTowns();establishNations();for(const town of forts())atFort(town,settleFootTraffic)
 }
 function regionFor(t){
  const near=neighbors().slice().sort((a,b)=>worldDistance(t.i,a.i)-worldDistance(t.i,b.i));
@@ -31903,13 +32020,14 @@ function tick(){
   for(const f of all){
    focusFort(f);
    if(f.over){markRuins(f);f.t++;continue}
-   tickLocal();storyTick60();personalTick61();directorTick110();globalThis.Audiences18?.tick();markRuins(f)
+   tickLocal();storyTick60();personalTick61();directorTick110();globalThis.Audiences18?.tick();settleFootTraffic();markRuins(f)
   }
   focusFort(capital);
   if(capital.t%120===0){
    if(capital.over)civilization();
    realizeTowns();
    federationDay();livingDawn();worldWatch47()
+   for(const town of forts())atFort(town,settleFootTraffic)
   }
  }finally{focusFort(view)}
  if(view.over){
@@ -38101,7 +38219,11 @@ function shiftStep(d){
  // cannot claim another task after unloading.
  const site=s.orders[d.job],assignment=site?.team80?.workers[d.id];
  if(assignment?.kind==='haul'&&site.crates[assignment.box]?.carrier===d.id&&block!=='Lunch')return false;
+ // A short finish prevents a crowded approach from costing another full commute.
+ if(block==='Leisure'&&site?.owner===d.id&&!d.path.length&&site.left>0&&site.left<=4&&
+    !site.team80&&d.fatigue<100&&(site.k===4||site.shelter172!=null||site.plot75!=null))return false
  if(block==='Sleep'){
+  if(d.load&&d.fatigue>=110)dropLoad(d)
   if(d.load)return false;
   leaveWorksite(d);
   if(d.tending!=null)release(d);
@@ -39495,7 +39617,14 @@ function campSpawn(n){
   for(const j of edges(i))if(Z(j)===Z(hub))cells.add(j);
   if(cells.size>=14)break
  }
- return [...cells][n%cells.size]
+ const occupied=new Set(mapPeople().map(a=>a.i))
+ const home=[...cells][n%cells.size]
+ if(!occupied.has(home))return home
+ for(const i of cells){
+  if(!occupied.has(i))return i
+  for(const j of edges(i))if(Z(j)===Z(hub))cells.add(j)
+ }
+ return home
 }
 const crops={
  Millet:[30,5,2,'#ffc65c'],Sorghum:[24,7,2,'#e77447'],Squash:[21,2,7,'#ff933b'],
@@ -39543,7 +39672,8 @@ function pioneerTurn(){
  const settling=s.frontier.firstHouse91!=null&&!count('F');
  const proposals={},weights={wait:9};
  function offer(name,role,score,sites,task){
-  if([3,4,5,6,12].includes(task)){
+  if(task===3)sites=gardenSites(sites.filter(i=>distance(hub,i)<=18)).slice(0,1)
+  else if([4,5,6,12].includes(task)){
    const scored=sites.filter(i=>distance(hub,i)<24).map(i=>[i,yardScore91(i,task)]).filter(v=>Number.isFinite(v[1]));
    sites=scored.sort((a,b)=>a[1]+distance(a[0],hub)*.45-b[1]-distance(b[0],hub)*.45).slice(0,12).map(v=>v[0])
   }
@@ -40281,13 +40411,16 @@ const Camp160=(()=>{
   if(!c||!c.raw||c.water>10||!s.autonomy||s.sealed||s.enemies.length||s.recall||d.job!=null||d.load||d.plan||d.visit70||d.tending!=null||d.chatPause||d.requestedJob!=null||!['Work','Leisure'].includes(activityAt(d)))return false
   if(c.boiler&&s.t-c.boiler.at>2)delete c.boiler
   if(!c.boiler){
-   if(d.path.length||d.role!=='Brewer'&&c.water>=6)return false
-   const spot=around(s.frontier.fire91).find(i=>open(i)&&waterDepth(i)<15&&route(d.i,i))
+   if(d.path.length||d.role!=='Brewer'&&c.water>=Math.max(6,mouths95()))return false
+   const taken=new Set(mapPeople().filter(a=>a!==d).map(a=>a.i))
+   const spot=around(s.frontier.fire91).filter(i=>!taken.has(i)&&open(i)&&waterDepth(i)<15)
+    .sort((a,b)=>distance(d.i,a)-distance(d.i,b)).find(i=>route(d.i,i))
    if(spot==null)return false
    c.boiler={id:d.id,spot,left:3,at:s.t}
   }
   const b=c.boiler
   if(b.id!==d.id)return false
+  if(d.i!==b.spot&&mapPeople().some(a=>a.i===b.spot)){delete c.boiler;d.path=[];return false}
   b.at=s.t;d.action='Boiling camp water'
   if(d.i!==b.spot){
    if(d.path[0]!==b.spot)d.path=route(d.i,b.spot)||[]
@@ -40746,13 +40879,14 @@ function* tick59(){
   for(const f of all){yield null;
    {yield null;focusFort(f);}
    if(f.over){{yield null;markRuins(f);}f.t++;continue}
-   {yield null;(yield* tickLocal59());}{yield null;storyTick60();}{yield null;(yield* personalTick6159());}{yield null;directorTick110();}globalThis.Audiences18?.tick();{yield null;markRuins(f)}
+   {yield null;(yield* tickLocal59());}{yield null;storyTick60();}{yield null;(yield* personalTick6159());}{yield null;directorTick110();}globalThis.Audiences18?.tick();{yield null;settleFootTraffic();}{yield null;markRuins(f)}
   }
   {yield null;focusFort(capital);}
   if(capital.t%120===0){
    if(capital.over){yield null;(yield* civilization59());}
    {yield null;realizeTowns();}
    {yield null;(yield* federationDay59());}{yield null;livingDawn();}{yield null;worldWatch47()}
+   for(const town of forts()){yield null;atFort(town,settleFootTraffic)}
   }
  }finally{{yield null;focusFort(view)}}
  if(view.over){
@@ -41010,14 +41144,14 @@ function* resolveCampaign59(lost,gold){
 }
 function* tickLocal59(){
  if(s.over)return;
- s.t++;{yield null;seaTick100();}{yield null;(yield* officeTick6259());}{yield null;waterTick();}{yield null;(yield* natureTick59());}{yield null;(yield* pollTick59());}
+ {yield null;beginFootTraffic();}s.t++;{yield null;seaTick100();}{yield null;(yield* officeTick6259());}{yield null;waterTick();}{yield null;(yield* natureTick59());}{yield null;(yield* pollTick59());}
  if(s.t%120===54&&s.economy?.firms.some(f=>!f.closed&&f.inventory.length)){yield null;retailMorning(true);}
  if(!s.mountain&&!s.sealed&&s.t%120===0){yield null;formMountain();}
  if(s.mountain?.climber!=null&&(s.recall||s.enemies.length||!resident(s.mountain.climber)||confined(resident(s.mountain.climber))))delete s.mountain.climber;
  if(s.autoClose&&s.t%12===0){yield null;provisionHold();}
  for(let d of s.folk){yield null;if(d.sailing100)continue;{yield null;lifeMind(d);}{yield null;vitals(d);}if(s.office62?.law){yield null;personalOrder62(d);}{yield null;(yield* needs59(d))}}
  {yield null;careTick128();}{yield null;roadTick129();}{yield null;gatheringTick();}House151.tick();FamilyMeals144.tick();{yield null;prepareTalks();}{yield null;childhoodTick();}{yield null;routineTick();}{yield null;(yield* conversationTick59());}
- if(s.recall&&!s.enemies.length){if(s.living70){yield null;roster90();}if(s.depths89?.run){yield null;(yield* delve8959());}{yield null;recallCrew();}for(const d of s.folk){yield null;(yield* behaviorStep12259(d));}{yield null;(yield* casualties59());}if(s.t%120===0){yield null;(yield* dawn59());}return}
+ if(s.recall&&!s.enemies.length){if(s.living70){yield null;roster90();}if(s.depths89?.run){yield null;(yield* delve8959());}{yield null;recallCrew();}for(const d of s.folk){yield null;(yield* behaviorStep12259(d));}{yield null;(yield* casualties59());}if(s.t%120===0){yield null;(yield* dawn59());}{yield null;settleFootTraffic();}return}
  {yield null;founding91();}Camp160.tick();Supply161.tick();Council133.tick();Unified134.tick();Delegation132.tick();{yield null;survivalTick95();}{yield null;cityTick();}
  if(s.shelters172?.length){yield null;shelterTick172()}
  // Player-led camps still execute approved work, but do not commission districts.
@@ -41034,6 +41168,7 @@ function* tickLocal59(){
  if(!s.over&&movement68()){yield null;tick68();}
  if(s.civic?.plot67||s.t%120===38){yield null;intrigue67();}
  if(!s.over&&s.t%120==0){yield null;(yield* dawn59());}else if(!s.over&&s.t%40===0){yield null;(yield* clearMarket59())}
+ {yield null;settleFootTraffic()}
 }
 function* needs59(d){
  districtLife(d);
@@ -41451,7 +41586,11 @@ function* shiftStep59(d){
  // cannot claim another task after unloading.
  const site=s.orders[d.job],assignment=site?.team80?.workers[d.id];
  if(assignment?.kind==='haul'&&site.crates[assignment.box]?.carrier===d.id&&block!=='Lunch')return false;
+ // A short finish prevents a crowded approach from costing another full commute.
+ if(block==='Leisure'&&site?.owner===d.id&&!d.path.length&&site.left>0&&site.left<=4&&
+    !site.team80&&d.fatigue<100&&(site.k===4||site.shelter172!=null||site.plot75!=null))return false
  if(block==='Sleep'){
+  if(d.load&&d.fatigue>=110)dropLoad(d)
   if(d.load)return false;
   leaveWorksite(d);
   if(d.tending!=null)release(d);
@@ -42814,8 +42953,7 @@ const dark='#201c20',white='#fff0bf',gold='#eca044',wood='#995732',metal='#9cb4b
 if(type=='.'||type==','){
 let grass=type=='.';r(0,0,16,16,grass?['#536837','#526639','#556b3c'][n%3]:['#685344','#705949','#675346'][n%3]);
 for(let i=0;i<16;i++)r(rand(16),rand(16),1+rand(3),1,grass?pickColor(['#475d32','#65793e','#74854b']):pickColor(['#564538','#836a54']));
-if(!grass){r(0,15,16,1,'#453934');r(15,0,1,16,'#54443b')}
-else if(n%5==1){r(4,7,1,3,'#92a054');r(5,8,1,1,'#ffcc74');r(11,12,1,1,white)}
+if(grass&&n%5==1){r(4,7,1,3,'#92a054');r(5,8,1,1,'#ffcc74');r(11,12,1,1,white)}
 }else if(type=='#'){
 r(0,0,16,16,'#454651');
 for(let j=0;j<9;j++){
@@ -43036,7 +43174,7 @@ window.Shelter172?.paint()
 window.MapOrders?.paint()
 window.DwarfSelection?.paint()
 window.Court18?.paint()
-if(!window.Court18?.active()&&!window.DwarfSelection?.active()&&!window.Shelter172?.active()&&!brush78&&!window.commandHUD?.planning()&&hover>=0){for(let i of region(drag??hover,hover)){let x=ox+X(i)*size,y=oy+Y(i)*size;ctx.strokeStyle='#ffe59b';ctx.strokeRect(x+.5,y+.5,size-1,size-1);ctx.fillStyle='#ffdf8033';ctx.fillRect(x,y,size,size)}}
+if(!window.Court18?.active()&&!window.DwarfSelection?.active()&&!window.Shelter172?.active()&&!brush78&&!window.commandHUD?.planning()&&hover>=0&&(tool||drag!=null)){for(let i of region(drag??hover,hover)){let x=ox+X(i)*size,y=oy+Y(i)*size;ctx.strokeStyle='#ffe59b';ctx.strokeRect(x+.5,y+.5,size-1,size-1);ctx.fillStyle='#ffdf8033';ctx.fillRect(x,y,size,size)}}
 $('floor').textContent=floorTitles[z];
 if(hover>=0&&!window.commandHUD?.planning()){
  if(tool===designTool)previewBuilding(hover);
@@ -43730,7 +43868,7 @@ window.OrderBoard171=(()=>{
   const sites=kind==='Forage'?patches95().map(p=>p.i):kind==='Hunt'?huntable95().map(a=>a.i):
     Object.values(landState().plots).filter(p=>p.kind==='Grain').map(p=>p.i)
   ui.sites=[...new Set(sites)].sort((a,b)=>distance(a,hub)-distance(b,hub))
-  if(kind==='Farm')ui.sites.push(...clearings95().filter(j=>!fieldAt(j)).slice(0,10))
+  if(kind==='Farm')ui.sites.push(...gardenSites(clearings95()).slice(0,10))
   ui.valid=new Set(ui.sites.filter(j=>previewFood171(kind,j,replace).ok))
   ui.note.textContent=kind==='Farm'?'Tap clear ground to plant or choose a ripe field. Planting uses one seed or grain.':
    ui.valid.size?'Green markers are available. Tap a marker to preview the order.':'No available targets. Try a different trade or return later.'
@@ -44730,7 +44868,7 @@ window.MapOrders=(()=>{
   for(const b of nav.children)b.setAttribute('aria-pressed',String(b.dataset.kind===kind))
   farmSites=kind==='Farm'&&z===0&&s.frontier?
    [...Object.values(landState().plots).filter(p=>p.kind==='Grain'&&p.progress>=100).map(p=>p.i),
-    ...clearings95().filter(i=>!fieldAt(i)&&!campReserved170(i)&&!s.reserved172?.[i]).slice(0,16)]:[]
+    ...gardenSites(clearings95()).slice(0,16)]:[]
   if(!tip)return
   hover=-1
   DwarfSelection.hint(kind==='Auto'?'':tip)
@@ -51881,12 +52019,6 @@ void main(){
    water+=vec3(.123,.15,.126)*(1.-smoothstep(.0,.081,abs(bank-.48)))*(.45+wave);
    soil=mix(soil,water,smoothstep(.445,.48,bank));
   }
-  // A pressed seam follows the cell, fading before it aliases at distant zoom.
-  vec2 dist=abs(fract(land)-.5);
-  float pitch=1./max(.0001,max(length(dFdx(land)),length(dFdy(land))));
-  float inset=(.5-max(dist.x,dist.y))*pitch;
-  float seam=(1.-smoothstep(.0,1.14,inset))*smoothstep(17.,46.,pitch);
-  soil*=1.-seam*(.18-.08*wet);
   paint=soil*(.563+.51*sun+.049*n.y+grit*.093)*shade;
  }else if(style==2){
   float broad=noise(p.xz*.77)-.5;
@@ -52906,7 +53038,7 @@ window.ClayGame=(()=>{
 
     const wild=Wildlands87.sample(a,b,i),biome=wild.b,ground=z===1||c===','?'stone':snow?'snow':biome===1?'sand':biome===4?'snow':'grass'
     const manual=!r&&'WHJ'.includes(c)&&(paving139[f]||looseFloor(i))
-    const floor=manual||paving139[f]||((r?.built||placed)&&!r.court55?['boards','brick','inlay','flagstone','cobble'][r.floor52]||'boards':roadAt(i)?s.city.roads[i].kind73==='Skybridge'?'boards':'cobble':field||c==='F'?'farmland':ground)
+    const floor=manual||paving139[f]||((r?.built||placed)&&!r.court55?['boards','brick','inlay','flagstone','cobble'][r.floor52]||'boards':roadAt(i)?s.city.roads[i].kind73==='Skybridge'?'boards':'cobble':field?.kind==='Grain'||c==='F'?'farmland':ground)
     const solid='#ogr'.includes(c),water=c==='~'||c==='=',natural=solid||water||floor===ground
     const {rock,stream}=natural?Terrain57.profile(a,b):{rock:0,stream:0}
     const edge=manual||r&&(r.built||placed)&&'WHJ'.includes(c)?floorEdge(r,i,x,y):null
@@ -54454,6 +54586,10 @@ window.hud56=(()=>{
  function link(parent,label,k,fn){
   const b=document.createElement('button');b.innerHTML=svg(k);b.append(label);b.onclick=()=>{hide();fn()};parent.append(b);return b
  }
+ link(camera,'Landmark icons','view',()=>{
+   modal('Landmark icons','<p>Π Ruins · ◈ Cave · ♣ Grove · ≋ Shore · ▲ Cairn</p><p>Skulls mark dungeon entrances. A question mark is a lead under investigation. A star marks the final stage.</p><p>Active trips and tracked leads stay visible.</p><button id="pinsMap">'+(s.hideLandmarks?'Show':'Hide')+' idle landmarks</button> <button onclick="trailsPanel88()">Explore leads</button>')
+   $('pinsMap').onclick=()=>{s.hideLandmarks=!s.hideLandmarks;$('panel').close();draw()}
+ })
  link(stocks,'Stockpiles','Settlement',()=>stores());link(stocks,'Market','Economy',()=>economicPanel('Market'));
  link(stocks,'Food & survival','Settlement',()=>foodPanel95());
  const onMap=fn=>()=>{if($('panel').open)$('panel').close();closeDock();fn()};
