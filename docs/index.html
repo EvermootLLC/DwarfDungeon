@@ -2206,7 +2206,19 @@ body:has(#dwarf173) #directBar173{display:grid;grid-template-columns:repeat(6,mi
  #dwarf173{left:6px;bottom:6px;transform:none;width:min(350px,48%);max-height:92%;font-size:13px;padding:7px}
  #dwarf173 #needs173{font-size:12px;gap:4px}
 }
-</style><style>/* A single visitor at the edge of the map, then one private conversation. */
+</style><style>#pages56 #extras #identity18{grid-column:1/-1}
+#panel:has(#colony18){width:min(520px,94vw);height:fit-content;min-height:0;max-height:94dvh}
+#panel:has(#colony18) :is(.jump56,.size84){display:none}
+#panel #colony18{display:grid;gap:12px;padding:12px 2px 2px}
+#colony18 label{font:18px/1.4 Georgia;color:#ffedc6;overflow-wrap:anywhere}
+#panel #hint18{font:14px/1.5 system-ui;color:#b8cfd2;margin:0}
+#panel #statement18{display:block;width:100%;resize:vertical;min-height:100px;background:#0b191f;color:#fff6e4;border:1px solid #57717b;border-radius:7px;padding:12px;font:16px/1.5 system-ui}
+#statement18:focus{outline:2px solid #ffd386;outline-offset:1px}
+#statement18::placeholder{color:#99b0b7}
+#colony18 .actions18{display:flex;align-items:center;justify-content:space-between;gap:8px;color:#aec6cb;font:13px system-ui}
+#panel #colony18 button{background:#ffd386;color:#251e13;border:0;min-height:44px;font-weight:600;margin:0;padding:8px 16px}
+#panel #colony18 button:disabled{background:#354953;color:#b8ced2;opacity:1}
+/* A single visitor at the edge of the map, then one private conversation. */
 #dwarf173 #talk173{color:#a9efd8;border-color:#508a80;background:#163e41}
 #dwarf173 .top173 button{padding-inline:8px}
 #dwarf173 .top173 #close173{width:30px;padding:0}
@@ -9089,6 +9101,8 @@ const Dialogue131=(()=>{
    memory,name:regnal101(s.world),intent,turn:a.turns.filter(t=>/^(hi|hello|hey|greetings)\b/i.test(t.text)).length%3})
  }
  function respond(d,text){
+  const identity=globalThis.Talk18?.aboutColony('resident',text.toLowerCase())
+  if(identity)return identity
   const plan134=Unified134.request(d,text)
   if(plan134)return plan134
   const objective=Delegation132.chat(d,text.toLowerCase().trim())
@@ -32616,7 +32630,7 @@ function fortressPanel(){
  const routes=capital.routes.map(r=>'<p>'+all[r.from].title+' → '+all[r.to].title+' · '+(r.patrol?'Patrol supplies':r.migrant?.name||Object.entries(r.goods).map(([k,n])=>n+' '+k).join(', '))+' · '+(r.due<=day()?'Awaiting entry':'Day '+r.due)+'</p>').join('');
  modal('Fortresses · Day '+day(),'<p>All maps share one clock. Switching preserves orders, crews and camera positions.</p>'+cards+
   (all.length===1?'<p>The first charter is possible from day six with a volunteer, a sponsor and enough provisions.</p>':'')+
-  '<button onclick="archivePanel()">Relief &amp; history</button><h3>On the road</h3>'+(routes||'<p>No travelers or freight in transit.</p>')+
+  '<button onclick="colonyIdentityPanel18()">Colony identity</button> <button onclick="archivePanel()">Relief &amp; history</button><h3>On the road</h3>'+(routes||'<p>No travelers or freight in transit.</p>')+
   '<h3>Dispatches</h3><div class="scroll">'+(capital.dispatches.map(d=>'<p>Day '+d.day+' · '+d.text+'</p>').join('')||'<p>Awaiting reports.</p>')+'</div><button onclick="atlas()">World map</button>');
  for(const canvas of $('panel').querySelectorAll('[data-preview]')){
   const f=all[canvas.dataset.preview],g=canvas.getContext('2d');g.scale(60/W,60/W);
@@ -44748,17 +44762,36 @@ globalThis.Talk18=(()=>{
   if(d.phase==='Leaving')return 'I’m heading back to the road. Ask away while you can.'
   return d.say||'I came to see the settlement for myself.'
  }
+ // Public words are data, never a command to the order parser.
+ const statement=()=>typeof s?.colonyIdentity18==='string'?s.colonyIdentity18.trim().slice(0,500):''
+ function aboutColony(type,q){
+  const words=statement()
+  if(!words)return ''
+  const question=q.replace(/[?!.]+$/,'').trim()
+  const aboutUs=/\b(who are we|who are you (people|all|folks)|what are we( known for)?|what do we stand for|what kind of (place|colony|settlement) is this)$/.test(question)
+  const impressions=/\bwhat (have you heard|did you hear)( about (us|this place|our colony))?$/.test(question)||
+   /\b(what do (people|outsiders|visitors|others) (say|think) (about|of) us|how do (people|outsiders|visitors|others) see us|what (do|should|will) (you|we) tell (outsiders|visitors|strangers))\b/.test(question)
+  const description=/\b(what do you think of|what is|whats|tell me about|describe) (us|this place|(our|the|your|this) (colony|settlement|identity|reputation))$/.test(question)
+  if(!aboutUs&&!impressions&&!description)return ''
+  return publicWords(type,words)
+ }
+ function publicWords(type,words){
+  if(type==='visitor')return 'I’ve heard your people say “'+words+'”'
+  if(type==='child')return 'They taught me to say “'+words+'”'
+  return 'When strangers ask, I tell them “'+words+'”'
+ }
  function greet(d){
   const type=kind(d)
   if(!type)return ''
-  if(type==='visitor')return purpose(d)
+  if(type==='visitor')return (statement()?publicWords(type,statement())+'\n':'')+purpose(d)
   if(type==='child')return 'Is it true you’re the only human in the whole world?'
   return (s.world.player101&&Dialogue131.voice(d,'greet'))||
    (trust49(d)<35?'I’m listening, '+player()+'.':'You wanted a word, '+player()+'?')
  }
  function prompts(d){
   const type=kind(d)
-  if(type==='visitor')return ['Why are you here?','What can you trade?','Have we met?']
+  if(type==='visitor')return ['Why are you here?','What can you trade?',statement()?'What have you heard?':'Have we met?']
+  if(statement())return ['How are you?',type==='child'?'What are you learning?':'What are you doing?','Who are we?']
   if(type==='child')return ['How are you?','What are you learning?','Who looks after you?']
   return ['How are you?','What are you doing?',origin104(d)?'Why follow me?':'Do you trust me?']
  }
@@ -44813,6 +44846,8 @@ globalThis.Talk18=(()=>{
    (activityAt(d)!=='Work'&&next>s.t?' My next shift starts at '+clockText(next)+'.':'')
  }
  function answerFor(d,type,text,q,a){
+  const identity=aboutColony(type,q)
+  if(identity)return identity
   if(/\b(who are you|what is your name|whats your name|introduce yourself|tell me (?:more )?about yourself|your name|who am i speaking to)\b/.test(q)){
    const origin=type==='resident'&&origin104(d)
    return 'I’m '+name(d)+'. '+(type==='visitor'?'I’m a visiting '+role(d).toLowerCase()+'.':type==='child'?'I’m '+ageYears(d)+' years old.':
@@ -44869,7 +44904,7 @@ globalThis.Talk18=(()=>{
   Dialogue131.record(a,text,answer)
   return {ok:true,answer,reason:'',opened,resolved}
  }
- return {kind,at:atTile,name,role,greet,history,address,prompts,proposal,send}
+ return {statement,aboutColony,kind,at:atTile,name,role,greet,history,address,prompts,proposal,send}
 })()
 
 </script><script>
@@ -45061,6 +45096,36 @@ globalThis.Audiences18=(()=>{
 
 </script><script>
 "use strict"
+// One public statement per settlement. Preserve individual memories when it changes.
+function colonyIdentityPanel18(){
+ const town=s
+ modal('Colony identity',`<form id="colony18">
+  <label for="statement18">What should outsiders know about <strong></strong>?</label>
+  <p id="hint18">Write in your colony’s voice. Residents will share these words and visitors can repeat what they’ve heard.</p>
+  <textarea id="statement18" maxlength="500" rows="5" aria-describedby="hint18" placeholder="We’re the Keepers of the Last Hearth. Any traveler can eat at our table. Anyone who steals from it feeds the pigs."></textarea>
+  <div class="actions18"><output for="statement18"></output><button type="submit">Tell the colony</button></div>
+ </form>`)
+ const form=$('colony18'),input=$('statement18'),button=form.querySelector('button')
+ form.querySelector('strong').textContent=town.title
+ const saved=Talk18.statement()
+ input.value=saved
+ input.oninput=()=>{
+  button.disabled=input.value.trim()===saved
+  button.textContent=input.value.trim()||!saved?'Tell the colony':'Clear identity'
+  form.querySelector('output').textContent=input.value.length+' / '+input.maxLength
+ }
+ input.oninput()
+ form.onsubmit=e=>{
+  e.preventDefault()
+  if(s!==town||button.disabled)return
+  const value=input.value.trim()
+  if(value)town.colonyIdentity18=value
+  else delete town.colonyIdentity18
+  $('panel').close()
+  tell(value?'Your colony has heard your words.':'Colony identity cleared.')
+  save()
+ }
+}
 // A conversation is a map view of one character. Persistent turns belong
 // to that character, and audience decisions belong to the originating case.
 window.Court18=(()=>{
@@ -52411,6 +52476,11 @@ window.hud56=(()=>{
  $('speed').firstChild.setAttribute('aria-label','Pause');
  $('undoOrder').innerHTML=svg('undo')+'Undo';$('bar').append($('sideToggle'),$('undoOrder'));
  [...$('extras').children].forEach((b,i)=>b.insertAdjacentHTML('afterbegin',svg(['save','Settlement','add','Stories','clock'][i])));
+ const identityButton=document.createElement('button')
+ identityButton.id='identity18'
+ identityButton.innerHTML=svg('shield')+'Colony identity'
+ identityButton.onclick=colonyIdentityPanel18
+ $('saveGame121').after(identityButton)
  function hide(focus=false){
   if(!active)return;
   active.hidden=true;drawer.classList.remove('revealed');trigger.setAttribute('aria-expanded','false');
@@ -52454,7 +52524,7 @@ window.hud56=(()=>{
  const onMap=fn=>()=>{if($('panel').open)$('panel').close();closeDock();fn()};
  const groups={
   People:{'Living Stories':()=>stories60(),'Resident stories':()=>circlesPanel61(),Residents:null,Wardrobe:()=>wardrobe84(),Schedule:()=>showSchedule(),Community:()=>communityPanel(),life:'Jobs|Families|Tree|Lineages|Education|Routines|Conversations|Underworld|Activities|Estates|Memorials'},
-  Settlement:{'Food & survival':()=>foodPanel95(),Harbor:()=>harborPanel100(),Sandstone:()=>sandPanel99(),Generator:()=>generatorPanel85(),Construction:()=>sitesPanel82(),Zones:()=>zones78(),Stockpiles:()=>stores(),Hold:()=>holdPanel(),Projects:()=>council(),life:'City|Rooms|Blueprints|Furniture|Venues|Water|Power|Industry|Resources|Library|Culture & Knowledge'},
+  Settlement:{'Colony identity':colonyIdentityPanel18,'Food & survival':()=>foodPanel95(),Harbor:()=>harborPanel100(),Sandstone:()=>sandPanel99(),Generator:()=>generatorPanel85(),Construction:()=>sitesPanel82(),Zones:()=>zones78(),Stockpiles:()=>stores(),Hold:()=>holdPanel(),Projects:()=>council(),life:'City|Rooms|Blueprints|Furniture|Venues|Water|Power|Industry|Resources|Library|Culture & Knowledge'},
   Economy:{Trade:()=>trade(),econ:'Dashboard|Market|Bank|Loans|Property|Land|Businesses|Contracts|Guilds|Ledger'},
   Council:{Overseer:()=>officePanel62(),'Dynasty Council':()=>council92(),'Construction petitions':()=>petitions94(),Militia:()=>forces(),econ:'Government|Constitution|Campaigns|Politics|Draft|Court|Prison|Appeals|Crime'},
   World:{'Regional Cultures':()=>cultures98(),'Environment & Culture':()=>directory97(),Atlas:()=>atlas(),'Lost Places':()=>trailsPanel88(),Dungeons:()=>vaultPanel89(),Realm:()=>realmPanel(),realm:'Households|Professions|Settlements|Foreign affairs|Peoples|Civilization|Nations|Campaigns|Forum',archive:'Relief|Plans|Timeline|Terms','Switch fortress':()=>fortressPanel(),Seasons:()=>naturePanel(),Herds:()=>stockPanel45(),AMP:()=>intelligence(),Gateway:()=>receipts(),life:'Calendar|Quests|Chronicles'}
