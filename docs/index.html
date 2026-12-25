@@ -765,6 +765,10 @@ body #fortPanel.revealed{display:block;position:absolute;z-index:10;right:0;top:
 #pages56 #zoom{grid-template-columns:1fr 2fr 1fr}
 #clayTiltPanel:not([hidden]){display:grid;grid-column:1/-1;grid-template-columns:auto 1fr auto auto;align-items:center;gap:2px 8px;padding:8px 10px 0;background:#0f1c23;border:1px solid #43545a;border-radius:7px;color:#e4e8df;font:600 14px "Segoe UI",sans-serif}
 #tiltValue{color:#ffd18b;font-variant-numeric:tabular-nums}
+#pixelControls{display:grid;grid-column:1/-1;grid-template-columns:auto minmax(0,1fr);gap:2px 14px;align-items:center;border-top:1px solid #43545a;padding:10px 0 6px}
+#pixelControls select{justify-self:end;width:96px;color:#ffda96;background:#1d2b32;border:1px solid #69777b;border-radius:6px;padding:5px 10px;min-height:34px;font:inherit;cursor:pointer}
+#pixelControls input{width:100%;min-width:0;margin:0;height:34px;accent-color:#efbd77;cursor:pointer;touch-action:pan-y}
+#pixelControls input:disabled{opacity:.48;cursor:default}
 #pages56 #clayTiltPanel button{min-height:34px;font-size:13px;padding:4px 9px}
 #clayTilt{grid-column:1/-1;width:100%;height:38px;min-width:0;margin:0;accent-color:#efbd77;cursor:pointer;touch-action:pan-y}
 #pages56 #bubbleToggle,#pages56 #stocks,#pages56 #links56,#reports56>*,#inbox56>*{grid-column:1/-1}
@@ -50558,7 +50562,8 @@ flat in float alpha;
 uniform vec4 cam;
 uniform vec4 eyeView;
 uniform highp int style;
-out vec4 color;
+layout(location=0) out vec4 color;
+layout(location=1) out vec4 surfaceNormal;
 float hash(vec2 v){vec3 q=fract(v.xyx*.1031);q+=dot(q,q.yzx+33.33);return fract((q.x+q.y)*q.z);}
 float noise(vec2 v){
  vec2 i=floor(v),f=fract(v);f=f*f*(3.-2.*f);
@@ -50640,6 +50645,8 @@ vec3 skyline(vec3 ray){
  return sky;
 }
 void main(){
+ // Transparent contact shadows leave the normal attachment untouched.
+ surfaceNormal=vec4(0.);
  if(style==-1){
   float aspect=screen.x/screen.y;
   vec3 ray=normalize(vec3(uv.x*aspect,uv.y,1.28*max(1.,aspect*.63)));
@@ -50674,6 +50681,7 @@ void main(){
   }
   if(style!=3)n=normalize(n+vec3(.046*grain,.032*grit,-.069*grain));
  }
+ surfaceNormal=vec4(n*.5+.5,1.);
  float sun=max(0.,dot(n,vec3(-.48,.798,.36)));
  float shadow=1.;
  if(softness>0.&&min(sunUV.x,sunUV.y)>.005&&max(sunUV.x,sunUV.y)<.995){
@@ -50805,6 +50813,58 @@ void main(){
  }
  color=vec4(film(paint),1.);
 }`
+// Pixel pass, adapted to the two Clay camera projections. The scene's film()
+// has already mapped the colors for display. Do not apply gamma a second time.
+function pixelProgram(g){
+ const vertexSource=`#version 300 es
+ void main(){
+  vec2 p=vec2((gl_VertexID<<1)&2,gl_VertexID&2);
+  gl_Position=vec4(p*2.-1.,0.,1.);
+ }`
+ const fragmentSource=`#version 300 es
+ precision highp float;
+ uniform highp sampler2D imageTex,normalTex,depthTex;
+ uniform vec2 edges;
+ uniform float tile;
+ out vec4 result;
+ float distanceAt(ivec2 q){
+  float z=texelFetch(depthTex,q,0).r;
+  // Perspective clip.z = 1.003 * distance - .081, map depth spans 384 tiles.
+  return tile==0. ? .081/(1.003-(2.*z-1.)) : (z-.5)*384.;
+ }
+ void main(){
+  ivec2 q=ivec2(gl_FragCoord.xy),limit=textureSize(imageTex,0)-1;
+  vec3 ink=texelFetch(imageTex,q,0).rgb;
+  vec3 n=texelFetch(normalTex,q,0).xyz*2.-1.;
+  float z=distanceAt(q);
+  float gap=tile==0. ? max(.035,z*.036) : max(.07,1.65/tile);
+  float outline=0.,rim=0.;
+  const ivec2 neighbors[4]=ivec2[4](ivec2(1,0),ivec2(-1,0),ivec2(0,1),ivec2(0,-1));
+  for(int i=0;i<4;i++){
+   ivec2 p=clamp(q+neighbors[i],ivec2(0),limit);
+   float dz=distanceAt(p)-z;
+   outline=max(outline,smoothstep(gap,gap*2.6,dz));
+   vec3 m=texelFetch(normalTex,p,0).xyz*2.-1.;
+   // Highlight only the sun-facing side of a fold. Skip background contacts.
+   float bend=smoothstep(.14,.64,1.-dot(n,m));
+   float sun=smoothstep(.025,.54,dot(n-m,vec3(-.48,.798,.36)));
+   rim=max(rim,bend*sun*(1.-smoothstep(.4*gap,1.4*gap,abs(dz))));
+  }
+  result=vec4(ink*(1.-edges.y*outline+edges.x*rim*(1.-outline)),1.);
+ }`
+ const program=g.createProgram()
+ for(const [source,type] of [[vertexSource,g.VERTEX_SHADER],[fragmentSource,g.FRAGMENT_SHADER]]){
+  const s=g.createShader(type)
+  g.shaderSource(s,source);g.compileShader(s);g.attachShader(program,s);g.deleteShader(s)
+ }
+ g.linkProgram(program)
+ if(!g.getProgramParameter(program,g.LINK_STATUS)){
+  const problem=g.getProgramInfoLog(program);g.deleteProgram(program);throw Error(problem)
+ }
+ g.useProgram(program)
+ for(const [i,name] of ['imageTex','normalTex','depthTex'].entries())g.uniform1i(g.getUniformLocation(program,name),4+i)
+ return {program,tile:g.getUniformLocation(program,'tile'),edges:g.getUniformLocation(program,'edges')}
+}
 // Square-edged ground meets its neighbors exactly, even at eye level.
 const seamlessGround=new Set(['grass','snow','sand','stone','dirt','mud','moss','forest'])
 // Imported landscape pieces split the vertices at each facet. Average normals
@@ -50936,6 +50996,7 @@ class Stage{
   this.cacheScenery=cacheScenery
   this.canvas=canvas
   const {g,program}=programFor(canvas,cacheScenery,transparent)
+  this.program=program
   this.g=g
   if(!g.getProgramParameter(program,g.LINK_STATUS))throw Error(g.getProgramInfoLog(program))
   g.useProgram(program)
@@ -50969,17 +51030,17 @@ class Stage{
   if(fantasy&&(wardrobe?.startsWith('dd-')||FANTASY_DATA.props[id]||id.startsWith('land87-')))far=false
   let key=wardrobe?.startsWith('dd-')?wardrobe:(dynamic?'@':'')+id+(far?'!':'')+(wardrobe||''),batch=this.cache.get(key)
   const dawn=wardrobe?.startsWith('dd-dawn-')
-  const smallDawn=dawn&&this.cacheScenery&&(!this.first||remote)&&this.px<105
-  const lod=this.cacheScenery&&!dawn&&!wardrobe?.startsWith('dd-origins-')&&!wardrobe?.startsWith('dd-fit-')&&wardrobe?.startsWith('dd-')&&(!this.first||remote)&&(this.px<82||remote)
-  const step=lod?(this.px<42||remote ? .049:.034):0
+  const smallDawn=dawn&&this.cacheScenery&&(!this.first||remote)&&this.detailPx<105
+  const lod=this.cacheScenery&&!dawn&&!wardrobe?.startsWith('dd-origins-')&&!wardrobe?.startsWith('dd-fit-')&&wardrobe?.startsWith('dd-')&&(!this.first||remote)&&(this.detailPx<82||remote)
+  const step=lod?(this.detailPx<42||remote ? .049:.034):0
   if(lod){key+=':lod'+step;batch=this.cache.get(key)}
-  if(/^land87-(pine|cedar|fir|rime)$/.test(id)&&this.px<42){key+=':small';batch=this.cache.get(key)}
+  if(/^land87-(pine|cedar|fir|rime)$/.test(id)&&this.detailPx<42){key+=':small';batch=this.cache.get(key)}
   if(smallDawn){key+=':map';batch=this.cache.get(key)}
   if(batch)return batch
   const g=this.g,entry=this.models.entries[id],plane=id==='shadow'||id==='grid'
   const custom=typeof Terrain57!=='undefined'&&Object.hasOwn(Terrain57.materials,id)
   if(!custom&&!entry&&!plane)throw Error('Unknown model '+id)
-  const sculpt=(this.cacheScenery||id==='wall-lamp')&&typeof Terrain57!=='undefined'&&Terrain57.sculpt(id,this.px<42)
+  const sculpt=(this.cacheScenery||id==='wall-lamp')&&typeof Terrain57!=='undefined'&&Terrain57.sculpt(id,this.detailPx<42)
   const asset=(wardrobe?.startsWith('dd-fit-')?FantasyFit.mesh(wardrobe):wardrobe?.startsWith('dd-origins-')?OriginsDD.mesh(wardrobe.slice(-2)):null)||sculpt||(typeof HearthProps!=='undefined'&&HearthProps.mesh(id))||(entry?.work90?Joinery90.bake(entry.work90):fantasy&&Fantasy83.mesh(id,wardrobe,this.models,smallDawn))
   const {data,idx,morph,skin}=asset||(custom?Terrain57.mesh(id):plane?{data:new Float32Array([[-.5,-.5],[-.5,.5],[.5,.5],[.5,-.5]].flatMap(([x,y])=>[x,0,y,0,1,0,1,1,1,0])),idx:new Uint32Array([0,1,2,0,2,3])}:this.models.bake(id,far,wardrobe))
   if(!sculpt&&id.startsWith('land87-'))softenScenery(data)
@@ -51032,10 +51093,12 @@ class Stage{
   if(this.measureProps)batch.points=data
   this.cache.set(key,batch);return batch
  }
- begin(width,height,px,cx,cy,time,yaw=0,aspect=1,eye=null){
+ begin(width,height,px,cx,cy,time,yaw=0,aspect=1,eye=null,pixels=null){
   this.originCount=0;this.lastOrigins=null
   const g=this.g,c=this.canvas
   if(this.lost||g.isContextLost())throw Error('WebGL context lost')
+  this.pixels=pixels
+  this.detailPx=eye?px:px*(pixels?.size||1)
   if(c.width!==width||c.height!==height){c.width=width;c.height=height}
   this.first=!!eye;this.eye59=eye;
   const l=eye?.light??0
@@ -51061,7 +51124,7 @@ class Stage{
  }
  put(id,x,z,y=0,yaw=0,scale=1,tone=1,action=0,phase=0,tool=0,opacity=1,outfit=null){
   const distant=this.eye59&&((x-this.eye59.x)**2+(z-this.eye59.y)**2>20)
-  const far=!!distant||seamlessGround.has(id)||this.px<35||this.cacheScenery&&this.px<64&&!!this.models.entries[id]?.body||this.px<64&&['Vegetation','Terrain'].includes(this.models.entries[id]?.category)&&!id.includes('vein')&&id!=='cliff'
+  const far=!!distant||seamlessGround.has(id)||this.detailPx<35||this.cacheScenery&&this.detailPx<64&&!!this.models.entries[id]?.body||this.detailPx<64&&['Vegetation','Terrain'].includes(this.models.entries[id]?.category)&&!id.includes('vein')&&id!=='cliff'
   // Share each garment across wearers. Never bake a copy of the body per outfit.
   if(outfit?.layers){
    const held=outfit.fit&&tool?FantasyFit.weaponFor(outfit.fit,tool):0
@@ -51122,19 +51185,57 @@ class Stage{
  // Two matched attachments avoid browser-dependent depth formats on the default framebuffer.
  targets(w,h){
   const g=this.g
-  const key=[w,h,this.pad].join()
+  const pixel=!!this.pixels,key=[w,h,this.pad,pixel].join()
   if(this.savedSize===key)return
-  this.savedSize=key;this.lastKey=null
+  this.lastKey=null
+  if(pixel&&!this.pixelFx){
+   this.pixelFx=pixelProgram(g)
+   g.useProgram(this.program)
+  }
+  // Cache both attachments together so moving actors and the cached scenery
+  // get identical edge treatment. Only the final composite needs sampling.
   for(let target of ['scenery','composite']){
-   if(!this[target])this[target]={fb:g.createFramebuffer(),color:g.createRenderbuffer(),depth:g.createRenderbuffer()}
-   const t=this[target];g.bindFramebuffer(g.FRAMEBUFFER,t.fb)
-   for(const [buf,format,attachment] of [[t.color,g.RGBA8,g.COLOR_ATTACHMENT0],[t.depth,g.DEPTH_COMPONENT24,g.DEPTH_ATTACHMENT]]){
-    g.bindRenderbuffer(g.RENDERBUFFER,buf);g.renderbufferStorage(g.RENDERBUFFER,format,target==='scenery'?this.sw:w,target==='scenery'?this.sh:h)
-    g.framebufferRenderbuffer(g.FRAMEBUFFER,attachment,g.RENDERBUFFER,buf)
+   const old=this[target],cached=target==='scenery'
+   if(old){
+    g.deleteFramebuffer(old.fb)
+    for(const buf of old.buffers)old.sample?g.deleteTexture(buf):g.deleteRenderbuffer(buf)
    }
+   const t=this[target]={fb:g.createFramebuffer(),buffers:[],sample:pixel&&!cached}
+   const width=cached?this.sw:w,height=cached?this.sh:h
+   g.bindFramebuffer(g.FRAMEBUFFER,t.fb)
+   const attachments=[[g.RGBA8,g.COLOR_ATTACHMENT0]]
+   if(pixel)attachments.push([g.RGBA8,g.COLOR_ATTACHMENT1])
+   attachments.push([g.DEPTH_COMPONENT24,g.DEPTH_ATTACHMENT])
+   for(const [format,attachment] of attachments){
+    if(t.sample){
+     const tex=g.createTexture();t.buffers.push(tex)
+     g.bindTexture(g.TEXTURE_2D,tex)
+     g.texStorage2D(g.TEXTURE_2D,1,format,width,height)
+     for(const p of [g.TEXTURE_MIN_FILTER,g.TEXTURE_MAG_FILTER])g.texParameteri(g.TEXTURE_2D,p,g.NEAREST)
+     g.framebufferTexture2D(g.FRAMEBUFFER,attachment,g.TEXTURE_2D,tex,0)
+    }else{
+     const rb=g.createRenderbuffer();t.buffers.push(rb)
+     g.bindRenderbuffer(g.RENDERBUFFER,rb);g.renderbufferStorage(g.RENDERBUFFER,format,width,height)
+     g.framebufferRenderbuffer(g.FRAMEBUFFER,attachment,g.RENDERBUFFER,rb)
+    }
+   }
+   if(pixel)g.drawBuffers([g.COLOR_ATTACHMENT0,g.COLOR_ATTACHMENT1])
    if(g.checkFramebufferStatus(g.FRAMEBUFFER)!==g.FRAMEBUFFER_COMPLETE)throw Error('No depth buffer')
   }
   g.bindFramebuffer(g.FRAMEBUFFER,null)
+  this.savedSize=key
+ }
+ resolvePixels(w,h){
+  const g=this.g,fx=this.pixelFx
+  g.bindFramebuffer(g.FRAMEBUFFER,null);g.viewport(0,0,w,h)
+  g.disable(g.DEPTH_TEST);g.useProgram(fx.program)
+  g.uniform1f(fx.tile,this.first?0:this.px)
+  g.uniform2f(fx.edges,this.pixels.normal,this.pixels.depth)
+  for(const [i,tex] of this.composite.buffers.entries()){
+   g.activeTexture(g.TEXTURE4+i);g.bindTexture(g.TEXTURE_2D,tex)
+  }
+  g.drawArrays(g.TRIANGLES,0,3)
+  g.activeTexture(g.TEXTURE0);g.enable(g.DEPTH_TEST);g.useProgram(this.program)
  }
  finish(){
   if(typeof OriginsDD!=='undefined')OriginsDD.upload(this)
@@ -51145,7 +51246,7 @@ class Stage{
   for(let b of this.batches)(!b.dynamic&&(b.style===0||b.style===2||b.style===6)?still:moving).push(b)
   // Light, pitch and view direction affect color but not the sun's projection.
   // A new anchor, scale or caster set always needs a fresh depth pass.
-  const sunKey=[this.anchor.x,this.anchor.z,this.first,this.sw,this.sh,this.aspect,this.px,this.ready].join()
+  const sunKey=[this.anchor.x,this.anchor.z,this.first,this.sw,this.sh,this.aspect,this.px,this.detailPx,this.ready].join()
   let shadowDirty=this.lastSunKey!==sunKey||this.lastStill?.length!==still.length
   let dirty=shadowDirty||this.lastKey!==this.cameraKey
   // Include every transform, height, orientation, tint and door state. No gameplay dirty flags.
@@ -51168,8 +51269,15 @@ class Stage{
   g.bindFramebuffer(g.READ_FRAMEBUFFER,this.scenery.fb)
   g.bindFramebuffer(g.DRAW_FRAMEBUFFER,this.composite.fb)
   const x=this.cropX,y=this.cropY
+  if(this.pixels){
+   g.readBuffer(g.COLOR_ATTACHMENT1);g.drawBuffers([g.NONE,g.COLOR_ATTACHMENT1])
+   g.blitFramebuffer(x,y,x+w,y+h,0,0,w,h,g.COLOR_BUFFER_BIT,g.NEAREST)
+   g.readBuffer(g.COLOR_ATTACHMENT0);g.drawBuffers([g.COLOR_ATTACHMENT0])
+  }
   g.blitFramebuffer(x,y,x+w,y+h,0,0,w,h,g.COLOR_BUFFER_BIT|g.DEPTH_BUFFER_BIT,g.NEAREST)
+  if(this.pixels)g.drawBuffers([g.COLOR_ATTACHMENT0,g.COLOR_ATTACHMENT1])
   this.pass(moving,this.composite.fb,false)
+  if(this.pixels)return this.resolvePixels(w,h)
   g.bindFramebuffer(g.READ_FRAMEBUFFER,this.composite.fb)
   g.bindFramebuffer(g.DRAW_FRAMEBUFFER,null)
   g.blitFramebuffer(0,0,w,h,0,0,w,h,g.COLOR_BUFFER_BIT,g.NEAREST)
@@ -51179,7 +51287,7 @@ class Stage{
   const g=this.g
   batches.sort((a,b)=>(a.style===4)-(b.style===4))
   const extent=this.first?19:.56*Math.hypot(this.sw,this.sh/(this.cacheScenery?this.aspect:1))/this.px+2
-  const shadows=this.ready&&this.px>=37
+  const shadows=this.ready&&this.detailPx>=37
   const dx=staticPass?0:this.cropX,dy=staticPass?0:this.cropY
   g.uniform2f(this.filmShift,dx,dy)
   g.uniform1f(this.extent,extent);g.uniform1f(this.softness,shadows?.016/extent:0)
@@ -51228,8 +51336,35 @@ window.ClayGame=(()=>{
  tiltPanel.id='clayTiltPanel'
  tiltPanel.innerHTML='<label for="clayTilt">Camera tilt</label><output id="tiltValue" for="clayTilt"></output>'+
   '<button id="clayAngle" title="Cycle camera angles">Presets</button><button id="tiltReset">Reset</button>'+
-  '<input type="range" id="clayTilt" step="1">'
+  '<input type="range" id="clayTilt" step="1">'+
+  '<div id="pixelControls"><label for="pixelSize">3D pixel shader</label>'+
+  '<select id="pixelSize"><option value="1">Off</option><option value="2">2 px</option><option value="3">3 px</option><option value="4">4 px</option><option value="6">6 px</option></select>'+
+  '<label for="pixelDepth">Outlines</label><input id="pixelDepth" type="range" min="0" max="1" step=".05">'+
+  '<label for="pixelNormal">Highlights</label><input id="pixelNormal" type="range" min="0" max="1" step=".05"></div>'
  $('clayRoof').after(tiltPanel)
+ const pixels={size:2,normal:.3,depth:.4}
+ try{
+  const saved=JSON.parse(localStorage.getItem('dd.clay.pixels'))
+  if([1,2,3,4,6].includes(saved?.size))pixels.size=saved.size
+  for(const key of ['normal','depth'])if(Number.isFinite(saved?.[key]))pixels[key]=Math.min(1,Math.max(0,saved[key]))
+ }catch{}
+ function pixelLabels(){
+  $('pixelSize').value=pixels.size
+  for(const [id,key] of [['pixelNormal','normal'],['pixelDepth','depth']]){
+   const input=$(id)
+   input.value=pixels[key];input.disabled=pixels.size===1
+   input.title=Math.round(pixels[key]*100)+'%'
+   input.setAttribute('aria-valuetext',input.title)
+  }
+ }
+ pixelLabels()
+ $('pixelControls').oninput=()=>{
+  pixels.size=Number($('pixelSize').value)
+  pixels.normal=$('pixelNormal').valueAsNumber;pixels.depth=$('pixelDepth').valueAsNumber
+  pixelLabels()
+  try{localStorage.setItem('dd.clay.pixels',JSON.stringify(pixels))}catch{}
+  draw()
+ }
  const slider=$('clayTilt')
  slider.min=ClayRender.minTilt;slider.max=ClayRender.maxTilt
  slider.oninput=()=>{ClayRender.setElevation(slider.valueAsNumber);labels();draw()}
@@ -51572,11 +51707,14 @@ window.ClayGame=(()=>{
     // Prepare the shared character and furniture context between map frames.
     if(window.requestIdleCallback)requestIdleCallback(()=>{try{ClayRender.preparePreview()}catch{}})
    }
-   const factor=Math.min(eye?1.25:1,Math.sqrt(2050000/(w*h)))
+   const fxPixels=pixels.size>1?pixels:null
+   const factor=Math.min(fxPixels?1/pixels.size:eye?1.25:1,Math.sqrt(2050000/(w*h)))
+   surface.style.imageRendering=fxPixels?'pixelated':'auto'
+   const width=Math.max(1,Math.round(w*factor)),height=Math.max(1,Math.round(h*factor))
    const depth=eye?1:ClayRender.mapDepth
    const originY=Math.round(h/2-cy*size*depth)
-   if(eye)stage.begin(Math.round(w*factor),Math.round(h*factor),65,eye.x,eye.y,motionTime*.001,eye.yaw,1,eye)
-   else stage.begin(Math.round(w*factor),Math.round(h*factor),size*factor,(w/2-ox)/size,(h/2-originY)/(size*depth),motionTime*.001,0,depth)
+   if(eye)stage.begin(width,height,65,eye.x,eye.y,motionTime*.001,eye.yaw,1,eye,fxPixels)
+   else stage.begin(width,height,size*factor,(w/2-ox)/size,(h/2-originY)/(size*depth),motionTime*.001,0,depth,null,fxPixels)
    refreshRooms()
    // Keep the static tile set stable as the map scrolls inside the cached border.
    const view=stage.anchor,hw=stage.sw/(2*stage.px),hh=stage.sh/(2*stage.px*depth)
