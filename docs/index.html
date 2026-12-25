@@ -2212,6 +2212,8 @@ body:has(#dwarf173) #directBar173{display:grid;grid-template-columns:repeat(6,mi
 #panel #colony18{display:grid;gap:12px;padding:12px 2px 2px}
 #colony18 label{font:18px/1.4 Georgia;color:#ffedc6;overflow-wrap:anywhere}
 #panel #hint18{font:14px/1.5 system-ui;color:#b8cfd2;margin:0}
+#panel #reading181{font:14px/1.5 system-ui;color:#b3e9d7;white-space:pre-line;margin:0;padding:7px 10px;border-left:2px solid #518e81;background:#13282f}
+#panel #reading181:empty{display:none}
 #panel #statement18{display:block;width:100%;resize:vertical;min-height:100px;background:#0b191f;color:#fff6e4;border:1px solid #57717b;border-radius:7px;padding:12px;font:16px/1.5 system-ui}
 #statement18:focus{outline:2px solid #ffd386;outline-offset:1px}
 #statement18::placeholder{color:#99b0b7}
@@ -6390,15 +6392,23 @@ if(waiting160){
 }
 pay(cost);s.orders[i]={k,left:k==1?12:9};if(cost)s.orders[i].cost=cost;if(k===4&&s.finishChoice>=0)s.orders[i].culture=s.finishChoice;return true
 }
-// BFS chooses the nearest eligible work position in walking steps. The
-// destination is already known when only one position remains.
-function nearestJobStop(start,wanted){
+// Direct orders use plain BFS. For voluntary work, inspect at most two
+// additional walking steps for a better fit among equal-priority jobs.
+function nearestJobStop(start,wanted,bias=null){
  if(wanted.size===1)return wanted.keys().next().value;
  const queue=[start],seen=new Set(queue);
- for(const i of queue){
-  if(wanted.has(i))return i;
+ let depth=0,end=1,best,score=Infinity
+ for(let n=0;n<queue.length;n++){
+  if(n===end){depth++;end=queue.length;if(depth-2>=score)break}
+  const i=queue[n]
+  if(wanted.has(i)){
+   if(!bias)return i
+   const cost=depth-bias(wanted.get(i))
+   if(cost<score){score=cost;best=i}
+  }
   for(const j of edges(i))if(!seen.has(j)){seen.add(j);queue.push(j)}
  }
+ return best
 }
 function search(d,trade93,food,tier126){
 let wanted=new Map();
@@ -6431,7 +6441,8 @@ if(d.requestedJob==null&&d.resumeJob==null&&s.land?.auto){
 }
 if(s.orders[d.requestedJob]?.preferred!==d.id&&food==null)focusJobs(d,wanted);
 const priority=s.orders[d.requestedJob];if(priority?.preferred===d.id&&priority.offerUntil>s.t&&[...wanted.values()].includes(d.requestedJob))for(const [i,j] of wanted)if(j!==d.requestedJob)wanted.delete(i);
-const stop=nearestJobStop(d.i,wanted);
+const bias=s.colonyIdentity18&&wanted.size>1&&food==null&&!trade93?Identity181.jobBias(d):null
+const stop=nearestJobStop(d.i,wanted,bias);
 if(stop==null)return;
 const path=route(d.i,stop);
 if(!path)return;
@@ -9533,10 +9544,14 @@ const BT122=(()=>{
   const player=live.find(p=>p.sight&&p.type==='player'),noise=m.contacts.find(p=>p.heard&&!p.sight&&s.t-p.at<4)
   const [duty,care,drive,fear]=traits(d),block=activityAt(d)
   const cond={hurt,alone:d.lonely,tired:d.fatigue,hostile:rival,friend:pal&&d.bonds[pal.id]>0,player,sound:noise,guard:d.role==='Warden'||d.role==='Guard',free:block==='Leisure'}
+  const deal=d.dialogue131&&Dialogue131.state(d).deal
+  if(s.colonyIdentity18&&block==='Leisure'&&!d.rules122&&!deal&&d.requestedJob==null){
+   if(Identity181.initiative(d,'watch')>=20)cond.guard=true
+   cond.alone+=Math.max(0,Identity181.initiative(d,'visit'))
+  }
   const targets={aid:hurt,visit:pal,inspect:noise,avoid:rival,greet:player}
   const desire={aid:58+care*52+(d.role==='Healer'?35:0),visit:d.lonely*.7+care*35+(pal?Math.min(25,d.bonds[pal.id]||0):0),
    recover:d.fatigue*.85+fear*20,watch:25+duty*30+drive*20+(cond.guard?20:0),inspect:39+drive*46-fear*20,avoid:55+fear*43,greet:24+drive*35+care*25}
-  const deal=d.dialogue131&&Dialogue131.state(d).deal
   const followReport=pal?.intent&&block==='Leisure'&&!deal&&!d.rules122
   if(followReport)desire.visit+=85
   if(rival?.intent==='avoid')desire.avoid+=30
@@ -9805,8 +9820,9 @@ const Minds130=(()=>{
    const continuity=b.intent?.act===k&&b.intent.id===o.target?.id?22:0
    const affect=align?Math.round(emotion.strength*.45):0
    const doubt=o.target?.remembered?Math.round((1-confidence(o.target))*35):0
-   const score=weights[k]=Math.max(1,weights[k]+bias+drive+affect+continuity+mission-doubt)
-   o.reason=[o.target?.source,mission>0&&goal.title,drive&&ambition,affect&&f,bias&&('experience '+(bias>0?'+':'')+bias),continuity&&'unfinished goal'].filter(Boolean).join(' · ')||'Personal priorities'
+   const custom=Identity181.initiative(d,k)
+   const score=weights[k]=Math.max(1,weights[k]+bias+drive+affect+continuity+mission+custom-doubt)
+   o.reason=[o.target?.source,custom&&('Colony identity '+(custom>0?'+':'')+custom),mission>0&&goal.title,drive&&ambition,affect&&f,bias&&('experience '+(bias>0?'+':'')+bias),continuity&&'unfinished goal'].filter(Boolean).join(' · ')||'Personal priorities'
    if(score>top){top=score;best=o}
   }
   if(best)b.review={at:s.t,act:best.act,reason:best.reason}
@@ -15066,6 +15082,8 @@ function directorPanel110(key,message=''){
   html+='<p>'+esc(p.place)+' · '+esc(peopleOf(p).name)+'</p>'
   const c=contact1210(p)
   html+='<p>Visit '+c.visits+' · Trust '+c.trust+' · '+esc(c.trait)+'</p>'
+  const view181=Identity181.outlook(p)
+  if(view181)html+='<blockquote>'+esc(view181)+'</blockquote>'
   if(c.memories.length)html+='<blockquote>'+esc(c.memories[0])+'</blockquote>'
   if(!p.chat1210)actions+=btn('Ask about the road',()=>{
    if(!gate129()||!authority62()||p.chat1210||p.phase!=='Visiting')return
@@ -15271,6 +15289,7 @@ function arrive129(r,night1213=null,challenge1214=null,guest1215=null,town1215=n
   v.say=r.tip1210+' recommended this place. '+v.say
   r.referrals1210=(r.referrals1210||0)+1;delete r.tip1210
  }
+ Identity181.arrival(v)
  r.list.push(v)
  return v // 1214 challenger entry
 }
@@ -15278,7 +15297,7 @@ function can129(v,o){
  return v.phase==='Visiting'&&gate129()&&authority62()&&s.stock[o[0]]>=o[1]&&(o[2]!=='Care'||s.folk.some(d=>d.care128&&d.hp>0))
 }
 function close129(v,reason){
- experience1210(v,false,reason)
+ experience1210(v,false,reason,reason.includes('unsafe')?'unsafe':reason.includes('declined')?'declined':reason.includes('without a deal')?'missed':null)
  v.phase='Leaving';v.path=route(v.i,v.start)||[];v.until=s.t+v.path.length+12
  note110('visitor-'+v.id,v.role+' · '+v.name,reason,v.name,'road129')
 }
@@ -15316,7 +15335,7 @@ function serve129(v,o){
  if(v.role==='Guest'){
   v.phase='Staying';v.until=s.t+120-s.t%120
  }else{v.phase='Served';v.until=s.t+8}
- experience1210(v,true,gain==='Care'?outcome:gain==='Referral'?outcome:'Traded '+qty+' '+gain+' for '+n+' '+cost)
+ experience1210(v,true,gain==='Care'?outcome:gain==='Referral'?outcome:'Traded '+qty+' '+gain+' for '+n+' '+cost,['Care','Referral'].includes(gain)?gain:['Trader','Shopper'].includes(v.role)?'Trade':cost)
  note110('visitor-'+v.id,v.role+' · '+v.name,outcome,v.name,'road129')
  log(v.name+' · '+outcome)
  return true
@@ -15386,8 +15405,8 @@ function roadTick129(){
   }
   if(v.phase!=='Visiting')continue
   if(v.host==null){
-   const host=s.folk.filter(d=>canChat(d)&&!d.sailing100&&distance(d.i,v.i)<=3&&withinEarshot(d,v)).sort((a,b)=>Number(b.trait==='Sociable')-Number(a.trait==='Sociable')||b.lonely-a.lonely)[0]
-   if(host){
+   const host=s.folk.filter(d=>canChat(d)&&!d.sailing100&&distance(d.i,v.i)<=3&&withinEarshot(d,v)).sort((a,b)=>Identity181.host(b)-Identity181.host(a)||Number(b.trait==='Sociable')-Number(a.trait==='Sociable')||b.lonely-a.lonely)[0]
+   if(host&&Identity181.host(host)>-15){
     v.host=host.id
     v.greeting=host.name+' · '+(host.trait==='Solitary'?'I hope they won’t stay long.':host.trait==='Sociable'?'Stay awhile! Tell us what’s happening on the road.':foodCount95()<mouths95()*2?'We should keep enough food for our own people.':'Welcome to '+s.title+'.')
     cue(host,'Talk',6,v);cue(v,'Talk',6,host)
@@ -15488,18 +15507,19 @@ function interval1210(r,a){
  if(r.policyDay===day())return r.market?7:30
  return Math.max(6,18-(r.tip1210?2:0)-Math.trunc(standing1219(r)/10)-a.score)
 }
-function experience1210(v,good,reason){
+function experience1210(v,good,reason,event){
  const r=road129(),c=contact1210(v)
  if(v.recorded1210)return
  v.recorded1210=true
  const host=resident(v.host)
  if(good&&v.booking1211?.paid)r.buzzUntil1211=s.t+120
  const delta=good?(v.refuge||v.interest1213&&v.interest1213===v.booking1211?.category1213?4:3):reason.includes('unsafe')?-2:reason.includes('declined')?-1:0
- c.trust=bound(c.trust+delta,-10,20)
+ const verdict=Identity181.witness(v,good,event)
+ c.trust=bound(c.trust+delta+verdict.trust,-10,20)
  if(host&&good)c.hosts[host.id]=(c.hosts[host.id]||0)+1
  c.memories.unshift('Day '+day()+' · '+reason+(host?' · greeted by '+host.name:''))
  c.memories.length=Math.min(4,c.memories.length)
- r.reputation1210=bound((r.reputation1210||0)+delta,-50,50)
+ r.reputation1210=bound((r.reputation1210||0)+delta+verdict.rep,-50,50)
  if(good){
   if(!r.tip1210&&standing1219(r)>=3)r.tip1210=c.name
   if(c.visits>=2&&c.trust>=(c.trait==='Solitary'?8:6)&&standing1219(r)>=5&&r.askDay1210!==day()&&day()>(c.waitUntil||0)){
@@ -15540,7 +15560,7 @@ function summary1210(r){
  return '<h3>Attraction '+a.score+'/8 · Reputation '+(rep>0?'+':'')+rep+' (laws '+(r.opinion1219||0)+')</h3><p>'+a.taverns+' open taverns or bars (+2 each) · '+a.shows+' active entertainment venues · '+a.inns1211+' lodgings (+1 each) · shops +'+Math.min(3,a.shops1212)+' · recent hospitality +'+a.buzz1211+'. About one arrival every '+interval1210(r,a)+' daylight ticks while safe.</p><p>Successful visits earn trust and referrals. Refusals and danger hurt reputation. Regulars may ask to settle.'+(r.tip1210?' Next recommendation from '+sheetText(r.tip1210)+'.':'')+'</p>'
 }
 function regulars1210(){
- return Object.values(contacts1210()).filter(c=>c.memories.length).sort((a,b)=>b.last-a.last||b.trust-a.trust).slice(0,16).map(c=>'<details><summary>'+sheetText(c.name)+' · '+c.visits+' visits · Trust '+c.trust+'</summary>'+c.memories.map(m=>'<p>'+sheetText(m)+'</p>').join('')+'</details>').join('')
+ return Object.values(contacts1210()).filter(c=>c.memories.length).sort((a,b)=>b.last-a.last||b.trust-a.trust).slice(0,16).map(c=>'<details><summary>'+sheetText(c.name)+' · '+c.visits+' visits · Trust '+c.trust+'</summary>'+(c.opinion181?'<blockquote>'+sheetText(c.opinion181.line)+'</blockquote>':'')+c.memories.map(m=>'<p>'+sheetText(m)+'</p>').join('')+'</details>').join('')
 }
 
 // Reservations use map positions and station indices so they survive a save.
@@ -15670,7 +15690,7 @@ function service1211(v){
  v.phase=k==='Room'?'Staying overnight':'Served'
  v.until=s.t+(k==='Room'?120-s.t%120:6)
  if(k==='Room')cue(v,'Sleep',v.until-s.t)
- experience1210(v,true,text)
+ experience1210(v,true,text,k)
  if(k!=='Room')delete v.booking1211
  note110('visitor-'+v.id,v.name,text,v.name,'road129');log(v.name+' · '+text)
 }
@@ -15772,7 +15792,7 @@ function shopStep1212(v){
  remember(d,'Sold '+b.good+' to '+v.name,2,'market1212',10)
  v.host=d.id;delete v.sale1212;v.phase='Served';v.until=s.t+8
  const text=d.name+' sold '+b.qty+' '+b.good+' at '+b.name+' for '+b.gold+' gold'
- experience1210(v,true,text);note110('visitor-'+v.id,v.name,text,v.name,'road129');log(text)
+ experience1210(v,true,text,'Sale');note110('visitor-'+v.id,v.name,text,v.name,'road129');log(text)
 }
 function market1212(r){
  const a=attraction1210(),l=r.sales1212||{},shops=outlets1212()
@@ -44719,6 +44739,232 @@ window.MapOrders=(()=>{
 
 </script><script>
 "use strict"
+// A small, local multi-label nearest-neighbor text classifier. Only these
+// authored values can enter the simulation. The declaration stays plain text.
+globalThis.Identity181=(()=>{
+ const values={
+  welcome:{
+   title:'Hospitality',habit:'welcome strangers and help neighbors',action:{aid:24,visit:20,greet:16},jobs:{Forage:1,Farm:1},
+   people:['Sociable','Cheerful','Healer','Brewer'],likes:['Guest','Healer','Patron','Hospitality','Sociable'],wary:['Solitary'],
+   first:'I could use a place that welcomes strangers.',doubt:'A crowded hearth sounds exhausting.',promise:'a warm welcome',
+   examples:['welcome everyone with open arms','friendly welcoming hospitable innkeepers','offer shelter to refugees and travelers','open doors to all strangers','sanctuary for outcasts in need','kind generous and compassionate healers','help the sick and wounded','share our last meal with anyone','a safe haven for all','any traveler may eat at our table','feed every hungry guest','hospitality and charity','we shelter refugees','peace and kindness','friendly hosts','warm hearth and free beds','take care of each other','peaceful neighbors','peace loving pacifists','nonviolent peacemakers','refuge for the poor']
+  },
+  guard:{
+   title:'Vigilance',habit:'keep watch and investigate noises',action:{watch:32,inspect:21},jobs:{Build:1,Chop:1},
+   people:['Resolute','Warden','Guard'],likes:['Resolute','Guest','Trader','Combat'],wary:['Restless'],
+   first:'I sleep better under a watchful guard.',doubt:'All those watchful eyes make me uneasy.',promise:'protection',
+   examples:['protect the weak and defend our home','disciplined soldiers and brave warriors','vigilant guards keep watch','safety and security above all','strong walls and fortified defenses','military fortress and armed patrols','defenders of the realm','guard the gates and borders','keep our people safe','fight for honor and justice','proud warrior clan','peace through strength']
+  },
+  secrecy:{
+   title:'Seclusion',habit:'keep a low profile and watch the borders',action:{watch:19,avoid:19,visit:-21,greet:-12},jobs:{Mine:1},
+   people:['Solitary','Miner'],likes:['Solitary'],wary:['Sociable','Trader','Performer','Shopper'],
+   first:'A quiet place that respects privacy suits me.',doubt:'Closed doors make me wonder what you’re hiding.',promise:'privacy',
+   examples:['secretive brotherhood of mountain dwarves','secret society of spies','keep our secrets hidden','private secluded hermits','closed gates to outsiders','live in isolation far from strangers','quiet solitary lives','suspicious of foreigners','distrust outsiders','turn travelers away','keep to ourselves','shun visitors and avoid crowds','isolationist reclusive clan']
+  },
+  craft:{
+   title:'Craftsmanship',habit:'favor mining and construction',action:{inspect:15},jobs:{Mine:2,Build:2},
+   people:['Miner','Builder','Smith','Resolute'],likes:['Shopper','Trader','Resolute'],wary:['Restless'],
+   first:'I’d travel a long way for good workmanship.',doubt:'I hope you make time for more than work.',promise:'fine workmanship',
+   examples:['master builders and architects','skilled craftsmen and artisans','hardworking industrious workers','hard working people','forge the finest weapons and armor','expert miners dig deep for ore','stone masons and blacksmiths','proud of industry and craftsmanship','build great stone halls','shape metal at the forge','carpenters smiths and engineers','mining and construction']
+  },
+  trade:{
+   title:'Commerce',habit:'greet people and gather goods for trade',action:{visit:14,greet:22},jobs:{Chop:1,Mine:1,Fish:1},
+   people:['Hauler','Restless','Smith'],likes:['Trader','Shopper','Commerce','Restless'],wary:['Solitary','Healer'],
+   first:'I smell a good bargain here.',doubt:'I hope even kindness doesn’t come at a price.',promise:'a place to do business',
+   examples:['wealthy prosperous trading hub','merchants sell wares for profit','rich traders and shopkeepers','commerce and markets','amass gold and wealth','business deals with caravans','buy and sell at fair prices','trading post open for business','a peaceful trading community','capital of trade','greedy bankers','fortune through commerce']
+  },
+  harvest:{
+   title:'Provisioning',habit:'favor farming, fishing and foraging',action:{aid:12},jobs:{Farm:2,Forage:2,Hunt:1,Fish:2},
+   people:['Farmer','Forester','Hunter','Fisher'],likes:['Guest','Healer','Shopper','Patron'],wary:[],
+   first:'A full pantry would be a welcome sight.',doubt:'I’ll see what’s on the table.',promise:'food on the table',
+   examples:['farmers grow crops and raise livestock','gather food and fill the pantry','plenty of food for winter','self sufficient farming community','hardy farmers','hunters and gatherers','forage berries fish and hunt','nobody goes hungry','abundant harvest and full granaries','fishing village','feed the colony','breadbasket of the valley','stockpile rations']
+  },
+  faith:{
+   title:'Devotion',habit:'seek out the Godking and care for the faithful',action:{greet:32,aid:13},jobs:{Build:1},
+   people:['Resolute','Healer'],likes:['Resolute','Healer'],wary:['Restless','Solitary'],
+   first:'There’s comfort in a shared faith.',doubt:'I’d rather keep my own gods.',promise:'devotion',
+   examples:['worship our godking','loyal to the king','fiercely loyal followers','devout religious zealots','holy order of priests','faith and devotion','sacred rites and prayers','worship the gods and ancestors','serve our divine ruler','fanatical cult','monks pilgrims and temples']
+  },
+  revelry:{
+   title:'Revelry',habit:'seek company and greet newcomers',action:{visit:28,greet:16},jobs:{Farm:1,Fish:1},
+   people:['Cheerful','Sociable','Brewer'],likes:['Patron','Performer','Cheerful','Sociable','Arts','Games','Nightlife','Festivals'],wary:['Solitary','Resolute'],
+   first:'I came hoping for a good time.',doubt:'I’m hoping for some peace and quiet.',promise:'a lively time',
+   examples:['celebrate with festivals and feasts','drink ale and party all night','taverns music games and dancing','artists musicians and entertainers','famous for entertainment and nightlife','gambling and drinking','sing dance and perform','merry brewers and revelers','fun and laughter','play dice and enjoy a show']
+  },
+  menace:{
+   title:'Intimidation',habit:'patrol more and keep strangers at a distance',action:{watch:25,avoid:16,visit:-12},jobs:{Hunt:2,Mine:1},
+   people:['Warden','Guard','Restless'],likes:['Combat'],wary:['Healer','Guest','Trader','Shopper','Sociable','Cheerful','Solitary'],
+   first:'A fearsome reputation has its uses.',doubt:'I’m keeping one eye on the road out.',promise:'a hard welcome',
+   examples:['dangerous ruthless raiders and pirates','feared by all who enter','cruel violent bandits','brutal conquerors who show no mercy','kill anyone who crosses us','terrifying enemies','intimidate outsiders through fear','thieves punished by pigs','plunder pillage and raid','merciless cutthroats','punish intruders','bloodthirsty marauders']
+  }
+ }
+ const common=new Set('a an and are as at by can for from have i in is it its of on or our should that the their them they to us we were who will with would you your colony settlement dwarves people outsiders everyone all strangers anyone any above through more community society good love very make place town home village work get go'.split(' '))
+ function terms(line){
+  const words=line.match(/[a-z]+/g)||[]
+  const tokens=words.filter(w=>!common.has(w)).map(w=>w.length>3?w.replace(/ies$/,'y').replace(/s$/,'').replace(/ing$/,'').replace(/e$/,''):w)
+  return [...new Set([...tokens,...tokens.slice(1).map((w,i)=>tokens[i]+' '+w)])]
+ }
+ const examples=[],idf=new Map()
+ for(const [key,v] of Object.entries(values))for(const phrase of v.examples){
+  const features=terms(phrase)
+  examples.push({key,features})
+  for(const f of features)idf.set(f,1+(idf.get(f)||0))
+ }
+ for(const [f,count] of idf)idf.set(f,Math.log(1+examples.length/count)**2)
+ const norm=features=>Math.sqrt(features.reduce((n,f)=>n+idf.get(f),0))
+ for(const row of examples)row.length=norm(row.features)
+ function interpret(text){
+  const scores=new Map()
+  const clean=text.toLowerCase().replace(/[’']/g,'')
+   .replace(/\b(?:never|dont|do not) turn (?:anyone|travelers|strangers|guests) away\b/g,'welcome everyone')
+   .replace(/\b(?:no one|nobody) (?:goes|go) hungry\b/g,'abundant harvest')
+   .replace(/\bthieves feed the pigs\b/g,'thieves punished by pigs')
+   .replace(/\bno mercy\b/g,'merciless')
+   .replace(/\b(?:no (?:visitors|outsiders|strangers)|outsiders (?:are )?not welcome)\b/g,'closed gates')
+   .replace(/\b(?:no violence|never fight|no killing|nothing to fear)\b/g,'peaceful')
+   .replace(/\bnot only\b/g,'')
+  // Suppress the remainder of a negated list until a new clause begins.
+  const phrases=clean.split(/[.;:!?\n]|\b(?:but|instead|yet|while|and we|however)\b/)
+  for(const line of phrases.flatMap(p=>p.split(/\b(?:not|never|no|dont|cannot|wont|arent|isnt|without|reject|refuse|forbid|avoid|hate|against|rather than)\b/)[0].split(/,|\band\b/))){
+   const query=terms(line).filter(f=>idf.has(f))
+   if(!query.length)continue
+   const length=norm(query)
+   const nearest=examples.map(row=>{
+    const dot=query.reduce((n,f)=>n+(row.features.includes(f)?idf.get(f):0),0)
+    return {key:row.key,similarity:dot/(row.length*length)}
+   }).filter(r=>r.similarity>=.21).sort((a,b)=>b.similarity-a.similarity).slice(0,5)
+   const votes=new Map()
+   for(const {key,similarity} of nearest)votes.set(key,(votes.get(key)||0)+similarity**2)
+   const threshold=Math.max(.055,Math.max(...votes.values())*.19)
+   for(const [key,vote] of votes)if(vote>=threshold)scores.set(key,Math.max(scores.get(key)||0,vote))
+  }
+  return [...scores].sort((a,b)=>b[1]-a[1]).slice(0,4).map(([key])=>key)
+ }
+ const cache=new WeakMap()
+ function current(){
+  const raw=s.colonyIdentity18
+  if(!raw||typeof raw!=='string')return []
+  let entry=cache.get(s)
+  if(entry?.raw!==raw){entry={raw,keys:interpret(raw.slice(0,500))};cache.set(s,entry)}
+  return entry.keys
+ }
+ function preview(text){
+  if(!text)return ''
+  const keys=interpret(text)
+  if(!keys.length)return 'No clear preference yet. Try describing a custom, such as “We shelter refugees.”'
+  return keys.map(k=>values[k].title+' · '+values[k].habit).join('\n')
+ }
+
+ function fit(d,k){
+  const v=values[k]
+  if(v.people.includes(d.role)||v.people.includes(d.trait))return 1.25
+  if(v.wary.includes(d.trait))return .45
+  return .85
+ }
+ function initiative(d,act){
+  if(!s.colonyIdentity18||d.rules122||d.requestedJob!=null||d.dialogue131?.deal)return 0
+  let weight=0
+  for(const key of current())weight+=(values[key].action[act]||0)*fit(d,key)
+  return bound(Math.round(weight),-26,36)
+ }
+ // Only break close calls after existing reservations, roles, needs and
+ // work priorities have filtered the set of reachable designations.
+ function jobBias(d){
+  const keys=current()
+  if(!keys.length||d.resumeJob!=null||d.requestedJob!=null||foodCount95()<mouths95())return null
+  return j=>{
+   const trade=trade126(s.orders[j],j)
+   return Math.min(2,Math.max(...keys.map(k=>(values[k].jobs[trade]||0)*fit(d,k))))
+  }
+ }
+ function host(d){
+  if(!s.colonyIdentity18)return 0
+  const keys=current()
+  return keys.reduce((v,k)=>v+({welcome:24,revelry:15,trade:12,secrecy:-19,menace:-12}[k]||0)*fit(d,k),0)
+ }
+ function residentView(d){
+  const keys=current()
+  if(!keys.length||d.minor)return ''
+  const k=keys.reduce((best,k)=>fit(d,k)>fit(d,best)?k:best)
+  return (fit(d,k)<.7?'It’s not my way, but I’ll try to ':fit(d,k)>1?'It suits me. I’ll ':'I’ll ')+values[k].habit+'.'
+ }
+ function arrival(v){
+  const keys=current()
+  if(keys.length)v.expect181=keys.slice()
+ }
+ function impressions(v){
+  // Guests judge the promise they actually heard, even if it is edited later.
+  const keys=(Array.isArray(v.expect181)?v.expect181:current()).filter(k=>Object.hasOwn(values,k))
+  const interests=[v.role,v.trait,v.interest1213]
+  const rating=k=>interests.reduce((n,x,i)=>n+(values[k].likes.includes(x)?1:values[k].wary.includes(x)?-1:0)*(i===1?4:2),0)
+  const key=keys.sort((a,b)=>Math.abs(rating(b))-Math.abs(rating(a)))[0]
+  if(!key)return null
+  const mood=Math.sign(rating(key)),value=values[key]
+  return {keys,key,mood,line:mood>0?value.first:mood<0?value.doubt:'I’ve heard talk of '+value.promise+'. I’ll judge for myself.'}
+ }
+ function outlook(v){
+  const c=contact1210(v),past=c.opinion181
+  if(v.recorded1210)return past?.line||''
+  const now=impressions(v)
+  if(!now&&!past)return ''
+  const lines=[]
+  if(now)lines.push(now.line)
+  if(v.chat1210)lines.push('You took the time to listen to me. I’ll remember that.')
+  else if(v.greeting&&resident(v.host))lines.push(resident(v.host).name+' stopped to speak to me.')
+  else if(now&&v.phase==='Visiting'){
+   const has=k=>now.keys.includes(k)
+   if(has('harvest')||has('welcome')){
+    if(foodCount95()<mouths95())lines.push('You barely have enough to feed your own people.')
+    else if(foodCount95()>=mouths95()*2)lines.push('At least the pantry looks well stocked.')
+   }else if(has('trade'))lines.push(outlets1212().length?'I spotted the shops. Let’s see what’s for sale.':'Where are the shops you traders are known for?')
+   else if(has('revelry')&&road129().event1218)lines.push('I heard about the show in town.')
+   else if(has('craft')&&Object.values(s.orders).some(o=>o.k===1||o.site70))lines.push('Looks like your crew has work lined up.')
+  }
+  if(past)lines.push('I remember my last visit. '+past.line)
+  return lines.join(' ')
+ }
+ // Only a completed encounter can affect trust or reputation. Public
+ // credibility and personal liking are separate, bounded adjustments.
+ function witness(v,good,event){
+  const view=impressions(v)
+  if(!view)return {trust:0,rep:0}
+  const {keys,mood}=view,c=contact1210(v)
+  const has=k=>keys.includes(k)
+  let rep=0,line
+  if(good){
+   if(has('welcome')&&(v.refuge||v.role==='Guest'||['Room','Meal','Ale','Referral'].includes(event))){
+    rep=1;line='You promised a welcome and made room for me.'
+   }else if(has('harvest')&&['Meal','Food'].includes(event)){
+    rep=1;line='You promised food and put it on the table.'
+   }else if(has('trade')&&['Trade','Sale'].includes(event)){
+    rep=1;line='You promised business and we struck a deal.'
+   }else if(has('revelry')&&['Show','Games','Ale'].includes(event)){
+    rep=1;line='The entertainment lived up to the stories.'
+   }else if(has('menace')||has('secrecy')){
+    line='I expected a cold shoulder. You helped me instead.'
+   }else line='You saw to my request. That counts for more than words.'
+  }else if(event==='unsafe'){
+   rep=has('guard')||has('welcome')?-1:0
+   line=rep?'I counted on your protection. The road wasn’t safe.':'The road wasn’t safe. I had to leave.'
+  }else if(event==='declined'||event==='missed'){
+   const broken=has('welcome')&&(v.refuge||['Guest','Patron'].includes(v.role))||has('trade')&&['Shopper','Trader'].includes(v.role)||has('revelry')&&v.role==='Patron'
+   if(broken){
+    rep=-1
+    line=has('welcome')&&(v.refuge||['Guest','Patron'].includes(v.role))?'You promised a welcome. I went away empty-handed.':has('trade')&&['Shopper','Trader'].includes(v.role)?'You advertised trade. I left without a deal.':'I came for a good time and left disappointed.'
+   }else line=event==='declined'?'You turned me away.':'I left without a deal.'
+  }else return {trust:0,rep:0}
+  const prior=c.opinion181?.score||0
+  const score=bound(Math.trunc(prior*.5)+mood+(good?2:-2)+rep+(v.chat1210?1:0),-5,5)
+  const trust=good&&score>=3?1:!good&&score<=-2?-1:0
+  line+=' '+(score>=3?'I’ll recommend this place.':score>0?'I’d give this place another visit.':score<=-3?'I’ll warn others on the road.':score<0?'I’m wary of coming back.':'I’m still making up my mind.')
+  c.opinion181={score,line,day:day()}
+  return {trust,rep}
+ }
+ return {interpret,preview,current,initiative,jobBias,host,residentView,arrival,outlook,witness}
+})()
+
+</script><script>
+"use strict"
 // Overseer audiences use live character references, never a name or a tile as
 // identity. A returning guest uses the same contact as their previous visit.
 globalThis.Talk18=(()=>{
@@ -44783,14 +45029,14 @@ globalThis.Talk18=(()=>{
  function greet(d){
   const type=kind(d)
   if(!type)return ''
-  if(type==='visitor')return (statement()?publicWords(type,statement())+'\n':'')+purpose(d)
+  if(type==='visitor')return [statement()?publicWords(type,statement()):'',purpose(d)].filter(Boolean).join('\n')
   if(type==='child')return 'Is it true you’re the only human in the whole world?'
   return (s.world.player101&&Dialogue131.voice(d,'greet'))||
    (trust49(d)<35?'I’m listening, '+player()+'.':'You wanted a word, '+player()+'?')
  }
  function prompts(d){
   const type=kind(d)
-  if(type==='visitor')return ['Why are you here?','What can you trade?',statement()?'What have you heard?':'Have we met?']
+  if(type==='visitor')return ['Why are you here?','What can you trade?',Identity181.outlook(d)?'What do you think of us?':statement()?'What have you heard?':'Have we met?']
   if(statement())return ['How are you?',type==='child'?'What are you learning?':'What are you doing?','Who are we?']
   if(type==='child')return ['How are you?','What are you learning?','Who looks after you?']
   return ['How are you?','What are you doing?',origin104(d)?'Why follow me?':'Do you trust me?']
@@ -44846,8 +45092,12 @@ globalThis.Talk18=(()=>{
    (activityAt(d)!=='Work'&&next>s.t?' My next shift starts at '+clockText(next)+'.':'')
  }
  function answerFor(d,type,text,q,a){
+  if(type==='visitor'&&/\b(what do you think (of|about) (us|our (colony|settlement)|this place)|your opinion|feel about (us|this place)|trust us|did we live up|how was your (visit|stay)|how do you see us)\b/.test(q)){
+   const opinion=Identity181.outlook(d)
+   if(opinion)return opinion
+  }
   const identity=aboutColony(type,q)
-  if(identity)return identity
+  if(identity)return [identity,type==='visitor'?'':Identity181.residentView(d)].filter(Boolean).join('\n')
   if(/\b(who are you|what is your name|whats your name|introduce yourself|tell me (?:more )?about yourself|your name|who am i speaking to)\b/.test(q)){
    const origin=type==='resident'&&origin104(d)
    return 'I’m '+name(d)+'. '+(type==='visitor'?'I’m a visiting '+role(d).toLowerCase()+'.':type==='child'?'I’m '+ageYears(d)+' years old.':
@@ -45101,8 +45351,9 @@ function colonyIdentityPanel18(){
  const town=s
  modal('Colony identity',`<form id="colony18">
   <label for="statement18">What should outsiders know about <strong></strong>?</label>
-  <p id="hint18">Write in your colony’s voice. Residents will share these words and visitors can repeat what they’ve heard.</p>
+  <p id="hint18">Write in your colony’s voice. Residents favor these customs. Visitors compare your promises with their stay.</p>
   <textarea id="statement18" maxlength="500" rows="5" aria-describedby="hint18" placeholder="We’re the Keepers of the Last Hearth. Any traveler can eat at our table. Anyone who steals from it feeds the pigs."></textarea>
+  <p id="reading181" aria-live="polite"></p>
   <div class="actions18"><output for="statement18"></output><button type="submit">Tell the colony</button></div>
  </form>`)
  const form=$('colony18'),input=$('statement18'),button=form.querySelector('button')
@@ -45110,6 +45361,7 @@ function colonyIdentityPanel18(){
  const saved=Talk18.statement()
  input.value=saved
  input.oninput=()=>{
+  $('reading181').textContent=Identity181.preview(input.value.trim())
   button.disabled=input.value.trim()===saved
   button.textContent=input.value.trim()||!saved?'Tell the colony':'Clear identity'
   form.querySelector('output').textContent=input.value.length+' / '+input.maxLength
@@ -45121,6 +45373,7 @@ function colonyIdentityPanel18(){
   const value=input.value.trim()
   if(value)town.colonyIdentity18=value
   else delete town.colonyIdentity18
+  for(const v of visitors129())if(!v.expect181&&!v.recorded1210)Identity181.arrival(v)
   $('panel').close()
   tell(value?'Your colony has heard your words.':'Colony identity cleared.')
   save()
