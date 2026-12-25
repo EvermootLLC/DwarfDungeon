@@ -45679,7 +45679,7 @@ window.Court18=(()=>{
 })();
 
 </script><!--clay:start--><script>
-window.kitSource59="clay59.js?v=a172aeaa9a58";
+window.kitSource59="clay59.js?v=9a830b866e60";
 </script><script>
 
 </script><script>
@@ -49406,10 +49406,15 @@ const FantasyFit=(()=>{
  function surface(code){
   if(surfaces.has(code))return surfaces.get(code)
   const b=OriginsDD.mesh(code),zones=Array.from({length:5},()=>[])
-  const n=atob(OriginsData.meshes[code].s).length/8
+  const n=OriginsData.meshes[code].body,seen=new Set()
   for(let i=0;i<n;i++){
    const k=b.skin[i*8]
    if(k===4)continue
+   // A split normal can repeat the same point several times. Count that
+   // location once when sampling the four closest skin weights.
+   const key=b.data[i*10]+','+b.data[i*10+1]+','+b.data[i*10+2]
+   if(seen.has(key))continue
+   seen.add(key)
    const zone=k<5?0:k<9?1:k<13?2:k<17?3:4
    zones[zone].push(i)
   }
@@ -49546,6 +49551,12 @@ const FantasyFit=(()=>{
      if(ax>.04){zone=side>0?3:4;region=side>0?5:6}
     }
    }
+   // Top2's shirt and leather bib share a mesh. Ease the red fabric behind
+   // the bib and its straps, leaving the belt, collar and sleeves in place.
+   if(f&&slot==='Top2'&&data[a+6]>data[a+7]*2.5&&Z>0){
+    const bib=clamp((y-belt+.01)/.055)*clamp((top-y)/.055)*clamp((.19-Math.abs(X))/.065)
+    Z-=.036*depth*bib*clamp((Z-.09)/.08)
+   }
    data[a]=X*.79;data[a+1]=Y*.79;data[a+2]=Z*.79
    const near=query(data[a],data[a+1],data[a+2],zone,morph)
    bind(skin,weights||near)
@@ -49558,7 +49569,7 @@ const FantasyFit=(()=>{
  // remains available in the viewer. Boots supply the entire outer silhouette.
  function underwear(code){
   const body=OriginsDD.mesh(code),data=body.data.slice(),morph=body.morph.slice(),bones=OriginsData.meshes[code].j
-  const n=atob(OriginsData.meshes[code].s).length/8
+  const n=OriginsData.meshes[code].body
   for(let i=0;i<n;i++){
    const j=i*10,b=body.skin[i*8],side=Math.sign(data[j])
    const y=data[j+1]/.79
@@ -49571,8 +49582,10 @@ const FantasyFit=(()=>{
     for(let k=0;k<6;k++)morph[i*7+k]*=1-.65*boot
    }else if(b<=2||b===5||b===9){
     const t=clamp((y-bones[0][3]+.04)/.16)
-    data[j]*=1-.065*t
-    data[j+2]=mix(data[j+2],.025,.09*t)
+    // Leave clearance under fitted bodices, tapering back to the neck.
+    const inset=body.female&&b<=2?clamp((bones[6][3]+.03-y)/.13)*t:0
+    data[j]*=1-.065*t-.055*inset
+    data[j+2]=mix(data[j+2],.025,.09*t+.19*inset)
     data[j+1]-=.022*clamp((y-bones[2][3])/.15)
    }else if(b===8||b===12){
     morph[i*7+6]=clamp((bones[b][3]-.098-y)/.125)
@@ -49603,7 +49616,7 @@ const OriginsDD=(()=>{
   const skin=Array.from(bytes(model.s)),idx=Array.from(new Uint16Array(bytes(model.f).buffer)),data=[],morph=[]
   const crown=model.h,hip=j[0][3],shoulder=j[6][3],female=code[1]==='F'
   const unit=.79
-  const leather=[.35,.193,.124],gold=[.97,.68,.31],ink=[.125,.081,.074],pants=[.225,.185,.206]
+  const leather=[.35,.193,.124],gold=[.97,.68,.31],pants=[.225,.185,.206]
   const white=[1,1,1],warm=[.93,.80,.68]
   function add(x,y,z,nx,ny,nz,col,tag,bone){
    data.push(x*unit,y*unit,z*unit,nx,ny,nz,...col,tag)
@@ -49614,7 +49627,7 @@ const OriginsDD=(()=>{
    const arm=b>=5&&b<=12,leg=b>=13,head=b===4
    const tag=arm?(b<9?4:3):leg?(b<17?5:6):head?1:0
    let dye=1,col=white
-   if(b===4&&v>= (female?2768:2674)){col=warm;dye=0}
+   if(v>=model.body){col=warm;dye=0}
    else if(arm){
     const a=(b-5)%4
     if(a<2){col=white;dye=3}
@@ -49624,6 +49637,15 @@ const OriginsDD=(()=>{
    else if(y<shoulder+.115||y<shoulder+.17&&Math.abs(x)>.098){col=white;dye=3}
    add(x,y,z,p[u+3]/12000,p[u+5]/12000,-p[u+4]/12000,col,tag+32*dye)
    morph.push(m[u]*.00079,m[u+2]*.00079,-m[u+1]*.00079,m[u+3]*.00079,m[u+5]*.00079,-m[u+4]*.00079,0)
+  }
+  // Face seams are split in Blender's export. Carry the original UV in the
+  // unused white tint channels, including the fitted corneas on female rigs.
+  const features=short(model.face)
+  for(let i=0;i<features.length;i+=4){
+   const v=features[i]
+   data[v*10+6]=features[i+2]/12000
+   data[v*10+7]=features[i+3]/12000
+   morph[v*7+6]=features[i+1]===2?10:female?9:8
   }
   // Small faceted clay pieces, attached in bind space. Tags match the wardrobe shader.
   function oval(x,y,z,w,h,d,color,tag=0,bone=4,roll=0){
@@ -49640,11 +49662,7 @@ const OriginsDD=(()=>{
     }
    }
   }
-  const face=female?.184:.188
   for(const side of [-1,1]){
-   oval(side*.049,crown-.177,face-.009,.024,.03,.021,ink)
-   oval(side*.048,crown-.165,face+.009,.006,.008,.004,warm)
-   oval(side*.055,crown-.135,face+.017,.045,.014,.012,white,65,4,side*.14)
    oval(side*.098,crown-.104,.104,.047,.091,.075,white,65)
    oval(side*.052,crown-.294,.168,.072,.105,.07,white,66,4,side*-.41)
    oval(side*.045,crown-.257,.201,.06,.027,.03,white,66,4,side*-.2)
@@ -49916,6 +49934,24 @@ const OriginsDD=(()=>{
  }
  function upload(stage){
   const gl=stage.g
+  if(stage.originCount&&!stage.facesLoaded){
+   // Expand only once per renderer. The five presets share the two albedos.
+   const pixels=new Uint8Array(1024*2048)
+   for(const [row,code] of ['HM','HF'].entries()){
+    const source=bytes(OriginsData.meshes[code].atlas)
+    for(let i=0;i<source.length;i+=1026){
+     const start=row*1024*1024+source[i+1]*32*1024+source[i]*32
+     for(let y=0;y<32;y++){
+      const pos=i+2+y*32
+      pixels.set(source.subarray(pos,pos+32),start+y*1024)
+     }
+    }
+   }
+   gl.activeTexture(gl.TEXTURE2);gl.bindTexture(gl.TEXTURE_2D,stage.faceTex)
+   gl.texImage2D(gl.TEXTURE_2D,0,gl.R8,1024,2048,0,gl.RED,gl.UNSIGNED_BYTE,pixels)
+   gl.generateMipmap(gl.TEXTURE_2D)
+   stage.facesLoaded=true
+  }
   gl.activeTexture(gl.TEXTURE3)
   if(!stage.originTex)stage.originTex=gl.createTexture()
   gl.bindTexture(gl.TEXTURE_2D,stage.originTex)
@@ -49927,6 +49963,7 @@ const OriginsDD=(()=>{
   if(stage.originCount)gl.texSubImage2D(gl.TEXTURE_2D,0,0,0,63,stage.originCount,gl.RGBA,gl.FLOAT,stage.originBuffer)
   gl.activeTexture(gl.TEXTURE0)
  }
+ let labStage
  async function open(){
   modal('Kunai motions',`<section id="originsLab">
    <style>
@@ -49942,7 +49979,7 @@ const OriginsDD=(()=>{
    <div class="pair"><select aria-label="Character" id="originsBody"></select><input id="originsFind" type="search" placeholder="Search motions" aria-label="Search by name, pack or ID"></div>
    <select aria-label="Animation" id="originsClip"></select>
    <div class="pair"><select aria-label="Fantasy outfit" id="originsLook"></select><select aria-label="Fantasy weapon" id="originsWeapon"></select></div>
-   <small id="originsInfo">Loading character models…</small>
+   <div class="pair"><small id="originsInfo">Loading character models…</small><select id="originsPixels" aria-label="Preview pixel shader"></select></div>
    <canvas width="640" height="520" id="originsFrame"></canvas>
    <div class="bar"><button id="originsPlay">Pause</button><input id="originsTime" aria-label="Playback position" type="range" min="0" max="1000" value="0"><output id="originsClock"></output></div>
    <div class="pair"><label>Turn<input type="range" id="originsTurn" min="-180" max="180" value="-15"></label><label>Zoom<input type="range" id="originsZoom" min="45" max="160" value="100"></label></div>
@@ -49951,7 +49988,16 @@ const OriginsDD=(()=>{
   const canvas=$('originsFrame'),ctx=canvas.getContext('2d'),play=$('originsPlay'),clock=$('originsClock'),time=$('originsTime'),turn=$('originsTurn'),zoom=$('originsZoom')
   const active=()=>lab.isConnected&&$('panel').open
   let stage
-  try{await ClayGame.assets59();stage=ClayRender.preview()}catch(e){info.textContent=e.message;return}
+  // Use the same lighting, normals and depth pass as the map. Keep the
+  // portrait renderer independent so changing a preview cannot resize it.
+  try{
+   await ClayGame.assets59()
+   if(!labStage||labStage.lost)labStage=new ClayRender.Stage(document.createElement('canvas'),true,true)
+   stage=labStage
+  }catch(e){info.textContent=e.message;return}
+  const pixel=$('originsPixels'),settings=ClayGame.pixelSettings
+  for(const opt of $('pixelSize').options)pixel.add(new Option('Pixel shader · '+opt.text,opt.value))
+  pixel.value=String(settings.size)
   const names={H:'Human',E:'Elf',D:'Dwarf',O:'Orc',G:'Goblin'}
   for(const c of codes)body.add(new Option(names[c[0]]+' · '+(c[1]==='F'?'Female':'Male'),c))
   body.value='DM'
@@ -49999,7 +50045,7 @@ const OriginsDD=(()=>{
   filter.oninput=()=>{clearTimeout(timer);timer=setTimeout(()=>{if(active())search()},270)}
   list.onchange=select;play.onclick=()=>setPlay(!playing)
   time.oninput=()=>{if(current){current.t=time.valueAsNumber/1000;setPlay(false)}}
-  look.onchange=weapon.onchange=turn.oninput=zoom.oninput=body.onchange=()=>dirty=true
+  pixel.onchange=look.onchange=weapon.onchange=turn.oninput=zoom.oninput=body.onchange=()=>dirty=true
   function frame(now){
    if(!active())return
    const elapsed=Math.min(.12,(now-previous)*.001);previous=now
@@ -50016,10 +50062,13 @@ const OriginsDD=(()=>{
     colors.fit.arm=tool
     if(tool===12&&!+weapon.value&&KunaiDD.twoHands.has(id))colors.fit.weapon=72
     const kit=(female?18:r==='D'?0:2),h=OriginsData.meshes[code].h*.79,px=(tool?390:525)/(h+.28)*zoom.valueAsNumber*.01
-    stage.begin(640,520,px,0,-(h+.05)*.43/.34,now*.001,0,.34)
+    const block=settings.size=Number(pixel.value)
+    stage.begin(Math.round(640/block),Math.round(520/block),px/block,0,-(h+.05)*.47/.34,now*.001,0,.34,null,block>1?settings:null)
     stage.shadow(0,0,.95)
     stage.put('folk-human'+(female?'-female':''),0,0,0,turn.valueAsNumber*Math.PI/180,1,1,0,0,tool,kit,colors)
-    stage.finish();ctx.clearRect(0,0,640,520);ctx.drawImage(stage.canvas,0,0)
+    stage.finish();ctx.clearRect(0,0,640,520)
+    ctx.imageSmoothingEnabled=false
+    ctx.drawImage(stage.canvas,0,0,640,520)
    }
    requestAnimationFrame(frame)
   }
@@ -50273,6 +50322,7 @@ void main(){
  bool walk=state==1,work=state>=5&&state<=8||state==13,carry=state==9;
  col=mat.rgb*stretch.w;
  if(style==3&&rigScale.z== -3.){
+  if(layer>=8.)col=vec3(stretch.w);
   int accent=state>>5;state=state&31;
   int packedKit=int(anim.w+.1),kit=packedKit&1023;
   float figure=float((packedKit>>10)-100)*.01;
@@ -50493,6 +50543,9 @@ void main(){
  uv=pos.xz;alpha=style==3?1.:anim.w;
  if(style==3){
   uv=vec2(3.);
+  if(rigScale.z== -3.&&layer>=8.){
+   uv=mat.rg;surfaceID=int(layer);
+  }
   if(rigScale.z<0.&&(layer==5.||layer==6.)){
    surfaceID=4;
    // Rest-space center and radius from the two Fantasy eye meshes.
@@ -50548,6 +50601,7 @@ const fragment=`#version 300 es
 precision highp float;
 in vec3 sunUV;
 uniform highp sampler2DShadow depthMap;
+uniform highp sampler2D originsFace;
 uniform bool depthOnly;
 uniform float softness;
 uniform bool clayMap;
@@ -50705,7 +50759,7 @@ void main(){
   paint+=col*vec3(.043,.065,.098)*max(0.,dot(n,vec3(.72,.32,.61)));
   // Tiny painted catchlights travel with the eyes and fade out at strategy zoom.
   float aa=max(.025,.5*length(fwidth(uv)));
-  if(uv.x<2.){
+  if(surfaceID==4&&uv.x<2.){
    float r=length(uv);
    float iris=smoothstep(.43-aa,.43+aa,r)*(1.-smoothstep(.77-aa,.77+aa,r));
    paint=vec3(.116,.082,.113)+vec3(.46,.243,.082)*iris*clamp(.48-uv.y,0.,1.);
@@ -50726,6 +50780,29 @@ void main(){
   if(clayRegion==8)paint=col;
  }
  paint*=dawn?mix(vec3(1.),shade,clayRegion==8?.15:.6):shade;
+ if(style==3&&rigScale.z== -3.&&surfaceID>=8){
+  if(surfaceID==10){
+   // Same iris proportions and glint placement as Origins | Hazel eyes.
+   float r=length((uv-vec2(.448,.529))/vec2(.30,.74));
+   float aa=clamp(.5*fwidth(r),.012,.25);
+   vec3 hazel=mix(vec3(.47,.255,.13),vec3(.32,.16,.08),smoothstep(.45,.76,r));
+   float ring=smoothstep(.44-aa,.44+aa,r)*(1.-smoothstep(.77-aa,.77+aa,r));
+   vec3 iris=mix(vec3(.135,.066,.039),hazel,ring);
+   paint=mix(iris,vec3(.98,.912,.833),smoothstep(.86-aa,.86+aa,r))*(.84+.16*sun);
+   float glint=length(uv-vec2(.384,.708));
+   paint=mix(paint,vec3(1.,.975,.923),(1.-smoothstep(.04,.06,glint))*(1.-smoothstep(.11,.46,fwidth(glint))));
+  }else{
+   bool female=surfaceID==9;
+   vec2 st=vec2(uv.x,(uv.y+(female?1.:0.))*.5);
+   // Limit the footprint so tiny heads do not sample across UV islands.
+   float lod=clamp(log2(max(1.,length(fwidth(uv))*512.)),0.,2.);
+   float value=textureLod(originsFace,st,lod).r;
+   float base=female?.722:.69;
+   vec3 tint=paint*clamp(value/base,.18,1.09);
+   tint=mix(vec3(.148,.088,.061),tint,smoothstep(.14,.51,value));
+   paint=mix(tint,vec3(.98,.92,.84)*(.85+.15*sun),smoothstep(.77,.9,value));
+  }
+ }
  if(style==6||style==7){
   vec2 land=p.xz;
   float rock=uv.x,wet=uv.y;
@@ -50834,7 +50911,7 @@ function pixelProgram(g){
  }
  void main(){
   ivec2 q=ivec2(gl_FragCoord.xy),limit=textureSize(imageTex,0)-1;
-  vec3 ink=texelFetch(imageTex,q,0).rgb;
+  vec4 ink=texelFetch(imageTex,q,0);
   vec3 n=texelFetch(normalTex,q,0).xyz*2.-1.;
   float z=distanceAt(q);
   float gap=tile==0. ? max(.035,z*.036) : max(.07,1.65/tile);
@@ -50850,7 +50927,7 @@ function pixelProgram(g){
    float sun=smoothstep(.025,.54,dot(n-m,vec3(-.48,.798,.36)));
    rim=max(rim,bend*sun*(1.-smoothstep(.4*gap,1.4*gap,abs(dz))));
   }
-  result=vec4(ink*(1.-edges.y*outline+edges.x*rim*(1.-outline)),1.);
+  result=vec4(ink.rgb*(1.-edges.y*outline+edges.x*rim*(1.-outline)),ink.a);
  }`
  const program=g.createProgram()
  for(const [source,type] of [[vertexSource,g.VERTEX_SHADER],[fragmentSource,g.FRAGMENT_SHADER]]){
@@ -51002,9 +51079,15 @@ class Stage{
   g.useProgram(program)
   g.uniform1i(g.getUniformLocation(program,'clayMap'),cacheScenery?1:0)
   g.uniform1i(g.getUniformLocation(program,'originsTex'),3)
+  g.uniform1i(g.getUniformLocation(program,'originsFace'),2)
+  this.faceTex=g.createTexture()
+  g.activeTexture(g.TEXTURE2);g.bindTexture(g.TEXTURE_2D,this.faceTex)
+  g.texImage2D(g.TEXTURE_2D,0,g.R8,1,1,0,g.RED,g.UNSIGNED_BYTE,null)
+  g.activeTexture(g.TEXTURE0)
   this.rise=g.getUniformLocation(program,'rise')
   for(let name of ['eyeView','cam','screen','filmShift','joint','style','depthOnly','extent','softness','rigScale','idleLoop'])this[name]=g.getUniformLocation(program,name)
-  g.enable(g.DEPTH_TEST);g.depthFunc(g.LEQUAL);g.blendFunc(g.SRC_ALPHA,g.ONE_MINUS_SRC_ALPHA)
+  g.enable(g.DEPTH_TEST);g.depthFunc(g.LEQUAL)
+  g.blendFuncSeparate(g.SRC_ALPHA,g.ONE_MINUS_SRC_ALPHA,g.ONE,g.ONE_MINUS_SRC_ALPHA)
   this.sun=g.createTexture();g.bindTexture(g.TEXTURE_2D,this.sun)
   this.res=matchMedia('(pointer: coarse)').matches?768:1536
   g.texStorage2D(g.TEXTURE_2D,1,g.DEPTH_COMPONENT24,this.res,this.res)
@@ -51560,7 +51643,8 @@ window.ClayGame=(()=>{
   const [width,tall]=colors[5]?.startsWith('dd-origins-')?[1,1]:stature(id)
   // Keep the full tap target and breathing room for speech over short residents' hair.
   const height=state===10?.81:(colors[5]?.startsWith('dd-origins-')?OriginsData.meshes[colors[5].slice(-2)].h*.79:colors[5]?.startsWith('dd-dawn')?1.55:fantasy?1.43:1.22*head)*scale*Math.max(1,tall)*(colors.race?.rise||1)+.08-(seat?.31:0)
-  const breadth=stage.first||state===10?1:1.17
+  // The repaired rigs have their own racial proportions and fitted gear.
+  const breadth=stage.first||state===10||colors[5]?.startsWith('dd-origins-')?1:1.17
   const base=floor58(x,y),rise=ClayRender.mapRise/ClayRender.mapDepth
   const projected=height*rise
   actorHeights.set(d,(base+height)*rise)
@@ -52008,7 +52092,7 @@ window.ClayGame=(()=>{
  $('clayToggle').onclick=()=>{setMode(!enabled);try{localStorage.setItem('dd.clay.view',enabled?'3d':'2d')}catch{}}
  $('clayRoof').onclick=()=>{roof=({Cut:'On',On:'Fade',Fade:'Cut'})[roof];labels();draw()}
  labels()
- return {appearance,stature,assets59,fall,paint,setMode,pickActor,portrait,height:d=>actorHeights.get(d)||1,get active(){return active},get stats(){return {reused:stage?.reused,triangles:stage?.triangles,batches:stage?.batches.length,chunks:chunks.size}}}
+ return {appearance,stature,assets59,fall,paint,setMode,pickActor,portrait,height:d=>actorHeights.get(d)||1,get pixelSettings(){return {...pixels}},get active(){return active},get stats(){return {reused:stage?.reused,triangles:stage?.triangles,batches:stage?.batches.length,chunks:chunks.size}}}
 })()
 
 
