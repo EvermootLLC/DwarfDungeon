@@ -25928,6 +25928,44 @@ function begin80(o,parts,p){
 function affordable80(o){
  return o.paid.Stone===o.cost.Stone&&o.paid.Wood===o.cost.Wood
 }
+// A route can remain valid on the terrain while a patient or visitor
+// holds the destination indefinitely. Track progress per assignment, not
+// per resident, so a new job (or a restored save) starts with a clean slate.
+const approach80=new WeakMap();
+function checkApproach80(d,o,w){
+ const goal=d.path?.[0];
+ if(goal==null){approach80.delete(w);return}
+ const last=approach80.get(w);
+ if(!last||last.goal!==goal||d.path.length<last.left){
+  approach80.set(w,{goal,left:d.path.length,at:s.t});return
+ }
+ if(s.t-last.at<8)return;
+ approach80.delete(w);
+ const box=w.kind==='haul'?o.crates[w.box]:null;
+ const target=box?(box.carrier==null?box.i:o.i):w.kind==='craft'?o.i:w.tile;
+ // Miners must reach the shaft. For a special masonry face (from
+ // below or diagonally), retain the original legal working position.
+ const stands=target==null?[goal]:[target,...around(target)];
+ if(w.kind==='lay')stands.push(w.face);
+ const busy=new Set(mapPeople().filter(a=>a!==d).map(a=>a.i));
+ const taken=new Set();
+ for(const id of Object.keys(o.team80.workers)){
+  const other=resident(+id);
+  if(other&&other!==d)taken.add(other.path?.[0]??other.i)
+ }
+ let explored;
+ for(const i of stands.sort((a,b)=>distance(d.i,a)-distance(d.i,b))){
+  if(!open(i)||waterDepth(i)>=40||busy.has(i)||i!==d.i&&taken.has(i))continue;
+  // A failed route has already searched the entire accessible area.
+  if(explored&&explored.seen[i]!==explored.epoch)continue;
+  const path=route(d.i,i,false,busy);
+  if(path){d.path=path;return}
+  explored=routeScratch
+ }
+ // Give another builder a turn. leave80 drops a carried crate at the
+ // carrier's feet and keeps partially installed tiles intact.
+ release(d);d.nextDuty=Math.max(d.nextDuty||0,s.t+4)
+}
 function supplyTick80(){
  if(s.t%4||!s.city?.sites80?.length)return;
  for(const o of sites80()){
@@ -25937,7 +25975,7 @@ function supplyTick80(){
    if(!d||d.job!==o.i||d.hp<=0||confined(d)){
     if(d?.job===o.i)release(d);
     else leave80({id:+id,i:o.i},o)
-   }
+   }else checkApproach80(d,o,o.team80.workers[id])
   }
   if(affordable80(o)||s.sealed&&Z(o.i)!==1)continue;
   reserve70(o);provision77(o);
@@ -26087,15 +26125,16 @@ function work80(d,o){
  if(w.kind==='haul'){
   const b=o.crates[w.box];
   if(b.carrier==null){
-   if(d.i!==b.i){release(d);return}
+   if(distance(d.i,b.i)>1){release(d);return}
    const path=route(d.i,o.i);if(!path){release(d);return}
    b.carrier=d.id;d.path=path;d.action='Loading supplies';return
   }
-  if(d.i!==o.i){release(d);return}
+  if(distance(d.i,o.i)>1){release(d);return}
   b.done=true;b.by=d.name;delete b.carrier;practice(d,'Hauler')
  }else if(w.kind==='dig'){
   if(o.dig72.left&&excavate72(d,o))return
  }else if(w.kind==='craft'){
+  if(distance(d.i,o.i)>1){release(d);return}
   const max=o.crates.reduce((n,b)=>n+(b.done?b[w.k]:0),0);
   o.craft77[w.craft]=Math.min(max,o.craft77[w.craft]+(d.role==='Builder'?2:1));
   d.action=w.k==='Stone'?(o.sandstone99?'Fitting sandstone':'Cutting blocks'):'Fitting beams';markWork(d,'Build',o.i)
@@ -38779,7 +38818,8 @@ function walkInterval(d,from=d.i){
  // Field crews use the same pace as site builders. At the old walking
  // pace a 29-step commute exhausted both shifts before a single work tick.
  if(d.load?.shelter172!=null||s.orders[d.job]?.shelter172!=null||s.frontier?.camp170&&(d.job!=null||campJob171(d))||s.orders[d.job]?.target171!=null)return 1
- if(s.orders[d.job]?.team80||d.visit70&&site95(d.visit70.site)?.mask70?.[from]!=null)return 1;
+ // Clearing a blueprint shares the crew's travel pace from the first tree onward.
+ if(s.orders[d.job]?.team80||s.orders[d.job]?.plot75!=null||d.visit70&&site95(d.visit70.site)?.mask70?.[from]!=null)return 1;
  return roadAt(from)&&(s.city.roads[from].condition??100)>40?1:2
 }
 function pauseForTalk(d){
