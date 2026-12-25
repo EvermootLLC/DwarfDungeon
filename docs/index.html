@@ -49372,13 +49372,14 @@ const Tailoring=(()=>{
   const farmer=style===7,brewer=style===8,warden=style===9,healer=style===10,porter=style===11
   const guard=style===12,steward=style===13,plate=style===14,scale=style===15,brig=style===16,clan=style===17
   const heavy=clan||plate,armored=style>=14||guard||warden
-  // Waist, chest, hem, waist depth and chest depth across the five builds.
+  // Cross sections fitted to each rig at the natural waist, ribs and hips.
+  // The front of the ribcage sits forward of the spine, especially on dwarves.
   const [waist,chest,hem,depth,bust]=({
-   H:f?[.165,.18,.258,.145,.173]:[.181,.218,.232,.145,.167],
-   E:f?[.15,.166,.23,.125,.156]:[.153,.197,.211,.133,.15],
-   D:f?[.247,.225,.272,.19,.208]:[.235,.259,.262,.196,.222],
-   O:f?[.234,.247,.292,.169,.202]:[.236,.277,.284,.18,.22],
-   G:f?[.136,.155,.214,.12,.146]:[.144,.174,.197,.119,.142]
+   H:f?[.122,.172,.235,.095,.136]:[.145,.202,.218,.111,.145],
+   E:f?[.105,.151,.205,.087,.127]:[.125,.184,.195,.098,.133],
+   D:f?[.157,.203,.222,.121,.16]:[.183,.232,.231,.142,.182],
+   O:f?[.15,.223,.261,.117,.175]:[.181,.257,.257,.14,.191],
+   G:f?[.098,.143,.184,.083,.119]:[.112,.165,.17,.09,.123]
   })[r]
   const data=[],idx=[],skin=[],morph=[],regions=[],uvs=[]
   const cloth=[0xffffff,11,3],linen=[0xe5cfaa,11],binding=[0xf9e5cc,11,8],shade=[0x49302a,12]
@@ -49398,7 +49399,8 @@ const Tailoring=(()=>{
    if(len<1e-9)return
    const start=data.length/10
    for(const p of d?[a,b,c,d]:[a,b,c]){
-    data.push(p.x*.79,p.y*.79,p.z*.79,nx/len,ny/len,nz/len,...rgb(mat[0]),p.tag+32*(mat[2]||0))
+    const normal=mat[1]===11&&p.normal?p.normal:[nx/len,ny/len,nz/len]
+    data.push(p.x*.79,p.y*.79,p.z*.79,...normal,...rgb(mat[0]),p.tag+32*(mat[2]||0))
     regions.push(mat[1]);bind(skin,p.w)
     // Keep grain in bind space. The heraldic panel has its own square UV island.
     uvs.push(mat[1],...(p.uv||[p.x+.44*p.z,p.y-.55*p.z]))
@@ -49424,41 +49426,51 @@ const Tailoring=(()=>{
   }
   const tau=Math.PI*2
   const bodyPoint=(t,x,z)=>{
+   // Raise fastenings to the waist while leaving the shoulder and pelvis in place.
+   t+=.115*clamp(Math.min(t/.23,(.78-t)/.38))
+   if(t<0)t*=.8
    const lower=clamp((.33-t)/.25),upper=clamp((t-.48)/.4)
    const thigh=.5*clamp(-t/.34),left=clamp(.5+x/.24)
    const w={0:lower-thigh,1:1-lower-upper,2:upper,13:thigh*left,17:thigh*(1-left)}
    const gut=clamp(1-Math.abs(t-.43)*1.78),pec=clamp(1-Math.abs(t-.85)*2.5)
    const drop=t<0?Math.min(height,(hip-j[14][3])*.99):height
-   return vertex(x,hip+t*drop,z,w,0,[x*.4*gut,0,(z*.36+.021)*gut,x*.18*pec,.011*pec,z*.17*pec])
+   return vertex(x,hip+t*drop,z,w,0,[x*.39*gut,0,(z*.36+.021)*gut,x*.18*pec,.011*pec,z*.17*pec])
   }
   const cut=[
-   [-.285,hem*1.025,depth+.046],[-.23,hem,depth+.04],[.03,hem*.96,depth+.024],
-   [.26,waist*1.03,depth],[.38,waist,depth],[.52,waist*1.02,depth+.008],
-   [.76,chest,bust],[.92,chest,bust*.94],[1.045,chest*.98,bust*.77],
-   [1.117,.106,.113],[1.17,.098,.102]
+   [-.285,hem*1.045,depth+.054],[-.23,hem*1.031,depth+.05],[0,hem,depth+.041],
+   [.105,mix(hem,waist,.21),depth+.029],[.19,mix(hem,waist,.62),depth+.017],
+   [.255,waist*1.065,depth+.006],[.38,waist,depth],[.49,waist*1.035,depth+.003],
+   [.62,mix(waist,chest,.52),mix(depth,bust,.56)],
+   [.76,chest*.952,bust*.973],[.865,chest,bust],[.945,chest*.99,bust*.93],
+   [1.025,chest*.948,bust*.805],[1.088,chest*.72,bust*.68],
+   [1.117,.093,.094],[1.17,.086,.089]
   ]
   function profile(t,k){
    let i=1;while(i<cut.length-1&&cut[i][0]<t)i++
    const a=cut[i-1],b=cut[i]
    return mix(a[k],b[k],clamp((t-a[0])/(b[0]-a[0])))
   }
-  const mid=t=>(r==='D'?.064:.043)-clamp((t-.91)*5)*.031
-  // A flat front and back, with chamfered corners. Panels follow the same planes.
-  const outline=[[0,1],[.51,.92],[.94,.54],[1,0],[.94,-.54],[.51,-.92],[0,-1],[-.51,-.92],[-.94,-.54],[-1,0],[-.94,.54],[-.51,.92]]
+  const mid=t=>.036+(r==='D'?.046:r==='O'?.025:.011)*clamp(Math.min((t+.1)*3,(1.1-t)*4))-.018*clamp((t-.91)*5)
+  // Find the exact front intersect on the same elliptical rings as the shirt.
+  const segments=16
+  const outline=Array.from({length:segments},(_,i)=>[Math.sin(tau*i/segments),Math.cos(tau*i/segments)])
   const front=(t,x)=>{
-   const v=Math.abs(x)/profile(t,1)
-   return mid(t)+profile(t,2)*(v<.51?1-.08*v/.51:v<.94?.92-.38*(v-.51)/.43:.54-.4*clamp((v-.94)/.06))
+   const v=Math.min(.958,Math.abs(x)/profile(t,1)),i=Math.floor(Math.asin(v)*segments/tau)
+   const [a,h]=outline[i],[b,k]=outline[i+1]
+   return mid(t)+profile(t,2)*mix(h,k,(v-a)/(b-a))
   }
   const panel=(t,x,extra=0)=>bodyPoint(t,x,front(t,x)+extra)
   const bandPoint=([,t,extra=0],u)=>{
-   const [x,z]=outline[Math.round(u*12)]
-   return bodyPoint(t,(profile(t,1)+extra)*x,mid(t)+(profile(t,2)+extra)*z)
+   const [x,z]=outline[Math.round(u*segments)]
+   const v=bodyPoint(t,(profile(t,1)+extra)*x,mid(t)+(profile(t,2)+extra)*z)
+   v.normal=[x,t>1?.66:t>.54?-.19:.18,z]
+   return v
   }
-  const wrap=rows=>bands(rows,12,bandPoint)
+  const wrap=rows=>bands(rows,segments,bandPoint)
   const base=plate||warden?steel:clan||porter?boot:brig||guard||miner?dark:healer||farmer?linen:cloth
-  wrap(cut.map(([t],i)=>[i===1?binding:i===10?(vest?cloth:linen):base,t]))
+  wrap(cut.map(([t],i)=>[i===1?binding:t===1.17?(vest?cloth:linen):base,t]))
   wrap([[null,1.17,0],[vest?cloth:linen,1.17,-.041]])
-  wrap([[null,.232,.003],[shade,.244,.018],[hide,.39,.02],[grain,.405,.014],[shade,.408,-.006]])
+  wrap([[null,.255,.004],[shade,.27,.013],[hide,.38,.013],[grain,.395,.011],[shade,.398,-.003]])
   function strip(rows,segments=4){
    bands(rows,segments,([,t,lo,hi,lift],u)=>panel(t,mix(lo,hi,u),lift),false)
   }
@@ -49520,9 +49532,9 @@ const Tailoring=(()=>{
   // Each panel attaches to the same spine or thigh weights as its lining.
   const sides=[-1,1]
   function sash(s,from,to,width,material,lift=.024){
-   const rows=[.40,.52,.64,.76,.92,...(heavy?[.977,1.018]:[1.045,1.10])].map(t=>{
+   const rows=[.40,.52,.64,.76,.875,...(heavy?[.915,.949]:[.92,1.045,1.10])].map(t=>{
     const x=s*mix(from,to,(t-.4)/.7)*profile(t,1)
-    const depth=heavy?mix(lift,.003,clamp((t-.92)/.098)):lift
+    const depth=heavy?mix(lift,.002,clamp((t-.875)/.074)):lift
     return [material,t,x-width/2,x+width/2,depth]
    })
    strip(rows,3)
@@ -49543,22 +49555,22 @@ const Tailoring=(()=>{
    if(hunter||warden||healer){
     const mantle=healer?cloth:warden?rim:accent
     // Pointed shoulder cape with a stepped hem and standing collar.
-    bands([[null,.8,.044],[binding,.86,.043],[mantle,1.044,.054],[mantle,1.132,.034],[mantle,1.22,.036],[binding,1.23,.012]],12,(row,u)=>{
+    bands([[null,.81,.023],[binding,.85,.022],[mantle,.98,.028],[mantle,1.064,.025],[mantle,1.132,.018],[mantle,1.19,.016],[binding,1.20,.003]],segments,(row,u)=>{
      const v=bandPoint(row,u)
-     if(row[1]<.9)v.y-=(Math.round(u*12)%2?.018:.069)
+     if(row[1]<.9)v.y-=(Math.round(u*segments)%2?.012:.046)
      if(row[1]<1.1&&u>.25&&u<.75)v.y-=hunter?.088:.05
      return v
     })
-    if(hunter)sash(1,-.68,.61,.068,grain,.072)
+    if(hunter)sash(1,-.68,.61,.058,grain,.042)
     if(healer)for(const s of sides){
-     sash(s,.52,.56,.071,cloth,.067)
+     sash(s,.52,.56,.058,cloth,.043)
      tails(s,hem*.16,hem*.46,-.52,cloth,accent)
     }
    }
    if(builder||porter||warden){
     if(builder)strip([[null,-.22,-hem*.67,hem*.67,.018],[tan,.03,-hem*.65,hem*.65,.01],[grain,.22,-waist*.68,waist*.68,.01]],6)
     if(porter)wrap([[null,.46,.003],[cloth,.55,.01],[cloth,.97,.012],[accent,1.05,.015]])
-    for(const s of sides)sash(s,builder?.46:-.59,.60,heavy?.086:porter?.072:.052,s>0?grain:hide,(warden?.067:.027)+(s>0?.012:0))
+    for(const s of sides)sash(s,builder?.46:-.59,.60,porter?.059:.045,s>0?grain:hide,(warden?.045:.021)+(s>0?.01:0))
     if(builder)for(const i of [-1,0,1])piece(.063*i,.082,.042,.09,.024,.018,hide)
    }
    if(farmer||brewer||steward){
@@ -49572,8 +49584,8 @@ const Tailoring=(()=>{
    if(guard||brig||scale||plate){
     for(let i=0;i<3;i++){
      const t=.425+i*.173
-     wrap([[null,t,.02],[brig?brass:rim,t+.03,.032],[scale?grain:guard?cloth:brig?boot:steel,t+.174,.009]])
-     for(const s of sides)piece(s*profile(t,1)*.61,t+.094,.025,.026,.031,.01,brass)
+     wrap([[null,t,.009],[brig?brass:rim,t+.026,.02],[scale?grain:guard?cloth:brig?boot:steel,t+.174,.006]])
+     for(const s of sides)piece(s*profile(t,1)*.61,t+.094,.021,.022,.019,.009,brass)
     }
    }
    if(armored){
@@ -49581,24 +49593,28 @@ const Tailoring=(()=>{
     const metal=clan?tan:scale?brass:brig?hide:steel
     for(const s of sides){
      for(let i=0;i<(guard?1:3);i++){
-      const t=-.28+i*.154,w=hem*.255,x=s*hem*(.64-.042*i)
+      const t=-.22+i*.14,w=hem*.23,x=s*hem*(.62-.054*i)
       strip([[null,t-.061,x-.012,x+.012,.043],[clan?edge:rim,t,x-w,x+w,.046],
        [metal,t+.177,x-w*.87,x+w*.87,.022]],4)
      }
      tails(s,hem*.156,hem*.153,s>0?-.49:-.61,cloth,heavy?cloth:accent)
     }
     if(heavy||guard){
-     const strap=clan?.028:plate?.054:.044
+     const strap=clan?.026:plate?.04:.034
      if(heavy)sash(-1,-.71,.66,.073,clan?cloth:hide,strap-.014)
      sash(1,-.67,.58,.078,heavy?grain:hide,strap)
-     for(const t of [.51,.68,.919]){
+     for(const t of [.51,.68]){
       const x=mix(-.67,.58,(t-.4)/.7)*profile(t,1)
       piece(x,t,.023,.023,strap+.002,.009,silver)
      }
-     buckle(chest*.19,.858,.087,.065,strap+.002,heavy?silver:brass)
+     buckle(chest*.132,.824,.075,.057,strap-.006,heavy?silver:brass)
     }
     if(clan||plate){
-     wrap([[null,.965,.044],[clan?tan:rim,1.049,.054],[clan?edge:steel,1.132,.046],[hide,1.17,.029]])
+     bands([[null,.935,.033],[clan?tan:rim,.983,.042],[clan?edge:steel,1.055,.044],[clan?tan:steel,1.117,.031],[hide,1.16,.016]],segments,(row,u)=>{
+      const v=bandPoint(row,u),fold=clamp((1.14-row[1])/.17)
+      v.y-=fold*(.042*Math.abs(Math.sin(tau*u))+.021*Math.max(0,Math.cos(tau*u))**8)
+      return v
+     })
     }
     if(scale)for(let i=0;i<3;i++)for(const s of sides){
      const x=s*chest*.49,t=.49+i*.16
@@ -49613,7 +49629,7 @@ const Tailoring=(()=>{
   const markW=banner?Math.min(hem*.609,(hip-j[14][3])*.46):apron?hem*.557:forge?chest*.455:Math.min(chest*.704,height*(healer?.305:.355))
   const markX=style===2||style===3||hunter?-hem*.425:0
   const markH=markW/(markT<0?mix(height,Math.min(height,(hip-j[14][3])*.99),.58):height)
-  const lift=banner?.042:apron?.029:forge?.05:healer?.072:brig?.039:miner?.029:.017
+  const lift=banner?.042:apron?.029:forge?.05:healer?.042:brig?.032:miner?.029:.017
   const field=[0xe4dcd4,14,3]
   const piping=armored?brass:binding
   const crestRows=[[null,-.60,.19],[piping,-.48,.5],[field,0,.5],[field,.48,.5],[piping,.535,.49]]
@@ -49630,19 +49646,21 @@ const Tailoring=(()=>{
    v.uv=[u,clamp(.5+dy/.96)]
    return v
   },false)
-  buckle(0,.318,heavy?.147:.108,heavy?.095:.079,.028,heavy?silver:forge||brewer?bronze:iron)
+  buckle(0,.326,heavy?.121:.091,heavy?.078:.062,.019,heavy?silver:forge||brewer?bronze:iron)
   if(heavy)for(const s of sides)for(const x of [.49,.72])piece(s*x*waist,.32,.024,.024,.022,.012,silver)
-  const bagX=waist*.78,bagZ=front(.17,bagX)
+  const bagX=profile(.145,1)*.76,bagZ=front(.145,bagX)
   // All three pouch parts share the same local plane and belt anchor.
-  piece(bagX,.17,.128,.153,.003,.061,hide,shade,.62,bagZ)
-  piece(bagX+.023,.235,.14,.073,.055,.027,grain,hide,.62,bagZ)
-  piece(bagX+.037,.19,.044,.041,.077,.014,light,grain,.62,bagZ)
+  piece(bagX,.174,.109,.117,.003,.043,hide,shade,.65,bagZ)
+  piece(bagX+.023,.217,.116,.047,.035,.021,grain,hide,.65,bagZ)
+  piece(bagX+.034,.194,.031,.025,.053,.01,light,grain,.65,bagZ)
   // Trade tools ride on the opposite hip to the pouch.
   if(miner||healer||brewer||porter||builder){
    const x=-bagX,body=miner?[0xffb641,13]:healer?[0x58b5a9,13]:brewer?grain:tan
    if(builder){
-    piece(x,.16,.036,.24,.041,.024,tan,hide,-.53,bagZ)
-    piece(x,.365,.142,.067,.046,.039,steel,rim,-.53,bagZ)
+    const y=.26,anchor=front(0,x)
+    piece(x,.084,.032,height*.39,.024,.024,edge,hide,-.53,anchor)
+    piece(x,y,.121,.059,.021,.038,steel,rim,-.53,anchor)
+    piece(x-.009,.153,.061,.029,.044,.021,hide,shade,-.53,anchor)
    }else{
     const w=healer?.076:porter?.18:.115
     piece(x,.142,w,.133,.024,.055,body,boot,-.55,bagZ)
@@ -49667,39 +49685,47 @@ const Tailoring=(()=>{
    const joint=(b)=>[j[b][1],j[b][3],-j[b][2]]
    const width=({O:1.18,D:1.03,H:1,E:.91,G:.84})[r]*(f?.89:1)
    // Sleeves, turned cuffs and gauntlets run perpendicular to each limb.
-   function sleeve(b,rows,flare=0){
+   function sleeve(b,rows,capLayer=false){
     const A=joint(b),B=joint(b+1)
     const ang=Math.atan2(B[0]-A[0],A[1]-B[1])
-    bands(rows,8,([,t,radius],u)=>{
-     const a=u*tau+Math.PI/8,R=width*radius,dx=R*Math.sin(a),dz=R*Math.cos(a)
-     t+=flare*(Math.round(u*8)%2?1:0)
+    const upper=b===arm,thick=r==='D'||r==='O'
+    // The arm's axis runs slightly outside the centre of the deltoid.
+    // Give the plates an open inner curve and let the outer edge hang lower.
+    bands(rows,12,([,t,radius],u)=>{
+     const a=u*tau,outer=side*Math.sin(a),R=width*radius
+     const inset=upper?.021*clamp((t+.1)*3):.014*clamp((.69-t)*2.7)
+     const dx=R*Math.sin(a)*(capLayer?1-.39*clamp(-outer):f?.89:.94)-side*inset*width
+     const dz=R*Math.cos(a)*(thick&&!capLayer?1.12:1)
+     if(capLayer)t+=.145*outer*clamp((t+.25)*3)+(clan&&Math.round(12*u)%2?.055:0)
      const x=mix(A[0],B[0],t)+dx*Math.cos(ang),y=mix(A[1],B[1],t)+dx*Math.sin(ang)
-     const z=mix(A[2],B[2],t)+dz
+     const z=mix(A[2],B[2],t)+dz+width*(f?.006:-.007)
      const cap=b===arm?.45*clamp(1-t*2.6):0
      const w={[b]:1-cap,[b-1]:cap}
-     return vertex(x,y,z,w,side>0?4:3,[0,0,0,dx*.24,0,dz*.24])
+     const v=vertex(x,y,z,w,side>0?4:3,[0,0,0,dx*.24,0,dz*.24])
+     v.normal=[Math.sin(a)*Math.cos(ang),Math.sin(a)*Math.sin(ang),Math.cos(a)]
+     return v
     })
    }
    const shirt=vest||farmer||healer||brewer||steward?linen:clan?boot:cloth
    const turned=farmer||brewer||steward
-   sleeve(arm,[[null,-.24,.024],[base,-.13,.093],[base,.1,.126],
-    [shirt,.31,turned?.14:.123],[shirt,.56,turned?.132:.114],
-    [binding,.58,.122],[armored?hide:linen,clan?.61:.82,.117],[binding,clan?.64:.84,.095],[shade,clan?.65:.82,.058]])
+   sleeve(arm,[[null,-.23,.027],[base,-.14,.074],[base,.035,.103],[base,.17,.107],
+    [shirt,.33,turned?.118:.103],[shirt,.53,turned?.111:.096],
+    [binding,.565,.102],[armored?hide:linen,clan?.61:.735,.095],[binding,clan?.64:.76,.085],[shade,clan?.65:.77,.056]])
    const cap=heavy||scale||warden||porter||brig||((miner||builder||guard)&&side===1)
    if(cap){
     const layers=clan&&side===-1?2:heavy?3:scale||warden?2:1
     const shell=clan?tan:builder||brig?hide:porter?grain:scale?steel:plate?steel:rim
     for(let i=layers-1;i>=0;i--){
-     const k=i*(clan?.225:.191),R=(heavy?.191:porter?.159:.17)-i*.012
-     sleeve(arm,[[null,k-.35,.031],[shell,k-.24,R*.82],[shell,k-.09,R],
-      [clan&&i===1?hide:shell,k+.16,R*1.04],[clan?edge:scale?brass:porter?hide:silver,k+.225,R*1.06],
-      [clan?hide:rim,k+.25,R*.72]],clan?.18:scale?.085:0)
+     const k=i*(clan?.185:.159),R=(heavy?.162:porter?.128:.145)-i*.013
+     sleeve(arm,[[null,k-.295,.033],[shell,k-.207,R*.67],[shell,k-.084,R*.92],
+      [clan&&i===1?hide:shell,k+.118,R],[clan?edge:scale?brass:porter?hide:silver,k+.168,R*1.015],
+      [clan?hide:rim,k+.19,R*.73]],true)
     }
    }
    const guardMat=clan?cloth:armored?steel:healer?cloth:forge?grain:hide
-   sleeve(arm+1,[[null,.21,.051],[shade,.24,.098],[armored?iron:hide,.33,.111],
-    [guardMat,.49,.103],[heavy?shade:guardMat,.56,.097],[guardMat,.74,.089],
-    [armored?iron:shade,.81,.095],[boot,1.02,.079],[shade,1.03,.049]])
+   sleeve(arm+1,[[null,.22,.054],[shade,.25,.092],[armored?iron:hide,.32,.094],
+    [guardMat,.47,.086],[heavy?shade:guardMat,.53,.079],[guardMat,.72,.067],
+    [armored?iron:shade,.79,.073],[boot,.912,.068],[shade,.924,.041]])
    const foot=joint(leg+2),knee=joint(leg+1)
    const R=({H:1,E:.93,G:.87,O:1.17,D:1.03})[r],cuff=mix(foot[1],knee[1],vest?.76:.65)
    const heightAt=t=>mix(.111,cuff,t)
@@ -49711,13 +49737,13 @@ const Tailoring=(()=>{
    const bottom=shoe(foot[0],.003,foot[2]+.06)
    bands([[null,.003,0,0,.06],[sole,.003,.079,.163,.06],[sole,.009,.104,.19,.063],[sole,.043,.104,.19,.063],
     [hide,.05,.102,.186,.062],[heavy?iron:boot,.092,.093,.173,.058],[heavy?steel:boot,.129,.088,.122,.025],
-    [shade,.136,.092,.121,.024],[hide,.155,.091,.11,.015],[boot,heightAt(.63),.099,.107,.01],
-    [shade,heightAt(.66),.117,.125,.01],[hide,heightAt(.96),.123,.127,.01],
-    [armored?iron:grain,cuff,.12,.123,.01],[shade,cuff,.043,.045,.01]],8,([,y,w,d,z],u)=>{
+    [shade,.136,.082,.115,.024],[hide,.155,.074,.094,.01],[boot,heightAt(.63),.082,.094,-.008],
+    [shade,heightAt(.66),.099,.106,-.012],[hide,heightAt(.96),.104,.109,-.014],
+    [armored?iron:grain,cuff,.103,.108,-.014],[shade,cuff,.043,.045,-.014]],12,([,y,w,d,z],u)=>{
      if(w===0)return bottom
      const k=clamp((y-foot[1])/(knee[1]-foot[1]))
-     const x=mix(foot[0],knee[0],k),a=u*tau+Math.PI/8
-     const square=v=>Math.sign(v)*Math.abs(v)**.57
+     const x=mix(foot[0],knee[0],k),a=u*tau+Math.PI/12
+     const square=v=>Math.sign(v)*Math.abs(v)**.83
      return shoe(x+w*R*square(Math.sin(a)),y,z+mix(foot[2],knee[2],k)+R*d*square(Math.cos(a)))
    })
    if(armored||miner){
@@ -49726,17 +49752,17 @@ const Tailoring=(()=>{
     function kneePoint(x,y,z){
      return vertex(knee[0]+x*R,knee[1]+y*R,knee[2]+z*R,{[leg]:.33,[leg+1]:.67},side>0?5:6)
     }
-    const peak=kneePoint(0,0,.183),outer=shape.map(([x,y])=>kneePoint(x*.116,y*.119,.083))
-    const inner=shape.map(([x,y])=>kneePoint(x*.091,y*.096,.138))
+    const peak=kneePoint(0,0,.14),outer=shape.map(([x,y])=>kneePoint(x*.092,y*.09,.057))
+    const inner=shape.map(([x,y])=>kneePoint(x*.069,y*.071,.109))
     for(let i=0;i<6;i++){
      const k=(i+1)%6
      face(rim,outer[k],outer[i],inner[i],inner[k])
      face(heavy?silver:scale?brass:steel,inner[k],inner[i],peak)
     }
     if(armored)for(const t of [.44,.72]){
-     bands([[null,t,.108],[shade,t+.025,.129],[heavy?grain:steel,t+.113,.127],[rim,t+.131,.095]],8,([,h,w],u)=>{
-      const a=tau*u+Math.PI/8
-      return shoe(mix(foot[0],knee[0],h)+w*R*Math.sin(a),mix(foot[1],knee[1],h),mix(foot[2],knee[2],h)+w*R*Math.cos(a)+.014)
+     bands([[null,t,.084],[shade,t+.025,.108],[heavy?grain:steel,t+.113,.107],[rim,t+.131,.078]],12,([,h,w],u)=>{
+      const a=tau*u+Math.PI/12
+      return shoe(mix(foot[0],knee[0],h)+w*R*Math.sin(a),mix(foot[1],knee[1],h),mix(foot[2],knee[2],h)+w*R*Math.cos(a)-.014)
      })
     }
    }
@@ -49805,7 +49831,8 @@ const FantasyFit=(()=>{
   }
   if(slots.Back&&suit.pack3D!==false)layers.push(prefix+'Back'+slots.Back)
   colors.layers=layers
-  colors.fit={code,lining:lining[slots.Top],arm:arm?tags[arm.type]:0,weapon:suit.weapon3D||0,material:arm?.material,job}
+  colors.fit={code,lining:lining[slots.Top],arm:arm?tags[arm.type]:0,weapon:suit.weapon3D||0,material:arm?.material,job,
+   linerDye:cut===17?0x694433:cut>=14||cut===9||cut===12?0x3f3940:0}
   if(preset&&!suit.dye)colors[2]=0
  }
  function weaponFor(fit,tool){
@@ -49942,6 +49969,14 @@ const FantasyFit=(()=>{
   v[0]+=255-v.reduce((s,x)=>s+x,0)
   skin.push(...a.map(o=>+o[0]),...v)
  }
+ // Shape the imported Fantasy waist as a unit, including its lining.
+ // Keep the hip, armholes and hand sockets in their original locations.
+ function fitWaist(data,i,bones,female){
+  const t=(data[i+1]/.79-bones[0][3])/(bones[6][3]-bones[0][3])
+  const taper=clamp((t+.045)/.375)*clamp((.86-t)/.43)
+  data[i]*=1-(female?.165:.114)*taper
+  data[i+2]=mix(data[i+2],.036,.109*taper)
+ }
  function garment(code,slot){
   const f=code[1]==='F',m=OriginsData.meshes[code],j=m.j
   const source=Fantasy83.mesh('folk-human','dd-'+code[1]+':'+slot)
@@ -50044,6 +50079,7 @@ const FantasyFit=(()=>{
    }
    data[a]=X*.79;data[a+1]=Y*.79;data[a+2]=Z*.79
    const near=query(data[a],data[a+1],data[a+2],zone,morph)
+   if(part!=='Back'&&part!=='Arms'&&part!=='Shoulders'&&!arm)fitWaist(data,a,j,f)
    bind(skin,weights||near)
    const dye=tag>>5
    data[a+9]=region+32*(dye===3||dye===4?4:0)
@@ -50085,10 +50121,23 @@ const FantasyFit=(()=>{
    idx.push(v,body.idx[k+1],body.idx[k+2])
   }
   const regions=new Uint8Array(data.length/10)
+  if(!tailored)for(let i=0;i<n;i++){
+   const b=body.skin[i*8]
+   if(b<=2||b===13||b===17)fitWaist(data,i*10,bones,body.female)
+  }
   if(tailored)for(let i=0;i<n;i++){
    const p=i*10,b=body.skin[i*8],y=data[p+1]/.79
    const paint=(r,g,blue)=>{data.set([r,g,blue],p+6);data[p+9]%=32}
    if(b>=13)paint(.29,.24,.205)
+   // Tuck only the covered part of the trousers under the elliptical hem.
+   // Carry this clearance into both build morphs, easing out by mid-thigh.
+   if(b===0||b===13||b===17){
+    const drop=(bones[0][3]-y)/(bones[0][3]-bones[14][3])
+    const tuck=clamp((drop+.34)/.29)*clamp((.52-drop)/.29)
+    data[p]*=1-.168*tuck
+    data[p+2]=mix(data[p+2],.026,.31*tuck)
+    for(let k=0;k<6;k++)morph[i*7+k]*=1-.65*tuck
+   }
    // Elbows below the rolled sleeve and fingertips share the wearer's skin.
    if(b===5||b===6||b===9||b===10)data[p+1]-=.034*clamp((y-bones[6][3]+.065)/.12)
    if(b>=6&&b<=12&&b!==9&&y<bones[6][3]-.36*(bones[6][3]-bones[7][3])){
@@ -50098,6 +50147,11 @@ const FantasyFit=(()=>{
    }
    if(b<=2&&y<bones[6][3]+.04){
     data[p]*=.87;data[p+2]=mix(data[p+2],.035,.24)
+   }
+   if(b<=3||b===5||b===9){
+    const neck=clamp((y-bones[6][3]+.052)/.116)*clamp((bones[6][3]+.154-y)/.072)
+    data[p+1]-=.025*neck
+    data[p+2]=mix(data[p+2],.021,.19*neck)
    }
   }
   return {...body,idx:new Uint32Array(idx),data,morph,regions,under:true}
@@ -50168,6 +50222,17 @@ const OriginsDD=(()=>{
    else if(y<hip+.128){col=leather;dye=0}
    else if(y<shoulder+.115||y<shoulder+.17&&Math.abs(x)>.098){col=white;dye=3}
    add(x,y,z,p[u+3]/12000,p[u+5]/12000,-p[u+4]/12000,col,tag+32*dye)
+   // Ease the palm into the wrist around the actual equipment socket. Keep
+   // the grip point invariant so held tools and two-hand targets still agree.
+   if(arm&&v<model.body&&[7,8,11,12].includes(b)){
+    const hand=j[b<=8?8:12],drop=hand[3]-y
+    const blend=Math.min(1,Math.max(0,(drop+.028)/.104))
+    const amount=blend*(code[0]==='O'?.195:code[0]==='D'?.128:.108)
+    const h=v*10
+    data[h]+=unit*amount*(hand[1]+Math.sign(hand[1])*.012-x)
+    data[h+1]+=unit*amount*(hand[3]-.094-y)
+    data[h+2]+=unit*amount*(-hand[2]+.052-z)
+   }
    morph.push(m[u]*.00079,m[u+2]*.00079,-m[u+1]*.00079,m[u+3]*.00079,m[u+5]*.00079,-m[u+4]*.00079,0)
   }
   // Face seams are split in Blender's export. Carry the original UV in the
@@ -51283,7 +51348,7 @@ void main(){
  vec3 n=style<4&&area2>1.e-18?face*inversesqrt(area2):normalize(normal);
  bool dawn=style==3&&rigScale.z< -1.5;
  bool garment=dawn&&rigScale.z== -3.&&clayRegion>=11&&clayRegion<=14;
- if(dawn)n=normalize(mix(n,faceforward(normalize(normal),-n,normalize(normal)),garment?.08:rigScale.z== -3.?.46:.90));
+ if(dawn)n=normalize(mix(n,faceforward(normalize(normal),-n,normalize(normal)),garment?(clayRegion==11?.52:.18):rigScale.z== -3.?.78:.90));
  if(alpha<.999&&hash(gl_FragCoord.xy+filmShift)>alpha)discard;
  vec2 coord=p.xz+vec2(.47,.69)*p.y;
  float grain=noise(coord*(clayMap?12.:9.))-.5;
@@ -51366,7 +51431,7 @@ void main(){
  if(style==3&&rigScale.z== -3.&&clayRegion==15){
   // A fingerless glove cut in bind space stays locked to the hand as it curls.
   float cuff=uv.y+.053+.35*max(0.,abs(uv.x)-.355);
-  if(cuff>=0.&&uv.y<.089){
+  if(cuff>=0.&&uv.y<.117){
    vec3 leather=cuff<.009?vec3(.515,.323,.203):vec3(.37,.231,.165);
    paint=leather*(.64+.46*sun+.08*n.y)*mix(vec3(1.),shade,.6);
   }
@@ -51835,7 +51900,7 @@ class Stage{
    v[i+11]+=8388608+outfit.tailor.symbol*262144
   }
   if(b.under){
-   if(!v[i+14])v[i+14]=outfit.fit.lining
+   v[i+14]=outfit.fit.linerDye||v[i+14]||outfit.fit.lining
    v[i+10]=outfit.grasp||0
   }
   if(action===21&&outfit?.grip&&b.origin&&outfit.automatic){
