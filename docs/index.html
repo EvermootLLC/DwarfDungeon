@@ -2509,7 +2509,7 @@ function arrival101(review=false){
  panel.innerHTML=`<section id="arrival101">
  <header>${portrait101(p)}<div><small>Human &nbsp; ✦ &nbsp; Overseer</small><h2>${name}</h2><span>${escapeTitle(s.title)} · Day ${day()} · Paused</span></div></header>
  ${awakening?`<section class="wild120">
- <small>18.6.1 · Work &amp; Priorities</small>
+ <small>18.7 · From Camp to Colony</small>
  <blockquote id="welcome170"></blockquote>
  <strong>${foodCount95()} food + ${s.frontier?.rations160||0} emergency rations · ${s.stock.Ale} ale · ${s.stock.Wood} wood · ${s.stock.Stone} stone stored</strong>
  ${s.landing172?'<br>Loose at the landing · '+s.landing172.Wood+' wood · '+s.landing172.Stone+' stone':''}
@@ -6634,7 +6634,10 @@ else if(o.k==12){if(!s.piles[j])zone(j,o.filter)}
 else if(o.k===1||o.k===2){
  if(o.lead132)o.units132=o.k===2?(hasDiscovery('Coppicing')?5:3):(hasDiscovery('Split wedges')?2:1);
  harvestTile103(j,o.k,d)
- if(o.k===1&&o.source77!=null&&!hasDiscovery('Split wedges'))produce('Stone',1,j)
+ if(o.k===1&&o.source77!=null){
+  const extra=projectStone188()-(hasDiscovery('Split wedges')?2:1)
+  if(extra>0)produce('Stone',extra,j)
+ }
  const material=o.k===2?'Wood':'Stone'
  reserveOutput185(o.plot75??o.source77,material,j,serial134)
  // A project worker may take the new item straight to an unserved work
@@ -10181,7 +10184,12 @@ function behaviorStep122(d,live=null){
    case 'schedule':result=active(shiftStep(d));break
    case 'haul':if(d.load){hauling(d);result=d.load?'running':'success'}break
    case 'tend':if(d.tending!=null){tend(d);result=d.tending!=null?'running':'success'}break
-   case 'walk':if(d.path.length){move(d);result=d.path.length?'running':'success'}break
+   case 'walk':if(d.path.length){
+    move(d)
+    // Spend the rest of the arrival tick fitting the reserved piece.
+    if(!d.path.length&&s.frontier?.camp170&&s.orders[d.job]?.team80?.workers[d.id]?.kind==='lay')jobStep122(d)
+    result=d.path.length?'running':'success'
+   }break
    case 'job':if(d.job!=null){jobStep122(d);result=d.job!=null?'running':'success'}break
    case 'idle':result='running';break
    default:
@@ -10211,7 +10219,7 @@ function jobStep122(d){
    markWork(d,workKind(o,d.job),d.job);
    const panel181=o.shelter172!=null&&s.shelters172?.[o.shelter172-1]?.bunks&&o.k===10
    const staged184=o.plot75!=null||o.source77!=null
-   o.left-=Math.min(o.initialWork/(panel181?2:staged184?3:5),(staged184?(o.plot75!=null&&s.frontier?.camp170?2.5:1.6):1)*(d.toolUse?1.35:1)*(s.city?.wards[(o.ward||s.city?.roads[d.i]?.ward)-1]?.specialty==='Artisan'?1.2:1)*(o.k<3?1:hasDiscovery('Vault bracing')?1.25:hasDiscovery('Living rafters')?1.3:1)*(1+craftBonus(d,(['','Miner','Forester'][o.k]||'Builder'))*.25+Number(specialist)+Math.min(.5,d.xp*.025))*(d.mood<35?.6:1)*(d.wounds.arm?.65:1));
+   o.left-=Math.min(o.initialWork/(panel181?2:staged184?3:5),(staged184?(s.frontier?.camp170?5:1.6):1)*(d.toolUse?1.35:1)*(s.city?.wards[(o.ward||s.city?.roads[d.i]?.ward)-1]?.specialty==='Artisan'?1.2:1)*(o.k<3?1:hasDiscovery('Vault bracing')?1.25:hasDiscovery('Living rafters')?1.3:1)*(1+craftBonus(d,(['','Miner','Forester'][o.k]||'Builder'))*.25+Number(specialist)+Math.min(.5,d.xp*.025))*(d.mood<35?.6:1)*(d.wounds.arm?.65:1));
    if(o.left<.000001){const building=panel181||o.shelter172!=null||trade126(o,d.job)==='Build'||o.plot75!=null||o.source77!=null;finish(d,o);d.nextDuty=s.t+(building?1:3)
     if(d.job==null&&(o.plot75!=null||o.source77!=null)){
      const id=o.plot75??o.source77
@@ -15302,7 +15310,7 @@ function experience150(stars=false){
   return '<button data-feed="'+(ops.push(fn)-1)+'">'+esc(text)+'</button>'
  }
  const stages=stages150(b),level=b.stage150||0,next=stages[level+1],done=b.day150||[]
- let html='<small>18.6.1 · WORK &amp; PRIORITIES &nbsp; / &nbsp; DAY '+day()+'</small><div class="title110">'+esc(s.title)+' · '+stages[level][0]+'</div>'
+ let html='<small>18.7 · FROM CAMP TO COLONY &nbsp; / &nbsp; DAY '+day()+'</small><div class="title110">'+esc(s.title)+' · '+stages[level][0]+'</div>'
  if(next)html+='<small>Next · '+next[0]+' · '+s.folk.length+'/'+next[1]+' residents · '+(next[2]?'✓ ':'○ ')+next[3]+'</small>'
  const events=events110().filter(e=>!e.muted)
  const card=e=>button((e.critical?'⚠ ':e.favorite?'★ ':'◇ ')+e.title+' · '+timing110(e),()=>directorPanel110(e.key))
@@ -20951,6 +20959,22 @@ function gardenPanel(old=null,cells=null){
 </script><script>
 "use strict";
 // Each site owns a mask, station reservations and local inventory. Geometry is shared by both views.
+// Compact Evermoot forge. Reuse the blacksmith's production recipe and
+// station definitions, with a shared fuel and ore bay beside the hearth.
+{
+ const base=catalog70['Workshop/blacksmith/0/']
+ const rows=['########','#*BB*BB#','#BBBBBB#','#*BB*BB#','##+##+##','#AAA#CC#','#*AA+CC#','#AAA#**#','##+#####']
+ const slots=[['forge',9,10,1,'E'],['anvil',12,13,1,'E'],['trough',25,26,1,'E'],['repair bench',28,29,1,'E'],
+  ['counter',49,50,0,'E'],['bunker',61,53,2,'N'],['bars',62,54,2,'N']]
+ const places=slots.map(([k,n,at,r,dir])=>{
+  const q=base.places.find(v=>v[2]===k).slice()
+  q[0]=n;q[3]=dir;q[4]=at;q[8]=r
+  return q
+ })
+ catalog70['Workshop/blacksmith/4/']={...base,w:8,h:9,g:rows.join(''),entry:66,places,
+  rooms:['Shop-0','Smithy-0','Stores-0'],seq:4,name:'Camp smithy',
+  idea:'A repair counter, forge and shared stores for the first metalworkers.'}
+}
 // Generate reflected starter plans through the same mask and station pipeline as authored sites.
 for(const home of [true,false])for(const mirror of [0,1]){
  const family=home?'House':'Civic',key=home?'bunkhouse':'washhouse',w=8,h=7
@@ -26253,6 +26277,7 @@ function begin80(o,parts,p){
  if(p){
   Object.assign(o,{id:p.id,plan:p.plan,manual76:p.manual76,name:p.name,stage:p.stage,check77:p.check77,wait77:p.wait77});
   // The order now owns the live deliveries and harvesting jobs.
+  o.founding188=p.founding188
   o.cache185=p.cache185;o.check185=p.check185;o.crew185=p.crew185;o.review185=p.review185
   p.handed80=true
  }
@@ -26393,9 +26418,14 @@ function approach184(d,o,goal,corner=false){
  }
  // Work from planks braced against this building's completed wall.
  // This also gives enclosed return corners an accessible installation face.
+ if(corner&&o.founding188&&o.left<=8){
+  // A short finishing platform reaches the last seams from inside.
+  const r=roomAt(goal)
+  for(const i of r.cells70)if(r.laid80[i]===2&&distance(goal,i)<=3&&open(i))faces.push(i)
+ }
  if(corner)for(const mid of around(goal)){
   const r=roomAt(mid)
-  if(r&&r===roomAt(goal)&&r.laid80?.[mid]===2&&r.mask70[mid]==='#'){
+  if(r&&r===roomAt(goal)&&r.laid80?.[mid]===2&&'#*'.includes(r.mask70[mid])){
    const stand=mid+(mid-goal)
    if(distance(stand,goal)===2)faces.push(stand)
   }
@@ -26423,6 +26453,10 @@ function relay184(d,project){
   search(d,null,+key)
   if(d.job!=null){d.shiftTrade=dutyOf(s.orders[d.job],d.job);d.shiftDay=day();return}
  }
+}
+// Close wall sections behind heavy fittings while the floor is clear.
+function walled188(r,j){
+ return r.mask70[j]==='#'&&around(j).some(i=>r.mask70[i]==='*')
 }
 function schedule80(d,tier){
  if(d.nextDuty>s.t||d.requestedJob!=null||s.recall||s.enemies.length)return false;
@@ -26489,7 +26523,8 @@ function schedule80(d,tier){
     const firstBed=(s.frontier?.firstHouse91===o.i||!r.type&&!r.zone79&&day()<=6)&&r.furniture[r.cover91?.[j]??j]==='bed';
     // Fit recessed corners before the neighboring wall closes off the approach.
     const corner=s.frontier?.camp170&&'#*'.includes(r.mask70[j])&&around(j).filter(i=>r.mask70[i]).length<=2
-    const priority=(corner?-16:0)+(firstBed?-28:0)+(r.laid80[j]?-8:0)+(r.stairs[j]?-10:r.mask70[j]==='+'?-6:r.furniture[j]?3:0);
+    const boxed=o.founding188&&r.type&&walled188(r,j)
+    const priority=(boxed?-24:0)+(corner?-16:0)+(firstBed?-28:0)+(r.laid80[j]?-8:0)+(r.stairs[j]?-10:r.mask70[j]==='+'?-6:r.furniture[j]?3:0);
     const weight=priority+(distance(d.i,face)<=1&&Z(d.i)===Z(face)?-9:0)+range71(d.i,j)+(Z(j)===Z(d.i)?0:45)+range71(o.i,j)*.15;
     const option={kind:'lay',tile:j,k,face,weight};
     choices.push(option);
@@ -26548,9 +26583,21 @@ function work80(d,o){
    // The adjacent carpenter can fit a pre-cut tile without a second
    // positioning step. Preserve the staged foundation for structural work.
    const fitted=w.k==='Stone'&&o.craft77.blocks>=o.cost.Stone
-   if((r.furniture[j]||r.stairs[j]||(!fitted&&(w.k!=='Wood'||roomEdge(r,j))))&&d.role!=='Builder')return
+   if((r.furniture[j]||r.stairs[j]||(!fitted&&(w.k!=='Wood'||roomEdge(r,j))))&&d.role!=='Builder'&&!s.frontier?.camp170)return
   }
   installTile103(o,r,j,w.k);
+  // Fit an adjacent batch of pre-cut parts. Preserve all other claims.
+  if(s.frontier?.camp170&&Z(j)===0){
+   const others=Object.values(t.workers).filter(v=>v!==w)
+   let left=4
+   for(const cell of [...around(j),j-W-1,j-W+1,j+W-1,j+W+1]){
+    if(!left||!materialReady103(o,w.k,others))break
+    if(!t.slots[w.k].includes(cell)||r.laid80[cell]===2||r.stairs[cell]||
+       distance(d.i,cell)>2||!open(cell)||waterDepth(cell)>=15||others.some(v=>v.tile===cell)||
+       s.folk.some(a=>a.i===cell))continue
+    installTile103(o,r,cell,w.k);left--
+   }
+  }
   if(t.done%8===0)practice(d,'Builder')
  }
  o.crew[d.id]=d.name;
@@ -27764,6 +27811,8 @@ function quarry77(p,reach,reserved){
  s.orders[top]={k:8,cost:{},left:14,initialWork:14,quarry77:true,citySupply:true,planner:p.name,source77:p.id,site70:p.plan.ever70};
  return top
 }
+// Reuse broken stone and offcuts for the camp's building foundations.
+function projectStone188(){return s.frontier?.camp170?4:2}
 function provision77(p){
  if(p.id!=null&&p.paid){
   stores185(p)
@@ -27784,7 +27833,7 @@ function provision77(p){
  const yields={Stone:hasDiscovery('Split wedges')?2:1,Wood:hasDiscovery('Coppicing')?5:3};
  for(const o of jobs){
   const k=o.k===1?'Stone':o.k===2?'Wood':null;
-  if(k&&(o.source77===p.id||o.plot75===p.id))need[k]-=k==='Stone'&&o.source77!=null?Math.max(2,yields[k]):yields[k]
+  if(k&&(o.source77===p.id||o.plot75===p.id))need[k]-=k==='Stone'&&o.source77!=null?projectStone188():yields[k]
  }
  if(need.Stone<=0&&need.Wood<=0)return true;
  const reach=flood(new Set());
@@ -27809,7 +27858,7 @@ function provision77(p){
   const k=s.map[i]==='T'?'Wood':'Stone';
   if(need[k]<=0||!order(i,k==='Wood'?2:1))continue;
   Object.assign(s.orders[i],{citySupply:true,planner:p.name,source77:p.id,site70:p.plan.ever70});
-  need[k]-=k==='Stone'?Math.max(2,yields[k]):yields[k];if(!--slots)break
+  need[k]-=k==='Stone'?projectStone188():yields[k];if(!--slots)break
  }
  if(slots>0&&need.Stone>0&&!jobs.some(o=>o.k===1)&&![...options].some(rock72)){
   if(jobs.some(o=>o.quarry77)||quarry77(p,reach,reserved)!=null){
@@ -27906,12 +27955,59 @@ function furnishCityRoom(r,d){
  const i=preferred52??free.sort((a,b)=>distance(a,ideal)-distance(b,ideal)).find(j=>key!=='bed'||!r.type||j!==r.i);
  if(i!=null)return cityJob(i,fitTool,{Wood:1},6,{piece:key,client:d.name,stylist:d.people,ward:r.ward,receipt:d.publicChoice.receipt})
 }
+// Establish a garden and a small residential/work district. The normal
+// city commissioner owns the plan, materials, site history and handoff.
+function settle188(){
+ if(s.t%12!==4||!cityRunning()||s.sealed||!s.civic.enabled||community().manualVenues||
+    !s.shelters172?.some(p=>p.bunks&&p.done&&!p.cancelled))return
+ const c=cityState(),start=c.founding188??={next:0}
+ if(start.paused||start.next>s.t)return
+ start.next=s.t+24
+ const adults=s.folk.filter(grown61)
+ if(!adults.length)return
+ if(!start.garden&&s.land?.auto!==false){
+  if(Growing.list().length)start.garden=true
+  else{
+   const reach=flood(new Set()),near=clearings95().sort((a,b)=>distance(a,hub)-distance(b,hub))
+   for(const i of near){
+    const cells=[i,i+1,i+W,i+W+1]
+    if(X(i)>=W-1||!cells.every(j=>reach.has(j)&&Growing.available(j)&&!s.items.some(x=>x.i===j)))continue
+    const crop=localCrops(i).find(k=>cells.every(j=>localCrops(j).includes(k)))
+    if(!crop||!Growing.create(cells,crop))continue
+    start.garden=true
+    cityRecord(adults.find(d=>d.role==='Farmer')||adults[0],'Marked a growing zone · '+crop,i)
+    break
+   }
+  }
+ }
+ if(c.plans.length||sites80().length)return
+ const built=(s.rooms||[]).filter(r=>r.built&&r.ever70&&r.i===r.anchor)
+ const houses=built.filter(r=>planFor71(r).family==='House')
+ const shop=houses.length&&!built.some(r=>planFor71(r).family==='Workshop')
+ // Let the farm replenish supplies before committing to more housing.
+ if(!shop&&(houses.length>=Math.ceil(adults.length/2)||
+    houses.length>=2&&(foodCount95()<3*mouths95()||houses.some(r=>day()-r.built<2))))return
+ const owner=shop?adults.find(d=>d.role==='Smith')||adults[0]:
+  adults.filter(d=>!homeFor(d)).sort((a,b)=>Number(b.role==='Builder')-Number(a.role==='Builder'))[0]
+ if(!owner)return
+ const ids=shop?['Workshop/blacksmith/4/','Workshop/leatherworker/0/','Workshop/blacksmith/0/']:
+  ['House/cottage/4/','House/cottage/6/','House/cottage/0/']
+ start.next=s.t+60
+ for(const id of ids){
+  if(!catalog70[id])continue
+  const p=commission70(id,owner,shop?'Local production':'Permanent housing')
+  if(!p)continue
+  p.founding188=true
+  log(owner.name+' planned '+p.plan.name70+' · '+p.reason)
+  break
+ }
+}
 function cityTick(){
  sandTick99();
  if(s.t%10===8&&s.city?.petitions94?.length)sweep94(s.city);
  supplyTick80();
  if(s.frontier?.camp170){
-  // Only existing commissions and player-designated zones authorize new work.
+  settle188()
   if(s.t%4===0)for(const p of [...(s.city?.plans||[])])if(p.manual76||cityRunning()&&s.civic.enabled&&!community().manualVenues)advancePlan(p);
   if(s.t%10===8&&s.city?.properties78?.length&&s.t>=(s.city.review79||0)&&cityRunning()&&s.civic.enabled&&!community().manualVenues)
    auto70(s.city,s.folk.filter(d=>!confined(d)&&d.hp>0))
@@ -37293,7 +37389,7 @@ function mainMenu(page='home'){
  panel.innerHTML=`<div id="expedition"><div id="court">
  <canvas id="dusk" width="640" height="360" aria-hidden="true"></canvas>
  <div id="courtLayout"><div id="courtNav">
- <small>18.6.1 &nbsp; ◆ &nbsp; Work &amp; Priorities</small>
+ <small>18.7 &nbsp; ◆ &nbsp; From Camp to Colony</small>
  <h1>Degen<br>Dungeon</h1>
  <nav>${running?'<button id="livingWorld" onclick="livingPanel()">Living world</button><button id="continueGame">'+(s.over?'Inspect ruins · ':'Continue · ')+escapeTitle(s.title)+'</button>':''}
  <button id="beginDungeon">The Awakening <span>New game</span></button>
@@ -39260,7 +39356,7 @@ function showSchedule(){
  const current=dayBlock(),safe=v=>String(v??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;');
  const blocks=dailyBlocks.map(b=>'<div style="display:grid;grid-template-columns:125px 1fr;gap:10px;padding:9px 12px;'+(b===current?'background:#354743;color:#ffda89;border-left:3px solid #ffda89':'border-left:3px solid transparent')+'"><b>'+clockText(b[0])+' – '+clockText(b[1])+'</b><span>'+b[3]+'</span></div>').join('');
  const people=[...s.folk,...childrenOf()].map(d=>'<div class="shift56"><span>'+safe(d.name)+' · '+safe(d.minor?(ageYears(d)<6?'Young child':d.intent==='apprentice'?'Apprentice':'Pupil'):d.specialty||d.role)+'</span><b>'+safe(d.minor?d.action:taskLabel(d)===d.role?'':taskLabel(d))+'</b><button onclick="editHours('+d.id+')">'+(d.work126?'★ ':'')+activityAt(d)+' · Edit</button></div>').join('');
- modal('Work &amp; hours · '+clockText(),'<button onclick="Camp160.matrix()">‹ Work priorities</button><p class="shiftNow56">'+current[3]+' · '+clockText(current[0])+' – '+clockText(current[1])+'</p><h3>Default hours</h3>'+blocks+'<p>Select Edit to set priorities and hours. A star marks custom priorities. Equal priorities favor the worker’s trade. On the first evening, the default crew can finish the bunkhouse until 20:00. Crews establishing their first home can stay on site until 19:00 if rested. Custom shifts take precedence. Lunch keeps the current assignment. Unfinished orders are reserved for the next morning. Deliveries in progress, urgent needs and emergencies can run outside these hours.</p><p>Children study or play in the morning. Apprentices train with a mentor in the afternoon.</p><h3>Residents · edit individual hours</h3>'+people)
+ modal('Work &amp; hours · '+clockText(),'<button onclick="Camp160.matrix()">‹ Work priorities</button><p class="shiftNow56">'+current[3]+' · '+clockText(current[0])+' – '+clockText(current[1])+'</p><h3>Default hours</h3>'+blocks+'<p>Select Edit to set priorities and hours. A star marks custom priorities. Equal priorities favor the worker’s trade. On the first evening, the default crew can finish the bunkhouse until 20:00. Crews establishing homes and workshops can stay on site until 19:00 if rested. Custom shifts take precedence. Lunch keeps the current assignment. Unfinished orders are reserved for the next morning. Deliveries in progress, urgent needs and emergencies can run outside these hours.</p><p>Children study or play in the morning. Apprentices train with a mentor in the afternoon.</p><h3>Residents · edit individual hours</h3>'+people)
 }
 
 // Classify both participants before either moves. Never pair a passerby
@@ -39326,7 +39422,7 @@ function scheduled62(d,t){
  if(custom)return custom
  // Stay on site until 19:00 while establishing the first home.
  if(t>=120&&t%120>=55&&t%120<65&&s.frontier?.camp170&&
-    Math.max(d.fatigue,d.thirst,d.hunger,d.bladder)<85&&!s.rooms?.some(r=>r.built&&!r.type)&&
+    Math.max(d.fatigue,d.thirst,d.hunger,d.bladder)<85&&(!s.rooms?.some(r=>r.built&&!r.type)||s.orders[d.job]?.founding188||s.orders[d.crewSite81]?.founding188)&&
     (s.orders[d.job]?.team80||s.orders[d.job]?.plot75!=null||d.load?.plot77!=null||
      d.crewSite81!=null&&s.orders[d.crewSite81]?.team80&&range71(d.i,d.crewSite81)<10))return 'Work'
  // First evening: finish the communal roof before supper. Keep custom shifts intact.
@@ -41505,7 +41601,7 @@ const Camp160=(()=>{
    rows.map(d=>'<tr><th><button data-shift="'+d.id+'">'+sheetText(d.name)+'<small>'+sheetText(d.role)+'</small></button></th>'+
     keys.map(k=>'<td data-col="'+k+'"><button data-rank="'+k+'" data-person="'+d.id+'"></button></td>').join('')+'</tr>').join('')+
    '</tbody></table></div><p id="hint181" role="status">Tap a rank to cycle it. Choose a name to edit hours.</p>'+
-   '<button id="balance160">Match skills and needs</button><details><summary>How priorities work</summary>Work runs from 1 through 4. Right-click to cycle backwards. Off blocks new assignments, including direct orders. Active jobs finish. Matching skills replaces custom ranks. Restore autonomy keeps schedules.</details></section>')
+   '<button id="balance160">Match skills and needs</button>'+(s.frontier?.camp170?'<button id="settle188">New settlement plans · '+(s.city?.founding188?.paused?'Off':'On')+'</button>':'')+'<details><summary>How priorities work</summary>Work runs from 1 through 4. Right-click to cycle backwards. Off blocks new assignments, including direct orders. Active jobs finish. Matching skills replaces custom ranks. Restore autonomy keeps schedules.</details></section>')
   $('hours181').onclick=()=>showSchedule()
   $('ordersWork171').onclick=()=>OrderBoard171.open()
   for(const el of $('work181').querySelectorAll('[data-shift]'))el.onclick=()=>editHours(+el.dataset.shift)
@@ -41538,6 +41634,10 @@ const Camp160=(()=>{
    show()
   }
   $('reset160').onclick=()=>{for(const d of rows)applyRanks181(d,{});matrix()}
+  if($('settle188'))$('settle188').onclick=()=>{
+   const start=cityState().founding188??={next:0}
+   start.paused=!start.paused;matrix()
+  }
   $('balance160').onclick=()=>{balance();matrix()}
  }
  function balance(){
@@ -41576,6 +41676,7 @@ const Camp160=(()=>{
   if(!s.frontier||s.sealed||s.enemies.length||s.recall||!cityRunning()||freeBuild86()&&s.frontier.priority160==null)return
   const i=s.frontier.priority160
   return (i!=null&&(s.city?.plans.find(p=>p.i===i)||s.orders[i]?.team80&&s.orders[i]))||
+   s.city?.plans.find(p=>p.founding188)||sites80().find(o=>o.founding188)||
    (s.orders[s.frontier.firstHouse91]?.team80&&s.orders[s.frontier.firstHouse91])||
    (day()<=6&&!s.rooms?.some(r=>r.built&&homeOpen82(r))&&(s.city?.plans.find(p=>!p.type)||sites80().find(o=>!roomAt(o.i)?.type)))
  }
@@ -41595,6 +41696,10 @@ const Camp160=(()=>{
     search(d,null,+key)
     if(d.job!=null){d.shiftTrade=dutyOf(o,+key);d.shiftDay=day();delete d.resumeJob;return true}
    }
+  }
+  if((d.role==='Farmer'||!d.work126&&foodCount95()<mouths95()*2)&&s.city?.founding188&&rank126(d,'Farm')&&!higherPriority171(d,'Farm')&&!s.sealed&&!s.enemies.length&&!s.recall&&!s.front){
+   const ripe=Object.entries(s.orders).find(([i,o])=>o.garden&&o.fieldWork==='Gather'&&o.owner==null&&!reservation171(o))
+   if(ripe){search(d,null,+ripe[0]);if(d.job!=null)return true}
   }
   // Keep a food crew free even if the player marks a shelter urgent.
   if(day()<=6&&!s.sealed&&!s.recall&&!s.enemies.length&&!d.work126&&['Farmer','Forester','Warden'].includes(d.role)){
@@ -42409,7 +42514,12 @@ function* behaviorStep12259(d,live=null){
    case 'schedule':result=active((yield* shiftStep59(d)));break
    case 'haul':if(d.load){hauling(d);result=d.load?'running':'success'}break
    case 'tend':if(d.tending!=null){tend(d);result=d.tending!=null?'running':'success'}break
-   case 'walk':if(d.path.length){move(d);result=d.path.length?'running':'success'}break
+   case 'walk':if(d.path.length){
+    move(d)
+    // Spend the rest of the arrival tick fitting the reserved piece.
+    if(!d.path.length&&s.frontier?.camp170&&s.orders[d.job]?.team80?.workers[d.id]?.kind==='lay')jobStep122(d)
+    result=d.path.length?'running':'success'
+   }break
    case 'job':if(d.job!=null){jobStep122(d);result=d.job!=null?'running':'success'}break
    case 'idle':result='running';break
    default:
