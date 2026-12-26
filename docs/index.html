@@ -6547,6 +6547,7 @@ if(d.work126){
 }
 if(trade93&&(o.site70||orderTrade93(o,j)!==trade93))continue;
 if(food!=null&&j!==food)continue;
+if(s.frontier&&d.requestedJob!==j&&(o.k===1||o.k===2)&&d.fatigue>=90&&range71(d.i,j)>=6&&d.fatigue+range71(d.i,j)*1.5>=110)continue
 for(const t of stops171(j,o))if(!wanted.has(t)||wanted.get(t)!==d.requestedJob)wanted.set(t,j)}
 if(!wanted.size)return;
 // Field work can refill indefinitely. Reserve a route for overdue public work.
@@ -26498,6 +26499,8 @@ function schedule80(d,tier){
    if(!rank||tier!=null&&rank!==tier)return false
    const local=w.kind==='haul'||w.kind==='craft'||w.kind==='lay'&&w.tile===goal&&Z(goal)===Z(d.i)
    const path=local?approach184(d,o,goal,w.kind==='lay'&&!!s.frontier?.camp170&&'#*'.includes(roomAt(goal).mask70[goal])):route(d.i,goal);if(!path)return false;
+   // Reserve enough stamina for the walk back from remote sites.
+   if(s.frontier&&path.length>=6&&d.fatigue+path.length*1.5>=110)return false
    // Keep a commitment through the shift. Revisit declined offers after a break.
    if(d.teamShift80!==shift){
     d.teamShift80=shift;
