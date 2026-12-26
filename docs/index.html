@@ -2509,7 +2509,7 @@ function arrival101(review=false){
  panel.innerHTML=`<section id="arrival101">
  <header>${portrait101(p)}<div><small>Human &nbsp; ✦ &nbsp; Overseer</small><h2>${name}</h2><span>${escapeTitle(s.title)} · Day ${day()} · Paused</span></div></header>
  ${awakening?`<section class="wild120">
- <small>18.7 · From Camp to Colony</small>
+ <small>18.7.1 · From Camp to Colony</small>
  <blockquote id="welcome170"></blockquote>
  <strong>${foodCount95()} food + ${s.frontier?.rations160||0} emergency rations · ${s.stock.Ale} ale · ${s.stock.Wood} wood · ${s.stock.Stone} stone stored</strong>
  ${s.landing172?'<br>Loose at the landing · '+s.landing172.Wood+' wood · '+s.landing172.Stone+' stone':''}
@@ -15310,7 +15310,7 @@ function experience150(stars=false){
   return '<button data-feed="'+(ops.push(fn)-1)+'">'+esc(text)+'</button>'
  }
  const stages=stages150(b),level=b.stage150||0,next=stages[level+1],done=b.day150||[]
- let html='<small>18.7 · FROM CAMP TO COLONY &nbsp; / &nbsp; DAY '+day()+'</small><div class="title110">'+esc(s.title)+' · '+stages[level][0]+'</div>'
+ let html='<small>18.7.1 · FROM CAMP TO COLONY &nbsp; / &nbsp; DAY '+day()+'</small><div class="title110">'+esc(s.title)+' · '+stages[level][0]+'</div>'
  if(next)html+='<small>Next · '+next[0]+' · '+s.folk.length+'/'+next[1]+' residents · '+(next[2]?'✓ ':'○ ')+next[3]+'</small>'
  const events=events110().filter(e=>!e.muted)
  const card=e=>button((e.critical?'⚠ ':e.favorite?'★ ':'◇ ')+e.title+' · '+timing110(e),()=>directorPanel110(e.key))
@@ -26254,6 +26254,25 @@ function inspectBuilding(part){
 function sites80(){
  return (s.city?.sites80||[]).map(i=>s.orders[i]).filter(o=>o?.team80)
 }
+// Doors and stairs belong to the walking surface. A spanning fixture
+// includes its covered cells, even where the source mask says floor.
+function phase189(r,j){
+ if(r.stairs[j])return 0
+ if(r.mask70[j]==='#')return 2
+ return r.furniture[j]||r.cover91?.[j]!=null||r.mask70[j]==='*'?1:0
+}
+function buildPhase189(o){
+ const t=o.team80
+ let phase=2
+ for(const k of ['Wood','Stone'])for(const j of t.slots[k]){
+  const r=roomAt(j)
+  if(!r||r.laid80[j]===2)continue
+  phase=Math.min(phase,phase189(r,j))
+  if(!phase)return 0
+ }
+ return phase
+}
+function phaseName189(o){return ['Floors & access','Furnishing','Walls'][buildPhase189(o)]}
 function begin80(o,parts,p){
  const slots={Stone:[],Wood:[]};
  for(const r of parts){
@@ -26505,7 +26524,7 @@ function schedule80(d,tier){
   if(o.dig72?.left&&!workers.some(w=>w.kind==='dig')&&claim({kind:'dig'},o.dig72.open?o.dig72.shaft:o.dig72.shaft-N))return true;
   if(!rank126(d,'Build')||tier!=null&&rank126(d,'Build')!==tier)continue
   const pending=new Set(workers.map(w=>w.tile));
-  const kinds=d.role==='Miner'?['Stone','Wood']:['Wood','Stone'];
+  const phase=buildPhase189(o),kinds=phase===2?['Stone','Wood']:['Wood','Stone'];
   for(const k of kinds){
    const type=k==='Stone'?'blocks':'beams',made=o.craft77[type];
    const delivered=o.crates.reduce((n,b)=>n+(b.done?b[k]:0),0);
@@ -26517,14 +26536,17 @@ function schedule80(d,tier){
    if(!materialReady103(o,k,workers))continue;
    for(const j of t.slots[k]){
     if(pending.has(j)||waterDepth(j)>=15||(Z(j)===2?!t.deck:!open(j)))continue;
-    const r=roomAt(j);if(r.laid80[j]===2||Z(j)===1&&o.dig72?.left&&'#*'.includes(r.mask70[j]))continue;
+    const r=roomAt(j);if(phase189(r,j)!==phase||r.laid80[j]===2||Z(j)===1&&o.dig72?.left&&'#*'.includes(r.mask70[j]))continue;
     const face=workFace82(r,j);if(face==null)continue;
     // Make sleeping space usable during the first build, including the foot of the bed.
     const firstBed=(s.frontier?.firstHouse91===o.i||!r.type&&!r.zone79&&day()<=6)&&r.furniture[r.cover91?.[j]??j]==='bed';
     // Fit recessed corners before the neighboring wall closes off the approach.
     const corner=s.frontier?.camp170&&'#*'.includes(r.mask70[j])&&around(j).filter(i=>r.mask70[i]).length<=2
     const boxed=o.founding188&&r.type&&walled188(r,j)
-    const priority=(boxed?-24:0)+(corner?-16:0)+(firstBed?-28:0)+(r.laid80[j]?-8:0)+(r.stairs[j]?-10:r.mask70[j]==='+'?-6:r.furniture[j]?3:0);
+    const access=phase===0&&(j===o.i||r.mask70[j]==='+'||around(j).some(i=>r.access82?.[i]))
+    const station=phase===1&&r.stations70.find(a=>a.tile===(r.cover91?.[j]??j))
+    const usable=station&&r.access82?.[station.at]&&(station.staff==null||r.access82[station.staff])
+    const priority=(access?-18:0)+(usable?-40:0)+(boxed?-24:0)+(corner?-16:0)+(firstBed?-28:0)+(r.laid80[j]?-8:0)+(r.stairs[j]?-10:r.mask70[j]==='+'?-6:r.furniture[j]?3:0);
     const weight=priority+(distance(d.i,face)<=1&&Z(d.i)===Z(face)?-9:0)+range71(d.i,j)+(Z(j)===Z(d.i)?0:45)+range71(o.i,j)*.15;
     const option={kind:'lay',tile:j,k,face,weight};
     choices.push(option);
@@ -26575,8 +26597,9 @@ function work80(d,o){
   d.action=w.k==='Stone'?(o.sandstone99?'Fitting sandstone':'Cutting blocks'):'Fitting beams';markWork(d,'Build',o.i)
  }else{
   const j=w.tile,r=roomAt(j);
+  if(phase189(r,j)!==buildPhase189(o)){release(d);return}
   if((distance(d.i,j)>1&&d.i!==w.face)||waterDepth(j)>=15){release(d);return}
-  d.action=r.furniture[j]?'Fitting out':roomEdge(r,j)?'Raising walls':'Laying floors';
+  d.action=r.stairs[j]?'Fitting stairs':r.mask70[j]==='+'?'Fitting doorway':['Laying floors','Fitting out','Raising walls'][phase189(r,j)];
   markWork(d,'Build',j);
   if(!r.laid80[j]){
    r.laid80[j]=1
@@ -26592,7 +26615,7 @@ function work80(d,o){
    let left=4
    for(const cell of [...around(j),j-W-1,j-W+1,j+W-1,j+W+1]){
     if(!left||!materialReady103(o,w.k,others))break
-    if(!t.slots[w.k].includes(cell)||r.laid80[cell]===2||r.stairs[cell]||
+    if(!t.slots[w.k].includes(cell)||phase189(r,cell)!==phase189(r,j)||r.laid80[cell]===2||r.stairs[cell]||
        distance(d.i,cell)>2||!open(cell)||waterDepth(cell)>=15||others.some(v=>v.tile===cell)||
        s.folk.some(a=>a.i===cell))continue
     installTile103(o,r,cell,w.k);left--
@@ -37389,7 +37412,7 @@ function mainMenu(page='home'){
  panel.innerHTML=`<div id="expedition"><div id="court">
  <canvas id="dusk" width="640" height="360" aria-hidden="true"></canvas>
  <div id="courtLayout"><div id="courtNav">
- <small>18.7 &nbsp; ◆ &nbsp; From Camp to Colony</small>
+ <small>18.7.1 &nbsp; ◆ &nbsp; From Camp to Colony</small>
  <h1>Degen<br>Dungeon</h1>
  <nav>${running?'<button id="livingWorld" onclick="livingPanel()">Living world</button><button id="continueGame">'+(s.over?'Inspect ruins · ':'Continue · ')+escapeTitle(s.title)+'</button>':''}
  <button id="beginDungeon">The Awakening <span>New game</span></button>
@@ -41764,7 +41787,7 @@ const Camp160=(()=>{
  function diagnostics186(p){
   const t=p.team80, active=Object.values(t?.workers||{}), crates=p.crates||[]
   const pending=crates.filter(b=>!b.done).length
-  const ready=t?['Wood','Stone'].filter(k=>materialReady103(p,k,active)):[]
+  const ready=t?[buildPhase189(p)===2?'Stone':'Wood'].filter(k=>materialReady103(p,k,active)):[]
   const delivered=k=>crates.reduce((n,b)=>n+(b.done?b[k]||0:0),0)
   const cutting=t&&(delivered('Wood')>p.craft77.beams||delivered('Stone')>p.craft77.blocks)
   const assigned=kind=>active.filter(w=>w.kind===kind).length
@@ -41794,7 +41817,7 @@ const Camp160=(()=>{
  function report(p){
   const list=tasks(p),workers=s.folk.filter(d=>d.job===p.i||list.some(([i])=>+i===d.job)||(d.load?.plot77===p.id||d.load?.stage186===p.id)&&p.id!=null)
   const line=['Wood','Stone'].filter(k=>p.cost?.[k]).map(k=>k+' '+(p.paid?.[k]||0)+'/'+p.cost[k]).join(' · ')
-  const next=p.stage==='Clearing site'&&!p.team80?p.remaining76+' obstacles remaining':p.team80?p.team80.done+'/'+p.team80.total+' tiles installed':p.stage||'Surveying'
+  const next=p.stage==='Clearing site'&&!p.team80?p.remaining76+' obstacles remaining':p.team80?phaseName189(p)+' · '+p.team80.done+'/'+p.team80.total+' tiles installed':p.stage||'Surveying'
   return '<p>'+sheetText(next)+' · '+list.length+' supply and clearing orders</p>'+(p.team80?'<p>'+line+'</p>':'')+diagnostics186(p)+supplyBoard185(p)+
    (workers.length?workers.map(d=>'<button onclick="citizenById('+d.id+')">'+sheetText(d.name+' · '+activity(d))+'</button>').join(''):'<p>No crew here · '+(onShift()?'Check supplies, access and worker priorities':'Off shift · work resumes during work hours')+'</p>')+
    (s.frontier?'<button onclick="Camp160.focus('+p.i+')">'+(s.frontier.priority160===p.i?'★ Clear priority':'Prioritize site')+'</button>':'')
@@ -55294,9 +55317,10 @@ function project84(p){
  });
  const team=p.id==null?0:s.folk.filter(d=>d.job!=null&&(s.orders[d.job]?.plot75===p.id||s.orders[d.job]?.source77===p.id)||d.load?.plot77===p.id).length;
  const ready=parts.flatMap(v=>v.rooms82||[]).filter(v=>v.open).length;
- return {i:p.i,name,short,needed,ready,progress:t?Math.floor(100*t.done/t.total):0,crew:team+(t?Object.keys(t.workers).length:0),
+ const usable=parts.reduce((n,v)=>n+(v.stations70||[]).filter(a=>stationOpen82(v,a)).length,0)
+ return {i:p.i,name,short,needed,ready,usable,progress:t?Math.floor(100*t.done/t.total):0,crew:team+(t?Object.keys(t.workers).length:0),
   prep:p.stage==='Clearing site'?Math.max(0,(p.total76||0)-(p.remaining76||0))+' / '+p.total76+' cleared':'',
-  stage:t?p.dig72?.left?'Excavating':t.done?'Building':'Preparing':p.stage||'Surveying'}
+  stage:t?p.dig72?.left?'Excavating':phaseName189(p):p.stage||'Surveying'}
 }
 function tileUsage84(i){
  const box=$('use84'),r=roomAt(i);
@@ -55483,7 +55507,7 @@ function overview84(){
    const gaps=sites.filter(v=>v.short.length);
    $('all84').lastChild.textContent=sites.length+(sites.length===1?' site':' sites')+(gaps.length?' · '+gaps.length+' short':'');
    tracker.classList.toggle('needs84',!!gaps.length);
-   $('projects84').innerHTML=sites.slice(0,3).map(p=>'<button data-site84="'+p.i+'"><b>'+sheetText(p.name)+'</b><strong>'+(p.prep||p.progress+'%')+'</strong><progress max="100" value="'+p.progress+'"></progress><span>'+sheetText(p.stage)+' · '+p.crew+' working · '+p.ready+' rooms open</span>'+(p.short.length?'<em>Needs '+p.short.join(' · ')+'</em>':'')+'</button>').join('');
+   $('projects84').innerHTML=sites.slice(0,3).map(p=>'<button data-site84="'+p.i+'"><b>'+sheetText(p.name)+'</b><strong>'+(p.prep||p.progress+'%')+'</strong><progress max="100" value="'+p.progress+'"></progress><span>'+sheetText(p.stage)+' · '+p.crew+' working · '+(p.usable?p.usable+' usable':p.ready+' rooms open')+'</span>'+(p.short.length?'<em>Needs '+p.short.join(' · ')+'</em>':'')+'</button>').join('');
    for(const b of $('projects84').children)b.onclick=()=>{
     const i=+b.dataset.site84,r=roomAt(i);
     if(r?.ever70)inspect70(r,i);else sitesPanel82()
