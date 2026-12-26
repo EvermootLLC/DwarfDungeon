@@ -2314,6 +2314,11 @@ body #panel #work181 #ranks181{max-height:min(57dvh,540px)!important}
 .hours194 span{padding:6px 0;background:#22353d}
 .hours194 [aria-current]{color:#ffe29e;box-shadow:inset 0 -3px #efb45f;background:#443728}
 @media(max-width:500px){.hours194{display:flex;flex-wrap:wrap}.hours194 span{flex:1 0 28%}#life194 nav button{font-size:14px}}
+#life194 .ties195 h3{margin:0;color:#ffda97}
+#life194 .ties195 .who194 b,#dwarf173 #ties195{color:#a9e5d4}
+#life194 .ties195 .who194 b.rival195{color:#ffae94}
+#dwarf173 #ties195{width:100%;min-height:35px;text-align:left;font-size:14px}
+@media(max-width:550px){#life194 nav button{flex:1 1 44%;min-height:44px}}
 </style><style>#dwarf173{position:absolute;z-index:6;bottom:10px;left:50%;transform:translateX(-50%);width:min(450px,calc(100% - 16px));box-sizing:border-box;max-height:60%;overflow:auto;overscroll-behavior:contain;background:#10212bfa;color:#d8e5e8;border:1px solid #ab8c60;box-shadow:0 6px 20px #0006;border-radius:10px;padding:10px 13px;font:14px/1.4 system-ui;text-align:left}
 #dwarf173 :is(.top173,.status173,#needs173){display:flex;align-items:center;gap:6px}
 #dwarf173 button,#dwarf173 select{background:#203842;color:#e3eded;border:1px solid #44616b;border-radius:6px;box-shadow:none;margin:0;font:600 14px system-ui;min-height:40px;padding:6px 10px;cursor:pointer}
@@ -2611,7 +2616,7 @@ function arrival101(review=false){
  panel.innerHTML=`<section id="arrival101">
  <header>${portrait101(p)}<div><small>Human &nbsp; ✦ &nbsp; Overseer</small><h2>${name}</h2><span>${escapeTitle(s.title)} · Day ${day()} · Paused</span></div></header>
  ${awakening?`<section class="wild120">
- <small>19.1 · The Overseer’s Table</small>
+ <small>19.2 · The Overseer’s Table</small>
  <blockquote id="welcome170"></blockquote>
  <strong>${foodCount95()} food + ${s.frontier?.rations160||0} emergency rations · ${s.stock.Ale} ale · ${s.stock.Wood} wood · ${s.stock.Stone} stone stored</strong>
  ${s.landing172?'<br>Loose at the landing · '+s.landing172.Wood+' wood · '+s.landing172.Stone+' stone':''}
@@ -4474,13 +4479,15 @@ function beginGathering(){
  const e=c.queue.filter(v=>v.due<=day()).sort((a,b)=>Number(b.kind==='Funeral')-Number(a.kind==='Funeral')||a.due-b.due||a.id-b.id)[0];
  if(!e)return;
  c.queue.splice(c.queue.indexOf(e),1);
- const candidates=s.folk.filter(d=>d.hp>0&&!d.sailing100&&!confined(d)&&(!(e.house||e.rite42!=null||e.region98||e.kind==="Protest44")||e.guests.includes(d.id)));
+ const candidates=s.folk.filter(d=>d.hp>0&&!d.sailing100&&!confined(d)&&(!(e.personal195||e.house||e.rite42!=null||e.region98||e.kind==="Protest44")||e.guests.includes(d.id)));
  const weight=d=>Number(e.storyteller46===d.id)*130+Number(e.guests.includes(d.id))*100+(e.kind==='Lesson'?(d.rank||0)*20:0)+traits(d)[1]*10+d.lonely/8;
- e.venue=eventVenue(e);e.place=venueAt(e.venue)?.[0]||'Hearth';e.places={};e.mourners={};e.young={};e.start=s.t;e.end=s.t+24;e.invited=[];e.receipts=[];
+ e.venue=e.personal195?.spot??eventVenue(e);e.place=venueAt(e.venue)?.[0]||'Hearth';e.places={};e.mourners={};e.young={};e.start=s.t;e.end=s.t+24;e.invited=[];e.receipts=[];
  for(const d of candidates.sort((a,b)=>weight(b)-weight(a))){
   if(e.invited.length>=6||!route(d.i,e.venue))continue;
   const close=e.guests.includes(d.id);
-  const decision=civicChoice(d,'gathering',{attend:50+Number(close)*38+d.lonely*.35+traits(d)[1]*22,wait:25+d.fatigue*.24+Number(d.trait==='Solitary')*23},
+  const host=e.personal195&&resident(e.personal195.host)
+  const mood=host&&host!==d?bound((impression(d,host)?.trust||0)*.4+(relation(d,host)==='Rivals'?-30:6),-38,25):0
+  const decision=civicChoice(d,'gathering',{attend:50+mood+Number(close)*38+d.lonely*.35+traits(d)[1]*22,wait:25+d.fatigue*.24+Number(d.trait==='Solitary')*23},
    {occasion:e.kind,kin:close,venue:e.venue,place:e.place,grief:d.grief||0},k=>k+' · '+e.title);
   if(decision==='attend'){e.invited.push(d.id);e.receipts.push(d.publicChoice.receipt)}
  }
@@ -4498,6 +4505,7 @@ function welcomeGuests(e,host){
 }
 function attendActivity(d){
  const e=s.community?.active;
+ if(e?.personal195&&e.invited.includes(d.id)&&d.plan==='Socializing'&&!d.load&&!d.chatPause)release(d)
  if(!e||!e.invited.includes(d.id)||d.job!=null||d.plan||d.nextPlan||d.load||d.tending!=null||d.fatigue>=105||d.hunger>=110||d.thirst>=110)return false;
  const spot=gatheringSpot(e,d);if(spot==null)return false;
  const path=route(d.i,spot);if(!path)return false;
@@ -4512,6 +4520,7 @@ function endGathering(interrupt=false){
  delete c.active;
  const j=e.speech&&forum().queue.find(q=>q.id===e.speech);
  const here=e.invited.map(resident).filter(d=>d&&!confined(d)&&atGathering(e,d)&&d.action===occasions[e.kind][0]);
+ if(interrupt&&e.personal195){recordTalk(j,"Interrupted");return}
  if(interrupt||(!here.length&&!Object.keys(e.mourners||{}).length&&e.kind==='Funeral'&&!e.retried)){
   if(!interrupt)e.retried=true;
   recordTalk(j,'Interrupted');delete e.speech;delete e.host;delete e.hostName;e.due=day()+1;c.queue.unshift(e);log(e.title+' postponed');return
@@ -4547,6 +4556,7 @@ function endGathering(interrupt=false){
   remember(d,e.title,e.kind==='Music'||choice==='toast'?9:i<food?8:4);
   d.action=''
  }
+ finish195(e,here);
  venueEffects(e,here);
  if(e.kind==='Funeral'){
   // Mourners can pay their respects and leave before the closing address.
@@ -4563,6 +4573,8 @@ function endGathering(interrupt=false){
  chronicle('Gathering',e.title+' · '+e.result,here);log(e.title+' · '+e.result)
 }
 function gatheringTick(){
+ if([31,57,62,67].includes(s.t%120))invite195()
+ if(s.t%120===10){echo195();adviceTick195()}
  const c=s.community;
  const event=c?.active;
  if(event){
@@ -4570,6 +4582,16 @@ function gatheringTick(){
   if(removed||!gatheringOpen()||!open(event.venue)||!route(hub,event.venue))endGathering(true);
  }
  if(s.t%120===55&&c?.queue.length)beginGathering();
+ const gathering=c?.active
+ if(gathering?.personal195){
+  const {host,guest}=gathering.personal195
+  const together=[host,guest].every(id=>{
+   const d=resident(id)
+   return d&&atGathering(gathering,d)&&d.action===occasions[gathering.kind][0]
+  })
+  gathering.shared195=together?(gathering.shared195||0)+1:0
+  if(gathering.shared195>=3)gathering.end=s.t
+ }
  if(c?.active&&s.t>=c.active.end)endGathering()
 }
 function recordJob(d,j,o){
@@ -4612,6 +4634,145 @@ function communityGraph({node,site,id,edge,person}){
    edge(key,'commemorates',person(m.id));edge(key,'located_in',site(f.slot))
   }
   for(const h of f.civic.families)if(h.guardian!=null)for(const child of h.children)if(child.person!=null&&child.grown==null&&!child.died)edge(person(h.guardian),'guardian_of',person(child.person))
+ }
+}
+
+// Recurring invitations belong to the settlement. Only people who arrive share the memory.
+function ruling195(d,choice,supported){
+ if(!d)return
+ const list=d.verdicts195??=[]
+ list.unshift({day:day(),choice,supported,until:day()+28})
+ list.length=Math.min(8,list.length)
+}
+function lastRuling195(d){
+ return d.verdicts195?.find(m=>m.until>=day())
+}
+function echo195(){
+ for(const d of s.folk){
+  if(d.hp<=0||!d.verdicts195)continue
+  d.verdicts195=d.verdicts195.filter(m=>m.until>=day())
+  const m=lastRuling195(d)
+  if(!m||![7,14,21].includes(day()-m.day)||m.echo===day())continue
+  m.echo=day()
+  const weeks=(day()-m.day)/7
+  const feeling=m.supported?'I still remember who backed me.':'I still wish you’d heard me out.'
+  const text=d.name+' remembers your day '+m.day+' decision · '+m.choice+'.'
+  episode(d,'Overseer',text,m.supported?'Trust':'Fear',8)
+  react49(d,m.supported?1:-1,text)
+  record194(weeks===1?'A week later':weeks===2?'Two weeks later':'Three weeks later',text,[d],6,d.name+' · “'+feeling+'”')
+ }
+}
+function invite195(){
+ const c=community()
+ if(day()<3||foodCount95()<mouths95()*1.5||!c.automatic||c.pauseVisits||c.active||c.queue.some(e=>e.due<=day())||!gatheringOpen()||s.hydro?.alert||c.last195>=day()-1)return
+ const lunch=s.t%120===31
+ const free=s.folk.filter(d=>d.hp>0&&!d.sailing100&&!confined(d)&&!inParty89(d)&&!d.care128&&!d.visit70&&!d.load&&!d.domestic144&&!d.chatPause&&(!d.plan||d.plan==="Socializing")&&(lunch?d.action==="Lunch break"&&activityAt(d)==="Lunch":activityAt(d)==="Leisure"&&!dutyActive(d))&&Math.max(d.hunger,d.thirst,d.fatigue)<92)
+ if(free.length<2)return
+ const old=c.thread195
+ let host=free.find(d=>d.id===old?.host),guest=free.find(d=>d.id===old?.guest)
+ let repeat=host&&guest&&old.step<3&&day()-old.day<=9&&distance(host.i,guest.i)<=32
+ if(!repeat){
+  const priority=d=>d.lonely+traits(d)[1]*30+Number(!!d.favorite60)*20+Number(!!lastRuling195(d))*15-(old?.host===d.id?60:0)
+  free.sort((a,b)=>priority(b)-priority(a));host=free.find(d=>free.some(f=>d!==f&&distance(d.i,f.i)<=12))||free[0]
+  const score=d=>affinity(host,d)+Math.abs(host.bonds[d.id]||0)*2+Number(relation(host,d)==='Rivals')*12-distance(host.i,d.i)*2
+  guest=free.filter(f=>f!==host).sort((a,b)=>score(b)-score(a))[0]
+ }
+ const advice=c.advice195
+ if(advice?.meet&&!advice.met){
+  const a=free.find(d=>d.id===advice.host),b=free.find(d=>d.id===advice.guest)
+  if(a&&b&&distance(a.i,b.i)<=(lunch?4:15)){host=a;guest=b}
+ }
+ repeat=repeat&&host.id===old.host&&guest.id===old.guest
+ const path=route(host.i,guest.i)
+ if(!path||path.length>(lunch?4:15))return
+ const midpoint=path[Math.floor(path.length/2)]??host.i
+ const spot=[midpoint,...around(midpoint),host.i].find(i=>open(i)&&waterDepth(i)<12&&socialPlaces(i).length>=2&&route(hub,i))
+ if(spot==null)return
+ const memory=lastRuling195(host),[duty,care,drive]=traits(host),before=relation(host,guest)
+ const kind=localChoice61(host,'gathering',{Games:40+care*35+(before==='Rivals'?25:0),Lesson:34+duty*34+drive*8,Music:32+host.lonely*.4,wait:host.fatigue*.45+(memory&&!memory.supported?32:0)},
+  {peer:guest.id,relationship:before,previous:repeat?old.result:'',ruling:memory?.choice||'',trust:trust49(host)})
+ if(!['Games','Lesson','Music'].includes(kind))return
+ const step=repeat?old.step+1:1
+ const name=repeat?old.name:before==='Rivals'?'A very civil disagreement':kind==='Lesson'?'The reluctant apprentice':kind==='Games'?'Best of three':'An audience of one'
+ const guests=lunch?[host,guest]:[host,guest,...free.filter(d=>d!==host&&d!==guest&&distance(d.i,spot)<12).slice(0,1)]
+ if(advice&&!advice.meet&&guests.some(d=>d.id===advice.host)&&guests.some(d=>d.id===advice.guest))return
+ const title=name+' · '+host.name+' & '+guest.name
+ const e=lifeEvent(kind,title,guests.map(d=>d.id))
+ e.personal195={spot,name,host:host.id,guest:guest.id,before,step,day:day(),previous:repeat?old.result:'',first:repeat?old.first:day()}
+ e.due=day()
+ c.last195=day()
+ beginGathering()
+ if(c.active===e){
+  e.end=s.t+(lunch?3:79-s.t%120)
+  if(lunch){
+   e.lunch195=true
+   for(const d of [host,guest])if(e.invited.includes(d.id))e.places[d.id]=d.i
+  }
+ }
+}
+function finish195(e,here){
+ const a=e.personal195
+ if(!a)return
+ const host=resident(a.host),guest=resident(a.guest)
+ if(!host||!guest)return
+ const both=here.includes(host)&&here.includes(guest)
+ const after=relation(host,guest)
+ const reason=!e.invited.includes(a.host)?host.name+' changed plans.':!e.invited.includes(guest.id)?guest.name+' declined.':!here.includes(host)?host.name+' missed the gathering.':guest.name+' could not make it.'
+ const result=both?(a.before!==after?a.before+' → '+after:occasions[e.kind][0]+' together · '+after):reason
+ const text=host.name+' invited '+guest.name+' to '+occasions[e.kind][0].toLowerCase()+'. '+result+
+   (a.previous?' Last time · '+a.previous:'')
+ a.result=result
+ community().thread195=a
+ record194(a.name+' · '+a.step+'/3',text,[host,guest],7,'',e.venue)
+ if(!both)return
+ const advice=community().advice195
+ if(advice&&[host.id,guest.id].includes(advice.host)&&[host.id,guest.id].includes(advice.guest))advice.met=day()
+ for(const [d,f] of [[host,guest],[guest,host]]){
+  episode(d,'Gathering',text,'Trust',18,f,e.place)
+  const p=impression(d,f,true)
+  p.trust=bound(p.trust+2,-100,100)
+  p.meeting195={day:day(),name:a.name,kind:e.kind}
+ }
+ Web152.change(host,guest,a.before,text)
+}
+
+function steer195(a,b,meet){
+ const c=community()
+ if(!authority62()||office62().points<2||c.advice195||a===b||resident(a.id)!==a||resident(b.id)!==b)return false
+ influence62(-2,'Personal advice')
+ const pair=[a,b],label=meet?'Encourage a visit':'Give them space'
+ const thread=c.advice195={host:a.id,guest:b.id,meet,start:day(),base:relation(a,b),step:1}
+ for(const [d,f] of [[a,b],[b,a]]){
+  const [duty,care,drive,fear]=traits(d)
+  const trust=impression(d,f)?.trust||0
+  const wants=localChoice61(d,'gathering',{attend:42+care*30+d.lonely*.25+trust*.4,wait:26+fear*20+d.fatigue*.18+(thread.base==='Rivals'?35:0)},
+    {peer:f.id,relationship:thread.base,trust,ruling:label})==='attend'
+  const text=(meet?'Encouraged a visit with ':'Gave me space from ')+f.name
+  ruling195(d,text,wants===meet)
+  react49(d,wants===meet?2:-1,text)
+  episode(d,'Overseer',text,wants===meet?'Trust':'Anger',15,f)
+ }
+ record194('Between friends · 1/3',label+' · '+a.name+' and '+b.name+'. '+thread.base+'.',pair,7)
+ return true
+}
+function adviceTick195(){
+ const c=s.community,t=c?.advice195
+ if(!t)return
+ const a=resident(t.host),b=resident(t.guest)
+ if(!a||!b){
+  record194('An unfinished story','A departure ended your advice to the pair.',[a,b].filter(Boolean),6)
+  delete c.advice195
+  return
+ }
+ const elapsed=day()-t.start
+ if(elapsed<(t.step===1?3:7))return
+ const now=relation(a,b),together=t.met?'They spent time together.':t.meet?'They haven’t met by invitation.':'They had room to make their own plans.'
+ const title=++t.step===2?'Checking in · 2/3':'Where they stand · 3/3'
+ const text=a.name+' and '+b.name+' · '+together+' '+(now===t.base?'Still '+now.toLowerCase():t.base+' → '+now)+'.'
+ record194(title,text,[a,b],7)
+ if(t.step===3){
+  for(const [d,f] of [[a,b],[b,a]])episode(d,'Overseer',text,now==='Rivals'?'Anger':'Trust',16,f)
+  delete c.advice195
  }
 }
 
@@ -12634,6 +12795,10 @@ function exchange194(a,b,offer,reply,place,before,trust,lines){
 // Weigh a follow-up only when both residents actually meet again.
 function revisit194(a,b,choices){
  const p=impression(a,b),last=p?.thread194
+ if(p?.meeting195&&day()-p.meeting195.day<=7&&!a.minor&&!b.minor){
+  if(choices.recall)choices.recall+=30
+  if(choices.reconcile&&relation(a,b)==='Rivals')choices.reconcile+=24
+ }
  if(!last||day()<=last.day||day()-last.day>5||a.minor||b.minor)return
  const [duty,care,drive]=traits(a)
  if(last.offer==='dispute'&&!last.ok&&choices.reconcile)choices.reconcile+=Math.round(25+care*42)
@@ -15223,6 +15388,7 @@ function cast60(b){
   if(score>best){best=score;d=a}
  }
  if(!d)return;
+ const memory195=lastRuling195(d)
  const goal=lifeMind(d).goal,personalAim=d.aim61&&!d.aim61.closed?d.aim61:null,peer=resident(personalAim?.peer)||resident(d.partner)||
   s.folk.filter(a=>a!==d&&a.hp>0).reduce((v,a)=>!v||affinity(d,a)>affinity(d,v)?a:v,null);
  let kind=first?'camp':low?'stores':threat&&s.stock.Steel>=2?'watch':d.fatigue>=65?'rest':
@@ -15256,7 +15422,7 @@ function cast60(b){
  const keys=first?[priority,'bed','food','craft']:[kind,kind==='craft'?'bed':low&&kind!=='food'?'food':kind==='friend'?'rest':'friend',kind==='craft'?'stores':'craft'];
  if(!peer&&keys.includes('friend'))keys[keys.indexOf('friend')]='bed';
  const options=[...new Set([...keys,'craft','bed','food'])].slice(0,3).map(k=>choices[k]);
- ask60(b,d,{topic:'story-'+kind,title:first?'Our first night':goals60[kind][0],body:(first?'':trust49(d)<42?'I know we have disagreed before. ':trust49(d)>60?'You have stood by me before. ':'')+line,options,peer:peer?.id});
+ ask60(b,d,{topic:'story-'+kind,title:first?'Our first night':goals60[kind][0],body:(first?'':memory195?'On day '+memory195.day+' you chose “'+memory195.choice+'”. '+(memory195.supported?'That mattered to me. ':'I disagreed. I’m asking again. '):trust49(d)<42?'I know we have disagreed before. ':trust49(d)>60?'You have stood by me before. ':'')+line,options,peer:peer?.id});
  b.recent.unshift(d.id);b.recent.length=Math.min(3,b.recent.length)
 }
 function followup60(b,d,a){
@@ -15336,6 +15502,7 @@ function decide60(id,i,delegate){
  const journal150=director110();
  (journal150.open['story-'+id]??={born:p.tick}).actors=[d.id];
  const record=entry60(b,text,[d],'Decision',p.cause);
+ if(!delegate)ruling195(d,o.name,agrees)
  for(const [k,n] of Object.entries(o.effect.cost))change(k,-n);
  if(!delegate)infer49(p,o,goals60[o.k][3],{record,choice:o.name});
  react49(d,agrees?3:-1,text,record);remember(d,text,agrees?3:-1);
@@ -15482,7 +15649,7 @@ function experience150(stars=false){
   return '<button data-feed="'+(ops.push(fn)-1)+'">'+esc(text)+'</button>'
  }
  const stages=stages150(b),level=b.stage150||0,next=stages[level+1],done=b.day150||[]
- let html='<small>19.1 · FROM CAMP TO COLONY &nbsp; / &nbsp; DAY '+day()+'</small><div class="title110">'+esc(s.title)+' · '+stages[level][0]+'</div>'
+ let html='<small>19.2 · FROM CAMP TO COLONY &nbsp; / &nbsp; DAY '+day()+'</small><div class="title110">'+esc(s.title)+' · '+stages[level][0]+'</div>'
  if(next)html+='<small>Next · '+next[0]+' · '+s.folk.length+'/'+next[1]+' residents · '+(next[2]?'✓ ':'○ ')+next[3]+'</small>'
  const events=events110().filter(e=>!e.muted)
  const card=e=>button((e.critical?'⚠ ':e.favorite?'★ ':'◇ ')+e.title+' · '+timing110(e),()=>directorPanel110(e.key))
@@ -21494,6 +21661,7 @@ function cancel70(d,success=false){
  }
 }
 function available70(d){
+ if(s.community?.active?.personal195&&s.community.active.invited.includes(d.id)&&activityAt(d)==='Leisure')return false
  return !d.domestic144&&d.hp>0&&!d.visit70&&!d.path.length&&!d.plan&&!d.chatPause&&!dutyActive(d)&&!confined(d)&&!d.minor&&!s.recall&&!s.enemies.length&&activityAt(d)!=='Sleep'
 }
 const workbench70={blacksmith:'anvil',weaponsmith:'anvil',armorsmith:'rivet bench',toolsmith:'precision bench',carpenter:'saw',tailor:'press',tannery:'vat',bowyer:'bow bench',fletcher:'fletching bench',cooper:'barrel bench',wheelwright:'wheel stand',cabinetmaker:'finishing bench',leatherworker:'cutting table',saddler:'saddle stand',cobbler:'last',weaver:'loom',dyer:'dye vat',embroiderer:'frame',clothier:'form',sawmill:'saw',stoneworks:'bench',smelter:'furnace',charcoalKiln:'kiln',jeweler:'bench',potter:'wheel',glassblower:'furnace',sculptor:'plinth',stonemason:'dressing bench',stonecutter:'stone saw',engraver:'engraving table'};
@@ -37648,7 +37816,7 @@ function mainMenu(page='home'){
  panel.innerHTML=`<div id="expedition"><div id="court">
  <canvas id="dusk" width="640" height="360" aria-hidden="true"></canvas>
  <div id="courtLayout"><div id="courtNav">
- <small>19.1 &nbsp; ◆ &nbsp; The Overseer’s Table</small>
+ <small>19.2 &nbsp; ◆ &nbsp; The Overseer’s Table</small>
  <h1>Degen<br>Dungeon</h1>
  <nav>${running?'<button id="livingWorld" onclick="livingPanel()">Living world</button><button id="continueGame">'+(s.over?'Inspect ruins · ':'Continue · ')+escapeTitle(s.title)+'</button>':''}
  <button id="beginDungeon">The Awakening <span>New game</span></button>
@@ -39536,7 +39704,8 @@ function shiftStep(d){
   if(block!=='Leisure'&&d.plan==='Socializing')release(d)
  }
  if(block==='Lunch'&&!d.plan){
-  d.action='Lunch break';return true
+  const e=s.community?.active
+  d.action=e?.lunch195&&e.invited.includes(d.id)&&atGathering(e,d)?occasions[e.kind][0]:'Lunch break';return true
  }
  if(dutyActive(d))return false;
  if(block==='Work'){
@@ -39597,6 +39766,7 @@ function shiftStep(d){
  }
  if(!d.plan&&d.nextPlan!=='sleep'&&familyTable(d))return true;
  if(diningPause(d))return true;
+ if(block==='Leisure'&&s.community?.active?.personal195&&!d.chatPause&&attendActivity(d))return true;
  if(block==='Leisure'&&d.errand&&shoppingStep(d,block))return true;
  if(personalTime(d))return true;
  if(block==='Leisure'&&turfVisit(d))return true;
@@ -39686,20 +39856,21 @@ function routine194(d){
  const block=activityAt(d)
  return block==='Work'?d.role+' · On shift':block==='Sleep'?'Bedtime':block
 }
-function journal194(page=0){
+function journal194(page=0,id=null){
  const esc=sheetText,town=s,ops=[],events=s.almanac194||[]
  const button=(label,fn)=>'<button data-life194="'+(ops.push(fn)-1)+'">'+esc(label)+'</button>'
  const find=d=>button('Find '+d.name,()=>commandHUD.person(d,true))
  const block=dayBlock(),now=clockText()
  let body='<section id="life194"><header><strong>Day '+day()+' · '+now+'</strong><span>'+esc(block[3])+'</span></header>'
- body+='<nav>'+button('Today',()=>journal194())+button('Moments · '+events.length,()=>journal194(1))+button('Edit schedules',showSchedule)+'</nav>'
+ body+='<nav>'+button('Today',()=>journal194())+button('Moments · '+events.length,()=>journal194(1))+button('Connections',()=>journal194(2))+button('Edit schedules',showSchedule)+'</nav>'
  function moment(e){
   const people=e.actors.map(talker).filter(Boolean)
   return '<article><small>Day '+e.day+' · '+clockText(e.tick)+'</small><h3>'+esc(e.title)+'</h3><p>'+esc(e.text)+'</p>'+
    (e.quote?'<blockquote>'+esc(e.quote)+'</blockquote>':'')+'<div class="links194">'+people.slice(0,2).map(find).join('')+
    (e.site!=null?button('Show site',()=>{$('panel').close();locate70(e.site)}):'')+'</div></article>'
  }
- if(page)body+=events.length?events.map(moment).join(''):'<p>Shared conversations, first harvests and new homes will appear here.</p>'
+ if(page===2)body+=connections195(button,find,id)
+ else if(page)body+=events.length?events.map(moment).join(''):'<p>Shared conversations, first harvests and new homes will appear here.</p>'
  else{
   const people=[...s.folk,...childrenOf()].filter(d=>d.hp>0)
   body+='<div class="hours194">'+dailyBlocks.map(b=>'<span '+(b===block?'aria-current="time"':'')+'>'+clockText(b[0])+'<br>'+b[2]+'</span>').join('')+'</div>'
@@ -39716,6 +39887,46 @@ function journal194(page=0){
  root.querySelectorAll('nav button')[page].setAttribute('aria-pressed','true')
  for(const el of root.querySelectorAll('[data-life194]'))el.onclick=()=>{if(s===town)ops[+el.dataset.life194]()}
 }
+function ties195(d){
+ return s.folk.filter(f=>f!==d&&f.hp>0).map(f=>({f,status:relation(d,f),bond:d.bonds[f.id]||0,trust:impression(d,f)?.trust||0}))
+ .sort((a,b)=>Number(a.status==='Neighbors')-Number(b.status==='Neighbors')||Math.abs(b.bond)-Math.abs(a.bond))
+}
+function connections195(button,find,id){
+ const esc=sheetText
+ const person=id==null?null:resident(id)
+ const list=person?[person]:s.folk.filter(d=>d.hp>0)
+ let html='<div class="ties195">'
+ if(person)html+=button('‹ All residents',()=>journal194(2))
+ const active=s.community?.active,advice=s.community?.advice195
+ if(advice)html+='<article><small>Between friends · '+advice.step+'/3</small>'+esc([advice.host,advice.guest].map(memberName).join(' & '))+' · '+(advice.meet?'Visit encouraged':'Giving them space')+' · Next update on day '+(advice.start+(advice.step===1?3:7))+'</article>'
+ if(active?.personal195)html+='<article><small>Happening now · '+clockText(active.end)+' ends</small><b>'+esc(active.title)+'</b>'+button('Show gathering',()=>{$('panel').close();locate70(active.venue)})+'</article>'
+ for(const d of list){
+  const ties=ties195(d),rulings=(d.verdicts195||[]).filter(m=>m.until>=day())
+  const moments=(s.almanac194||[]).filter(e=>e.actors.includes(d.id))
+  html+='<article><div class="links194"><h3>'+esc(d.name)+'</h3>'+find(d)+'</div>'
+  for(const {f,status,bond,trust} of ties.slice(0,person?ties.length:2)){
+   const rival=status==='Rivals'
+   html+='<div class="who194"><div><b class="'+(rival?'rival195':'')+'">'+(rival?'⚔ ':status==='Neighbors'?'':'♥ ')+esc(status)+'</b> · '+esc(f.name)+
+    '<small>Bond '+bond+' · Trust '+Math.round(trust)+'</small></div>'+button('View',()=>journal194(2,f.id))+'</div>'
+  }
+  if(person&&ties.length&&!advice&&authority62()){
+   html+='<details id="advice195"><summary>Offer advice · 2 influence</summary><p>Prioritize a shared invitation or avoid pairing them for a week. Both can disagree. One pair at a time.</p>'
+   if(office62().points<2)html+='<p>Not enough influence.</p>'
+   else for(const {f} of ties){
+    const choose=meet=>{if(steer195(d,f,meet)){journal194(2,d.id);update();save()}}
+    html+='<b>'+esc(f.name)+'</b><div class="links194">'+button('Encourage a visit',()=>choose(true))+button('Give them space',()=>choose(false))+'</div>'
+   }
+   html+='</details>'
+  }
+  if(!ties.length)html+='<p>No other residents here.</p>'
+  for(const m of rulings.slice(0,person?8:1))html+='<p><small>Day '+m.day+' · '+(m.supported?'Felt heard':'Disagreed')+'</small>'+esc(m.choice)+'</p>'
+  if(!person)html+=button('Follow story · '+moments.length,()=>journal194(2,d.id))
+  else for(const e of moments)html+='<p><small>Day '+e.day+' · '+esc(e.title)+'</small>'+esc(e.text)+'</p>'
+  html+='</article>'
+ }
+ return html+'</div>'
+}
+
 
 </script><script>
 "use strict";
@@ -40106,6 +40317,10 @@ function responseWeights(a,b,offer){
 const topicNames={questionReport:'asking about a rumor',introduction:'following a recommendation',legacy:'a family story',aspire:'personal goals',comfort:'keeping company',mentor:'craft practice',play:'our game',teachWords:'language practice',prayTogether:'our prayer',news:'the news',gossip:'that rumor',dispute:'our disagreement',reconcile:'making peace',court:'our feelings',date:'our time together',perform:'our music',convene:'stone games',recall:'our last talk'};
 function socialLines(a,b,offer,context){
  const p=impression(a,b)
+ if(offer==='recall'&&p?.meeting195&&day()-p.meeting195.day<=7)return [
+  'Remember our '+occasions[p.meeting195.kind][0].toLowerCase()+' on day '+p.meeting195.day+'?',
+  'Of course. Same time next week?', 'Once was quite enough.'
+ ]
  if(offer==='recall'&&p?.site127&&day()-p.worked127<=4)return [
   p.site127==='Campfire'?'Remember when we got that first fire going?':'Remember finishing '+p.site127+' together?',
   'I do. I’m glad you were there.','I have other things on my mind today.'
@@ -43151,7 +43366,8 @@ function* shiftStep59(d){
   if(block!=='Leisure'&&d.plan==='Socializing')release(d)
  }
  if(block==='Lunch'&&!d.plan){
-  d.action='Lunch break';return true
+  const e=s.community?.active
+  d.action=e?.lunch195&&e.invited.includes(d.id)&&atGathering(e,d)?occasions[e.kind][0]:'Lunch break';return true
  }
  if(dutyActive(d))return false;
  if(block==='Work'){
@@ -43212,6 +43428,7 @@ function* shiftStep59(d){
  }
  if(!d.plan&&d.nextPlan!=='sleep'&&familyTable(d))return true;
  if(diningPause(d))return true;
+ if(block==='Leisure'&&s.community?.active?.personal195&&!d.chatPause&&attendActivity(d))return true;
  if(block==='Leisure'&&d.errand&&shoppingStep(d,block))return true;
  if(personalTime(d))return true;
  if(block==='Leisure'&&turfVisit(d))return true;
@@ -46303,10 +46520,13 @@ window.DwarfSelection=(()=>{
    '<button id="talk173">Talk</button><button id="work173" aria-controls="ranks173" aria-expanded="false">Work</button>'+
    '<button id="profile173" aria-label="Profile" title="Profile"><span>Profile</span></button><button id="close173" aria-label="Deselect resident">×</button></div>'+
    '<div class="status173"><strong id="task173"></strong><span id="shift173"></span></div>'+
-   '<div id="needs173"></div><div id="ranks173" hidden></div><div class="reply173"><p id="feedback173" role="status"></p><button id="release173" title="Leave this order open to any worker" hidden>Unassign</button></div>'
+   '<button id="ties195"></button><div id="needs173"></div><div id="ranks173" hidden></div><div class="reply173"><p id="feedback173" role="status"></p><button id="release173" title="Leave this order open to any worker" hidden>Unassign</button></div>'
   $('field').append(card)
   ui={d,card,town:s,hint:autoHint}
   $('name173').textContent=d.name
+  const tie=ties195(d)[0]
+  $('ties195').textContent=tie&&tie.status!=='Neighbors'?(tie.status==='Rivals'?'⚔ ':'♥ ')+tie.status+' · '+tie.f.name+' ›':'Connections & memories ›'
+  $('ties195').onclick=()=>journal194(2,d.id)
   const art=kinSprite(peopleOf(d),d)
   card.querySelector('canvas').getContext('2d').drawImage(art,0,0,32,32)
   $('talk173').onclick=()=>Court18.open(d)
@@ -47138,6 +47358,7 @@ globalThis.Audiences18=(()=>{
   if(a.source&&(!source||audience(source)?.who!==a.who))return fail('The situation has changed. Please check the latest report.')
   if(mode!=='act'){
    const later=mode==='later'
+   if(!later&&a.topic==='forage')ruling195(a.speaker,'Declined my foraging offer',false)
    heard(a,later)
    return done(later?'I’ll step aside for now.':a.source?'I’ll leave the matter in your reports.':'Understood. I’ll leave the foraging to you.')
   }
@@ -47149,6 +47370,7 @@ globalThis.Audiences18=(()=>{
    if(!patch)return fail('I can’t reach a free patch. Could you choose another task?')
    const result=DirectOrders.issue(d,patch.i,'Forage')
    if(!result.ok)return fail(result.reason)
+   ruling195(d,'Sent me foraging',true)
    globalThis.commandHUD?.record171(result.i)
    heard(a,false)
    return done('I’ll gather food at '+X(patch.i)+', '+Y(patch.i)+'. '+result.reason)
