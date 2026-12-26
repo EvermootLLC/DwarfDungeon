@@ -2432,7 +2432,7 @@ function creator101(next,initial,action='Continue to world map'){
    if(activeSlot&&s&&!saveBlocked&&!await save(false,'',true)){tell('Save your settlement before starting again.');return}
    w.mapWidth=90;w.awakening120=true;
    const party=newParty(w,site,0);
-   Object.assign(party.cargo,{Food:10,Ale:12,Wood:4,Stone:2,Gold:0,Seeds:4});
+   Object.assign(party.cargo,{Food:18,Ale:16,Wood:10,Stone:2,Gold:0,Seeds:4});
    party.title=site.name;party.banner=standard();
    closeExpedition();saveBlocked=false;activeSlot=null;
    start(w,w.sites.indexOf(site),[0],false,party);landParty101()
@@ -2459,7 +2459,7 @@ function welcome170(d){
   Builder:'I can build you a throne or a shithouse. Given the state of that stew, I’d start with the second.',
   Farmer:'The soil’s rich. The last lot of settlers must be just under it.',
   Smith:'I brought a hammer. If the prophecy goes tits up, at least one of us has a trade.',
-  Brewer:'Twelve ales, seven faithful and one god. I’m going to need a ruling on the tithe.',
+  Brewer:'Sixteen ales, seven faithful and one god. I’m going to need a ruling on the tithe.',
   Warden:'Permission to hang the first bastard who says this is a character-building exercise?'
  })[d.role]||'We followed a god into the wilderness. You did bring a bloody tent, right?'
 }
@@ -2470,11 +2470,11 @@ function arrival101(review=false){
  panel.innerHTML=`<section id="arrival101">
  <header>${portrait101(p)}<div><small>Human &nbsp; ✦ &nbsp; Overseer</small><h2>${name}</h2><span>${escapeTitle(s.title)} · Day ${day()} · Paused</span></div></header>
  ${awakening?`<section class="wild120">
- <small>17.2 · The Awakening</small>
+ <small>18.0 · The First Seven</small>
  <blockquote id="welcome170"></blockquote>
  <strong>${foodCount95()} food + ${s.frontier?.rations160||0} emergency rations · ${s.stock.Ale} ale · ${s.stock.Wood} wood · ${s.stock.Stone} stone stored</strong>
  ${s.landing172?'<br>Loose at the landing · '+s.landing172.Wood+' wood · '+s.landing172.Stone+' stone':''}
- <p>Choose the hearth and give your first orders while time stands still. The Seven will gather fuel, build the fire and unpack the camp kit when you press Play.</p>
+ <p>Choose a camp. The crew will light the fire and unpack seven bedrolls. Plan a shared roof before nightfall.</p>
  <button class="gold101" id="choose170">Choose camp on the map</button>
  <div class="alternatives170"><button id="suggest170">Suggest a site</button>
  <button data-first="Forage" title="Automatically forage, make camp and start time">Let the crew lead ▶</button></div>
@@ -2492,7 +2492,7 @@ function arrival101(review=false){
  if(awakening){
   const welcome=()=>{
    const d=resident(book60().voice150)??s.folk[0]
-   $('welcome170').textContent=d.name+' checks the pack. “'+welcome170(d)+'”'
+   $('welcome170').textContent=d.name+' · '+d.role+' · '+d.trait+' — “'+welcome170(d)+'”'
   }
   welcome()
   $('arrival101').addEventListener('click',e=>{if(e.target.id==='voice150'){welcome();panel.scrollTop=0}})
@@ -2565,10 +2565,15 @@ function surveyTile170(i){
  ui.title.textContent='Hearth · '+X(i)+', '+Y(i)+'   /   Paused'
  if(!plan.ok)ui.message.textContent=plan.reason
  else{
-  let trees=0
+  let trees=0,water=0,rock=0
   for(let y=Math.max(0,Y(i)-6);y<=Math.min(H-1,Y(i)+6);y++)
-   for(let x=Math.max(0,X(i)-6);x<=Math.min(W-1,X(i)+6);x++)if(s.map[at(x,y)]==='T')trees++
-  ui.message.innerHTML='<b>'+(route(hub,i)?.length??distance(hub,i))+' steps from supplies · '+trees+' nearby trees</b><br><span class="roll170">▰ '+Object.keys(plan.kit.rolls).length+' rolls</span>　<span class="wash170">◆ Wash</span>　<span class="privy170">■ Privies</span>　<span class="bundle170">● Fuel & stone</span>'
+   for(let x=Math.max(0,X(i)-6);x<=Math.min(W-1,X(i)+6);x++){
+    const c=s.map[at(x,y)]
+    if(c==='T')trees++
+    if(c==='~')water++
+    if('#og'.includes(c))rock++
+   }
+  ui.message.innerHTML='<b>'+(route(hub,i)?.length??distance(hub,i))+' steps from supplies · '+trees+' trees</b><br>'+ (water?'Waterside':'Inland')+' · '+(rock?rock+' exposed rock':'No nearby rock')+' · '+(trees<5?'Scarce timber':trees>=14?'Dense timber':'Light woods')+'<br><span class="roll170">🛏 '+Object.keys(plan.kit.rolls).length+' rolls</span>　<span class="wash170">💧 Wash</span>　<span class="privy170">WC Privies</span>　<span class="bundle170">🪓 Fuel & stone</span>'
  }
  draw()
 }
@@ -2581,6 +2586,22 @@ function suggestCamp170(){
    const x=X(hub)+dx,y=Y(hub)+dy
    if(x>=0&&x<W&&y>=0&&y<H)options.push(at(x,y))
   }
+ // Score nearby clearings before paying for access and camp layout checks.
+ if(!ui.ranked180){
+  const score=i=>{
+   let trees=0,water=0,clear=0
+   for(let y=Math.max(0,Y(i)-6);y<=Math.min(H-1,Y(i)+6);y++)
+    for(let x=Math.max(0,X(i)-6);x<=Math.min(W-1,X(i)+6);x++){
+     const tile=s.map[at(x,y)]
+     if(tile==='T')trees++
+     if(tile==='~')water++
+     if(tile==='.')clear++
+    }
+   return Math.min(15,trees)*2+Math.min(4,water)+clear/10-distance(i,hub)*2
+  }
+  ui.ranked180=options.filter(i=>s.map[i]==='.').map(i=>[i,score(i)]).sort((a,b)=>b[1]-a[1]).map(v=>v[0])
+ }
+ options.splice(0,options.length,...ui.ranked180)
  for(let j=0;j<options.length;j++){
   const i=options[ui.next++%options.length]
   if(i===ui.i||s.map[i]!=='.'||!campGround170(i)||!(route(hub,i)?.length<=14)||!previewCamp170(i).ok)continue
@@ -2618,6 +2639,13 @@ function firstOrders170(){
  const ui=campCard170(false),lit=s.frontier.fire91!=null
  ui.title.textContent=(lit?'Camp orders':'Campfire queued')+'   ·   Paused'
  ui.message.textContent=lit?'Your fire is lit. Choose the next job or resume play.':'The crew will set up camp. Tap a follower, then a tree or food patch to give them a job.'
+ if(s.t<120){
+  const done=book60().day150||[]
+  ui.title.textContent='First day · '+done.length+'/4 · Paused'
+  ui.message.innerHTML='<div style="display:grid;grid-template-columns:1fr 1fr;gap:5px;margin-bottom:6px">'+
+   ['Gather wild food','Light the fire','Plan shelter','Answer a resident'].map((name,i)=>'<span style="color:'+(done.includes(i)?'#95e2b6':'#ffe4af')+'">'+(done.includes(i)?'✓ ':'○ ')+name+'</span>').join('')+'</div>'+
+   (!lit?'Press Play to light the fire. ':'')+(!done.includes(3)?'Choose Hear when a resident asks to speak.':'Check back at dawn.')
+ }
  const add=ui.add
  const existing=()=>Object.keys(s.orders).find(i=>s.orders[i].food95==='Forage')
  add('Build shelter','campShelter172',()=>Shelter172.start())
@@ -2676,17 +2704,17 @@ function paintCamp170(){
   badge(hub,'#f8de98','⚑')
   if(plan&&!plan.ok)badge(survey170.i,'#ff937a','×')
   if(plan?.ok){
-   for(const i of Object.values(plan.kit.rolls))badge(i,'#a8e6ba','▰')
-   for(const i of [plan.kit.wc,plan.kit.wc2])badge(i,'#e5b0ed','■')
-   badge(plan.kit.wash,'#88d7ff','◆')
-   for(const b of plan.bundles)badge(b.at,'#ffbb79','●')
+   for(const i of Object.values(plan.kit.rolls))badge(i,'#a8e6ba','🛏')
+   for(const i of [plan.kit.wc,plan.kit.wc2])badge(i,'#e5b0ed','WC')
+   badge(plan.kit.wash,'#88d7ff','💧')
+   for(const b of plan.bundles)badge(b.at,'#ffbb79',b.role==='Miner'?'⛏':'🪓')
   }
  }else if(plan?.cells&&(tool||frontierCursor)){
   ctx.strokeStyle='#ffcd73';ctx.setLineDash([3,3])
   for(const i of plan.cells)ctx.strokeRect(ox+X(i)*size+2,oy+Y(i)*size+2,size-4,size-4)
   ctx.setLineDash([])
  }
- if(plan?.kit&&(preview||window.ClayGame?.active))badge(plan.fire,'#ffcd73','♨')
+ if(plan?.kit&&(preview||window.ClayGame?.active))badge(plan.fire,'#ffcd73','🔥')
  ctx.restore()
 }
 
@@ -3206,7 +3234,17 @@ function meetSeven104(review,was){
  }
  for(const [j,d] of group.entries()){
   const tile=document.createElement('button');
-  tile.onclick=()=>show(j);
+  tile.onclick=()=>{
+   show(j)
+   if(d&&$('welcome170')){
+    const line=document.createElement('blockquote')
+    line.textContent=d.name+' · '+d.role+' — “'+welcome170(d)+'”'
+    story.prepend(line)
+    $('welcome170').textContent=d.name+' · '+d.role+' · '+d.trait+'\n“'+welcome170(d)+'”'
+    $('welcome170').style.whiteSpace='pre-line'
+    story.scrollIntoView({block:'nearest'})
+   }
+  };
   if(d)tile.append(kinIcon(peopleOf(d),d,46));
   else tile.append('✦');
   const n=document.createElement('span');n.textContent=records[j].name;tile.append(n);
@@ -3216,11 +3254,11 @@ function meetSeven104(review,was){
    badge.className='badge105'+(b.score<45?' loss105':'');
    badge.textContent=(b.vow?'◆ ':'')+'Faith '+b.score;
    tile.title+=' · '+faithLabel105(b)+(b.vow?' · '+vowText105(b.vow):'');
-   tile.append(badge)
+   if(!review&&d)badge.textContent=d.role;tile.append(badge)
   }
   list.append(tile)
  }
- show(Math.max(0,group.findIndex(d=>d?.role==='Farmer')))
+ show(Math.max(0,group.findIndex(d=>d&&d.id===(book60().voice150??s.folk[0]?.id))))
 }
 
 </script><script>
@@ -6692,8 +6730,17 @@ function preview172(a,b,options={}){
   if(!free)cost[mat]++
  }
  for(const i of rim)piece(i,i===door?11:10,i===door?'Wood':material)
+ if(options.shared&&!line){
+  const kit=s.frontier?.kit160??s.frontier?.opening91?.kit
+  if(!kit||!Object.keys(kit.rolls).length)return fail('Establish camp before moving the bedrolls.')
+  if(s.shelters172?.some(p=>p.bunks&&!p.cancelled&&!p.done))return fail('Finish the current bunkhouse first.')
+  const places=[...inside].sort((a,b)=>distance(b,door)-distance(a,door))
+  const owners=Object.keys(kit.rolls).filter(id=>resident(+id)?.hp>0)
+  if(!owners.length||places.length<owners.length)return fail('Allow room for the camp rolls. Try 5 × 5.')
+  plan.bunks=Object.fromEntries(owners.map((id,n)=>[id,places[n]]))
+ }
  let tail
- if(!line&&(options.bed||options.bedAt!=null)){
+ if(!line&&!options.shared&&(options.bed||options.bedAt!=null)){
   const sites=options.bedAt!=null?[options.bedAt]:[...inside].sort((j,k)=>distance(k,door)-distance(j,door))
   // Only the foot is impassable. Keep it clear of the threshold.
   for(const i of sites){
@@ -6741,6 +6788,7 @@ function commit172(a,b,options={}){
  const list=s.shelters172??=[]
  const {pieces,cost,area,cells,material,door,bedAt,line,x,y,w,h}=plan
  const p={id:list.length+1,pieces,cost,area,cells,material,door,bedAt,line,x,y,w,h}
+ if(plan.bunks)p.bunks=plan.bunks
  list.push(p)
  for(const i of area)(s.reserved172??={})[i]=p.id
  for(const part of pieces){
@@ -6767,7 +6815,24 @@ function finishPiece172(i,o){
  if(p.pieces.every(v=>v.done)){
   p.done=true
   unreserve172(p)
+  if(p.bunks)settleBunks180(p)
   log((p.line?'Wall':'Shelter')+' #'+p.id+' completed.')
+ }
+}
+function settleBunks180(p){
+ const kit=s.frontier?.kit160
+ if(!kit||!p.done||!p.bunks||p.moved180)return
+ const moved=[]
+ for(const [id,i] of Object.entries(p.bunks)){
+  const d=resident(+id)
+  if(!d||!open(i)||waterDepth(i)>=15||!route(hub,i))continue
+  kit.rolls[id]=i;moved.push(d)
+ }
+ p.moved180=moved.length
+ if(moved.length){
+  const book=book60()
+  book.seen.bed=true
+  entry60(book,'The bunkhouse is ready · '+moved.length+' rolls indoors. The snoring is now a shared concern.',moved,'First shelter')
  }
 }
 function cancel172(p){
@@ -7374,10 +7439,12 @@ function needs(d){
  Sanitation140.tick(d,asleep)
  const body=d.genes43?.body;
  const strain=body?strain43(d,body):0;
- d.hunger+=.8+(body?(body.metabolism-50)*.0016:0);
- d.thirst+=.84+strain*.5;
+ // New arrivals are rested and provisioned. Ease back to the usual rates over two days.
+ const pace180=s.frontier?.camp170?Math.min(1,.70+s.t/800):1
+ d.hunger+=pace180*(.8+(body?(body.metabolism-50)*.0016:0));
+ d.thirst+=pace180*(.84+strain*.5);
  if(asleep)d.fatigue=Math.max(0,d.fatigue-(covered125(d.i)||Camp160.roll(d)===d.i?3:s.map[d.i]==='B'?4:2)*(body?1+(body.recovery-50)*.002+(body.metabolism-50)*.001:1));
- else d.fatigue+=(ageYears(d)>=60?1.15:1)*(hasDiscovery('Insulated cloaks')?.8:1)*(d.trait=='Restless'?.96:.75)*(body?1+(50-body.stamina)*.002+strain:1)+(d.wounds.torso?.22:0);
+ else d.fatigue+=pace180*(ageYears(d)>=60?1.15:1)*(hasDiscovery('Insulated cloaks')?.8:1)*(d.trait=='Restless'?.96:.75)*(body?1+(50-body.stamina)*.002+strain:1)+(d.wounds.torso?.22:0);
  if(activityAt(d)==='Work'){
   if(s.hall47?.strainUntil>day())d.fatigue+=.12;
   if(d.relic47)d.fatigue=Math.max(0,d.fatigue-.12)
@@ -14968,13 +15035,13 @@ function advance150(b){
  const done=b.day150??=[]
  if(s.t<=120&&!b.dawn150){
   const f=s.frontier,h=b.harvest150
-  const checks=[h,f?.fire91!=null,f?.firstHouse91!=null||s.city?.plans?.some(p=>!p.type)||s.rooms?.some(r=>r.ever70&&!r.type),b.active||b.entries.some(e=>e.kind==='Decision')]
+  const checks=[h,f?.fire91!=null,f?.firstHouse91!=null||s.shelters172?.some(p=>!p.cancelled&&!p.line)||s.city?.plans?.some(p=>!p.type)||s.rooms?.some(r=>r.ever70&&!r.type),b.reply180!=null||b.active?.choice||b.entries.some(e=>e.kind==='Decision')]
   checks.forEach((ok,i)=>{
    if(!ok||done.includes(i))return
    done.push(i)
-   const actor=resident([h?.who,b.lighter150,null,b.active?.who][i])
+   const actor=resident([h?.who,b.lighter150,null,b.reply180??b.active?.who][i])
    const text=[h&&h.n+' food gathered · '+h.name,'Campfire lit','First home planned',b.active?.choice||'Resident answered'][i]
-   if(i!==3)entry60(b,(actor?actor.name+' · ':'')+text,actor?[actor]:[],'First day')
+   if(i!==3||b.reply180!=null)entry60(b,(actor?actor.name+' · ':'')+text,actor?[actor]:[],'First day')
   })
   if(s.t===120){
    b.dawn150=true
@@ -15007,7 +15074,7 @@ function experience150(stars=false){
   return '<button data-feed="'+(ops.push(fn)-1)+'">'+esc(text)+'</button>'
  }
  const stages=stages150(b),level=b.stage150||0,next=stages[level+1],done=b.day150||[]
- let html='<small>17.2 · THE AWAKENING &nbsp; / &nbsp; DAY '+day()+'</small><div class="title110">'+esc(s.title)+' · '+stages[level][0]+'</div>'
+ let html='<small>18.0 · THE FIRST SEVEN &nbsp; / &nbsp; DAY '+day()+'</small><div class="title110">'+esc(s.title)+' · '+stages[level][0]+'</div>'
  if(next)html+='<small>Next · '+next[0]+' · '+s.folk.length+'/'+next[1]+' residents · '+(next[2]?'✓ ':'○ ')+next[3]+'</small>'
  const events=events110().filter(e=>!e.muted)
  const card=e=>button((e.critical?'⚠ ':e.favorite?'★ ':'◇ ')+e.title+' · '+timing110(e),()=>directorPanel110(e.key))
@@ -15016,10 +15083,10 @@ function experience150(stars=false){
   html+='<details '+(day()===1?'open':'')+'><summary>First day · '+done.length+'/4</summary>'
   goals150.forEach((label,i)=>{
    const e=events.find(e=>e.kind==='story')
-   const focus=[()=>foodPanel95(),()=>s.frontier?.camp170&&s.frontier.camp170.site==null?startSurvey170():locate70(s.frontier?.fire91??s.frontier?.opening91?.fire??hub),()=>locate70(s.frontier?.firstHouse91??hub),()=>e?directorPanel110(e.key):stories60()][i]
+   const focus=[()=>foodPanel95(),()=>s.frontier?.camp170&&s.frontier.camp170.site==null?startSurvey170():locate70(s.frontier?.fire91??s.frontier?.opening91?.fire??hub),()=>{const home=s.shelters172?.find(p=>!p.line&&!p.cancelled);if(!home&&s.frontier?.camp170?.site!=null)return Shelter172.start();locate70(home?.door??s.frontier?.firstHouse91??hub)},()=>e?directorPanel110(e.key):stories60()][i]
    html+=day()===1?button((done.includes(i)?'✓ ':'○ ')+label,focus):'<p>'+(done.includes(i)?'✓ ':'– ')+label+'</p>'
   })
-  if(day()===1)html+=s.frontier?.camp170?'<small>Choose a hearth on the map. Use Camp orders for food. Choose Build to preview a shelter.</small>':'<small>Crews gather fuel, light the fire and survey a home. Your first speaker approaches after camp begins.</small>'
+  if(day()===1)html+=s.frontier?.camp170?'<small>Before dawn · Use Camp to send a forager. Plan a bunkhouse in Build. Hear a resident and give an answer.</small>':'<small>Crews gather fuel, light the fire and survey a home. Your first speaker approaches after camp begins.</small>'
   html+='</details>'
  }
  html+='<div class="tools110">'+button('◎ Social Web',()=>Web152.panel())+button('⌂ Households',House151.panel)+button('All events',inbox110)+button('Promises & milestones',stories60)+button('↻ Refresh',()=>experience150(stars))+'</div>'
@@ -36811,7 +36878,7 @@ function mainMenu(page='home'){
  panel.innerHTML=`<div id="expedition"><div id="court">
  <canvas id="dusk" width="640" height="360" aria-hidden="true"></canvas>
  <div id="courtLayout"><div id="courtNav">
- <small>17.2 &nbsp; ◆ &nbsp; Draw a Shelter</small>
+ <small>18.0 &nbsp; ◆ &nbsp; The First Seven</small>
  <h1>Degen<br>Dungeon</h1>
  <nav>${running?'<button id="livingWorld" onclick="livingPanel()">Living world</button><button id="continueGame">'+(s.over?'Inspect ruins · ':'Continue · ')+escapeTitle(s.title)+'</button>':''}
  <button id="beginDungeon">The Awakening <span>New game</span></button>
@@ -40833,6 +40900,7 @@ const Camp160=(()=>{
    const kit=f.opening91?.kit
    if(!kit||f.opening91.fire!==fire)return
    f.kit160={...kit,water:f.kit160?.water??14,raw:f.kit160?.raw??7}
+   for(const p of s.shelters172||[])settleBunks180(p)
    log('Camp ready · Bedrolls, rain barrel and latrines unpacked.')
    return
   }
@@ -41631,10 +41699,12 @@ function* needs59(d){
  Sanitation140.tick(d,asleep)
  const body=d.genes43?.body;
  const strain=body?strain43(d,body):0;
- d.hunger+=.8+(body?(body.metabolism-50)*.0016:0);
- d.thirst+=.84+strain*.5;
+ // New arrivals are rested and provisioned. Ease back to the usual rates over two days.
+ const pace180=s.frontier?.camp170?Math.min(1,.70+s.t/800):1
+ d.hunger+=pace180*(.8+(body?(body.metabolism-50)*.0016:0));
+ d.thirst+=pace180*(.84+strain*.5);
  if(asleep)d.fatigue=Math.max(0,d.fatigue-(covered125(d.i)||Camp160.roll(d)===d.i?3:s.map[d.i]==='B'?4:2)*(body?1+(body.recovery-50)*.002+(body.metabolism-50)*.001:1));
- else d.fatigue+=(ageYears(d)>=60?1.15:1)*(hasDiscovery('Insulated cloaks')?.8:1)*(d.trait=='Restless'?.96:.75)*(body?1+(50-body.stamina)*.002+strain:1)+(d.wounds.torso?.22:0);
+ else d.fatigue+=pace180*(ageYears(d)>=60?1.15:1)*(hasDiscovery('Insulated cloaks')?.8:1)*(d.trait=='Restless'?.96:.75)*(body?1+(50-body.stamina)*.002+strain:1)+(d.wounds.torso?.22:0);
  if(activityAt(d)==='Work'){
   if(s.hall47?.strainUntil>day())d.fatigue+=.12;
   if(d.relic47)d.fatigue=Math.max(0,d.fatigue-.12)
@@ -44374,7 +44444,7 @@ window.OrderBoard171=(()=>{
   return {i,o,camp,title:o?label171(o):'Campfire'}
  }
  function projectRow(p){
-  return {i:p.door??p.pieces[0].i,project:p,title:(p.line?'Wall':'Shelter')+' #'+p.id+' · '+p.w+' × '+p.h}
+  return {i:p.door??p.pieces[0].i,project:p,title:(p.bunks?'Bunkhouse':p.line?'Wall':'Shelter')+' #'+p.id+' · '+p.w+' × '+p.h}
  }
  function watchProject(p){
   const row=projectRow(p)
@@ -44628,7 +44698,7 @@ window.Shelter172=(()=>{
   speed=0;select(0);commandHUD.detach();commandHUD.toggle(false);z=0;hover=-1
   const card=document.createElement('section')
   card.id='draft172';card.setAttribute('aria-label','Shelter plan')
-  card.innerHTML='<div class="head172"><b></b><button id="edit172" aria-expanded="false">Customize</button><button id="close172" aria-label="Discard preview">×</button></div>'+
+  card.innerHTML='<div class="head172"><b></b><button id="shared172">Bunkhouse</button><button id="edit172" aria-expanded="false">Customize</button><button id="close172" aria-label="Discard preview">×</button></div>'+
    '<div class="modes172" hidden><button id="wood172">Timber</button><button id="stone172">Stone</button><button id="bed172">Bed</button><button id="reset172">Draw new</button></div>'+
    '<strong></strong><p role="status"></p><div class="actions172"><button id="suggest172">Find site</button><button id="place172" title="Queue and stay paused">Queue</button><button id="go172">Build &amp; play</button></div>'
   const nav=document.createElement('nav')
@@ -44639,7 +44709,8 @@ window.Shelter172=(()=>{
   }
   $('bar').after(nav)
   $('field').append(card)
-  const ui=draft={town:s,card,nav,mode:{line,material:'Wood',bed:!line},heading:card.querySelector('b'),bill:card.querySelector('strong'),note:card.querySelector('p')}
+  const shared=!line&&s.frontier.camp170?.site!=null&&!s.shelters172?.some(p=>p.bunks&&!p.cancelled)
+  const ui=draft={town:s,card,nav,mode:{line,material:'Wood',shared,bed:!line&&!shared},heading:card.querySelector('b'),bill:card.querySelector('strong'),note:card.querySelector('p')}
   const bind=(id,fn)=>$(id+'172').onclick=()=>{if(active()===ui&&card.isConnected)fn()}
   bind('close',()=>{close();draw()})
   bind('edit',()=>{
@@ -44654,9 +44725,10 @@ window.Shelter172=(()=>{
   bind('more',()=>{close();draw();dockMenu('Build')})
   bind('reset',()=>{if(!$('reset172').parentNode.hidden)$('edit172').click();reset()})
   for(const [name,line] of [['room',false],['line',true]])bind(name,()=>{
-   if(line!==ui.mode.line){ui.mode.line=line;ui.mode.bed=!line;reset();if(!line)suggest()}
+   if(line!==ui.mode.line){ui.mode.line=line;ui.mode.shared=false;ui.mode.bed=!line;reset();if(!line)suggest()}
   })
   for(const k of kits)bind(k.toLowerCase(),()=>{ui.mode.material=k;review()})
+  bind('shared',()=>{ui.mode.shared=!ui.mode.shared;ui.mode.bed=!ui.mode.shared;reset();suggest()})
   bind('bed',()=>{ui.mode.bed=!ui.mode.bed;delete ui.mode.bedAt;review()})
   bind('suggest',suggest)
   function commit(play){
@@ -44689,7 +44761,9 @@ window.Shelter172=(()=>{
   for(const [key,val] of [['room',!m.line],['line',m.line],['wood',m.material==='Wood'],['stone',m.material==='Stone'],['bed',m.bed]]){
    $(key+'172').setAttribute('aria-pressed',String(val))
   }
-  $('bed172').disabled=m.line
+  $('shared172').hidden=m.line||s.frontier.camp170?.site==null
+  $('shared172').textContent=m.shared?'Single bed':'Bunkhouse'
+  $('bed172').disabled=m.line||m.shared
   $('bed172').textContent=m.bed?'✓ Bed':'+ Bed'
   $('place172').disabled=!plan?.ok||plan!==d.plan
   const ready=!!plan?.ok
@@ -44699,25 +44773,25 @@ window.Shelter172=(()=>{
   $('go172').disabled=!!d.dragPlan
   $('place172').hidden=!ready
   d.card.classList.toggle('invalid172',!!plan&&!plan.ok)
-  d.heading.textContent=(m.line?'Wall line':'Shelter')+(plan?.w?'  ·  '+plan.w+' × '+plan.h:'')
+  d.heading.textContent=(m.shared?'Bunks':m.line?'Wall line':'Shelter')+(plan?.w?'  ·  '+plan.w+' × '+plan.h:'')
   if(!plan){
    d.bill.textContent=d.a!=null?'Select the other end':m.line?'Drag in a straight line or tap both ends.':'Drag a rectangle or tap two opposite corners.'
    d.note.textContent=m.line?'Tap one tile twice for a single wall. A door needs walls on both sides.':
-    'Allow 4 × 4 for a bed. The crew gathers materials.'
+    m.shared?'Allow 5 × 5 for seven rolls. The crew gathers materials.':'Allow 4 × 4 for a bed. The crew gathers materials.'
    return
   }
   if(!plan.ok){
    d.bill.textContent=plan.conflicts.length>1?plan.conflicts.length+' tiles in the way':'Can’t build here'
    d.note.textContent=plan.reason
-   if(m.line?plan.w>1&&plan.h>1:plan.w<3||plan.h<3||m.bed&&plan.w+plan.h<7)
-    $('go172').textContent=m.line?'Suggest 4-tile wall':'Suggest 4 × 4 shelter'
+   if(m.line?plan.w>1&&plan.h>1:plan.w<3||plan.h<3||m.bed&&plan.w+plan.h<7||m.shared&&(plan.w-2)*(plan.h-2)<7)
+    $('go172').textContent=m.line?'Suggest 4-tile wall':m.shared?'Suggest 5 × 5 bunks':'Suggest 4 × 4 shelter'
    return
   }
   const costs=kits.filter(k=>plan.cost[k])
   const need=costs.map(k=>plan.cost[k]+' '+k.toLowerCase()).join(' + ')
   const gather=costs.map(k=>[k,plan.cost[k]-stock172(k).length]).filter(([,n])=>n>0)
   d.bill.textContent=!costs.length?'Free construction':need+'  ·  '+(gather.length?'Crew gathers '+gather.map(([k,n])=>n+(costs.length>1?' '+k.toLowerCase():' more')).join(' + '):'Materials available')
-  d.note.textContent=(m.line?'Drag a wall. Tap a middle tile for a door.':'Tap to move. Drag to resize. Tap a wall for the door.')+
+  d.note.textContent=m.shared?Object.keys(plan.bunks).length+' sleep here · Camp rolls move inside on completion.':(m.line?'Drag a wall. Tap a middle tile for a door.':'Tap to move. Drag to resize. Tap a wall for the door.')+
    (gather.some(([k])=>k==='Stone')?' Crews may dig quarry stairs.':'')
  }
  function choose(a,b){
@@ -44756,8 +44830,8 @@ window.Shelter172=(()=>{
  }
  function suggest(){
   const d=draft,p=d.plan,origin=s.frontier.fire91??s.frontier.camp170?.site??hub
-  const custom=p&&(d.mode.line?p.w===1||p.h===1:p.w>=3&&p.h>=3&&(!d.mode.bed||p.w+p.h>=7))
-  const w=custom?p.w:4,h=custom?p.h:d.mode.line?1:4
+  const custom=p&&(d.mode.line?p.w===1||p.h===1:p.w>=3&&p.h>=3&&(!d.mode.shared||(p.w-2)*(p.h-2)>=7)&&(!d.mode.bed||p.w+p.h>=7))
+  const w=custom?p.w:d.mode.shared?5:4,h=custom?p.h:d.mode.line?1:d.mode.shared?5:4
   const x0=custom?p.x:X(origin)-Math.floor(w/2),y0=custom?p.y:Y(origin)-Math.floor(h/2)
   const valid=new Map()
   function clear(i){
@@ -44851,6 +44925,7 @@ window.Shelter172=(()=>{
     else mark(i,wall,'',false)
    }
   }
+  for(const i of Object.values(plan.bunks||{}))mark(i,'#a8e6ba','▰',true)
   for(const c of plan.conflicts)mark(c.i,'#ff8976','×',true)
   if(!d.dragPlan)labels(plan)
  }
@@ -45950,6 +46025,7 @@ globalThis.Audiences18=(()=>{
   const b=state()
   const wait=a.urgent?5:15
   b.heard=b.heard.filter(h=>h.key!==a.key)
+  if(!later&&s.t<=120)book60().reply180=a.who
   b.heard.push({key:a.key,until:s.t+(later?wait:240)})
   b.heard=b.heard.slice(-48)
   if(a.topic==='forage'&&!later)b.introDone=true
@@ -54635,7 +54711,7 @@ function overview84(){
   const manual170=s.frontier?.camp170
   choose170.hidden=!manual170||!!s.over
   if(!choose170.hidden){
-   const name=manual170.site==null?'Choose camp':'Camp'
+   const name=manual170.site==null?'Choose camp':s.t<120?'Camp '+(s.stories60?.day150?.length||0)+'/4':'Camp'
    if(choose170.textContent!==name)choose170.textContent=name
    choose170.title=manual170.reason||'Pause and manage your campsite'
   }
@@ -54956,14 +55032,23 @@ window.hud56=(()=>{
  empty.setAttribute('role','status');
  finder.oninput=showPeople;
  urgent.onclick=()=>{urgent.setAttribute('aria-pressed',String(urgent.getAttribute('aria-pressed')!=='true'));showPeople()};
- function critical162(d){return d.hp>0&&(health128(d)||d.hunger>=90||d.thirst>=90||d.fatigue>=90)}
+ function critical162(d){
+  if(d.hp<=0)return false
+  const health=health128(d)
+  if(health&&!d.care128?.treated&&!d.care128?.carried)return health
+  if(d.thirst>=100&&d.plan!=='Drinking')return 'Thirsty'
+  if(d.hunger>=100&&d.plan!=='Eating')return 'Hungry'
+  if(d.fatigue>=105&&d.plan!=='Resting'&&!d.scheduledRest)return 'Exhausted'
+  if(d.bladder>=100&&!/toilet/i.test(d.action||''))return 'Needs toilet'
+  return false
+ }
  function needs(d){
   return [health128(d),d.bladder>=75?'Needs toilet':'',d.hygiene<35?'Needs wash':'',d.hunger>=75?'Hungry':'',d.thirst>=75?'Thirsty':'',d.fatigue>=75?'Exhausted':''].filter(Boolean).join(' · ')
  }
  function showPeople(){
   const q=finder.value.trim().toLowerCase(),only=urgent.getAttribute('aria-pressed')==='true';
   const matches=s.folk.filter(d=>d.hp>0&&(!q||(d.name+' '+d.role).toLowerCase().includes(q)));
-  const flagged=matches.filter(needs),list=only?flagged:matches;
+  const flagged=matches.filter(critical162),list=only?flagged:matches;
   const label='Urgent · '+flagged.length;
   if(urgent.textContent!==label)urgent.textContent=label;
   empty.hidden=!!list.length;
@@ -55286,13 +55371,13 @@ window.hud56=(()=>{
   story.title=(label?label+' · ':'')+title;
   portraits();
   if(lastWorld!==s){hide();lastWorld=s;signature=''}
-  time.lastChild.textContent='D'+day()+' · '+clockText();
+  time.lastChild.textContent='D'+(1+Math.floor((s.t+30)/120))+' · '+clockText();
   time.title=$('schedule').textContent;
-  const urgent=s.folk.filter(d=>d.hp>0&&needs(d)).length;
+  const urgent=critical.length;
   care162.hidden=!critical.length||s.over
   if(critical.length){
    const first=critical[0],urgent=critical.length
-   const line=first.name.split(' ')[0]+' · '+(health128(first)||(first.thirst>=90?'Thirsty':first.hunger>=90?'Hungry':'Exhausted'))
+   const line=first.name.split(' ')[0]+' · '+critical162(first)
    if(care162.title!==line+' / '+urgent){
     care162.title=line+' / '+urgent
     care162.innerHTML='<b>✚ '+urgent+' need'+(urgent===1?'s':'')+' care</b><small>'+sheetText(line)+' ›</small>'
