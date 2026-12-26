@@ -2509,7 +2509,7 @@ function arrival101(review=false){
  panel.innerHTML=`<section id="arrival101">
  <header>${portrait101(p)}<div><small>Human &nbsp; ✦ &nbsp; Overseer</small><h2>${name}</h2><span>${escapeTitle(s.title)} · Day ${day()} · Paused</span></div></header>
  ${awakening?`<section class="wild120">
- <small>18.7.3 · From Camp to Colony</small>
+ <small>18.7.4 · From Camp to Colony</small>
  <blockquote id="welcome170"></blockquote>
  <strong>${foodCount95()} food + ${s.frontier?.rations160||0} emergency rations · ${s.stock.Ale} ale · ${s.stock.Wood} wood · ${s.stock.Stone} stone stored</strong>
  ${s.landing172?'<br>Loose at the landing · '+s.landing172.Wood+' wood · '+s.landing172.Stone+' stone':''}
@@ -7745,7 +7745,7 @@ function tickLocal(){
  workforce93();
  if(s.living70)roster90();
  if(s.enemies.length)battle();
- else {for(const d of s.folk)behaviorStep122(d);cottageCrew191()}
+ else {for(const d of s.folk)behaviorStep122(d);blueprintCrew192()}
  casualties();
  if(!s.over&&movement68())tick68();
  if(s.civic?.plot67||s.t%120===38)intrigue67();
@@ -15319,7 +15319,7 @@ function experience150(stars=false){
   return '<button data-feed="'+(ops.push(fn)-1)+'">'+esc(text)+'</button>'
  }
  const stages=stages150(b),level=b.stage150||0,next=stages[level+1],done=b.day150||[]
- let html='<small>18.7.3 · FROM CAMP TO COLONY &nbsp; / &nbsp; DAY '+day()+'</small><div class="title110">'+esc(s.title)+' · '+stages[level][0]+'</div>'
+ let html='<small>18.7.4 · FROM CAMP TO COLONY &nbsp; / &nbsp; DAY '+day()+'</small><div class="title110">'+esc(s.title)+' · '+stages[level][0]+'</div>'
  if(next)html+='<small>Next · '+next[0]+' · '+s.folk.length+'/'+next[1]+' residents · '+(next[2]?'✓ ':'○ ')+next[3]+'</small>'
  const events=events110().filter(e=>!e.muted)
  const card=e=>button((e.critical?'⚠ ':e.favorite?'★ ':'◇ ')+e.title+' · '+timing110(e),()=>directorPanel110(e.key))
@@ -26587,12 +26587,17 @@ function schedule80(d,tier){
  return false
 }
 // One fitting per worker. Partial work stays with the site across shifts.
-function fittingRate190(d,r,j,k){
+function fittingRate190(d,r,j,k,total=0){
  const arm=d.gear?.arm,name=arm?.hp>0&&gearDesigns.arm[arm.type]?.name
  const suited=name==='Hammer'||(name==='Axe'&&k==='Wood'&&!r.furniture[j])
  const speed=1+(d.role==='Builder'?.35:0)+Math.min(.4,(d.craft?.Builder||0)*.02)+(suited?.28+.06*(arm.quality||0):0)
  const effort=r.stairs[j]?1.95:r.furniture[j]?1.65:r.mask70[j]==='+'?1.4:k==='Stone'?1.25:1
- return speed/effort
+ // Tile count already scales total work. Allow for longer staging on
+ // large sites, precision machinery and lifting between stories.
+ const staging=1+Math.min(.25,Math.max(0,total-96)/800)
+ const lifting=r.floor71||r.i>=N ? 1.12 : 1
+ const precision=['forge','still','anvil','mill','loom','workbench'].includes(r.furniture[j])?1.3:1
+ return speed/(effort*staging*lifting*precision)
 }
 function work80(d,o){
  const t=o.team80,w=t.workers[d.id];
@@ -26624,7 +26629,7 @@ function work80(d,o){
   d.fitTick190=s.t
   const progress=r.fit190??={}
   r.laid80[j]=1
-  progress[j]=(progress[j]||0)+fittingRate190(d,r,j,w.k)
+  progress[j]=(progress[j]||0)+fittingRate190(d,r,j,w.k,t.total)
   if(progress[j]<1)return
   delete progress[j]
   installTile103(o,r,j,w.k)
@@ -26639,25 +26644,27 @@ function work80(d,o){
 function continueCrew184(d){
  if(d.job!=null||d.load||d.plan||d.resumeJob!=null||d.requestedJob!=null||d.path.length||
     !canWork171(d)||activityAt(d)!=='Work'||Math.max(d.hunger,d.thirst,d.fatigue)>=98||d.bladder>=85||s.front)return
- if(s.frontier?.camp170&&d.work126&&rank126(d,"Build")===1&&cottage191(s.orders[d.crewSite81])&&schedule80(d,1))return
+ if(d.work126&&rank126(d,"Build")===1&&blueprint192(s.orders[d.crewSite81])&&schedule80(d,1))return
  if(d.work126)assignWork(d,null,null,true)
  else schedule80(d)
 }
 
-function cottage191(p){
- return p?.plan?.ever70?.startsWith('House/cottage/')||p?.site70?.startsWith('House/cottage/')
+function blueprint192(p){
+ return !!(p?.plan?.ever70||p?.site70)
 }
 let stepping191=null
 // Each calendar tick spans twelve minutes. Resolve short worksite trips
 // along actual routes without accelerating needs or repeating AMP turns.
-function cottageCrew191(){
- if(!s.frontier?.camp170||s.recall||s.sealed||s.front||!s.city||(!s.city.plans?.length&&!s.city.sites80?.length))return
- const sites=[...s.city.plans,...sites80()].filter(p=>cottage191(p)&&(p.manual76||cityRunning()))
+function blueprintCrew192(){
+ if(s.recall||s.sealed||s.front||!s.city||(!s.city.plans?.length&&!s.city.sites80?.length))return
+ const running=cityRunning()
+ const sites=[...(s.city.plans||[]),...sites80()].filter(p=>blueprint192(p)&&(p.team80||p.manual76||running))
  if(!sites.length)return
  const frame=footTraffic.get(s)
  for(let n=0;n<9;n++)for(const d of s.folk){
+  if(n&&!d.load&&d.job==null)continue
   if(activityAt(d)!=='Work'||!canWork171(d)||d.plan||d.care128||d.helping128!=null||d.chatPause||d.visit70||d.tending!=null||Math.max(d.hunger,d.thirst,d.fatigue)>=110)continue
-  if((!d.work126||rank126(d,'Build')===1)&&!dutyActive(d)&&!occupied171(d)&&d.requestedJob==null&&n===0){
+  if(s.autonomy&&(!d.work126||rank126(d,'Build')===1)&&!dutyActive(d)&&!occupied171(d)&&d.requestedJob==null&&n===0){
    if(!schedule80(d,d.work126?1:null)&&!d.work126){
     for(const p of sites){
      if(rank126(d,'Haul')&&!higherPriority171(d,'Haul')&&(fetchSite77(d,p.id)||stage186(d,p)))break
@@ -28053,11 +28060,11 @@ function settle188(){
  const houses=built.filter(r=>planFor71(r).family==='House')
  const shop=houses.length&&!built.some(r=>planFor71(r).family==='Workshop')
  // Let the farm replenish supplies before committing to more housing.
- if(!shop&&(houses.length>=Math.ceil(adults.length/2)||
-    houses.length>=2&&(foodCount95()<3*mouths95()||houses.some(r=>day()-r.built<2))))return
+ if(!shop&&(houses.length>0&&foodCount95()<3*mouths95()||houses.length>=Math.ceil(adults.length/2)||
+    houses.length>=2&&houses.some(r=>day()-r.built<2)))return
  // Break ground at the start of a full shift.
- if(!shop&&s.t%120!==4){start.cottageQueued=true;start.next=s.t-s.t%120+124;return}
- delete start.cottageQueued
+ if(s.t%120!==4){start.blueprintQueued=true;start.next=s.t-s.t%120+124;return}
+ delete start.blueprintQueued
  const owner=shop?adults.find(d=>d.role==='Smith')||adults[0]:
   adults.filter(d=>!homeFor(d)).sort((a,b)=>Number(b.role==='Builder')-Number(a.role==='Builder'))[0]
  if(!owner)return
@@ -28079,7 +28086,7 @@ function cityTick(){
  supplyTick80();
  if(s.frontier?.camp170){
   settle188()
-  for(const p of [...(s.city?.plans||[])])if((s.t%4===0||cottage191(p))&&(p.manual76||cityRunning()&&s.civic.enabled&&!community().manualVenues))advancePlan(p);
+  for(const p of [...(s.city?.plans||[])])if((s.t%4===0||blueprint192(p))&&(p.manual76||cityRunning()&&s.civic.enabled&&!community().manualVenues))advancePlan(p);
   if(s.t%10===8&&s.city?.properties78?.length&&s.t>=(s.city.review79||0)&&cityRunning()&&s.civic.enabled&&!community().manualVenues)
    auto70(s.city,s.folk.filter(d=>!confined(d)&&d.hp>0))
   return
@@ -37460,7 +37467,7 @@ function mainMenu(page='home'){
  panel.innerHTML=`<div id="expedition"><div id="court">
  <canvas id="dusk" width="640" height="360" aria-hidden="true"></canvas>
  <div id="courtLayout"><div id="courtNav">
- <small>18.7.3 &nbsp; ◆ &nbsp; From Camp to Colony</small>
+ <small>18.7.4 &nbsp; ◆ &nbsp; From Camp to Colony</small>
  <h1>Degen<br>Dungeon</h1>
  <nav>${running?'<button id="livingWorld" onclick="livingPanel()">Living world</button><button id="continueGame">'+(s.over?'Inspect ruins · ':'Continue · ')+escapeTitle(s.title)+'</button>':''}
  <button id="beginDungeon">The Awakening <span>New game</span></button>
@@ -41716,7 +41723,7 @@ const Camp160=(()=>{
   const role={Build:'Builder',Mine:'Miner',Chop:'Forester',Haul:'Hauler',Farm:'Farmer',Forage:'Forester',Hunt:'Warden',Fish:'Farmer'}
   const covered={},crew=s.folk.filter(d=>grown61(d)&&d.hp>0)
   const capacity=Math.max(1,Math.ceil(crew.length/7))
-  const projects=(s.city?.plans?.length||0)+sites80().length||Number(!!s.city?.founding188?.cottageQueued&&!s.city.founding188.paused&&cityRunning())
+  const projects=(s.city?.plans?.length||0)+sites80().length||Number(!!s.city?.founding188?.blueprintQueued&&!s.city.founding188.paused&&cityRunning())
   const preferred={Builder:'Build',Miner:'Mine',Forester:'Chop',Farmer:'Farm',Hauler:'Haul',Brewer:'Haul',Warden:'Forage',Smith:'Build'}
   for(const d of crew){
    const [duty,care,drive]=traits(d),food=foodCount95()<mouths95()*2
@@ -41741,7 +41748,7 @@ const Camp160=(()=>{
     if(top==='Build')ranks.Mine=ranks.Chop=ranks.Haul=1
     if(projects)ranks.Build=1
    }
-   if((s.city?.founding188?.cottageQueued||s.city?.plans?.some(cottage191)||sites80().some(cottage191))&&top!=='Farm'&&top!=='Forage')ranks.Build=ranks.Chop=ranks.Mine=1
+   if((s.city?.founding188?.blueprintQueued||s.city?.plans?.some(blueprint192)||sites80().some(blueprint192))&&top!=='Farm'&&top!=='Forage')ranks.Build=ranks.Chop=ranks.Mine=1
    applyRanks181(d,ranks)
   }
  }
@@ -41775,7 +41782,7 @@ const Camp160=(()=>{
    if(ripe){search(d,null,+ripe[0]);if(d.job!=null)return true}
   }
   // Keep a food crew free even if the player marks a shelter urgent.
-  if(day()<=6&&!s.sealed&&!s.recall&&!s.enemies.length&&!d.work126&&['Farmer','Forester','Warden'].includes(d.role)){
+  if((day()<=6||s.frontier.camp170&&foodCount95()<mouths95())&&!s.sealed&&!s.recall&&!s.enemies.length&&!d.work126&&['Farmer','Forester','Warden'].includes(d.role)){
    const low=foodCount95()<mouths95()*2
    const farm=Object.entries(s.orders).find(([,o])=>o.k===3&&o.owner==null)
    if(farm&&(d.role==='Farmer'||s.stories60?.active?.k==='food')){
@@ -41788,7 +41795,7 @@ const Camp160=(()=>{
     return dutyActive(d)
    }
   }
-  if(day()<=6&&!d.work126&&d.role!=='Farmer'&&!s.sealed&&!s.enemies.length&&!s.recall&&foodCount95()<mouths95()&&takeLoad(d,true))return true
+  if((day()<=6||s.frontier.camp170)&&!d.work126&&d.role!=='Farmer'&&!s.sealed&&!s.enemies.length&&!s.recall&&foodCount95()<mouths95()&&takeLoad(d,true))return true
   if(s.sealed||s.recall||s.front||s.enemies.length)return false
   // Player commissions can run while city planning is paused. Avoid pulling
   // food specialists away from their orders to service the build queue.
@@ -42456,7 +42463,7 @@ function* tickLocal59(){
  {yield null;workforce93();}
  if(s.living70){yield null;roster90();}
  if(s.enemies.length){yield null;(yield* battle59());}
- else {for(const d of s.folk){yield null;(yield* behaviorStep12259(d));}{yield null;cottageCrew191()}}
+ else {for(const d of s.folk){yield null;(yield* behaviorStep12259(d));}{yield null;blueprintCrew192()}}
  {yield null;(yield* casualties59());}
  if(!s.over&&movement68()){yield null;tick68();}
  if(s.civic?.plot67||s.t%120===38){yield null;intrigue67();}
