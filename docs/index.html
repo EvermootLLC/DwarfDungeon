@@ -2297,6 +2297,23 @@ body #panel #work181 #ranks181{max-height:min(57dvh,540px)!important}
 }
 @media(max-width:920px) and (min-height:541px){body footer #bar #undoOrder:enabled{top:178px;left:67px}}
 @media(max-width:480px){body #work181 #brush190 button{white-space:pre-line;overflow-wrap:normal;font-size:12px;padding:0;line-height:15px}}
+#life194{font:15px/1.45 system-ui;color:#ebf2ef;overflow-wrap:anywhere}
+#life194 header,#life194 nav,.links194,.who194{display:flex;align-items:center;gap:6px;flex-wrap:wrap;justify-content:space-between}
+#life194 header{color:#ffda97;padding:5px 0 12px}
+#life194 button{min-height:44px;padding:6px 10px;margin:0}
+#life194 nav button{flex:1 0 auto}
+#life194 button[aria-pressed=true]{background:#ffcf84;color:#251c10}
+#life194 article{background:#1c3036;border-left:3px solid #eeb86d;padding:13px;margin:10px 0}
+#life194 h3,#life194 p{margin:4px 0 10px}
+#life194 blockquote{white-space:pre-line;margin:8px 0 14px;color:#ffe1ac}
+#life194 small{display:block;color:#9fdbd3;font-size:14px}
+#life194 .links194{justify-content:flex-start}
+.who194{padding:9px 0;border-bottom:1px solid #415457}
+.who194>div{flex:1}
+.hours194{margin:12px 0;display:grid;grid-template-columns:repeat(5,1fr);font-size:14px;gap:2px;text-align:center}
+.hours194 span{padding:6px 0;background:#22353d}
+.hours194 [aria-current]{color:#ffe29e;box-shadow:inset 0 -3px #efb45f;background:#443728}
+@media(max-width:500px){.hours194{display:flex;flex-wrap:wrap}.hours194 span{flex:1 0 28%}#life194 nav button{font-size:14px}}
 </style><style>#dwarf173{position:absolute;z-index:6;bottom:10px;left:50%;transform:translateX(-50%);width:min(450px,calc(100% - 16px));box-sizing:border-box;max-height:60%;overflow:auto;overscroll-behavior:contain;background:#10212bfa;color:#d8e5e8;border:1px solid #ab8c60;box-shadow:0 6px 20px #0006;border-radius:10px;padding:10px 13px;font:14px/1.4 system-ui;text-align:left}
 #dwarf173 :is(.top173,.status173,#needs173){display:flex;align-items:center;gap:6px}
 #dwarf173 button,#dwarf173 select{background:#203842;color:#e3eded;border:1px solid #44616b;border-radius:6px;box-shadow:none;margin:0;font:600 14px system-ui;min-height:40px;padding:6px 10px;cursor:pointer}
@@ -2594,7 +2611,7 @@ function arrival101(review=false){
  panel.innerHTML=`<section id="arrival101">
  <header>${portrait101(p)}<div><small>Human &nbsp; ✦ &nbsp; Overseer</small><h2>${name}</h2><span>${escapeTitle(s.title)} · Day ${day()} · Paused</span></div></header>
  ${awakening?`<section class="wild120">
- <small>19.0 · The Overseer’s Table</small>
+ <small>19.1 · The Overseer’s Table</small>
  <blockquote id="welcome170"></blockquote>
  <strong>${foodCount95()} food + ${s.frontier?.rations160||0} emergency rations · ${s.stock.Ale} ale · ${s.stock.Wood} wood · ${s.stock.Stone} stone stored</strong>
  ${s.landing172?'<br>Loose at the landing · '+s.landing172.Wood+' wood · '+s.landing172.Stone+' stone':''}
@@ -8484,6 +8501,7 @@ function careTick128(){
      const where=bed(d.i)?covered125(d.i)?'Brush shelter':'Bedside':'Field care'
      moment127(d,helper,helper.name+' treated me',where,before,prior,0)
      moment127(helper,d,'Treated '+d.name,where,before,helper.bonds[d.id]||0,0)
+     record194('In good hands',helper.name+' treated '+d.name+'. '+where+' · '+d.name+' gained '+(d.bonds[helper.id]-prior)+' bond.',[helper,d],6)
      log(helper.name+' treated '+d.name+'.')
     }
    }
@@ -12463,6 +12481,7 @@ function smallTalkOptions(a,b){
  if(a.faith===b.faith)options.prayTogether=(roomAt(a.i)?.type===2?75:37)+(a.order42&&a.order42===b.order42?22:0);
  if(a.minor||b.minor)options.play=55;
  const choices={...options,...socialTopics(a,b)};
+ revisit194(a,b,choices);
  if(peacemaking127(a,b))return {reconcile:100};
  if(obeys62(a,'kin')){
   if(choices.reconcile)choices.reconcile+=36;
@@ -12530,8 +12549,9 @@ function conversationTick(){
   if(waitingFor(j))j.failed=true;
   exchangeWords(a,b,j,j.facts.place)
  }
- if(!safe||s.t%12!==6)return;
- const group=[...s.folk,...childrenOf()].filter(d=>activityAt(d)!=="Sleep"&&canChat(d)&&!d.chatPause&&s.t-(d.spokeAt??-120)>=60&&!pending.some(j=>j.cast.some(p=>p.id===d.id)));
+ const supper194=s.openings194?.Workshop&&({31:'Lunch',60:'Leisure',72:'Leisure'})[s.t%120]
+ if(!safe||s.t%12!==6&&!supper194)return;
+ const group=[...s.folk,...childrenOf()].filter(d=>(!supper194||activityAt(d)===supper194&&(supper194==='Lunch'?d.action==='Lunch break':!dutyActive(d)))&&activityAt(d)!=='Sleep'&&canChat(d)&&!d.chatPause&&s.t-(d.spokeAt??-120)>=60&&!pending.some(j=>j.cast.some(p=>p.id===d.id)));
  group.sort((a,b)=>(voicesOn()?(a.voiceAt??-120)-(b.voiceAt??-120):0)||(a.spokeAt??-120)-(b.spokeAt??-120));
  let slots=Math.max(0,(typeof webQwen!=='undefined'?1:2)-pending.length);
  const used=new Set();
@@ -12566,6 +12586,62 @@ function conversationsView(){
  '<button id="afterHours">After hours · '+(c.afterHours?'On':'Off')+'</button><small> Adult language and dark humor · 18+</small>'+adultReference()+
  queue.map(j=>'<p>'+j.subject+' · speaking at '+j.facts.place+'</p>').join('')+
  ((c.chats||[]).map(e=>'<article class="lifeCard"><strong>'+e.result+'</strong><p>Day '+e.day+' · '+e.place+' · '+e.before+(e.after!==e.before?' → '+e.after:'')+'</p>'+e.lines.map(line).join('')+'</article>').join('')||'<p>Start the clock to hear nearby residents.</p>')
+}
+
+// The settlement keeps up to 64 witnessed moments, never private thoughts.
+function record194(title,text,cast,weight,quote='',site=null){
+ const list=s.almanac194??=[]
+ const row={day:day(),tick:s.t,title,text,actors:cast.map(d=>d.id),weight,quote,site}
+ list.unshift(row)
+ list.length=Math.min(list.length,64)
+ // Promote just the strongest moment of each day into the existing feed.
+ const entries=book60().entries,prior=entries.findIndex(e=>e.journal194&&e.day===row.day)
+ if(prior>=0&&entries[prior].weight>=weight)return
+ if(prior>=0)entries.splice(prior,1)
+ entries.unshift({...row,kind:title,journal194:true})
+ entries.length=Math.min(entries.length,36)
+}
+function opening194(o){
+ const type=o.site70?.split('/')[0]
+ if(!['Workshop','House'].includes(type))return
+ const seen=s.openings194??={}
+ if(seen[type])return
+ seen[type]=s.t
+ const crew=s.folk.filter(d=>Object.hasOwn(o.crew||{},d.id)||d.job===o.i)
+ const home=type==='House',names=crew.map(d=>d.name).join(', ')
+ record194(home?'A door of our own':'Open for business',
+  (home?'The first permanent home is finished. Somebody has already called the window seat.':'The first workshop is open. The queue for repairs formed yesterday.')+
+  (names?' Crew · '+names:''),crew,8,'',o.i)
+}
+function exchange194(a,b,offer,reply,place,before,trust,lines){
+ const ok=reply==='accept',after=relation(a,b),p=impression(b,a,true)
+ const delta=Math.round(p.trust-trust),changed=before!==after
+ const pair=[a,b],earlier=p.thread194||impression(a,b)?.thread194
+ const again=earlier&&earlier.day<day()&&day()-earlier.day<=5
+ const titles={questionReport:'The other side of the story',introduction:'A mutual acquaintance',news:'Word gets around',legacy:'A family story',aspire:'Plans for tomorrow',story:'Around the hearth',perform:'A little music',convene:'A game of stones',mentor:'An impromptu lesson',comfort:'A shoulder to lean on',reconcile:'An offered truce',dispute:'Words were exchanged',court:'A delicate question',date:'An invitation',gossip:'Strictly between us',recall:'Remember when?',prayTogether:'A moment of faith',teachWords:'A borrowed word',play:'Time to play'}
+ const title=changed?before+' → '+after:again&&ok?'Picking up the thread':titles[offer]||'A word in passing'
+ const impact=changed?7:offer==='reconcile'||offer==='dispute'?6:again?5:ok&&['mentor','comfort'].includes(offer)?4:2
+ const setting=({Grass:'outdoors','Furnished floor':'indoors',Floor:'indoors',Road:'on the road'})[place]||'at '+place
+ const result=a.name+' '+(chatVerbs[offer]||'started a conversation')+' · '+b.name+(ok?' accepted':' declined')+' '+setting+'.'
+ const effect=ok&&offer==='mentor'?' Practiced '+(a.specialty||a.role)+'.':''
+ record194(title,result+effect+(again?' Last time · '+earlier.topic+' on day '+earlier.day+'.':'')+
+  (delta?' '+b.name+'’s trust '+(delta>0?'+':'')+delta+'.':''),pair,impact,lines.slice(0,2).map((l,i)=>(l.name||pair[i].name)+' · “'+l.statement+'”').join('\n'))
+ for(const [d,f] of [[a,b],[b,a]]){
+  const bond=impression(d,f,true)
+  bond.thread194={day:day(),topic:topicNames[offer]||offer,offer,ok}
+ }
+}
+// Weigh a follow-up only when both residents actually meet again.
+function revisit194(a,b,choices){
+ const p=impression(a,b),last=p?.thread194
+ if(!last||day()<=last.day||day()-last.day>5||a.minor||b.minor)return
+ const [duty,care,drive]=traits(a)
+ if(last.offer==='dispute'&&!last.ok&&choices.reconcile)choices.reconcile+=Math.round(25+care*42)
+ else if(last.ok&&p.trust>0){
+  if(last.offer==='mentor'&&choices.mentor&&a.role!==b.role)choices.mentor+=Math.round(duty*24)
+  if(b.mood<58||b.grief)choices.comfort+=Math.round(20+care*40)
+  else if(choices.recall)choices.recall+=Math.round(12+drive*16)
+ }
 }
 
 </script><script>
@@ -15406,7 +15482,7 @@ function experience150(stars=false){
   return '<button data-feed="'+(ops.push(fn)-1)+'">'+esc(text)+'</button>'
  }
  const stages=stages150(b),level=b.stage150||0,next=stages[level+1],done=b.day150||[]
- let html='<small>19.0 · FROM CAMP TO COLONY &nbsp; / &nbsp; DAY '+day()+'</small><div class="title110">'+esc(s.title)+' · '+stages[level][0]+'</div>'
+ let html='<small>19.1 · FROM CAMP TO COLONY &nbsp; / &nbsp; DAY '+day()+'</small><div class="title110">'+esc(s.title)+' · '+stages[level][0]+'</div>'
  if(next)html+='<small>Next · '+next[0]+' · '+s.folk.length+'/'+next[1]+' residents · '+(next[2]?'✓ ':'○ ')+next[3]+'</small>'
  const events=events110().filter(e=>!e.muted)
  const card=e=>button((e.critical?'⚠ ':e.favorite?'★ ':'◇ ')+e.title+' · '+timing110(e),()=>directorPanel110(e.key))
@@ -15421,7 +15497,7 @@ function experience150(stars=false){
   if(day()===1)html+=s.frontier?.camp170?'<small>Before dawn · Use Camp to send a forager. Plan a bunkhouse in Build. Hear a resident and give an answer.</small>':'<small>Crews gather fuel, light the fire and survey a home. Your first speaker approaches after camp begins.</small>'
   html+='</details>'
  }
- html+='<div class="tools110">'+button('◎ Social Web',()=>Web152.panel())+button('⌂ Households',House151.panel)+button('All events',inbox110)+button('Promises & milestones',stories60)+button('↻ Refresh',()=>experience150(stars))+'</div>'
+ html+='<div class="tools110">'+button('Daily journal',()=>journal194())+button('◎ Social Web',()=>Web152.panel())+button('⌂ Households',House151.panel)+button('All events',inbox110)+button('Promises & milestones',stories60)+button('↻ Refresh',()=>experience150(stars))+'</div>'
  if(events.length)html+='<h3>In progress</h3>'+events.slice(0,3).map(card).join('')
  html+='<h3>Chronicle</h3>'+button(stars?'Show everyone':'★ Favorites only',()=>experience150(!stars))
  const rows=feed150(b,stars)
@@ -24325,6 +24401,9 @@ const FamilyMeals144=(()=>{
     a.domestic144.kind='Eating together'
    }
    House151.meal(h,arrived)
+   if(arrived.length>1&&(!k.meals||k.meals%5===4)){
+    record194(k.meals?'A familiar table':'The first shared supper',cook.name+' cooked for '+arrived.slice(1).map(a=>a.name).join(', ')+'. Everyone at the table felt less alone.',arrived,5,'',r.i)
+   }
    k.portions-=arrived.length;k.dirty=arrived.length;k.served=day();k.meals++;k.last=arrived.map(a=>a.name)
    stage('Eating together',4)
   }
@@ -26477,6 +26556,7 @@ function leave80(d,o){
 function close80(o,parts,cancel){
  if(!o?.team80)return;
  if(cancel&&o.id!=null)for(const d of s.folk)if(d.load?.stage186===o.id)dropLoad(d)
+ if(!cancel)opening194(o)
  if(!cancel)sharedWork127(s.folk.filter(d=>d.job===o.i),o.plan?.name70||o.kind||'a building');
  for(const d of s.folk)if(d.job===o.i)release(d);
  endSources80(o);
@@ -26617,7 +26697,11 @@ function schedule80(d,tier){
    if(preferredSite93(bid,o))report93(d,bid,catalog70[o.site70].name+' · '+d.shiftTrade);
    d.shiftDay=day();delete d.resumeJob;return true
   };
-  const box=o.crates.findIndex((v,n)=>!v.done&&v.carrier==null&&!workers.some(w=>w.box===n));
+  const available=(v,n)=>!v.done&&v.carrier==null&&!workers.some(w=>w.box===n)
+  // Send floor timber before masonry when opening a workshop.
+  let box=o.site70?.startsWith('Workshop/')&&!t.used.Wood?
+   o.crates.findIndex((v,n)=>v.Wood&&available(v,n)):-1
+  if(box<0)box=o.crates.findIndex(available)
   if(box>=0&&claim({kind:'haul',box},o.crates[box].i))return true;
   if(o.dig72?.left&&!workers.some(w=>w.kind==='dig')&&claim({kind:'dig'},o.dig72.open?o.dig72.shaft:o.dig72.shaft-N))return true;
   if(!rank126(d,'Build')||tier!=null&&rank126(d,'Build')!==tier)continue
@@ -26716,7 +26800,9 @@ function work80(d,o){
   d.fitTick190=s.t
   const progress=r.fit190??={}
   r.laid80[j]=1
-  progress[j]=(progress[j]||0)+fittingRate190(d,r,j,w.k,t.total)
+  // Workshop crews can use the newly installed benches for final fitting.
+  const bench=phase189(r,j)===2&&o.site70?.startsWith('Workshop/')&&r.stations70?.some(a=>stationOpen82(r,a))
+  progress[j]=(progress[j]||0)+fittingRate190(d,r,j,w.k,t.total)*(bench?1.3:1)
   if(progress[j]<1)return
   delete progress[j]
   installTile103(o,r,j,w.k)
@@ -26748,7 +26834,8 @@ function blueprintCrew192(){
  const sites=[...(s.city.plans||[]),...sites80()].filter(p=>blueprint192(p)&&(p.team80||p.manual76||running))
  if(!sites.length)return
  const frame=footTraffic.get(s)
- for(let n=0;n<9;n++)for(const d of s.folk){
+ const passes=sites.some(p=>(p.site70||p.plan?.ever70||"").startsWith("Workshop/"))?20:9
+ for(let n=0;n<passes;n++)for(const d of s.folk){
   if(n&&!d.load&&d.job==null)continue
   if(activityAt(d)!=='Work'||!canWork171(d)||d.plan||d.care128||d.helping128!=null||d.chatPause||d.visit70||d.tending!=null||Math.max(d.hunger,d.thirst,d.fatigue)>=110)continue
   if(s.autonomy&&(!d.work126||rank126(d,'Build')===1)&&!dutyActive(d)&&!occupied171(d)&&d.requestedJob==null&&n===0){
@@ -26765,7 +26852,7 @@ function blueprintCrew192(){
   const p=sites.find(p=>o===p||
    p.id!=null&&(h?.plot77===p.id||h?.stage186===p.id||o?.source77===p.id||o?.plot75===p.id)||
    h?.from!=null&&['Wood','Stone','Ore'].includes(h.k)&&(p.cells?.includes(h.from)||range71(p.i,h.from)<=14))
-  if(!p)continue
+  if(!p||n>=9&&!(p.site70||p.plan?.ever70||"").startsWith("Workshop/"))continue
   if(h||d.path.length){
    frame.moved.delete(d)
    stepping191=d
@@ -26774,6 +26861,8 @@ function blueprintCrew192(){
   }else if(o&&(!o.team80||d.fitTick190!==s.t))jobStep122(d)
  }
 }
+
+
 
 </script><script>
 "use strict";
@@ -29880,6 +29969,10 @@ function fieldYield(p,motor=false,worker){
  const g=Growing.atCell(i)
  if(g&&p.kind==='Grain'){
   g.harvests++;l.cycles++;if(motor)l.motor++
+  if(!s.firstCrop194){
+   s.firstCrop194=s.t
+   record194('The first harvest',(worker?.name||'The harvester')+' brought in '+p.crop+' from zone '+g.id+'. For once, supper grew on a schedule.',worker?[worker]:[],8,'',i)
+  }
   delete l.plots[i]
   landNote((worker?.name||'Harvester')+' harvested '+p.crop+' · Zone '+g.id,i,p.receipt)
   return
@@ -30472,6 +30565,7 @@ function marry66(a,b,sponsor){
  wedding65(h,a,b);alliance66(a,b)
 }
 function depart(d,where){
+ record194(where==='Deceased'?'In remembrance':'An empty chair',where==='Deceased'?d.name+' died. Their place in the ledger remains.':d.name+' left for '+where+'.',[d],10)
  if(where==='Deceased'){if(d.relic47)entrust47(relic47(d),null);mourn(d)}
  withdrawCitizen(d,where);depart66(d);
  const uid=census(d);term('resident',uid,null);
@@ -37554,7 +37648,7 @@ function mainMenu(page='home'){
  panel.innerHTML=`<div id="expedition"><div id="court">
  <canvas id="dusk" width="640" height="360" aria-hidden="true"></canvas>
  <div id="courtLayout"><div id="courtNav">
- <small>19.0 &nbsp; ◆ &nbsp; The Overseer’s Table</small>
+ <small>19.1 &nbsp; ◆ &nbsp; The Overseer’s Table</small>
  <h1>Degen<br>Dungeon</h1>
  <nav>${running?'<button id="livingWorld" onclick="livingPanel()">Living world</button><button id="continueGame">'+(s.over?'Inspect ruins · ':'Continue · ')+escapeTitle(s.title)+'</button>':''}
  <button id="beginDungeon">The Awakening <span>New game</span></button>
@@ -39535,6 +39629,7 @@ function talkMode(a,b){
  const heading=d=>d.path?.length?d.path.at(-1)-d.i:null;
  const x=heading(a),y=heading(b);
  if(x!=null||y!=null)return gap<=2&&x!=null&&x===y&&Math.abs(x)<N&&withinEarshot(a,b)?'walk':null;
+ if(a.action==='Lunch break'&&b.action==='Lunch break'&&activityAt(a)==='Lunch'&&activityAt(b)==='Lunch'&&gap<=2&&withinEarshot(a,b))return 'work'
  if(dutyActive(a)||dutyActive(b)){
   const left=a.job??a.tending,right=b.job??b.tending;
   return left!=null&&right!=null&&distance(left,right)<=4&&withinEarshot(a,b)?'work':null
@@ -39578,6 +39673,48 @@ function walkInterval(d,from=d.i){
 function pauseForTalk(d){
  if(d.chatPause?.mode!=='stop'||d.chatPause.end<=s.t)return false;
  d.action='Talking with '+(talker(d.chatPause.id)?.name||'a neighbor');return true
+}
+
+function routine194(d){
+ if(d.domestic144?.kind)return d.domestic144.kind
+ const peer=d.chatPause&&talker(d.chatPause.id)
+ if(peer)return 'With '+peer.name
+ if(d.load)return 'Hauling '+d.load.k
+ if(d.action)return d.action
+ if(d.job!=null&&s.orders[d.job])return taskLabel(d)||'Working'
+ if(d.path?.length)return 'Walking'
+ const block=activityAt(d)
+ return block==='Work'?d.role+' · On shift':block==='Sleep'?'Bedtime':block
+}
+function journal194(page=0){
+ const esc=sheetText,town=s,ops=[],events=s.almanac194||[]
+ const button=(label,fn)=>'<button data-life194="'+(ops.push(fn)-1)+'">'+esc(label)+'</button>'
+ const find=d=>button('Find '+d.name,()=>commandHUD.person(d,true))
+ const block=dayBlock(),now=clockText()
+ let body='<section id="life194"><header><strong>Day '+day()+' · '+now+'</strong><span>'+esc(block[3])+'</span></header>'
+ body+='<nav>'+button('Today',()=>journal194())+button('Moments · '+events.length,()=>journal194(1))+button('Edit schedules',showSchedule)+'</nav>'
+ function moment(e){
+  const people=e.actors.map(talker).filter(Boolean)
+  return '<article><small>Day '+e.day+' · '+clockText(e.tick)+'</small><h3>'+esc(e.title)+'</h3><p>'+esc(e.text)+'</p>'+
+   (e.quote?'<blockquote>'+esc(e.quote)+'</blockquote>':'')+'<div class="links194">'+people.slice(0,2).map(find).join('')+
+   (e.site!=null?button('Show site',()=>{$('panel').close();locate70(e.site)}):'')+'</div></article>'
+ }
+ if(page)body+=events.length?events.map(moment).join(''):'<p>Shared conversations, first harvests and new homes will appear here.</p>'
+ else{
+  const people=[...s.folk,...childrenOf()].filter(d=>d.hp>0)
+  body+='<div class="hours194">'+dailyBlocks.map(b=>'<span '+(b===block?'aria-current="time"':'')+'>'+clockText(b[0])+'<br>'+b[2]+'</span>').join('')+'</div>'
+  const recent=events.find(e=>day()===e.day)
+  if(recent)body+=moment(recent)
+  for(const d of people){
+   const plan=confined(d)?'In custody':d.sailing100?'At sea':activityAt(d),nextShift=!confined(d)&&!d.sailing100,until=nextShift?blockLeft(d):0,next=nextShift?activityAt(d,s.t+until):plan
+   body+='<div class="who194"><div><b>'+esc(d.name)+'</b> · '+esc(routine194(d))+'<small>'+esc(plan)+(next===plan?'':' → '+esc(next)+' at '+clockText(s.t+until))+'</small></div>'+button('Find',()=>commandHUD.person(d,true))+'</div>'
+  }
+ }
+ modal('Daily journal',body+'</section>')
+ $('panel').scrollTop=0
+ const root=$('life194')
+ root.querySelectorAll('nav button')[page].setAttribute('aria-pressed','true')
+ for(const el of root.querySelectorAll('[data-life194]'))el.onclick=()=>{if(s===town)ops[+el.dataset.life194]()}
 }
 
 </script><script>
@@ -40025,6 +40162,7 @@ function history127(d){
  return `<section id="shared127"><h3>Shared memories</h3>${rows.length?rows.slice(0,3).join('')+(rows.length>3?'<details><summary>Earlier memories ('+(rows.length-3)+')</summary>'+rows.slice(3).join('')+'</details>':''):'<p>Conversations and work together will appear here.</p>'}</section>`
 }
 function rememberExchange(a,b,offer,reply,place,lines,receipts=[]){
+ const trust194=impression(b,a)?.trust||0
  const before127=relation(a,b),prior127=[a.bonds[b.id]||0,b.bonds[a.id]||0];
  if(reply==='accept'){Minds130.share(a,b);Minds130.share(b,a)}
  const ok=reply==='accept',fight=offer==='dispute'&&!ok,peace=offer==='reconcile'&&ok;
@@ -40118,6 +40256,7 @@ function rememberExchange(a,b,offer,reply,place,lines,receipts=[]){
    if(offer==='recall'||offer==='comfort'||offer==='mentor')Web152.recommend(a,b)
   }
  }
+ exchange194(a,b,offer,reply,place,before127,trust194,lines)
  if(fight||peace)landmark('Relationship',a.name+' and '+b.name+(peace?' made peace.':' argued.'),[a,b],{receipts})
 }
 // Reconsider a rumor only until the next meaningful firsthand encounter.
@@ -43429,8 +43568,9 @@ function* conversationTick59(){
   if(waitingFor(j))j.failed=true;
   (yield* exchangeWords59(a,b,j,j.facts.place))
  }
- if(!safe||s.t%12!==6)return;
- const group=[...s.folk,...childrenOf()].filter(d=>activityAt(d)!=="Sleep"&&canChat(d)&&!d.chatPause&&s.t-(d.spokeAt??-120)>=60&&!pending.some(j=>j.cast.some(p=>p.id===d.id)));
+ const supper194=s.openings194?.Workshop&&({31:'Lunch',60:'Leisure',72:'Leisure'})[s.t%120]
+ if(!safe||s.t%12!==6&&!supper194)return;
+ const group=[...s.folk,...childrenOf()].filter(d=>(!supper194||activityAt(d)===supper194&&(supper194==='Lunch'?d.action==='Lunch break':!dutyActive(d)))&&activityAt(d)!=='Sleep'&&canChat(d)&&!d.chatPause&&s.t-(d.spokeAt??-120)>=60&&!pending.some(j=>j.cast.some(p=>p.id===d.id)));
  group.sort((a,b)=>(voicesOn()?(a.voiceAt??-120)-(b.voiceAt??-120):0)||(a.spokeAt??-120)-(b.spokeAt??-120));
  let slots=Math.max(0,(typeof webQwen!=='undefined'?1:2)-pending.length);
  const used=new Set();
@@ -56008,6 +56148,7 @@ window.hud56=(()=>{
  work162.onclick=()=>{hide();closeDock();commandHUD.dismiss();Camp160.matrix()}
  $('bar').append(work162)
  peopleButton.id='people121Button';$('bar').append(peopleButton);
+ link(peoplePage,'Daily journal','clock',()=>journal194()).id='journal194';
  link(peoplePage,'Visitors','World',panel129).id='guests129';
  link(peoplePage,'Medical care','People',healthPanel128).id='care128';
  link(peoplePage,'Jobs','Settlement',()=>communityPanel('Jobs'));
@@ -56085,7 +56226,7 @@ window.hud56=(()=>{
  const typeSize=()=>{const large=localStorage.getItem('dd.type190')==='large';document.documentElement.classList.toggle('large190',large);scale.textContent=large?'Text size · Large':'Text size · Standard';scale.setAttribute('aria-pressed',String(large))}
  scale.onclick=()=>{localStorage.setItem('dd.type190',document.documentElement.classList.contains('large190')?'normal':'large');typeSize()}
  typeSize()
- const time=document.createElement('button');time.id='time56';time.innerHTML=svg('clock')+'<span></span>';time.onclick=()=>showSchedule();time.title='Daily schedule';
+ const time=document.createElement('button');time.id='time56';time.innerHTML=svg('clock')+'<span></span>';time.onclick=()=>journal194();time.title='Daily schedule';
  inventory.before(time);$('brand').before($('name'));
  $('name').title='Switch fortress';
  $('speed').firstChild.setAttribute('aria-label','Pause');
@@ -56292,7 +56433,7 @@ window.hud56=(()=>{
   if(n>capacity)capacity=Math.max(1,Math.floor((space-154)/62));
   if(wide162()){capacity=Math.max(1,Math.floor((field.clientHeight-132)/57));if(n>capacity)capacity=Math.max(1,capacity-2)}
   offset=Math.min(Math.floor(offset/capacity),Math.floor((n-1)/capacity))*capacity;
-  roll.lastChild.textContent=n;
+  roll.lastChild.textContent=wide162()?n+' · '+dayBlock()[2]:n;
   roll.title=(folded?'Show':'Hide')+' residents · '+(offset+1)+'–'+Math.min(n,offset+capacity)+' of '+n;
   roll.setAttribute('aria-label',roll.title);roll.setAttribute('aria-expanded',String(!folded));
   faces.hidden=folded;back.hidden=next.hidden=folded||n<=capacity;
@@ -56324,7 +56465,7 @@ window.hud56=(()=>{
    const hp=Math.max(0,Math.min(100,Math.round(d.hp))),mood=Math.round(d.mood);
    const task=d.action||(d.path.length?'Walking':tools[s.orders[d.job]?.k]?.[0]||d.role),issue=needs(d)
    b.classList.toggle('attention162',!!critical162(d))
-   const short=issue||task
+   const short=issue||routine194(d)
    if(b.children[3].textContent!==short)b.children[3].textContent=short
    const title=d.name+' · '+d.role+' · '+task+' · '+(issue||label)+' · Health '+hp+' · Morale '+mood;
    if(b.title!==title){
@@ -56366,7 +56507,7 @@ window.hud56=(()=>{
   portraits();
   if(lastWorld!==s){hide();lastWorld=s;signature=''}
   time.lastChild.textContent='D'+(1+Math.floor((s.t+30)/120))+' · '+clockText();
-  time.title=$('schedule').textContent;
+  time.title='Daily journal · '+dayBlock()[3]+' · Edit schedules';time.setAttribute('aria-label',time.title+' · '+clockText());
   const urgent=critical.length;
   care162.hidden=!critical.length||s.over
   if(critical.length){
