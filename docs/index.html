@@ -2509,7 +2509,7 @@ function arrival101(review=false){
  panel.innerHTML=`<section id="arrival101">
  <header>${portrait101(p)}<div><small>Human &nbsp; ✦ &nbsp; Overseer</small><h2>${name}</h2><span>${escapeTitle(s.title)} · Day ${day()} · Paused</span></div></header>
  ${awakening?`<section class="wild120">
- <small>18.7.1 · From Camp to Colony</small>
+ <small>18.7.2 · From Camp to Colony</small>
  <blockquote id="welcome170"></blockquote>
  <strong>${foodCount95()} food + ${s.frontier?.rations160||0} emergency rations · ${s.stock.Ale} ale · ${s.stock.Wood} wood · ${s.stock.Stone} stone stored</strong>
  ${s.landing172?'<br>Loose at the landing · '+s.landing172.Wood+' wood · '+s.landing172.Stone+' stone':''}
@@ -15310,7 +15310,7 @@ function experience150(stars=false){
   return '<button data-feed="'+(ops.push(fn)-1)+'">'+esc(text)+'</button>'
  }
  const stages=stages150(b),level=b.stage150||0,next=stages[level+1],done=b.day150||[]
- let html='<small>18.7.1 · FROM CAMP TO COLONY &nbsp; / &nbsp; DAY '+day()+'</small><div class="title110">'+esc(s.title)+' · '+stages[level][0]+'</div>'
+ let html='<small>18.7.2 · FROM CAMP TO COLONY &nbsp; / &nbsp; DAY '+day()+'</small><div class="title110">'+esc(s.title)+' · '+stages[level][0]+'</div>'
  if(next)html+='<small>Next · '+next[0]+' · '+s.folk.length+'/'+next[1]+' residents · '+(next[2]?'✓ ':'○ ')+next[3]+'</small>'
  const events=events110().filter(e=>!e.muted)
  const card=e=>button((e.critical?'⚠ ':e.favorite?'★ ':'◇ ')+e.title+' · '+timing110(e),()=>directorPanel110(e.key))
@@ -26484,7 +26484,7 @@ function schedule80(d,tier){
      foodCount95()<mouths95()&&loose().some(o=>o.k==='Food'||o.k==='Meal')))return false;
  if(s.frontier&&day()<=6&&!d.work126&&foodCount95()<mouths95()*2&&d.role==='Farmer'&&Object.values(s.orders).some(o=>o.food95&&o.owner==null))return false;
  // Spread shift arrivals across sites, then keep each worker local between
- // batches. A blocked site still lets its workers help on a different one.
+ // fittings. A blocked site still lets its workers help on a different one.
  const shift=Math.floor(s.t/120)*2+Number(s.t%120>=35);
  const priority=o=>s.frontier?.priority160===o.i?-10:d.teamShift80===shift&&d.crewSite81===o.i?-1:Object.keys(o.team80.workers).length;
  const bid=bid93(d);
@@ -26547,7 +26547,7 @@ function schedule80(d,tier){
     const station=phase===1&&r.stations70.find(a=>a.tile===(r.cover91?.[j]??j))
     const usable=station&&r.access82?.[station.at]&&(station.staff==null||r.access82[station.staff])
     const priority=(access?-18:0)+(usable?-40:0)+(boxed?-24:0)+(corner?-16:0)+(firstBed?-28:0)+(r.laid80[j]?-8:0)+(r.stairs[j]?-10:r.mask70[j]==='+'?-6:r.furniture[j]?3:0);
-    const weight=priority+(distance(d.i,face)<=1&&Z(d.i)===Z(face)?-9:0)+range71(d.i,j)+(Z(j)===Z(d.i)?0:45)+range71(o.i,j)*.15;
+    const weight=priority+(workers.some(w=>w.face===face)?12:0)+(distance(d.i,face)<=1&&Z(d.i)===Z(face)?-24:0)+range71(d.i,j)+(Z(j)===Z(d.i)?0:45)+range71(o.i,j)*.15;
     const option={kind:'lay',tile:j,k,face,weight};
     choices.push(option);
     if(weight<score){score=weight;best=option}
@@ -26575,6 +26575,14 @@ function schedule80(d,tier){
  }
  return false
 }
+// One fitting per worker. Partial work stays with the site across shifts.
+function fittingRate190(d,r,j,k){
+ const arm=d.gear?.arm,name=arm?.hp>0&&gearDesigns.arm[arm.type]?.name
+ const suited=name==='Hammer'||(name==='Axe'&&k==='Wood'&&!r.furniture[j])
+ const speed=1+(d.role==='Builder'?.35:0)+Math.min(.4,(d.craft?.Builder||0)*.02)+(suited?.28+.06*(arm.quality||0):0)
+ const effort=r.stairs[j]?1.95:r.furniture[j]?1.65:r.mask70[j]==='+'?1.4:k==='Stone'?1.25:1
+ return speed/effort
+}
 function work80(d,o){
  const t=o.team80,w=t.workers[d.id];
  if(!w){release(d);return}
@@ -26601,27 +26609,15 @@ function work80(d,o){
   if((distance(d.i,j)>1&&d.i!==w.face)||waterDepth(j)>=15){release(d);return}
   d.action=r.stairs[j]?'Fitting stairs':r.mask70[j]==='+'?'Fitting doorway':['Laying floors','Fitting out','Raising walls'][phase189(r,j)];
   markWork(d,'Build',j);
-  if(!r.laid80[j]){
-   r.laid80[j]=1
-   // The adjacent carpenter can fit a pre-cut tile without a second
-   // positioning step. Preserve the staged foundation for structural work.
-   const fitted=w.k==='Stone'&&o.craft77.blocks>=o.cost.Stone
-   if((r.furniture[j]||r.stairs[j]||(!fitted&&(w.k!=='Wood'||roomEdge(r,j))))&&d.role!=='Builder'&&!s.frontier?.camp170)return
-  }
-  installTile103(o,r,j,w.k);
-  // Fit an adjacent batch of pre-cut parts. Preserve all other claims.
-  if(s.frontier?.camp170&&Z(j)===0){
-   const others=Object.values(t.workers).filter(v=>v!==w)
-   let left=4
-   for(const cell of [...around(j),j-W-1,j-W+1,j+W-1,j+W+1]){
-    if(!left||!materialReady103(o,w.k,others))break
-    if(!t.slots[w.k].includes(cell)||phase189(r,cell)!==phase189(r,j)||r.laid80[cell]===2||r.stairs[cell]||
-       distance(d.i,cell)>2||!open(cell)||waterDepth(cell)>=15||others.some(v=>v.tile===cell)||
-       s.folk.some(a=>a.i===cell))continue
-    installTile103(o,r,cell,w.k);left--
-   }
-  }
-  if(t.done%8===0)practice(d,'Builder')
+  if(d.fitTick190===s.t)return
+  d.fitTick190=s.t
+  const progress=r.fit190??={}
+  r.laid80[j]=1
+  progress[j]=(progress[j]||0)+fittingRate190(d,r,j,w.k)
+  if(progress[j]<1)return
+  delete progress[j]
+  installTile103(o,r,j,w.k)
+  practice(d,'Builder',.125)
  }
  o.crew[d.id]=d.name;
  leave80(d,o);delete d.job;
@@ -37412,7 +37408,7 @@ function mainMenu(page='home'){
  panel.innerHTML=`<div id="expedition"><div id="court">
  <canvas id="dusk" width="640" height="360" aria-hidden="true"></canvas>
  <div id="courtLayout"><div id="courtNav">
- <small>18.7.1 &nbsp; ◆ &nbsp; From Camp to Colony</small>
+ <small>18.7.2 &nbsp; ◆ &nbsp; From Camp to Colony</small>
  <h1>Degen<br>Dungeon</h1>
  <nav>${running?'<button id="livingWorld" onclick="livingPanel()">Living world</button><button id="continueGame">'+(s.over?'Inspect ruins · ':'Continue · ')+escapeTitle(s.title)+'</button>':''}
  <button id="beginDungeon">The Awakening <span>New game</span></button>
@@ -37598,7 +37594,7 @@ function constructionLabel(i){
 }
 function drawStage(i,x,y,r,o){
  if(r?.laid80?.[i]===2){paintPlanCell(ctx,r,i,x,y,size);return}
- const p=o?.team80?(r?.laid80?.[i]===1 ? .58 : Object.values(o.team80.workers).some(w=>w.tile===i) ? .19 : 0):jobProgress(o),edge=!r||roomEdge(r,i),seed=(X(i)*7+Y(i)*3)%11;
+ const p=o?.team80?(r?.laid80?.[i]===1 ? (r.fit190?.[i]??.58) : Object.values(o.team80.workers).some(w=>w.tile===i) ? .19 : 0):jobProgress(o),edge=!r||roomEdge(r,i),seed=(X(i)*7+Y(i)*3)%11;
  const v=Math.max(0,p-(seed/100)*(1-p));
  const ink='#271f23',wood='#a96634',sun='#ffca72',rock='#828088';
  ctx.save();ctx.translate(x,y);ctx.scale(size/16,size/16);
@@ -37646,7 +37642,8 @@ function drawStage(i,x,y,r,o){
   rect(1,1,14,2,ink);rect(1,1,14*ready/o.crates.length,2,'#8adead')
  }
  ctx.restore();
- if(r&&p>=.86&&v>.855+seed*.011){
+ if(o?.team80&&p>0){ctx.fillStyle=ink;ctx.fillRect(x+1,y+size-5,size-2,4);ctx.fillStyle=sun;ctx.fillRect(x+2,y+size-4,(size-4)*p,2)}
+ if(!o?.team80&&r&&p>=.86&&v>.855+seed*.011){
   if(r.width)paintPlanCell(ctx,r,i,x,y,size);
   else roomArt(ctx,r.type,12+X(i)-X(r.i)+5*(Y(i)-Y(r.i)),x,y,size,false,furnitureAt(r,i),roomCulture(r,i))
  }
@@ -54379,7 +54376,7 @@ window.ClayGame=(()=>{
     }
     if(!placed&&(r&&!r.built||s.orders[i]&&workKind(s.orders[i],i)==='Build')){
      const order=r&&!r.built?constructionOrder(r):s.orders[i]
-     const progress=order?.team80?(r?.laid80?.[i] ? .58 : 0):jobProgress(order)
+     const progress=order?.team80?(r?.fit190?.[i]??(r?.laid80?.[i] ? .58 : Object.values(order.team80.workers).some(w=>w.tile===i) ? .19 : 0)):jobProgress(order)
      if(r&&!r.built&&z===1&&constructionOrder(r)?.dig72?.left){
       if(c==='S')put('stairs')
       else if(around(i).some(k=>rock72(k)))put('stakes')
@@ -54389,7 +54386,7 @@ window.ClayGame=(()=>{
       const endY=lookup.get(i-W)!==r||lookup.get(i+W)!==r
       if(!r||r.doors?.includes(i)||endX&&endY||endX&&b%4===0||endY&&a%4===0)put('stakes')
      }
-     else if(r&&!roomEdge(r,i))put('boards',0,1,.025)
+     else if(r&&!roomEdge(r,i))put('boards',0,order.team80 ? [.55+.45*progress,1,.55+.45*progress] : 1,.025)
      else{
       put('low-wall',0,[1,Math.min(1.8,progress*2),1])
       if(progress>.28)put('scaffold',0,1,.061)
