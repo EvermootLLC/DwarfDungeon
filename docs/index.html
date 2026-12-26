@@ -2616,7 +2616,7 @@ function arrival101(review=false){
  panel.innerHTML=`<section id="arrival101">
  <header>${portrait101(p)}<div><small>Human &nbsp; ✦ &nbsp; Overseer</small><h2>${name}</h2><span>${escapeTitle(s.title)} · Day ${day()} · Paused</span></div></header>
  ${awakening?`<section class="wild120">
- <small>19.2 · The Overseer’s Table</small>
+ <small>19.3 · Secrets &amp; Consequences</small>
  <blockquote id="welcome170"></blockquote>
  <strong>${foodCount95()} food + ${s.frontier?.rations160||0} emergency rations · ${s.stock.Ale} ale · ${s.stock.Wood} wood · ${s.stock.Stone} stone stored</strong>
  ${s.landing172?'<br>Loose at the landing · '+s.landing172.Wood+' wood · '+s.landing172.Stone+' stone':''}
@@ -4557,6 +4557,7 @@ function endGathering(interrupt=false){
   d.action=''
  }
  finish195(e,here);
+ if(['Games','Music','Lesson'].includes(e.kind))meeting196(here);
  venueEffects(e,here);
  if(e.kind==='Funeral'){
   // Mourners can pay their respects and leave before the closing address.
@@ -15649,7 +15650,7 @@ function experience150(stars=false){
   return '<button data-feed="'+(ops.push(fn)-1)+'">'+esc(text)+'</button>'
  }
  const stages=stages150(b),level=b.stage150||0,next=stages[level+1],done=b.day150||[]
- let html='<small>19.2 · FROM CAMP TO COLONY &nbsp; / &nbsp; DAY '+day()+'</small><div class="title110">'+esc(s.title)+' · '+stages[level][0]+'</div>'
+ let html='<small>19.3 · FROM CAMP TO COLONY &nbsp; / &nbsp; DAY '+day()+'</small><div class="title110">'+esc(s.title)+' · '+stages[level][0]+'</div>'
  if(next)html+='<small>Next · '+next[0]+' · '+s.folk.length+'/'+next[1]+' residents · '+(next[2]?'✓ ':'○ ')+next[3]+'</small>'
  const events=events110().filter(e=>!e.muted)
  const card=e=>button((e.critical?'⚠ ':e.favorite?'★ ':'◇ ')+e.title+' · '+timing110(e),()=>directorPanel110(e.key))
@@ -15703,6 +15704,9 @@ function events110(sites=[]){
   const score=rank+(critical?100:0)+(soon?24:left<=60?12:0)+(favorite?7:0)+Math.min(18,Math.floor(age/20));
   const muted=!critical&&!soon&&m?.until>s.t;
   list.push({kind,key,thread:key,title,body,score,critical,soon,favorite,muted,category:'Decisions',...extra})
+ }
+ for(const p of s.testimony196?.open||[])if(p.due>s.t&&resident(p.names[0].id)){
+  add('witness196',p.id,p.hops?53:70,p.title,p.body,{p,actors:p.names.map(n=>n.id),due:p.due,i:p.i})
  }
  for(const v of visitors129())if(v.petition1210&&gate129())add('settle1210',v.id,68,v.name+' wants to settle','I’ve come back because this feels like home. Could I stay and work as a '+profession1210(v)+'?',{p:v,due:v.until,i:v.i,thread:'road129'})
  const invite=s.director110?.road129?.invite
@@ -15821,6 +15825,7 @@ function delegate110(key){
 }
 function directorTick110(){
  if(s.over||s.t%5)return;
+ tick196()
  const d=director110();
  // A delegated council still convenes when another settlement has focus.
  if(d.policy.vote&&s.t>=Math.max(s.bench48?.next??55,s.stories60?.quietUntil||0)&&!s.bench48?.pending&&!s.enemies.length&&!s.hydro?.alert&&authority62())petition48();
@@ -15890,7 +15895,14 @@ function directorPanel110(key,message=''){
  if(message)html+='<p role="status">'+esc(message)+'</p>';
  const active=authority62();
  let expiry='',report,detail='',actions='';
- if(k==='home151'){
+ if(k==='witness196'){
+  html+='<article><b>'+esc(evidence196(p))+'</b><small>Day '+p.day+' · '+clockText(p.tick)+'</small></article>'
+  if(p.hops)actions+=btn('Challenge the rumor',()=>finish(close196(p,'check')),'Ask the reporter to stop repeating this account. No finding of guilt.',!active,'choice110')
+  else if(!['Private alliance','Theft'].includes(p.kind))actions+=btn('Offer mediation',()=>finish(close196(p,'mediate')),'Both residents must agree. Success restores trust and ends their feud.',!active||!p.actors.every(id=>grown61(resident(id))),'choice110')
+  actions+=btn('Protect the source',()=>finish(close196(p,'protect')),'Keep this private. Reporter gains 3 trust.',!active)
+  actions+=btn('File without action',()=>finish(close196(p,'expired')),'Leave the relationship alone.',!active)
+  expiry='Unanswered reports are filed after two days.'
+ }else if(k==='home151'){
   const home=roomAt(e.i)
   if(home.life151.kitchen)actions+=btn('Rotate duties',()=>finish(House151.settle(home,'divide')),'Switch cooks and ask another adult to wash up.',!active,'choice110')
   actions+=btn('Make time for family',()=>finish(House151.settle(home,'together')),'Prioritize sharing a meal through tomorrow.',!active,'choice110')
@@ -17824,12 +17836,15 @@ function enact61(a,b,k){
   const line=a.mood<25?'Shut the hell up! I’ve had enough.':(a.id+day())%2?'Damn it, '+b.name+'! You never listen.':'I’d agree with you, but then we’d both be wrong.';
   const lines=[{name:a.name,action:'dispute',source:'AMP',statement:line},{name:b.name,action:'decline',source:'AMP',statement:'Back off. We’re done here.'}];
   const chat=community();chat.chats??=[];chat.chats.unshift({day:day(),tick:s.t%120,a:a.id,b:b.id,place:s.title,lines,before:relation(a,b),after:relation(a,b),receipts:[],result:pair+' argued'});chat.chats.length=Math.min(48,chat.chats.length);
+  if(near196(a,b))report196('Dispute',a,b,'I heard '+a.name+' snap at '+b.name+' · “'+line+'”')
   return scene61('Outburst',a,b,a.name+' snapped at '+b.name+' · “'+line+'”',-8)
  }
  if(k==='steal'){
   if(!transfer(account(b),account(a),2,'Stolen marks'))return;
   const witness=s.folk.find(d=>d!==a&&d!==b&&grown61(d)&&canChat(d)&&distance(a.i,d.i)<5&&withinEarshot(a,d));
   const court=reportCrime('Theft',a,b,2,witness,mint().sequence);
+  if(witness&&present196(witness)&&near196(witness,a)&&near196(witness,b))
+   report196('Theft',a,b,'I saw '+a.name+' take two marks from '+b.name+'. The court has case #'+court.id+'.',witness)
   if(grown61(witness))confidence63(a,witness,'Witness',a.name+' took two marks.',a.name+' has been emptying the treasury.');
   return scene61('Theft',a,b,a.name+' stole two marks from '+b.name+'. Court case #'+court.id+' opened.',-20)
  }
@@ -18436,7 +18451,7 @@ function tell63(t,a,b){
  const trust=impression(b,a)?.trust||0,loyalty=impression(a,owner)?.trust||0;
  const [duty,care,drive,fear]=traits(a);
  const leak=localChoice61(a,'confidence',{gossip:32+drive*31+a.lonely*.24+(Web152.common(a,b)?12:0)-(Web152.common(a,owner)?22:0)-loyalty*.55+(v.hops?18:0)+(feud63(a,owner)?25:0),
-  wait:18+duty*22+care*24+fear*13+(a.partner===owner.id?28:0)+(obeys62(a,'kin')?18:0)},
+  wait:18+(ally196(a)===owner?36:0)+duty*22+care*24+fear*13+(a.partner===owner.id?28:0)+(obeys62(a,'kin')?18:0)},
   {owner:t.owner,listener:b.id,loyalty,kind:t.kind,hops:v.hops});
  if(leak!=='gossip'){
   if(t.kind!=='Witness'&&!v.hops&&!v.kept){v.kept=true;bond61(a,owner,3,'Kept '+owner.name+'’s confidence. A rare clerical error.')}
@@ -18459,7 +18474,7 @@ function tell63(t,a,b){
   regard.trust>=10?'I’ll ask them. Do try to look surprised.':'I’ll wait for evidence. I’ve brought a chair.';
  episode(b,'Rumor',a.name+' said '+text,accept?'Fear':'Surprise',8,a);
  if(t.kind!=='Witness'&&t.leak==null){
-  t.leak=a.id;
+  t.leak=a.id;breach196(a,owner,b);
   episode(a,'Betrayal','Told '+b.name+' what '+owner.name+' had said in confidence.','Fear',13,b)
  }
  // A skeptical friend warns the subject. Otherwise discovery needs a wider audience.
@@ -18469,12 +18484,17 @@ function tell63(t,a,b){
    const msg=keeper.name+' betrayed '+owner.name+'’s confidence. '+owner.name+' had asked for discretion. Apparently that costs extra.';
    t.exposed=scene61('Betrayal',keeper,owner,msg,-19);
    feudStart63(keeper,owner,msg)
+   report196('Betrayal',keeper,owner,'I confided in '+keeper.name+'. My secret has rather more friends than I do.',owner)
   }
  }
  if(!t.scandal&&t.heard.filter(h=>h.hops&&!h.doubt).length>=2){
   const msg='Rumor about '+owner.name+' · “'+text+'” Nobody could confirm it. Attendance was excellent.';
   t.scandal=Web152.record('Scandal',msg,[owner],t.exposed||t.cause);
   owner.mood=bound(owner.mood-9);episode(owner,'Scandal',msg,'Anger',18,a,null,null,t.scandal)
+ }
+ if(near196(a,b)){
+  const heard=t.heard.find(h=>h.id===b.id)
+  report196('Gossip',a,owner,a.name+' told me “'+text+'” I can vouch for the telling. The rest is less cooperative.',b,{...heard,key:t.key})
  }
  return [(v.hops?'Word is, ':'Between us, ')+text,line]
 }
@@ -18506,6 +18526,7 @@ function whisper63(a,b,place){
   pair=[line,trust>18?'I’ll take it to my grave. No rush.':'Your secret is safe. I’m eating alone tonight.']
  }
  if(!pair)return false;
+ if(offer==='recall')compact196(a,b);
  const lines=pair.map((statement,i)=>({name:i?b.name:a.name,action:i?'accept':offer,statement,source:'AMP'}));
  beginTalk(a,b,lines);a.quiet63=b.quiet63=s.t+45;
  a.spokeAt=b.spokeAt=s.t;
@@ -18525,6 +18546,145 @@ function whispersSheet63(d){
  for(const p of Object.values(d.socialLife?.contacts||{}))if(p.feud63?.until>=day())rows.unshift('Feud with '+p.name+' · '+p.feud63.reason);
  return rows.length?'<details id="whispers63"><summary>◌ Secrets &amp; rumors · '+rows.length+'</summary>'+rows.map(x=>'<p>'+sheetText(x)+'</p>').join('')+'</details>':''
 }
+
+// Only a participant or a nearby listener can file a report. Retellings
+// retain their source and never count as independent corroboration.
+function ally196(d){
+ const p=d?.compact196,f=p&&resident(p.id)
+ return p&&p.slot===s.slot&&p.until>s.t&&grown61(f)&&f.compact196?.id===d.id&&
+  f.compact196.slot===s.slot&&f.compact196.until===p.until?f:null
+}
+function present196(d){
+ return grown61(d)&&!d.sailing100&&!inParty89(d)&&!d.care128&&!d.chatPause&&
+  activityAt(d)!=='Sleep'&&d.action!=='Sleeping'&&d.plan!=='Resting'
+}
+function near196(d,a){
+ return Z(d.i)===Z(a.i)&&distance(d.i,a.i)<=3&&withinEarshot(d,a)
+}
+function report196(kind,a,b,words,source=null,rumor=null){
+ if(!a||!b||s.over||s.recall||s.front||s.enemies.length||!ready196())return
+ const c=s.testimony196??={serial:0,open:[],history:[],next:0}
+ if(c.open.length>=3||s.t<c.next)return
+ const candidates=source?[source]:s.folk.filter(d=>d!==a&&d!==b&&present196(d)&&near196(d,a)&&near196(d,b))
+ const names=[]
+ for(const w of candidates){
+  if(!grown61(w)||w.sailing100||w.last196>s.t||w.hp<=30)continue
+  const [duty,care,drive,fear]=traits(w),trust=trust49(w)
+  const ally=ally196(w),protect=ally===a||ally===b
+  const alarm=kind==='Betrayal'||kind==='Jealousy'||kind==='Dispute'
+  const choice=localChoice61(w,'witness report',{
+   report:18+duty*36+trust*.55+drive*12+(alarm?16:0)+(feud63(w,a)?18:0),
+   wait:16+care*18+fear*22+(protect?48:0)+(rumor?12:0)
+  },{subject:a.id,peer:b.id,occasion:kind,protected:protect,trust,source:rumor?'hearsay':'firsthand'})
+  if(choice!=='report')continue
+  names.push({id:w.id,name:w.name})
+  if(names.length===2)break
+ }
+ if(!names.length)return
+ const witness=resident(names[0].id)
+ const p={id:++c.serial,kind,actors:[a.id,b.id],names,body:words,tick:s.t,day:day(),due:s.t+240,
+  i:witness.i,source:rumor?.from,hops:rumor?.hops||0,confidence:rumor?.confidence,thread:rumor?.key}
+ p.title=(p.hops?'Hearsay':kind)+' · '+witness.name
+ c.open.unshift(p);c.next=s.t+55
+ for(const n of names){
+  const w=resident(n.id);w.last196=s.t+180
+  episode(w,'Overseer','Reported '+kind.toLowerCase()+' to the Overseer.','Fear',9,a)
+ }
+ return p
+}
+function compact196(a,b){
+ if(!ready196())return
+ if(!grown61(a)||!grown61(b)||a===b||a.partner===b.id||feud63(a,b)||ally196(a)||ally196(b)||!near196(a,b))return
+ if(relation(a,b)==='Rivals'||a.offer196>=day()||b.offer196>=day())return
+ a.offer196=b.offer196=day()
+ for(const [d,f] of [[a,b],[b,a]]){
+  const [duty,care,drive,fear]=traits(d),trust=impression(d,f)?.trust||0
+  if(localChoice61(d,'private alliance',{accept:28+care*26+drive*24+trust*.6+(d.bonds[f.id]||0)*2,
+   decline:18+duty*15+fear*24},{ally:f.id,trust,relationship:relation(d,f)})!=='accept')return
+ }
+ for(const [d,f] of [[a,b],[b,a]]){
+  d.compact196={slot:s.slot,id:f.id,until:s.t+840}
+  episode(d,'Private alliance','Promised to keep '+f.name+'’s confidences for a week.','Trust',16,f)
+ }
+ report196('Private alliance',a,b,'I heard '+a.name+' and '+b.name+' agree to protect each other’s secrets. A very private arrangement, conducted within earshot.')
+}
+function breach196(a,owner,b){
+ if(ally196(a)!==owner)return
+ delete owner.compact196;delete a.compact196
+ const text=a.name+' broke a promise of silence to '+owner.name+' by telling '+b.name+'.'
+ bond61(a,owner,-6,text,true)
+ episode(a,'Betrayal',text,'Fear',18,owner)
+}
+function meeting196(here){
+ if(!ready196())return
+ if(here.length<2||!gatheringOpen()||s.community?.pauseChats)return
+ const people=here.filter(present196)
+ for(const a of people){
+  const b=people.find(f=>f!==a&&near196(a,f))
+  if(!b)continue
+  const t=whispers63().find(t=>t.day+4>=day()&&t.owner!==b.id&&t.heard.some(h=>h.id===a.id&&!h.doubt)&&!t.heard.some(h=>h.id===b.id))
+  if(t&&tell63(t,a,b))return
+  compact196(a,b)
+  if(ally196(a)===b&&!whispers63().some(t=>t.owner===a.id&&day()-t.day<4)){
+   const tired=a.fatigue>60
+   confidence63(a,b,'Confidence',tired?a.name+' wants a day off.':a.name+' hopes for a promotion.',tired?a.name+' is planning a strike.':a.name+' is after the steward’s job.')
+  }
+  return
+ }
+}
+function close196(p,mode){
+ const c=s.testimony196
+ if(!c?.open.includes(p))return false
+ const w=resident(p.names[0].id),[a,b]=p.actors.map(resident)
+ if(mode!=='expired'&&(!w||!authority62()||p.due<=s.t))return false
+ let text
+ if(mode==='mediate'){
+  if(!grown61(a)||!grown61(b)||p.hops||['Private alliance','Theft'].includes(p.kind))return false
+  const agree=[a,b].map((d,i)=>localChoice61(d,'private mediation',{accept:38+traits(d)[1]*36+trust49(d)*.36,
+   decline:22+traits(d)[2]*28+(feud63(d,i?a:b)?23:0)},{other:i?a.id:b.id,occasion:p.kind})==='accept')
+  if(agree.every(Boolean)){
+   truce63(a,b)
+   for(const [d,f] of [[a,b],[b,a]])bond61(d,f,5,'Accepted private mediation with '+f.name,true)
+   text='Both accepted mediation. They cleared their grievances and gained trust.'
+  }else text='Mediation declined. Neither resident was compelled to attend.'
+ }else if(mode==='protect'){
+  react49(w,3,'My report was kept in confidence.')
+  text='Source protected. '+w.name+' gained 3 trust. No accusation was made.'
+ }else if(mode==='check'){
+  if(!p.hops)return false
+  const original=whispers63().find(t=>t.key===p.thread)
+  const statement=original?.heard.find(h=>h.id===w.id)
+  if(statement){statement.doubt=true;belief(w,p.thread,{kind:'Rumor',text:statement.text,subject:original.owner,believed:false},'Unverified',0)}
+  text='Marked unverified. '+w.name+' will not pass this version along.'
+ }else if(mode==='expired')text='Filed without action.'
+ else return false
+ c.open.splice(c.open.indexOf(p),1)
+ c.history.unshift({...p,outcome:text});c.history.length=Math.min(24,c.history.length)
+ note110('witness196-'+p.id,p.title,text,p.names[0].name)
+ return true
+}
+function tick196(){
+ for(const p of [...(s.testimony196?.open||[])])if(p.due<=s.t||!resident(p.names[0].id))close196(p,'expired')
+}
+
+// Give new camps time to establish the first production site.
+function ready196(){return !!s.openings194?.Workshop||day()>=4}
+function envy196(a,b,offer){
+ if(!ready196()||s.recall||s.enemies.length||offer==='reconcile'||!['Friends','Close friends'].includes(relation(a,b)))return
+ const w=s.folk.find(d=>d!==a&&d!==b&&present196(d)&&!(d.envy196>=day())&&
+  !familyLink61(d,a)&&!familyLink61(d,b)&&d.partner!==a.id&&
+  ['Friends','Close friends'].includes(relation(d,a))&&relation(d,b)==='Neighbors'&&near196(d,a)&&near196(d,b))
+ if(!w)return
+ w.envy196=day()+2
+ const [duty,care,drive,fear]=traits(w)
+ if(localChoice61(w,'social jealousy',{dispute:14+drive*24+fear*18+w.lonely*.4,wait:25+care*28+duty*8},
+    {friend:a.id,other:b.id,topic:offer,loneliness:w.lonely})!=='dispute')return
+ const text='I saw '+a.name+' making time for '+b.name+'. I miss when they made time for me.'
+ bond61(w,b,-3,text,true)
+ w.mood=bound(w.mood-3)
+ report196('Jealousy',w,a,text,w)
+}
+
 
 </script><script>
 "use strict";
@@ -18708,6 +18868,7 @@ function jealousy64(a,b){
  const text=home.name+' saw '+a.name+' laughing with '+b.name+'. The joke has been referred for investigation.';
  home.mood=bound(home.mood-4);bond61(home,b,-4,text);
  note64(home,a,'Jealousy',text,'Fear')
+ report196('Jealousy',home,a,'I saw '+a.name+' talking with '+b.name+'. I’m jealous. I didn’t see anything beyond the conversation.',home)
 }
 
 </script><script>
@@ -20046,6 +20207,7 @@ function sign67(a,b){
   d.pact67={site:s.slot,id:f.id,until:s.t+840};
   courtNote67(d,f,'Secret pact','Promised '+f.name+' seven days of political support. No minutes were taken. Several were regretted.')
  }
+ if(near196(a,b))report196('Private alliance',a,b,'I heard '+a.name+' and '+b.name+' agree to back one another in council.')
  return true
 }
 function leverage67(a){
@@ -37816,7 +37978,7 @@ function mainMenu(page='home'){
  panel.innerHTML=`<div id="expedition"><div id="court">
  <canvas id="dusk" width="640" height="360" aria-hidden="true"></canvas>
  <div id="courtLayout"><div id="courtNav">
- <small>19.2 &nbsp; ◆ &nbsp; The Overseer’s Table</small>
+ <small>19.3 &nbsp; ◆ &nbsp; Secrets &amp; Consequences</small>
  <h1>Degen<br>Dungeon</h1>
  <nav>${running?'<button id="livingWorld" onclick="livingPanel()">Living world</button><button id="continueGame">'+(s.over?'Inspect ruins · ':'Continue · ')+escapeTitle(s.title)+'</button>':''}
  <button id="beginDungeon">The Awakening <span>New game</span></button>
@@ -39862,14 +40024,15 @@ function journal194(page=0,id=null){
  const find=d=>button('Find '+d.name,()=>commandHUD.person(d,true))
  const block=dayBlock(),now=clockText()
  let body='<section id="life194"><header><strong>Day '+day()+' · '+now+'</strong><span>'+esc(block[3])+'</span></header>'
- body+='<nav>'+button('Today',()=>journal194())+button('Moments · '+events.length,()=>journal194(1))+button('Connections',()=>journal194(2))+button('Edit schedules',showSchedule)+'</nav>'
+ body+='<nav>'+button('Today',()=>journal194())+button('Moments · '+events.length,()=>journal194(1))+button('Connections',()=>journal194(2))+button('Edit schedules',showSchedule)+button('Reports · '+(s.testimony196?.open.length||0),()=>journal194(3))+'</nav>'
  function moment(e){
   const people=e.actors.map(talker).filter(Boolean)
   return '<article><small>Day '+e.day+' · '+clockText(e.tick)+'</small><h3>'+esc(e.title)+'</h3><p>'+esc(e.text)+'</p>'+
    (e.quote?'<blockquote>'+esc(e.quote)+'</blockquote>':'')+'<div class="links194">'+people.slice(0,2).map(find).join('')+
    (e.site!=null?button('Show site',()=>{$('panel').close();locate70(e.site)}):'')+'</div></article>'
  }
- if(page===2)body+=connections195(button,find,id)
+ if(page===3)body+=reports196(button)
+ else if(page===2)body+=connections195(button,find,id)
  else if(page)body+=events.length?events.map(moment).join(''):'<p>Shared conversations, first harvests and new homes will appear here.</p>'
  else{
   const people=[...s.folk,...childrenOf()].filter(d=>d.hp>0)
@@ -39884,7 +40047,7 @@ function journal194(page=0,id=null){
  modal('Daily journal',body+'</section>')
  $('panel').scrollTop=0
  const root=$('life194')
- root.querySelectorAll('nav button')[page].setAttribute('aria-pressed','true')
+ root.querySelectorAll('nav button')[page===3?4:page].setAttribute('aria-pressed','true')
  for(const el of root.querySelectorAll('[data-life194]'))el.onclick=()=>{if(s===town)ops[+el.dataset.life194]()}
 }
 function ties195(d){
@@ -39927,6 +40090,21 @@ function connections195(button,find,id){
  return html+'</div>'
 }
 
+
+function evidence196(p){
+ return p.hops?'Hearsay · '+p.hops+' retelling'+(p.hops===1?'':'s')+' · '+Math.round(p.confidence*100)+'% confidence in the account':
+  (p.actors.includes(p.names[0].id)?'Participant account':'Firsthand · '+p.names.map(n=>n.name).join(' and '))
+}
+function reports196(button){
+ const esc=sheetText,c=s.testimony196
+ let html='<p>Witnesses can report what they saw or heard. A rumor remains unverified, however often it travels.</p>'
+ if(!c?.open.length)html+='<p>No reports awaiting a decision.</p>'
+ for(const p of [...(c?.open||[]),...(c?.history||[])]){
+  html+='<article><small>Day '+p.day+' · '+clockText(p.tick)+' · '+esc(evidence196(p))+'</small><h3>'+esc(p.title)+'</h3><p>'+esc(p.body)+'</p>'+
+   (p.outcome?'<b>'+esc(p.outcome)+'</b>':button('Review report',()=>directorPanel110('witness196-'+p.id)))+'</article>'
+ }
+ return html
+}
 
 </script><script>
 "use strict";
@@ -40472,6 +40650,13 @@ function rememberExchange(a,b,offer,reply,place,lines,receipts=[]){
   }
  }
  exchange194(a,b,offer,reply,place,before127,trust194,lines)
+ if(grown61(a)&&grown61(b)&&near196(a,b)){
+  if(fight)report196('Dispute',a,b,'I heard '+a.name+' and '+b.name+' arguing. Neither was burdened by a shortage of opinions.')
+  if(ok&&['mentor','comfort','reconcile','recall'].includes(offer)){
+   envy196(a,b,offer)
+   compact196(a,b)
+  }
+ }
  if(fight||peace)landmark('Relationship',a.name+' and '+b.name+(peace?' made peace.':' argued.'),[a,b],{receipts})
 }
 // Reconsider a rumor only until the next meaningful firsthand encounter.
@@ -47226,6 +47411,7 @@ globalThis.Audiences18=(()=>{
   const {kind:k,p}=e
   let d=resident(e.actors?.[0]),title=e.title,text,action='Review request'
   switch(k){
+   case 'witness196':text=p.body;action='Review report';break
    case 'visitor':
     d=p;action='Review visit'
     title=({Trader:'Trade at the gate',Healer:'An offer of care',Guest:'A traveler at the gate',
