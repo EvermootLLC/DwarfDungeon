@@ -2509,7 +2509,7 @@ function arrival101(review=false){
  panel.innerHTML=`<section id="arrival101">
  <header>${portrait101(p)}<div><small>Human &nbsp; ✦ &nbsp; Overseer</small><h2>${name}</h2><span>${escapeTitle(s.title)} · Day ${day()} · Paused</span></div></header>
  ${awakening?`<section class="wild120">
- <small>18.6 · Work &amp; Priorities</small>
+ <small>18.6.1 · Work &amp; Priorities</small>
  <blockquote id="welcome170"></blockquote>
  <strong>${foodCount95()} food + ${s.frontier?.rations160||0} emergency rations · ${s.stock.Ale} ale · ${s.stock.Wood} wood · ${s.stock.Stone} stone stored</strong>
  ${s.landing172?'<br>Loose at the landing · '+s.landing172.Wood+' wood · '+s.landing172.Stone+' stone':''}
@@ -7563,7 +7563,7 @@ function needs(d){
  d.hunger+=pace180*(.8+(body?(body.metabolism-50)*.0016:0));
  d.thirst+=pace180*(.84+strain*.5);
  if(asleep)d.fatigue=Math.max(0,d.fatigue-(covered125(d.i)||Camp160.roll(d)===d.i?3:s.map[d.i]==='B'?4:2)*(body?1+(body.recovery-50)*.002+(body.metabolism-50)*.001:1));
- else d.fatigue+=pace180*(ageYears(d)>=60?1.15:1)*(hasDiscovery('Insulated cloaks')?.8:1)*(d.trait=='Restless'?.96:.75)*(body?1+(50-body.stamina)*.002+strain:1)+(d.wounds.torso?.22:0);
+ else d.fatigue+=pace180*(s.frontier?.camp170&&day()>1?.68:1)*(ageYears(d)>=60?1.15:1)*(hasDiscovery('Insulated cloaks')?.8:1)*(d.trait=='Restless'?.96:.75)*(body?1+(50-body.stamina)*.002+strain:1)+(d.wounds.torso?.22:0);
  if(activityAt(d)==='Work'){
   if(s.hall47?.strainUntil>day())d.fatigue+=.12;
   if(d.relic47)d.fatigue=Math.max(0,d.fatigue-.12)
@@ -7888,6 +7888,14 @@ function walkStep(d,path=d.path){
   passingStep.set(d,s.t)
  }
  advance(d,path.pop())
+ // A tick spans twelve minutes. Cover open stretches of long commutes
+ // without skipping occupied cells, doorways, stairs or shallow water.
+ if(path===d.path&&path.length>=3&&!other&&s.frontier?.camp170&&day()>1&&
+    !d.chatPause&&!d.wounds?.leg&&s.folk.includes(d)&&!s.enemies.length){
+  const j=path.at(-1)
+  if(distance(d.i,j)===1&&!tiles.has(j)&&waterDepth(d.i)<=5&&waterDepth(j)<=5&&
+     '.,'.includes(s.map[j])&&edges(d.i).includes(j)&&Privacy141.passage(d,j))advance(d,path.pop())
+ }
 }
 // Arrivals, scripted encounters and family routines also move people outside
 // walkStep. Resolve simultaneous arrivals before the map is presented.
@@ -15294,7 +15302,7 @@ function experience150(stars=false){
   return '<button data-feed="'+(ops.push(fn)-1)+'">'+esc(text)+'</button>'
  }
  const stages=stages150(b),level=b.stage150||0,next=stages[level+1],done=b.day150||[]
- let html='<small>18.6 · WORK &amp; PRIORITIES &nbsp; / &nbsp; DAY '+day()+'</small><div class="title110">'+esc(s.title)+' · '+stages[level][0]+'</div>'
+ let html='<small>18.6.1 · WORK &amp; PRIORITIES &nbsp; / &nbsp; DAY '+day()+'</small><div class="title110">'+esc(s.title)+' · '+stages[level][0]+'</div>'
  if(next)html+='<small>Next · '+next[0]+' · '+s.folk.length+'/'+next[1]+' residents · '+(next[2]?'✓ ':'○ ')+next[3]+'</small>'
  const events=events110().filter(e=>!e.muted)
  const card=e=>button((e.critical?'⚠ ':e.favorite?'★ ':'◇ ')+e.title+' · '+timing110(e),()=>directorPanel110(e.key))
@@ -22095,8 +22103,8 @@ const Dining138=(()=>{
 const Sanitation140=(()=>{
  const labels={wc:'Using toilet',pool:'Bathing',shower:'Showering',basin:'Washing',well:'Washing at well',river:'Washing at river'}
  function tick(d,asleep){
-  d.hygiene=bound((d.hygiene??90)-(asleep?.08:d.job!=null?.53:.32))
-  d.bladder=bound((d.bladder??d.id%28)+(asleep?.37:.82))
+  d.hygiene=bound((d.hygiene??90)-(asleep?.035:d.job!=null?.21:.115))
+  d.bladder=bound((d.bladder??d.id%28)+(asleep?.16:.39))
   if(d.bladder>=100&&d.visit70?.san140!=='wc'){
    d.bladder=0;d.hygiene=bound(d.hygiene-28);d.mood=bound(d.mood-6);d.last140='Could not reach a toilet'
   }
@@ -22155,6 +22163,7 @@ const Sanitation140=(()=>{
  function step(d){
   if(!d.visit70){
    const urgent=d.bladder>=88||d.hygiene<15
+   if(!urgent&&s.frontier?.camp170&&activityAt(d)==='Work'&&d.bladder<80&&d.hygiene>=22)return false
    if(!(d.bladder>=65||d.hygiene<48||s.frontier?.camp170&&day()>1&&activityAt(d)!=='Work'&&(d.bladder>=46||d.hygiene<63))||s.t<d.next140||!s.autonomy||d.care128||d.helping128!=null||inParty89(d)||Math.max(d.hunger,d.thirst,d.fatigue)>=95||d.load||d.tending!=null||d.plan||d.chatPause||confined(d)||dutyActive(d)||activityAt(d)==='Sleep'||(!urgent&&(d.job!=null||d.path.length))||s.recall||s.enemies.length||d.hp<=0)return false
    d.next140=s.t+10+d.id%6
    const nearby=Camp160.active()&&day()>1&&activityAt(d)!=='Work'&&range71(d.i,s.frontier.fire91)<10
@@ -26369,7 +26378,7 @@ function installTile103(o,r,j,k){
  install82(o,r,j);refresh82(o)
 }
 // Pick a working position without sending every crate to the anchor.
-function approach184(d,o,goal){
+function approach184(d,o,goal,corner=false){
  const taken=new Set()
  for(const id of Object.keys(o.team80.workers)){
   const actor=resident(+id)
@@ -26378,7 +26387,20 @@ function approach184(d,o,goal){
  const tiles=footTraffic.get(s)?.tiles
  const cost=i=>distance(d.i,i)+(i===d.i?0:taken.has(i)||tiles?.has(i)?8:0)
  let best=null,score=Infinity
- for(const i of [goal,...around(goal)].filter(i=>open(i)&&waterDepth(i)<40).sort((a,b)=>cost(a)-cost(b))){
+ const faces=[goal,...around(goal)]
+ if(corner)for(const j of [goal-W-1,goal-W+1,goal+W-1,goal+W+1]){
+  if(Z(j)===Z(goal)&&Math.abs(X(j)-X(goal))===1)faces.push(j)
+ }
+ // Work from planks braced against this building's completed wall.
+ // This also gives enclosed return corners an accessible installation face.
+ if(corner)for(const mid of around(goal)){
+  const r=roomAt(mid)
+  if(r&&r===roomAt(goal)&&r.laid80?.[mid]===2&&r.mask70[mid]==='#'){
+   const stand=mid+(mid-goal)
+   if(distance(stand,goal)===2)faces.push(stand)
+  }
+ }
+ for(const i of faces.filter(i=>open(i)&&waterDepth(i)<40).sort((a,b)=>cost(a)-cost(b))){
   if(cost(i)>=score)break
   const path=directRoute171(d,i)
   if(!path)continue
@@ -26422,7 +26444,7 @@ function schedule80(d,tier){
    const rank=rank126(d,w.kind==='haul'?'Haul':w.kind==='dig'?'Mine':'Build')
    if(!rank||tier!=null&&rank!==tier)return false
    const local=w.kind==='haul'||w.kind==='craft'||w.kind==='lay'&&w.tile===goal&&Z(goal)===Z(d.i)
-   const path=local?approach184(d,o,goal):route(d.i,goal);if(!path)return false;
+   const path=local?approach184(d,o,goal,w.kind==='lay'&&!!s.frontier?.camp170&&'#*'.includes(roomAt(goal).mask70[goal])):route(d.i,goal);if(!path)return false;
    // Keep a commitment through the shift. Revisit declined offers after a break.
    if(d.teamShift80!==shift){
     d.teamShift80=shift;
@@ -26465,7 +26487,9 @@ function schedule80(d,tier){
     const face=workFace82(r,j);if(face==null)continue;
     // Make sleeping space usable during the first build, including the foot of the bed.
     const firstBed=(s.frontier?.firstHouse91===o.i||!r.type&&!r.zone79&&day()<=6)&&r.furniture[r.cover91?.[j]??j]==='bed';
-    const priority=(firstBed?-28:0)+(r.laid80[j]?-8:0)+(r.stairs[j]?-10:r.mask70[j]==='+'?-6:r.furniture[j]?3:0);
+    // Fit recessed corners before the neighboring wall closes off the approach.
+    const corner=s.frontier?.camp170&&'#*'.includes(r.mask70[j])&&around(j).filter(i=>r.mask70[i]).length<=2
+    const priority=(corner?-16:0)+(firstBed?-28:0)+(r.laid80[j]?-8:0)+(r.stairs[j]?-10:r.mask70[j]==='+'?-6:r.furniture[j]?3:0);
     const weight=priority+(distance(d.i,face)<=1&&Z(d.i)===Z(face)?-9:0)+range71(d.i,j)+(Z(j)===Z(d.i)?0:45)+range71(o.i,j)*.15;
     const option={kind:'lay',tile:j,k,face,weight};
     choices.push(option);
@@ -33142,12 +33166,12 @@ function assignWork(d,bid,food,ranked=false){
  for(const tier of ranked?[1,2,3,4]:[null]){
  if(ranked){
   if(s.city?.sites80?.length&&['Build','Haul','Mine'].some(k=>rank126(d,k)===tier)&&schedule80(d,tier))return
-  if(available126.has(tier)&&s.city?.plans?.length&&d.requestedJob==null&&food==null&&!bid){
+  if(available126.has(tier)&&(s.city?.plans?.length||s.city?.sites80?.length)&&d.requestedJob==null&&food==null&&!bid){
    // A selected site and the crew's own cuts win ties within one rank.
-   const cuts=Object.entries(s.orders).filter(([i,o])=>o.plot75!=null&&o.owner==null&&rank126(d,trade126(o,+i))===tier)
+   const cuts=Object.entries(s.orders).filter(([i,o])=>(o.plot75!=null||o.source77!=null)&&o.owner==null&&rank126(d,trade126(o,+i))===tier)
    if(cuts.length){
     const focus=s.city.plans.find(p=>p.i===s.frontier?.priority160)
-    const cost=([j,o])=>range71(d.i,+j)-(focus?.id===o.plot75?W:0)
+    const cost=([j,o])=>range71(d.i,+j)-(focus?.id===(o.plot75??o.source77)?W:0)
     for(const [i] of cuts.sort((a,b)=>cost(a)-cost(b)).slice(0,3)){
      search(d,null,+i,tier)
      if(d.job!=null)return
@@ -37269,7 +37293,7 @@ function mainMenu(page='home'){
  panel.innerHTML=`<div id="expedition"><div id="court">
  <canvas id="dusk" width="640" height="360" aria-hidden="true"></canvas>
  <div id="courtLayout"><div id="courtNav">
- <small>18.6 &nbsp; ◆ &nbsp; Work &amp; Priorities</small>
+ <small>18.6.1 &nbsp; ◆ &nbsp; Work &amp; Priorities</small>
  <h1>Degen<br>Dungeon</h1>
  <nav>${running?'<button id="livingWorld" onclick="livingPanel()">Living world</button><button id="continueGame">'+(s.over?'Inspect ruins · ':'Continue · ')+escapeTitle(s.title)+'</button>':''}
  <button id="beginDungeon">The Awakening <span>New game</span></button>
@@ -39236,7 +39260,7 @@ function showSchedule(){
  const current=dayBlock(),safe=v=>String(v??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;');
  const blocks=dailyBlocks.map(b=>'<div style="display:grid;grid-template-columns:125px 1fr;gap:10px;padding:9px 12px;'+(b===current?'background:#354743;color:#ffda89;border-left:3px solid #ffda89':'border-left:3px solid transparent')+'"><b>'+clockText(b[0])+' – '+clockText(b[1])+'</b><span>'+b[3]+'</span></div>').join('');
  const people=[...s.folk,...childrenOf()].map(d=>'<div class="shift56"><span>'+safe(d.name)+' · '+safe(d.minor?(ageYears(d)<6?'Young child':d.intent==='apprentice'?'Apprentice':'Pupil'):d.specialty||d.role)+'</span><b>'+safe(d.minor?d.action:taskLabel(d)===d.role?'':taskLabel(d))+'</b><button onclick="editHours('+d.id+')">'+(d.work126?'★ ':'')+activityAt(d)+' · Edit</button></div>').join('');
- modal('Work &amp; hours · '+clockText(),'<button onclick="Camp160.matrix()">‹ Work priorities</button><p class="shiftNow56">'+current[3]+' · '+clockText(current[0])+' – '+clockText(current[1])+'</p><h3>Default hours</h3>'+blocks+'<p>Select Edit to set priorities and hours. A star marks custom priorities. Equal priorities favor the worker’s trade. On the first evening, the default crew can finish the bunkhouse until 20:00. Custom shifts take precedence. Lunch keeps the current assignment. Unfinished orders are reserved for the next morning. Deliveries in progress, urgent needs and emergencies can run outside these hours.</p><p>Children study or play in the morning. Apprentices train with a mentor in the afternoon.</p><h3>Residents · edit individual hours</h3>'+people)
+ modal('Work &amp; hours · '+clockText(),'<button onclick="Camp160.matrix()">‹ Work priorities</button><p class="shiftNow56">'+current[3]+' · '+clockText(current[0])+' – '+clockText(current[1])+'</p><h3>Default hours</h3>'+blocks+'<p>Select Edit to set priorities and hours. A star marks custom priorities. Equal priorities favor the worker’s trade. On the first evening, the default crew can finish the bunkhouse until 20:00. Crews establishing their first home can stay on site until 19:00 if rested. Custom shifts take precedence. Lunch keeps the current assignment. Unfinished orders are reserved for the next morning. Deliveries in progress, urgent needs and emergencies can run outside these hours.</p><p>Children study or play in the morning. Apprentices train with a mentor in the afternoon.</p><h3>Residents · edit individual hours</h3>'+people)
 }
 
 // Classify both participants before either moves. Never pair a passerby
@@ -39300,6 +39324,11 @@ function hourOf(t){return Math.floor((6+t/5)%24)}
 function scheduled62(d,t){
  const custom=d.hours?.[hourOf(t)]
  if(custom)return custom
+ // Stay on site until 19:00 while establishing the first home.
+ if(t>=120&&t%120>=55&&t%120<65&&s.frontier?.camp170&&
+    Math.max(d.fatigue,d.thirst,d.hunger,d.bladder)<85&&!s.rooms?.some(r=>r.built&&!r.type)&&
+    (s.orders[d.job]?.team80||s.orders[d.job]?.plot75!=null||d.load?.plot77!=null||
+     d.crewSite81!=null&&s.orders[d.crewSite81]?.team80&&range71(d.i,d.crewSite81)<10))return 'Work'
  // First evening: finish the communal roof before supper. Keep custom shifts intact.
  if(t>=55&&t<70&&s.frontier?.camp170&&s.shelters172?.some(p=>p.bunks&&!p.cancelled)){
   if(s.frontier.opening91?.stage==='Building'&&rank126(d,'Build')&&
@@ -41532,10 +41561,13 @@ const Camp160=(()=>{
    covered[top]=(covered[top]||0)+1
    const ranks={};for(const k of keys)ranks[k]=k===top?1:weights[k]>=34?2:weights[k]>=23?3:4
    if(top==='Farm'||top==='Forage'){ranks.Forage=1;ranks.Haul=2;ranks.Build=4}
-   if(top==='Haul')ranks.Build=3
+   if(top==='Forage'&&projects){ranks.Build=2;ranks.Haul=3}
+   if(top==='Haul')ranks.Build=projects?1:2
    if(['Build','Chop','Mine'].includes(top)){
     for(const k of ['Build','Chop','Mine'])if(k!==top)ranks[k]=2
     ranks.Haul=3
+    if(top==='Build')ranks.Mine=ranks.Chop=ranks.Haul=1
+    if(projects)ranks.Build=1
    }
    applyRanks181(d,ranks)
   }
@@ -42264,7 +42296,7 @@ function* needs59(d){
  d.hunger+=pace180*(.8+(body?(body.metabolism-50)*.0016:0));
  d.thirst+=pace180*(.84+strain*.5);
  if(asleep)d.fatigue=Math.max(0,d.fatigue-(covered125(d.i)||Camp160.roll(d)===d.i?3:s.map[d.i]==='B'?4:2)*(body?1+(body.recovery-50)*.002+(body.metabolism-50)*.001:1));
- else d.fatigue+=pace180*(ageYears(d)>=60?1.15:1)*(hasDiscovery('Insulated cloaks')?.8:1)*(d.trait=='Restless'?.96:.75)*(body?1+(50-body.stamina)*.002+strain:1)+(d.wounds.torso?.22:0);
+ else d.fatigue+=pace180*(s.frontier?.camp170&&day()>1?.68:1)*(ageYears(d)>=60?1.15:1)*(hasDiscovery('Insulated cloaks')?.8:1)*(d.trait=='Restless'?.96:.75)*(body?1+(50-body.stamina)*.002+strain:1)+(d.wounds.torso?.22:0);
  if(activityAt(d)==='Work'){
   if(s.hall47?.strainUntil>day())d.fatigue+=.12;
   if(d.relic47)d.fatigue=Math.max(0,d.fatigue-.12)
@@ -42808,12 +42840,12 @@ function* assignWork59(d,bid,food,ranked=false){
  for(const tier of ranked?[1,2,3,4]:[null]){yield null;
  if(ranked){
   if(s.city?.sites80?.length&&['Build','Haul','Mine'].some(k=>rank126(d,k)===tier)&&schedule80(d,tier))return
-  if(available126.has(tier)&&s.city?.plans?.length&&d.requestedJob==null&&food==null&&!bid){
+  if(available126.has(tier)&&(s.city?.plans?.length||s.city?.sites80?.length)&&d.requestedJob==null&&food==null&&!bid){
    // A selected site and the crew's own cuts win ties within one rank.
-   const cuts=Object.entries(s.orders).filter(([i,o])=>o.plot75!=null&&o.owner==null&&rank126(d,trade126(o,+i))===tier)
+   const cuts=Object.entries(s.orders).filter(([i,o])=>(o.plot75!=null||o.source77!=null)&&o.owner==null&&rank126(d,trade126(o,+i))===tier)
    if(cuts.length){
     const focus=s.city.plans.find(p=>p.i===s.frontier?.priority160)
-    const cost=([j,o])=>range71(d.i,+j)-(focus?.id===o.plot75?W:0)
+    const cost=([j,o])=>range71(d.i,+j)-(focus?.id===(o.plot75??o.source77)?W:0)
     for(const [i] of cuts.sort((a,b)=>cost(a)-cost(b)).slice(0,3)){yield null;
      search(d,null,+i,tier)
      if(d.job!=null)return
