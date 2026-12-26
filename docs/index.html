@@ -2468,7 +2468,7 @@ function creator101(next,initial,action='Continue to world map'){
    if(activeSlot&&s&&!saveBlocked&&!await save(false,'',true)){tell('Save your settlement before starting again.');return}
    w.mapWidth=90;w.awakening120=true;
    const party=newParty(w,site,0);
-   Object.assign(party.cargo,{Food:18,Ale:16,Wood:10,Stone:2,Gold:0,Seeds:4});
+   Object.assign(party.cargo,{Food:18,Ale:16,Wood:18,Stone:2,Gold:0,Seeds:4});
    party.title=site.name;party.banner=standard();
    closeExpedition();saveBlocked=false;activeSlot=null;
    start(w,w.sites.indexOf(site),[0],false,party);landParty101()
@@ -2506,7 +2506,7 @@ function arrival101(review=false){
  panel.innerHTML=`<section id="arrival101">
  <header>${portrait101(p)}<div><small>Human &nbsp; ✦ &nbsp; Overseer</small><h2>${name}</h2><span>${escapeTitle(s.title)} · Day ${day()} · Paused</span></div></header>
  ${awakening?`<section class="wild120">
- <small>18.1 · The First Seven</small>
+ <small>18.2 · First Night</small>
  <blockquote id="welcome170"></blockquote>
  <strong>${foodCount95()} food + ${s.frontier?.rations160||0} emergency rations · ${s.stock.Ale} ale · ${s.stock.Wood} wood · ${s.stock.Stone} stone stored</strong>
  ${s.landing172?'<br>Loose at the landing · '+s.landing172.Wood+' wood · '+s.landing172.Stone+' stone':''}
@@ -6957,6 +6957,23 @@ function shelterTick172(){
   }
  }
 }
+// Claim delivered panels before walking back to the cache.
+function fitNearby182(d){
+ if(s.sealed||s.recall||s.front||s.enemies.length||d.requestedJob!=null||d.resumeJob!=null||
+    occupied171(d)||!canWork171(d)||!rank126(d,'Build')||d.hunger>98||d.thirst>98||d.fatigue>105)return false
+ for(const p of s.shelters172){
+  if(!p.bunks||p.done||p.cancelled)continue
+  const near=p.pieces.filter(a=>!a.done&&distance(d.i,a.i)<=5).sort((a,b)=>distance(d.i,a.i)-distance(d.i,b.i))
+  for(const {i} of near){
+   const o=s.orders[i]
+   if(o?.shelter172!==p.id||o.owner!=null||o.need172||blockedPiece172(i,o)||reservation171(o))continue
+   if(higherPriority171(d,'Build'))return false
+   search(d,null,i)
+   if(d.job===i){d.shiftTrade='Builder';d.shiftDay=day();return true}
+  }
+ }
+ return false
+}
 function fetchShelter172(d,harvest,onlyPiece=null){
  const direct=onlyPiece!=null
  if(!s.shelters172?.length||s.sealed||s.recall||s.front||s.enemies.length||activityAt(d)!=='Work'||
@@ -10068,7 +10085,7 @@ function jobStep122(d){
    markWork(d,workKind(o,d.job),d.job);
    const panel181=o.shelter172!=null&&s.shelters172?.[o.shelter172-1]?.bunks&&o.k===10
    o.left-=Math.min(o.initialWork/(panel181?2:5),(d.toolUse?1.35:1)*(s.city?.wards[(o.ward||s.city?.roads[d.i]?.ward)-1]?.specialty==='Artisan'?1.2:1)*(o.k<3?1:hasDiscovery('Vault bracing')?1.25:hasDiscovery('Living rafters')?1.3:1)*(1+craftBonus(d,(['','Miner','Forester'][o.k]||'Builder'))*.25+Number(specialist)+Math.min(.5,d.xp*.025))*(d.mood<35?.6:1)*(d.wounds.arm?.65:1));
-   if(o.left<.000001){finish(d,o);d.nextDuty=s.t+3}
+   if(o.left<.000001){finish(d,o);d.nextDuty=s.t+(panel181?1:3)}
 }
 
 // Living Minds. Each observation stores a value, never a reference to another actor.
@@ -15148,7 +15165,7 @@ function experience150(stars=false){
   return '<button data-feed="'+(ops.push(fn)-1)+'">'+esc(text)+'</button>'
  }
  const stages=stages150(b),level=b.stage150||0,next=stages[level+1],done=b.day150||[]
- let html='<small>18.1 · THE FIRST SEVEN &nbsp; / &nbsp; DAY '+day()+'</small><div class="title110">'+esc(s.title)+' · '+stages[level][0]+'</div>'
+ let html='<small>18.2 · FIRST NIGHT &nbsp; / &nbsp; DAY '+day()+'</small><div class="title110">'+esc(s.title)+' · '+stages[level][0]+'</div>'
  if(next)html+='<small>Next · '+next[0]+' · '+s.folk.length+'/'+next[1]+' residents · '+(next[2]?'✓ ':'○ ')+next[3]+'</small>'
  const events=events110().filter(e=>!e.muted)
  const card=e=>button((e.critical?'⚠ ':e.favorite?'★ ':'◇ ')+e.title+' · '+timing110(e),()=>directorPanel110(e.key))
@@ -36963,7 +36980,7 @@ function mainMenu(page='home'){
  panel.innerHTML=`<div id="expedition"><div id="court">
  <canvas id="dusk" width="640" height="360" aria-hidden="true"></canvas>
  <div id="courtLayout"><div id="courtNav">
- <small>18.1 &nbsp; ◆ &nbsp; Colony Command</small>
+ <small>18.2 &nbsp; ◆ &nbsp; First Night</small>
  <h1>Degen<br>Dungeon</h1>
  <nav>${running?'<button id="livingWorld" onclick="livingPanel()">Living world</button><button id="continueGame">'+(s.over?'Inspect ruins · ':'Continue · ')+escapeTitle(s.title)+'</button>':''}
  <button id="beginDungeon">The Awakening <span>New game</span></button>
@@ -38853,7 +38870,7 @@ function shiftStep(d){
   // Only rank new routine work. Explicit requests and active deliveries keep their handlers.
   if(globalThis.DirectOrders?.dispatch(d))return false
   if(Camp160.dispatch(d))return false
-  if(s.shelters172?.length&&fetchShelter172(d))return false
+  if(s.shelters172?.length&&(fitNearby182(d)||fetchShelter172(d)))return false
   const custom=d.work126&&d.requestedJob==null
   if(custom&&!d.path.length&&!(d.nextDuty>s.t)&&(activityAt(d,s.t+119)!=='Work'||s.t%4===d.id%4)){
    assignWork(d,null,null,true)
@@ -41063,7 +41080,7 @@ const Camp160=(()=>{
    f.camp170.reason='Fire removed. Choose a campsite to set up again.'
    f.opening91={}
   }
-  if(f.rations160>0&&foodCount95()<Math.ceil(mouths95()/2)&&!s.sealed&&s.autonomy){
+  if(f.rations160>0&&foodCount95()<(day()===1&&hourOf(s.t)>=17?mouths95():Math.ceil(mouths95()/2))&&!s.sealed&&s.autonomy){
    const n=f.rations160
    f.rations160=0
    change('Food',n)
@@ -41071,6 +41088,13 @@ const Camp160=(()=>{
   }
   if(!f.kit160&&f.fire91!=null&&s.map[f.fire91]==='!')pitch(f.fire91)
   const c=active()
+  if(c&&day()===1&&s.t>=55&&!c.dusk182){
+   c.dusk182=true
+   const n=s.folk.filter(d=>d.hp>0&&roll(d)!=null).length
+   const shelter=s.shelters172?.find(p=>p.bunks&&!p.cancelled)
+   const beds=shelter?.done?'Indoor rolls': 'Camp rolls'
+   entry60(book60(),beds+' · '+n+' ready for tonight. '+foodCount95()+' food, '+c.water+' clean water. '+(shelter&&!shelter.done?'Construction resumes on shift.': 'Last one up gets the watch.'),[],'Survival')
+  }
   if(c&&s.t%30===0){
    c.raw=Math.min(21,c.raw+(/Rain|Storm/i.test(String(weatherAt()?.sky))?6:3))
    const used=new Set()
@@ -42262,7 +42286,7 @@ function* shiftStep59(d){
   // Only rank new routine work. Explicit requests and active deliveries keep their handlers.
   if(globalThis.DirectOrders?.dispatch(d))return false
   if(Camp160.dispatch(d))return false
-  if(s.shelters172?.length&&fetchShelter172(d))return false
+  if(s.shelters172?.length&&(fitNearby182(d)||fetchShelter172(d)))return false
   const custom=d.work126&&d.requestedJob==null
   if(custom&&!d.path.length&&!(d.nextDuty>s.t)&&(activityAt(d,s.t+119)!=='Work'||s.t%4===d.id%4)){
    (yield* assignWork59(d,null,null,true))
@@ -44586,12 +44610,16 @@ window.OrderBoard171=(()=>{
    const p=row.project
    if(p.cancelled)return {state:'Cancelled',reason:'Finished pieces stay in place. Unused materials are available again.'}
    const v=progress172(p)
-   const state=(v.state==='Off shift'?'Queued':v.state)+' · '+v.built+' / '+v.total+' built'
+   const state=v.state+' · '+v.built+' / '+v.total+' built'
    const supplies=['Wood','Stone'].filter(k=>p.cost[k]).map(k=>
     v.delivered[k]+'/'+p.cost[k]+' '+k.toLowerCase()+' delivered'+(v.incoming[k]?' · '+v.incoming[k]+' en route':'')).join('   /   ')
-   const crew=v.workers.map(d=>d.name).join(', ')
+   const ready=p.pieces.filter(a=>!a.done&&s.orders[a.i]&&!s.orders[a.i].need172&&s.orders[a.i].owner==null)
+   const short=['Wood','Stone'].map(k=>[k,v.missing[k]-stock172(k).length]).filter(([,n])=>n>0)
+   const gaps=short.map(([k,n])=>n+' '+k.toLowerCase()+' short').join(', ')
+   const crew=v.workers.length?v.workers.length+' working':''
+   const idle=ready.length&&!v.workers.some(d=>s.orders[d.job]?.shelter172===p.id)?orderStatus171(ready[0].i):null
    const detail=v.complete?(p.line?'Wall complete.':'Walls and door complete.'+(p.bedAt!=null?' The bed is ready.':'')):
-    [supplies,crew,!crew||!['Building','Gathering','En route'].includes(v.state)?v.reason:''].filter(Boolean).join(' · ')
+    [gaps,ready.length?ready.length+' ready to fit':'',idle?.reason||(!crew||!['Building','Gathering','En route'].includes(v.state)?v.reason:''),supplies,crew].filter(Boolean).join(' · ')
    return {state,reason:detail,active:!v.complete,worker:v.workers[0],progress:v}
   }
   const r=row.receipt||o?.receipt171
