@@ -1722,6 +1722,79 @@ section#profile91{display:block}
  #commands .grid82 button{min-height:60px;touch-action:manipulation}
  #commands{overscroll-behavior:contain}
 }
+
+/* The Overseer's Table */
+:root{--ink190:linear-gradient(155deg,#203638,#102526 56%,#101f26);--gold190:#ffda93;--edge190:#937a51;--txt190:14px}
+html.large190{--txt190:17px}
+body>header,body>footer{background:var(--ink190)!important;border-color:var(--edge190)!important}
+#field :is(#sites84,#residents59,#survey170,#draft172,#focus171,#audience18,#zoneBar78),#panel:has(#work181){background:var(--ink190);border:1px solid var(--edge190);border-radius:9px;box-shadow:inset 0 0 0 2px #101b1d,0 6px 16px #0005;color:#fff2d6}
+#field :is(#focus171,#survey170,#draft172) :is(p,button,strong),#sites84 button,#audience18 button,#inventory56 b,#ledger190,#bar button{font-size:var(--txt190)}
+#field :is(#focus171,#survey170,#draft172) :is(header b,.head172 b),#campButton170 b{font:700 18px Georgia;color:var(--gold190)}
+#campButton170:not([hidden]){display:block;width:100%;text-align:left;background:#263c38;white-space:normal;padding:10px 12px}
+#campButton170 small{display:block;color:#c5e5db;margin-top:5px;font-size:var(--txt190)}
+#ledger190{padding:12px;line-height:1.6;color:#cde1df;background:#192e32;border-left:3px solid #e8bc73}
+#ledger190 b{color:var(--gold190)}
+#inventory56 .row small{font-size:12px}
+#field #later18,#field #focus171 button,#field #zoneBar78 button,#field #choices18 button{min-width:44px;min-height:44px}
+#bell56.news190:after{content:'';position:absolute;bottom:4px;right:4px;border-radius:100%;width:8px;height:8px;background:#94ebce;box-shadow:0 0 0 2px #14242b}
+#field #shift190,#field #campShelter172,#field #go172,#field #act18{color:#271e12;background:linear-gradient(#ffe09b,#ebbb67);font-weight:750;border-color:#ffe0ad}
+#choices18{flex-wrap:wrap}
+.impact190{flex:1 0 100%;font-size:var(--txt190);color:#c3e9de;line-height:1.35}
+#field #zoneBar78>small{display:block;color:#d3eee8;font-size:var(--txt190)}
+#bar #undoOrder:enabled{position:fixed!important;z-index:12;bottom:68px;right:12px;left:auto;width:auto;min-width:74px;min-height:44px;background:#253637;border:1px solid #e3bc77;color:#ffdc9d;padding:6px 10px}
+#bar button{border:1px solid transparent;background:#1a3032;color:#fff3d6;min-height:48px}
+#bar button:is(:hover,:focus-visible,[aria-pressed=true],.active){color:#ffdf99;background:#453927;border-color:#d9b474}
+button:focus-visible,summary:focus-visible{outline:3px solid #b6ebff!important;outline-offset:-3px}
+#panel.sheet84:has(#work181){width:min(860px,97vw);max-height:96dvh}
+#panel:has(#work181) #ranks181{max-height:min(51dvh,540px)}
+#panel:has(#work181) #ranks181 button{font-size:var(--txt190);min-height:44px;padding:3px}
+#ranks181 [data-value="auto"]{color:#a6ead4;background:#1a3235}
+#ranks181 [data-shift] small{font-size:13px}
+#brush190{display:flex;gap:4px;flex-wrap:wrap;align-items:center}
+#brush190 button{flex:1;min-width:44px;padding:4px;font-size:var(--txt190)}
+#brush190 button[aria-pressed=true]{background:#f3c77c;color:#222018;border-color:#fff1c4}
+#work181 #hint181{margin:5px 0;font-size:var(--txt190);color:#d1ece4}
+#work181 .tabs181{margin:4px 0}
+#work181 #ranks181 table{font-size:var(--txt190)}
+#work181 #ranks181 td[hidden],#work181 #ranks181 th[hidden]{display:none}
+@media(min-width:1030px) and (min-height:640px){
+ #field #residents59{left:12px;top:60px;transform:none;flex-direction:column;width:auto;gap:3px;max-height:calc(100% - 75px);overflow-y:auto}
+ #field #faces59{flex-direction:column;gap:3px;touch-action:pan-x}
+ #field #residents59>button{width:100%;min-width:48px;min-height:44px;transform:none}
+ #field #faces59 button{display:grid;grid-template-columns:42px 1fr;grid-template-rows:1fr 1fr;column-gap:7px;text-align:left;padding:5px 8px;width:161px;height:54px;background:#203537;border:1px solid #425952}
+ #field #faces59 button.attention162{border-color:#ec9b71;background:#422d2b}
+ #field #faces59 canvas{grid-row:1/3}
+ #field #faces59 span,#field #faces59 small{max-width:94px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin:0;font-size:var(--txt190);line-height:20px}
+ #field #faces59 span{color:#ffdc99}
+ #field #faces59 small{text-transform:none;letter-spacing:0}
+ #field #sites84{width:238px;right:12px;top:60px}
+ #field #focus171{left:auto;right:12px;top:64px;bottom:auto;transform:none;width:352px}
+ #field:has(#focus171) #residents59:not([hidden]){display:flex!important}
+ #field #audience18{right:12px;bottom:66px}
+ #bar button{min-width:111px}
+}
+@media(max-width:920px),(pointer:coarse) and (max-width:1180px){
+ footer #bar,footer #bar:has(#undoOrder:enabled){grid-template-columns:repeat(6,minmax(0,1fr))!important}
+ footer #bar button{font-size:clamp(12px,3.5vw,var(--txt190));padding:1px;min-height:52px}
+ footer #bar #undoOrder:enabled{top:124px;bottom:auto;left:8px;right:auto;flex-direction:row;font-size:14px}
+ #field #sites84{max-width:49vw}
+ #campButton170 b{font-size:16px}
+ #field #campButton170 small{font-size:13px}
+ #field #focus171{max-height:46dvh;overflow:auto}
+ #field #focus171>div{display:flex;flex-wrap:wrap;gap:4px}
+ #field #focus171>div button{flex:1 1 auto;padding:4px}
+ #panel:has(#work181){padding:9px}
+ #work181 #ranks181 [data-shift]{min-width:70px;max-width:96px;overflow:hidden;text-overflow:ellipsis}
+ #work181 .tabs181 button,#work181 #brush190 button{font-size:13px;padding:2px}
+ #work181 #brush190 button{line-height:16px}
+ #field:has(#zoneBar78,#draft172) #sites84{display:none}
+ #field #audience18{max-width:calc(100% - 24px)}
+}
+@media(max-height:540px){footer #bar #undoOrder:enabled{top:auto;bottom:65px}}
+.large190 :is(#panel,#commands,#field) :is(p,button,summary,small){font-size:var(--txt190);line-height:1.35}
+.large190 #ranks181 [data-rank]{min-width:54px}
+.large190 #work181 .tabs181{flex-wrap:wrap}
+.large190 #work181 #brush190 button{min-width:72px;font-size:16px}
 </style><style>/* Evermoot drafting table */
 #panel:has(#studio85){width:min(1140px,96vw);max-height:94dvh;padding:14px 18px;box-sizing:border-box;background:#15252e}
 #panel:has(#studio85)>.row:first-child h2{margin:0;color:#ffe1ac;font:700 clamp(17px,2.2vw,25px) Georgia}
@@ -2212,6 +2285,18 @@ body:has(#dwarf173) #directBar173{display:grid;grid-template-columns:repeat(6,mi
 #field #sites84 #foodTracker95.low95 small{display:block}
 #field:has(#dwarf173) #faces59 button.selected173{outline:1px solid #ffd386;outline-offset:-2px}
 
+body #field #sites84:has(#campButton170:not([hidden])):has(#queue171:not([hidden])){width:245px!important;max-width:46vw!important}
+body #field #sites84:has(#campButton170:not([hidden])):has(#queue171:not([hidden])) :is(#campButton170,#queue171){display:block;width:100%;padding:6px 9px;text-align:left}
+body #field #sites84 #campButton170 small{font-size:14px;letter-spacing:0;text-transform:none;line-height:1.3}
+body #panel.sheet84[open]:has(#work181){height:min(96dvh,790px)!important;max-height:96dvh!important}
+#work181 #ranks181:not(:has(tbody tr:nth-child(8))) .find56{display:none}
+body #panel #work181 #ranks181{max-height:min(57dvh,540px)!important}
+@media(max-width:920px){
+ body #field #sites84 #campButton170 small{display:none}
+ body #field #sites84 #campButton170 b{font-size:15px}
+}
+@media(max-width:920px) and (min-height:541px){body footer #bar #undoOrder:enabled{top:178px;left:67px}}
+@media(max-width:480px){body #work181 #brush190 button{white-space:pre-line;overflow-wrap:normal;font-size:12px;padding:0;line-height:15px}}
 </style><style>#dwarf173{position:absolute;z-index:6;bottom:10px;left:50%;transform:translateX(-50%);width:min(450px,calc(100% - 16px));box-sizing:border-box;max-height:60%;overflow:auto;overscroll-behavior:contain;background:#10212bfa;color:#d8e5e8;border:1px solid #ab8c60;box-shadow:0 6px 20px #0006;border-radius:10px;padding:10px 13px;font:14px/1.4 system-ui;text-align:left}
 #dwarf173 :is(.top173,.status173,#needs173){display:flex;align-items:center;gap:6px}
 #dwarf173 button,#dwarf173 select{background:#203842;color:#e3eded;border:1px solid #44616b;border-radius:6px;box-shadow:none;margin:0;font:600 14px system-ui;min-height:40px;padding:6px 10px;cursor:pointer}
@@ -2509,7 +2594,7 @@ function arrival101(review=false){
  panel.innerHTML=`<section id="arrival101">
  <header>${portrait101(p)}<div><small>Human &nbsp; ✦ &nbsp; Overseer</small><h2>${name}</h2><span>${escapeTitle(s.title)} · Day ${day()} · Paused</span></div></header>
  ${awakening?`<section class="wild120">
- <small>18.7.4 · From Camp to Colony</small>
+ <small>19.0 · The Overseer’s Table</small>
  <blockquote id="welcome170"></blockquote>
  <strong>${foodCount95()} food + ${s.frontier?.rations160||0} emergency rations · ${s.stock.Ale} ale · ${s.stock.Wood} wood · ${s.stock.Stone} stone stored</strong>
  ${s.landing172?'<br>Loose at the landing · '+s.landing172.Wood+' wood · '+s.landing172.Stone+' stone':''}
@@ -2680,10 +2765,12 @@ function firstOrders170(){
  ui.message.textContent=lit?'Your fire is lit. Choose the next job or resume play.':'The crew will set up camp. Tap a follower, then a tree or food patch to give them a job.'
  if(s.t<120){
   const done=book60().day150||[]
-  ui.title.textContent='First day · '+done.length+'/4 · Paused'
-  ui.message.innerHTML='<div style="display:grid;grid-template-columns:1fr 1fr;gap:5px;margin-bottom:6px">'+
-   ['Gather wild food','Light the fire','Plan shelter','Answer a resident'].map((name,i)=>'<span style="color:'+(done.includes(i)?'#95e2b6':'#ffe4af')+'">'+(done.includes(i)?'✓ ':'○ ')+name+'</span>').join('')+'</div>'+
-   (!lit?'Press Play to light the fire. ':'')+(!done.includes(3)?'Choose Hear when a resident asks to speak.':'Check back at dawn.')
+  const shelter=s.shelters172?.find(p=>p.bunks&&!p.cancelled)
+  const available=stock172('Wood').filter(x=>x.site185==null&&x.supplyFor==null).length
+  ui.title.textContent='First day · '+done.length+' / 4 · Paused'
+  ui.message.innerHTML='<b>'+(!shelter?'Shelter the seven':!lit?'Light the campfire':!done.includes(3)?'Hear a resident':'Check food stores')+'</b><br>'+
+   (!shelter?'Seven beds before nightfall. '+available+' wood available.':!lit?'Press Play to start the shift.':'Select a portrait to inspect a resident.')+
+   '<details><summary>Day goals</summary>'+['Gather wild food','Light the fire','Plan shelter','Answer a resident'].map((name,i)=>'<div>'+(done.includes(i)?'✓ ':'○ ')+name+'</div>').join('')+'</details>'
  }
  const add=ui.add
  const existing=()=>Object.keys(s.orders).find(i=>s.orders[i].food95==='Forage')
@@ -15319,7 +15406,7 @@ function experience150(stars=false){
   return '<button data-feed="'+(ops.push(fn)-1)+'">'+esc(text)+'</button>'
  }
  const stages=stages150(b),level=b.stage150||0,next=stages[level+1],done=b.day150||[]
- let html='<small>18.7.4 · FROM CAMP TO COLONY &nbsp; / &nbsp; DAY '+day()+'</small><div class="title110">'+esc(s.title)+' · '+stages[level][0]+'</div>'
+ let html='<small>19.0 · FROM CAMP TO COLONY &nbsp; / &nbsp; DAY '+day()+'</small><div class="title110">'+esc(s.title)+' · '+stages[level][0]+'</div>'
  if(next)html+='<small>Next · '+next[0]+' · '+s.folk.length+'/'+next[1]+' residents · '+(next[2]?'✓ ':'○ ')+next[3]+'</small>'
  const events=events110().filter(e=>!e.muted)
  const card=e=>button((e.critical?'⚠ ':e.favorite?'★ ':'◇ ')+e.title+' · '+timing110(e),()=>directorPanel110(e.key))
@@ -20862,7 +20949,7 @@ function startGardenBrush(){
  DwarfSelection.close();OrderBoard171.close();Shelter172.close();closeSurvey170()
  select(0);commandHUD.detach();commandHUD.toggle(false);hover=-1
  brush78={fort:s,garden:true,uses:[],first:null}
- $('field').insertAdjacentHTML('beforeend','<div id="zoneBar78"><div id="zoneHint78" aria-live="polite"></div><div class="buttons78"><button id="gardenList">My zones</button><button id="gardenReset">Reset</button><button id="gardenDone">Done</button></div></div>')
+ $('field').insertAdjacentHTML('beforeend','<div id="zoneBar78"><div id="zoneHint78" aria-live="polite"></div><small>Drag or tap two corners · Choose crop next</small><div class="buttons78"><button id="gardenList">My zones</button><button id="gardenReset">Reset</button><button id="gardenDone">Exit zone tool</button></div></div>')
  $('gardenDone').onclick=()=>{select(0);draw()}
  $('gardenReset').onclick=()=>{brush78.first=brush78.preview=null;draw()}
  $('gardenList').onclick=()=>gardenPanel()
@@ -37467,7 +37554,7 @@ function mainMenu(page='home'){
  panel.innerHTML=`<div id="expedition"><div id="court">
  <canvas id="dusk" width="640" height="360" aria-hidden="true"></canvas>
  <div id="courtLayout"><div id="courtNav">
- <small>18.7.4 &nbsp; ◆ &nbsp; From Camp to Colony</small>
+ <small>19.0 &nbsp; ◆ &nbsp; The Overseer’s Table</small>
  <h1>Degen<br>Dungeon</h1>
  <nav>${running?'<button id="livingWorld" onclick="livingPanel()">Living world</button><button id="continueGame">'+(s.over?'Inspect ruins · ':'Continue · ')+escapeTitle(s.title)+'</button>':''}
  <button id="beginDungeon">The Awakening <span>New game</span></button>
@@ -41674,13 +41761,13 @@ const Camp160=(()=>{
   const rows=s.folk.filter(d=>!d.minor&&d.hp>0)
   modal('Colony work','<section id="work181">'+
    '<div class="tabs181"><button id="hours181">Schedules</button><button id="ordersWork171">Track orders</button><button id="reset160">Restore autonomy</button></div>'+
-   '<div class="legend181"><b>1 First</b> · 2 Normal · 3 Low · 4 Fallback · – Off</div>'+
+   '<div id="brush190" role="group" aria-label="Choose work priority">'+['Auto','1 First','2 Normal','3 Low','4 Last','Off'].map((x,i)=>'<button data-brush190="'+[-1,1,2,3,4,0][i]+'" aria-pressed="'+(i===1)+'">'+x+'</button>').join('')+'</div>'+
    '<div class="tabs181" id="filters181"><button>All</button><button>Construction</button><button>Food</button></div>'+
    '<div id="ranks181"><table><thead><tr><th>Resident</th>'+keys.map(k=>'<th data-col="'+k+'">'+k+'</th>').join('')+'</tr></thead><tbody>'+
    rows.map(d=>'<tr><th><button data-shift="'+d.id+'">'+sheetText(d.name)+'<small>'+sheetText(d.role)+'</small></button></th>'+
     keys.map(k=>'<td data-col="'+k+'"><button data-rank="'+k+'" data-person="'+d.id+'"></button></td>').join('')+'</tr>').join('')+
-   '</tbody></table></div><p id="hint181" role="status">Tap a rank to cycle it. Choose a name to edit hours.</p>'+
-   '<button id="balance160">Match skills and needs</button>'+(s.frontier?.camp170?'<button id="settle188">New settlement plans · '+(s.city?.founding188?.paused?'Off':'On')+'</button>':'')+'<details><summary>How priorities work</summary>Work runs from 1 through 4. Right-click to cycle backwards. Off blocks new assignments, including direct orders. Active jobs finish. Matching skills replaces custom ranks. Restore autonomy keeps schedules.</details></section>')
+   '</tbody></table></div><p id="hint181" role="status">Choose a priority, then a job. Select a name for hours.</p>'+
+   '<button id="balance160">Match skills and needs</button>'+(s.frontier?.camp170?'<button id="settle188">New settlement plans · '+(s.city?.founding188?.paused?'Off':'On')+'</button>':'')+'<details><summary>How priorities work</summary>Auto uses normal priority without a manual override. The crew checks 1 first and 4 last. When priorities tie, site focus, crew assignments and distance matter. Right-click cycles backwards. Off blocks new assignments, including direct orders. Active jobs finish. Matching skills replaces custom ranks. Restore autonomy keeps schedules.</details></section>')
   $('hours181').onclick=()=>showSchedule()
   $('ordersWork171').onclick=()=>OrderBoard171.open()
   for(const el of $('work181').querySelectorAll('[data-shift]'))el.onclick=()=>editHours(+el.dataset.shift)
@@ -41694,30 +41781,40 @@ const Camp160=(()=>{
    $('ranks181').scrollLeft=0
   }
   tabs.forEach((b,i)=>b.onclick=()=>filter181(i))
-  filter181(matchMedia('(max-width:600px)').matches?1:0)
+  filter181(1)
+  let brush=1
+  const labels=['Off','First','Normal','Low','Last']
+  for(const b of $('brush190').children)b.onclick=()=>{
+   brush=+b.dataset.brush190
+   for(const v of $('brush190').children)v.setAttribute('aria-pressed',String(b===v))
+   $('hint181').textContent=b.textContent+' · Choose a resident’s job to apply.'
+  }
   for(const el of $('ranks181').querySelectorAll('[data-rank]')){
    const d=resident(+el.dataset.person),k=el.dataset.rank
    function show(){
     const n=rank126(d,k)
-    el.textContent=n||'–';el.dataset.value=n
-    el.setAttribute('aria-label',d.name+' '+k+' '+(n||'off'))
+    const auto=d.work126?.[k]==null
+    el.textContent=auto?'Auto':n||'–';el.dataset.value=auto?'auto':n
+    el.title=d.name+' · '+k+' · '+(auto?'Automatic':labels[n])+' · '+(d.action||d.role)
+    el.setAttribute('aria-label',el.title)
    }
-   el.oncontextmenu=e=>{e.preventDefault();cycle(4)}
-   el.onclick=()=>cycle(1)
-   function cycle(step){
-    const ranks={...d.work126},n=(rank126(d,k)+step)%5
-    if(n===2)delete ranks[k];else ranks[k]=n
+   el.oncontextmenu=e=>{e.preventDefault();apply((rank126(d,k)+4)%5)}
+   el.onclick=()=>apply(brush)
+   function apply(n){
+    const ranks={...d.work126}
+    if(n<0)delete ranks[k];else ranks[k]=n
     applyRanks181(d,ranks);show()
-    $('hint181').textContent=d.name+' · '+k+' · '+['Off','First','Normal','Low','Fallback'][n]
+    $('hint181').textContent=d.name+' · '+k+' · '+(n<0?'Auto':labels[n])+' · Now '+(d.action||d.role)
    }
    show()
   }
-  $('reset160').onclick=()=>{for(const d of rows)applyRanks181(d,{});matrix()}
+  const replaceAll190=()=>!rows.some(d=>d.work126)||confirm('Replace existing priorities for the entire crew? Schedules will stay unchanged.')
+  $('reset160').onclick=()=>{if(!replaceAll190())return;for(const d of rows)applyRanks181(d,{});matrix()}
   if($('settle188'))$('settle188').onclick=()=>{
    const start=cityState().founding188??={next:0}
    start.paused=!start.paused;matrix()
   }
-  $('balance160').onclick=()=>{balance();matrix()}
+  $('balance160').onclick=()=>{if(replaceAll190()){balance();matrix()}}
  }
  function balance(){
   const role={Build:'Builder',Mine:'Miner',Chop:'Forester',Haul:'Hauler',Farm:'Farmer',Forage:'Forester',Hunt:'Warden',Fish:'Farmer'}
@@ -44352,7 +44449,7 @@ speed=0;
 let resume162=1;
 $('logo').append(icon('logo',0,42));
 for(let k of ['Food','Ale','Wood','Stone','Ore','Steel','Gold']){let el=document.createElement('div');el.className='row';el.innerHTML='<div><small>'+k+'</small><b id="'+k+'"></b></div>';el.prepend(icon(k,0,26));$('stocks').append(el)}
-for(let v of [0,1,2,5]){let el=document.createElement('button');el.textContent=v===1?'▶ 1×':v?v+'×':'Ⅱ';el.title=v?'Play at '+v+'×':'Pause';el.setAttribute('aria-label',el.title);el.onclick=()=>{window.Court18?.close();resume162=v||speed||resume162;speed=v;update()};$('speed').append(el)}
+for(let v of [0,1,2,5]){let el=document.createElement('button');el.textContent=v===1?'▶ 1×':v?v+'×':'Ⅱ';el.title=v?'Play at '+v+'×':'Pause';el.setAttribute('aria-label',el.title);el.onclick=()=>{window.Court18?.close();shiftRun190=null;resume162=v||speed||resume162;speed=v;update()};$('speed').append(el)}
 let surveying=null,jailSite=null;
 function select(k){
  window.Court18?.close()
@@ -44507,7 +44604,15 @@ if(hover>=0&&!window.commandHUD?.planning()){
 if(clayView)ctx.resetTransform();
 $('where').textContent=hover<0?'Right-click for actions  ·  Right-drag to pan  ·  M for map':X(hover)+', '+Y(hover)+'   ·   '+(concealed(hover)?'Unexplored rock':(streetLabel(hover)||(roomLabel(hover)?roomLabel(hover)+conditionLabel(roomAt(hover)):null)||(s.map[hover]==='S'&&Z(hover)===0?'Hatch':labels[s.map[hover]])))+(berth100(hover)?' · Berth · '+berth100(hover).name:'')+sandLabel99(hover)+waterLabel(hover)+driveLabel(hover)+fieldLabel(hover)+finishLabel(hover)+(parcelAt(hover)?' · Plot #'+parcelAt(hover).id:'')+(s.piles[hover]?' · '+s.piles[hover]+' storage':'')+' · '+s.items.filter(o=>o.i==hover&&!s.folk.some(d=>d.id==o.owner&&d.carrying)).length+' items'+constructionLabel(hover)+' '+[...s.folk,...s.enemies,...childrenOf()].filter(d=>d.i==hover).map(d=>d.name+' '+d.hp+' HP').join(', ')
 }
+let shiftRun190=null
 function update(){
+ if(shiftRun190){
+  if(shiftRun190.town!==s||speed!==5)shiftRun190=null
+  else if(s.t>=shiftRun190.until||s.over||s.enemies.length||s.front||s.hydro?.alert||s.folk.some(d=>d.hp<30)||$('bell56')?.classList.contains('urgent')){
+   const reached=s.t>=shiftRun190.until
+   shiftRun190=null;speed=0;tell(reached?'08:00 · Morning shift':'Paused · Check urgent reports')
+  }
+ }
  if(s)window.OrderBoard171?.refresh()
  if(s)window.DwarfSelection?.refresh()
 if(s&&$('panel').open)$('harbor100')?.refresh100();
@@ -45267,12 +45372,12 @@ window.OrderBoard171=(()=>{
    const supplies=['Wood','Stone'].filter(k=>p.cost[k]).map(k=>
     v.delivered[k]+'/'+p.cost[k]+' '+k.toLowerCase()+' delivered'+(v.incoming[k]?' · '+v.incoming[k]+' en route':'')).join('   /   ')
    const ready=p.pieces.filter(a=>!a.done&&s.orders[a.i]&&!s.orders[a.i].need172&&s.orders[a.i].owner==null)
-   const short=['Wood','Stone'].map(k=>[k,v.missing[k]-stock172(k).length]).filter(([,n])=>n>0)
+   const short=['Wood','Stone'].map(k=>[k,v.missing[k]-stock172(k).filter(x=>x.site185==null&&x.supplyFor==null).length]).filter(([,n])=>n>0)
    const gaps=short.map(([k,n])=>n+' '+k.toLowerCase()+' short').join(', ')
    const crew=v.workers.length?v.workers.length+' working':''
    const idle=ready.length&&!v.workers.some(d=>s.orders[d.job]?.shelter172===p.id)?orderStatus171(ready[0].i):null
    const detail=v.complete?(p.line?'Wall complete.':'Walls and door complete.'+(p.bedAt!=null?' The bed is ready.':'')):
-    [gaps,ready.length?ready.length+' ready to fit':'',idle?.reason||(!crew||!['Building','Gathering','En route'].includes(v.state)?v.reason:''),supplies,crew].filter(Boolean).join(' · ')
+    [gaps,ready.length?ready.length+' ready to fit':'',idle?.reason||(!crew||!['Building','Gathering','En route'].includes(v.state)?v.reason:''),supplies,!gaps&&supplies?'Materials covered':'',crew].filter(Boolean).join(' · ')
    return {state,reason:detail,active:!v.complete,worker:v.workers[0],progress:v}
   }
   const r=row.receipt||o?.receipt171
@@ -45319,6 +45424,10 @@ window.OrderBoard171=(()=>{
   if(!ui)return
   if(s!==ui.town||s.over)return close()
   const row=ui.row,{i,o,camp}=row
+  if(row.project?.done&&!ui.pinned){
+   ui.finishedAt??=s.t
+   if(s.t-ui.finishedAt>=10){close();return}
+  }
   const info=ui.info=describe(row)
   if(ui.follow!=null&&commandHUD.following()){
    if(!info.active&&!info.items)commandHUD.detach()
@@ -45335,14 +45444,23 @@ window.OrderBoard171=(()=>{
    }
    ui.meter.max=info.progress.total;ui.meter.value=info.progress.built
   }else ui.meter?.remove()
-  const key=[info.active,info.worker?.id,info.to,info.state==='No storage',!!info.items,row.project&&!speed,row.project&&foodCount95()<s.folk.length,row.project&&/disabled|chedule|shift|ork hour/.test(info.reason)].join('|')
+  const key=[shiftRun190?.town===s,s.t%120<10,info.active,info.worker?.id,info.to,info.state==='No storage',!!info.items,row.project&&!speed,row.project&&foodCount95()<s.folk.length,row.project&&/disabled|chedule|shift|ork hour/.test(info.reason)].join('|')
   if(key===ui.key)return
   ui.key=key;ui.buttons.replaceChildren()
   const current=()=>o&&s.orders[i]===o&&!o.receipt171
   if(row.project){
+   if(info.active&&s.t%120<10)add(ui,'shift190',shiftRun190?.town===s?'Stop at once':'Run to 08:00',()=>{
+    if(shiftRun190?.town===s){shiftRun190=null;speed=0}
+    else if(s.enemies.length||s.hydro?.alert||s.front||s.over)return tell('Resolve the emergency first.')
+    else{shiftRun190={town:s,until:s.t+10-s.t%120};speed=5}
+    ui.key=null;update();draw()
+   })
    if(info.active&&!speed)add(ui,'play172','▶ Play',()=>{speed=1;update();draw()})
    if(speed)add(ui,'site172','Center',()=>{commandHUD.detach();Shelter172.center(row.project);draw()})
    if(info.active)add(ui,'details172','Details',()=>details(row.project))
+   if(!row.project.cancelled)add(ui,'pin190',ui.pinned?'Unpin':'Pin',()=>{
+    ui.pinned=!ui.pinned;ui.finishedAt=null;ui.key=null;refresh()
+   }).setAttribute('aria-pressed',String(!!ui.pinned))
    if(foodCount95()<s.folk.length)add(ui,'food172','Food',()=>foodPanel95())
   }
   if(row.parent)add(ui,'project172','View plan',()=>watchProject(row.parent))
@@ -45544,6 +45662,7 @@ window.Shelter172=(()=>{
   }
   bind('place',()=>commit(false))
   bind('go',()=>{if(ui.plan?.ok)commit(true);else suggest()})
+  ui.go=$('go172').onclick;ui.next=$('suggest172').onclick
   reset();if(!line)suggest();update()
  }
  function clearOptions(){
@@ -45570,6 +45689,7 @@ window.Shelter172=(()=>{
   $('bed172').textContent=m.bed?'✓ Bed':'+ Bed'
   $('place172').disabled=!plan?.ok||plan!==d.plan
   const ready=!!plan?.ok
+  if(d.go){$('suggest172').onclick=d.next;$('go172').onclick=d.go}
   $('suggest172').hidden=!ready
   $('suggest172').textContent='Next site'
   $('go172').textContent=ready?'Build & play':plan?'Find clear ground':'Suggest site'
@@ -45677,8 +45797,30 @@ window.Shelter172=(()=>{
    }
   }
   if(fallback183){moveTo(fallback183.a,fallback183.b,fallback183.plan);return}
+  if(d.mode.shared){
+   // Keep seven interior cells, the full doorway check and a walkable approach.
+   for(const [ww,hh] of [[4,6],[6,4],[5,5]])for(let radius=0;radius<=40;radius++){
+    for(let dx=-radius;dx<=radius;dx++)for(const dy of new Set([radius-Math.abs(dx),Math.abs(dx)-radius])){
+     const x=X(origin)+dx-Math.floor(ww/2),y=Y(origin)+dy-Math.floor(hh/2)
+     if(x<0||y<0||x+ww>W||y+hh>H)continue
+     const a=at(x,y),b=at(x+ww-1,y+hh-1)
+     if(seen.has(a))continue
+     let ok=true
+     for(let j=0;j<hh&&ok;j++)for(let i=0;i<ww;i++)if(!clear(a+j*W+i)){ok=false;break}
+     if(!ok)continue
+     const plan=preview172(a,b,{...d.mode,door:null,bedAt:null})
+     if(!plan.ok||!route(origin,plan.door))continue
+     moveTo(a,b,plan);d.note.textContent='Alternate site · '+ww+' × '+hh+' · '+Object.keys(plan.bunks).length+' beds. Review before building.';return
+    }
+   }
+  }
   seen.clear()
-  d.note.textContent='No other site fits nearby. Draw a smaller plan or clear some trees.'
+  if(p?.ok){d.note.textContent='No other clear site. Your current plan still fits.';return}
+  d.note.textContent=d.mode.shared?'No clear site for seven beds. Mark trees, haul the logs, then return to Build.':'No clear site. Draw a different outline or clear trees.'
+  $('suggest172').hidden=false;$('suggest172').textContent='Mark trees'
+  $('suggest172').onclick=()=>{close();select(2);draw();tell('Mark trees to chop. Return to Build after hauling.')}
+  $('go172').textContent='Resume play'
+  $('go172').onclick=()=>{close();speed=1;update();draw()}
  }
  function center(p){
   z=0;hover=-1
@@ -47045,6 +47187,11 @@ window.Court18=(()=>{
    option('editPlan18','Edit',()=>{const el=$('input18');el.value=proposal;el.focus()})
    option('cancelPlan18','Cancel plan',()=>send(ui,'Cancel plan'))
   }else if(a){
+   if(a.topic==='forage'){
+    const impact=document.createElement('small');impact.className='impact190'
+    impact.textContent='Foraging takes time away from '+d.role.toLowerCase()+' duties. '+foodCount95()+' food for '+mouths95()+' residents.'
+    choices.append(impact)
+   }
    option('act18',a.action,()=>send(ui,'Yes'))
    option('defer18','Later',()=>send(ui,'Later'))
    option('dismiss18',a.topic==='forage'?'Decline':'Dismiss',()=>send(ui,'No'))
@@ -55513,11 +55660,20 @@ function overview84(){
   const sites=[...sites80(),...(s.city?.plans||[]).filter(p=>p.plan?.ever70)].map(project84);
   const needed={Wood:0,Stone:0};
   for(const p of sites)for(const k in needed)needed[k]+=p.needed[k];
-  const labels=[];
+  const labels=[]
+  const materials={Wood:[0,0,0],Stone:[0,0,0]}
+  for(const x of s.items){
+   const m=materials[x.k]
+   if(!m||x.offsite||x.freight||x.stored)continue
+   m[x.owner!=null||x.site185!=null||x.supplyFor!=null?2:x.i===s.landing172?.tile?0:1]++
+  }
+  const ledger=$('ledger190')
+  const detail=Object.entries(materials).map(([k,[landing,loose,held]])=>'<b>'+k+' · '+(s.stock[k]+landing+loose)+' available</b><br>'+s.stock[k]+' stored · '+landing+' at landing · '+loose+' loose · '+held+' assigned').join('<br>')
+  if(ledger&&ledger.dataset.key!==detail){ledger.dataset.key=detail;ledger.innerHTML=detail}
   for(const k of stocks){
-   const row=$(k).closest('.row'),n=k==='Food'?foodCount95():s.stock[k],low=needed[k]??Math.max(0,s.folk.length-n);
+   const row=$(k).closest('.row'),n=k==='Food'?foodCount95():s.stock[k]+(materials[k]?materials[k][0]+materials[k][1]:0),low=needed[k]??Math.max(0,s.folk.length-n);
    $('supply84'+k).textContent=s.stock[k];
-   if(k==='Food')$('Food').textContent=n;
+   $(k).textContent=n;
    row.classList.toggle('low84',!!low);row.title=k+' · '+n+(low?' · '+low+(needed[k]?' to source':' below one per resident'):'');labels.push(row.title)
   }
   inventory.title=labels.join('\n');inventory.setAttribute('aria-label','Supplies · '+labels.join(' · '));
@@ -55525,8 +55681,8 @@ function overview84(){
   const manual170=s.frontier?.camp170
   choose170.hidden=!manual170||!!s.over
   if(!choose170.hidden){
-   const name=manual170.site==null?'Choose camp':s.t<120?'Camp '+(s.stories60?.day150?.length||0)+'/4':'Camp'
-   if(choose170.textContent!==name)choose170.textContent=name
+   const name=manual170.site==null?'Choose camp':s.t<120?'First day':'Camp'
+   if(manual170.site==null){choose170.textContent=name;delete choose170.dataset.guide}
    choose170.title=manual170.reason||'Pause and manage your campsite'
   }
   const n=mouths95(),stock=foodCount95(),active=Object.values(s.orders).filter(o=>o.food95);
@@ -55541,6 +55697,17 @@ function overview84(){
     food.innerHTML=residentIcon('Fullness')+'<span>'+title+'<small>'+sheetText(line)+'</small></span>›'
    }
   }
+  if(!lowDrink&&stock>=Supply161.target())food.hidden=true
+  if(manual170&&manual170.site!=null&&!s.over){
+   const bunks=s.shelters172?.find(p=>p.bunks&&!p.cancelled)
+   const goal=!bunks?'Shelter the seven':!bunks.done?'Finish bunkhouse':stock<n?'Find food':sites.length?'Construction':'Camp'
+   const guide=!bunks?'7 beds needed · Plan shelter':!bunks.done?progress172(bunks).built+' / '+bunks.pieces.length+' pieces · Locate':stock<n?'Below one per resident':sites.length?'Review construction':'Camp controls'
+   if(choose170.dataset.guide!==goal+guide){
+    choose170.dataset.guide=goal+guide
+    choose170.innerHTML='<b>'+goal+' ›</b><small>'+guide+'</small>'
+   }
+   choose170.onclick=()=>{if(!bunks){speed=0;Shelter172.start();}else if(!bunks.done)OrderBoard171.watchProject(bunks);else if(stock<n)foodPanel95();else if(sites.length)sitesPanel82();else startSurvey170()}
+  }else choose170.onclick=()=>startSurvey170()
   tracker.firstElementChild.hidden=!sites.length&&!(camp?.bundles&&camp.stage!=='Shelter');
   if(camp?.bundles&&camp.stage!=='Shelter'&&!sites.length&&!s.over){
    const delivered=camp.bundles.filter(b=>b.done).length;
@@ -55912,6 +56079,12 @@ window.hud56=(()=>{
  const inventory=control(document.createElement('button'),'Economy','Supplies',stocks);
  inventory.id='inventory56';inventory.replaceChildren(...Array.from($('stocks').children).slice(0,2));
  $('stocks').before(inventory);stocks.append($('stocks'));
+ const ledger=document.createElement('div');ledger.id='ledger190';stocks.prepend(ledger)
+ const scale=document.createElement('button')
+ scale.id='type190'
+ const typeSize=()=>{const large=localStorage.getItem('dd.type190')==='large';document.documentElement.classList.toggle('large190',large);scale.textContent=large?'Text size · Large':'Text size · Standard';scale.setAttribute('aria-pressed',String(large))}
+ scale.onclick=()=>{localStorage.setItem('dd.type190',document.documentElement.classList.contains('large190')?'normal':'large');typeSize()}
+ typeSize()
  const time=document.createElement('button');time.id='time56';time.innerHTML=svg('clock')+'<span></span>';time.onclick=()=>showSchedule();time.title='Daily schedule';
  inventory.before(time);$('brand').before($('name'));
  $('name').title='Switch fortress';
@@ -55922,7 +56095,7 @@ window.hud56=(()=>{
  identityButton.id='identity18'
  identityButton.innerHTML=svg('shield')+'Colony identity'
  identityButton.onclick=colonyIdentityPanel18
- $('saveGame121').after(identityButton)
+ $('saveGame121').after(identityButton,scale)
  function hide(focus=false){
   if(!active)return;
   active.hidden=true;drawer.classList.remove('revealed');trigger.setAttribute('aria-expanded','false');
@@ -56049,7 +56222,7 @@ window.hud56=(()=>{
   if(s.read56?.length)s.read56=s.read56.filter(id=>typeof id!=='string'||id.includes(' · ')||rows.some(r=>r.ids[0]===id));
   const count=rows.filter(r=>r.unread).length;
   const urgent=rows.some(r=>r.critical);
-  bell.lastChild.textContent=live||count||'';bell.classList.toggle('urgent',urgent);bell.classList.toggle('pending84',!!live&&!urgent);
+  bell.lastChild.textContent=live||'';bell.classList.toggle('news190',count>0);bell.classList.toggle('urgent',urgent);bell.classList.toggle('pending84',!!live&&!urgent);
   bell.title=live+' actionable · '+count+' unread';
   bell.setAttribute('aria-label','Notifications · '+bell.title);
   if(active!==alerts)return;
@@ -56101,10 +56274,10 @@ window.hud56=(()=>{
  $('foodTracker95').before(care162)
  roll.onclick=()=>{folded=!folded;portraits()};
  back.onclick=()=>turn(-1);next.onclick=()=>turn(1);
- faces.addEventListener('touchstart',e=>{startY=e.touches.length===1?e.touches[0][wide162()?'clientX':'clientY']:null},{passive:true});
+ faces.addEventListener('touchstart',e=>{startY=e.touches.length===1?e.touches[0]['clientY']:null},{passive:true});
  faces.addEventListener('touchend',e=>{
   if(startY!=null){
-   const dy=e.changedTouches[0][wide162()?'clientX':'clientY']-startY;
+   const dy=e.changedTouches[0]['clientY']-startY;
    if(Math.abs(dy)>30){e.preventDefault();turn(dy<0?1:-1)}
   }
   startY=null
@@ -56117,7 +56290,7 @@ window.hud56=(()=>{
   const space=field.clientHeight-145;
   capacity=Math.max(1,Math.min(14,Math.floor((space-56)/62)));
   if(n>capacity)capacity=Math.max(1,Math.floor((space-154)/62));
-  if(wide162())capacity=Math.min(16,Math.floor((w-585)/76))
+  if(wide162()){capacity=Math.max(1,Math.floor((field.clientHeight-132)/57));if(n>capacity)capacity=Math.max(1,capacity-2)}
   offset=Math.min(Math.floor(offset/capacity),Math.floor((n-1)/capacity))*capacity;
   roll.lastChild.textContent=n;
   roll.title=(folded?'Show':'Hide')+' residents · '+(offset+1)+'–'+Math.min(n,offset+capacity)+' of '+n;
@@ -56151,7 +56324,7 @@ window.hud56=(()=>{
    const hp=Math.max(0,Math.min(100,Math.round(d.hp))),mood=Math.round(d.mood);
    const task=d.action||(d.path.length?'Walking':tools[s.orders[d.job]?.k]?.[0]||d.role),issue=needs(d)
    b.classList.toggle('attention162',!!critical162(d))
-   const short=task
+   const short=issue||task
    if(b.children[3].textContent!==short)b.children[3].textContent=short
    const title=d.name+' · '+d.role+' · '+task+' · '+(issue||label)+' · Health '+hp+' · Morale '+mood;
    if(b.title!==title){
