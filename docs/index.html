@@ -1683,6 +1683,42 @@ section#profile91{display:block}
 
 #gardenMenu [data-sow],#gardenMenu [data-garden]{display:block;width:100%;text-align:left;padding:10px 14px;margin:6px 0;line-height:1.55;white-space:normal}
 #gardenMenu b{color:#aeebca}#gardenMenu small{color:#c9dbdf;font-size:13px}
+/* Colony Command */
+#bar #undoOrder:disabled{display:none!important}
+#bar #people121Button{position:relative}
+#people121Button.urgent121::after{content:attr(data-count);position:absolute;top:0;right:0;color:#29170b;background:#ffb382;font:bold 11px/16px system-ui;border-radius:10px;min-width:16px}
+#work181{color:#d9e9ea}
+#work181 button,#work181 summary,#commands .dockClose{min-height:44px;touch-action:manipulation}
+#work181 .tabs181{display:flex;gap:5px;margin:6px 0}
+#work181 button{padding:5px 9px;margin:0;white-space:normal;line-height:1.15}
+#work181 .tabs181 button{flex:1;min-width:0}
+#work181 [aria-pressed=true]{background:#503a23;border-color:#e3b365;color:#ffe0a1}
+#work181 .legend181,#hint181{margin:10px 0;font-size:14px}
+#work181 .legend181 b,#work181 [data-value="1"]{color:#9df7d6}
+#work181 summary{display:flex;align-items:center;color:#ffdb99;cursor:pointer}
+#ranks181{max-height:46dvh;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin}
+#ranks181 table{border-collapse:separate;border-spacing:2px;width:100%;font-size:13px}
+#ranks181 th,#ranks181 td{padding:0;text-align:center;border:0}
+#ranks181 th{position:sticky;left:0;z-index:1;background:#16272e}
+#ranks181 thead th{top:0;z-index:2;color:#ffdc99;height:32px}
+#ranks181 thead th:first-child{z-index:3}
+#ranks181 [hidden]{display:none}
+#ranks181 button{width:100%;min-width:44px;font-weight:700;font-size:16px}
+#ranks181 [data-value="1"]{background:#214d46}
+#ranks181 [data-value="0"]{background:#13232a;color:#80949c}
+#ranks181 [data-value="3"]{color:#b6bac1}
+#ranks181 [data-shift]{min-width:76px;text-align:left;font-size:14px}
+#ranks181 small{display:block;font-size:11px;font-weight:400;color:#a9c6c8}
+@media(max-width:920px),(pointer:coarse) and (max-width:1180px){
+ footer #bar{grid-template-columns:repeat(6,minmax(0,1fr));gap:2px}
+ footer #bar:has(#undoOrder:enabled){grid-template-columns:repeat(7,minmax(0,1fr))}
+ footer #bar button{min-height:50px;min-width:0;padding:2px 0;font-size:clamp(10px,2.9vw,12px);touch-action:manipulation;flex-direction:column}
+ #work181 .tabs181 button{font-size:12px;padding:4px}
+ #commands .dockClose,#draft172 #close172,#survey170 button{min-width:44px;min-height:44px}
+ #draft172 .actions172 button,#draft172 .modes172 button,#draft172 .head172 button{min-height:44px;touch-action:manipulation}
+ #commands .grid82 button{min-height:60px;touch-action:manipulation}
+ #commands{overscroll-behavior:contain}
+}
 </style><style>/* Evermoot drafting table */
 #panel:has(#studio85){width:min(1140px,96vw);max-height:94dvh;padding:14px 18px;box-sizing:border-box;background:#15252e}
 #panel:has(#studio85)>.row:first-child h2{margin:0;color:#ffe1ac;font:700 clamp(17px,2.2vw,25px) Georgia}
@@ -2470,7 +2506,7 @@ function arrival101(review=false){
  panel.innerHTML=`<section id="arrival101">
  <header>${portrait101(p)}<div><small>Human &nbsp; ✦ &nbsp; Overseer</small><h2>${name}</h2><span>${escapeTitle(s.title)} · Day ${day()} · Paused</span></div></header>
  ${awakening?`<section class="wild120">
- <small>18.0 · The First Seven</small>
+ <small>18.1 · The First Seven</small>
  <blockquote id="welcome170"></blockquote>
  <strong>${foodCount95()} food + ${s.frontier?.rations160||0} emergency rations · ${s.stock.Ale} ale · ${s.stock.Wood} wood · ${s.stock.Stone} stone stored</strong>
  ${s.landing172?'<br>Loose at the landing · '+s.landing172.Wood+' wood · '+s.landing172.Stone+' stone':''}
@@ -6857,7 +6893,7 @@ function cancel172(p){
 // One physical item travels to one piece. Before pickup it stays at the
 // source, in transit it belongs to the hauler, then it belongs to the piece.
 function carrier172(i){
- return s.folk.find(d=>d.load?.piece172===i)
+ return s.folk.find(d=>d.load?.piece172===i||d.load?.next181===i)
 }
 function stock172(k){
  return s.items.filter(x=>x.k===k&&!x.offsite&&!x.freight&&x.owner==null)
@@ -6955,6 +6991,17 @@ function fetchShelter172(d,harvest,onlyPiece=null){
    if(to==null)continue
    d.load={shelter172:p.id,piece172:a.i,from:x.i,to,k:x.k,n:1,stored172:x.stored}
    if(x.stored){s.stock[x.k]--;x.stored=false}
+   // Pair nearby bunkhouse panels from the same stack. Both physical
+   // items stay owned by the hauler so interruptions use normal dropLoad.
+   if(p.bunks&&!direct&&!harvest){
+    const second=s.items.find(y=>y!==x&&y.k===x.k&&y.i===x.i&&y.owner==null&&!y.offsite&&!y.freight&&!!y.stored===!!d.load.stored172)
+    const next=second&&tasks.find(t=>t.p===p&&t.a!==a&&t.o.need172===x.k&&distance(t.a.i,a.i)<=2)
+    if(next){
+     d.load.next181=next.a.i;d.load.n=2
+     if(second.stored){s.stock[second.k]--;second.stored=false}
+     second.owner=d.id;second.to=to
+    }
+   }
    x.owner=d.id;x.to=to;d.path=path
    return true
   }
@@ -6990,7 +7037,7 @@ function releaseSupply172(p){
 function supplyStatus172(i,o){
  const d=carrier172(i),k=o.need172
  const state=(state,reason,worker=null,trade='Haul')=>({state,reason,worker,trade})
- if(d)return state(d.carrying?'Carrying':'Fetching','1 '+k+' for shelter '+o.shelter172,d)
+ if(d)return state(d.carrying?'Carrying':'Fetching',d.load.n+' '+k+' for shelter '+o.shelter172,d)
  const available=stock172(k)
  if(!available.length){
   const source=Object.entries(s.orders).find(([,v])=>v.shelterSource172===o.shelter172&&(k==='Wood'?v.k===2:v.k===1||v.quarry77))
@@ -7990,6 +8037,21 @@ function hauling(d){
  }
  if(h.shelter172!=null){
   if(!unload172(d)){dropLoad(d);return}
+  if(h.next181!=null){
+   const i=h.next181,next=s.orders[i],extra=s.items.find(x=>x.owner===d.id&&x.k===h.k&&x.to===h.to)
+   delete h.next181
+   h.n=1
+   if(extra&&next?.shelter172===h.shelter172&&next.need172===h.k){
+    for(const to of stops171(i,next).sort((a,b)=>distance(d.i,a)-distance(d.i,b))){
+     const path=directRoute171(d,to)
+     if(path){
+      h.piece172=i;extra.to=h.to=to;d.path=path
+      d.deliveries=(d.deliveries||0)+1
+      return
+     }
+    }
+   }
+  }
  }else if(h.plot77!=null){
   const p=s.city?.plans.find(v=>v.id===h.plot77)||sites80().find(v=>v.id===h.plot77);
   const cargo=s.items.filter(o=>o.owner===d.id&&o.k===h.k&&o.to===h.to);
@@ -8014,6 +8076,17 @@ function hauling(d){
  practice(d,'Hauler');advanceAspiration(d,'delivery');d.deliveries=(d.deliveries||0)+h.n;
  confirmWork(d,'haul',h.n+' '+h.k+(h.shelter172!=null?' delivered to shelter':h.plot77!=null?' delivered to blueprint':h.feed?' delivered to machine':' stored'));
  dropLoad(d);d.nextDuty=s.t+3
+ // Bunkhouse crews can fit the panel they just brought instead of
+ // returning to the landing and sending another resident to the same spot.
+ if(h.shelter172!=null&&s.shelters172?.[h.shelter172-1]?.bunks){
+  const i=h.piece172,o=s.orders[i],held=o&&reservation171(o)
+  if(o?.shelter172===h.shelter172&&o.owner==null&&(!held||held===d)&&d.requestedJob==null&&
+     d.job==null&&canWork171(d,o)&&rank126(d,'Build')&&!higherPriority171(d,'Build')&&
+     activityAt(d)==='Work'&&stops171(i,o).includes(d.i)&&!blockedPiece172(i,o)){
+   d.job=i;o.owner=d.id;d.shiftTrade='Builder';d.shiftDay=day()
+   delete o.returning;delete o.returnBy;delete d.resumeJob;delete d.nextDuty
+  }
+ }
 }
 function workshops(){
  runIndustry();
@@ -9993,7 +10066,8 @@ function jobStep122(d){
    if(!d.toolUse&&s.stock.Tools>0){change('Tools',-1);d.toolUse=8}
    o.initialWork??=o.left;
    markWork(d,workKind(o,d.job),d.job);
-   o.left-=Math.min(o.initialWork/5,(d.toolUse?1.35:1)*(s.city?.wards[(o.ward||s.city?.roads[d.i]?.ward)-1]?.specialty==='Artisan'?1.2:1)*(o.k<3?1:hasDiscovery('Vault bracing')?1.25:hasDiscovery('Living rafters')?1.3:1)*(1+craftBonus(d,(['','Miner','Forester'][o.k]||'Builder'))*.25+Number(specialist)+Math.min(.5,d.xp*.025))*(d.mood<35?.6:1)*(d.wounds.arm?.65:1));
+   const panel181=o.shelter172!=null&&s.shelters172?.[o.shelter172-1]?.bunks&&o.k===10
+   o.left-=Math.min(o.initialWork/(panel181?2:5),(d.toolUse?1.35:1)*(s.city?.wards[(o.ward||s.city?.roads[d.i]?.ward)-1]?.specialty==='Artisan'?1.2:1)*(o.k<3?1:hasDiscovery('Vault bracing')?1.25:hasDiscovery('Living rafters')?1.3:1)*(1+craftBonus(d,(['','Miner','Forester'][o.k]||'Builder'))*.25+Number(specialist)+Math.min(.5,d.xp*.025))*(d.mood<35?.6:1)*(d.wounds.arm?.65:1));
    if(o.left<.000001){finish(d,o);d.nextDuty=s.t+3}
 }
 
@@ -15074,7 +15148,7 @@ function experience150(stars=false){
   return '<button data-feed="'+(ops.push(fn)-1)+'">'+esc(text)+'</button>'
  }
  const stages=stages150(b),level=b.stage150||0,next=stages[level+1],done=b.day150||[]
- let html='<small>18.0 · THE FIRST SEVEN &nbsp; / &nbsp; DAY '+day()+'</small><div class="title110">'+esc(s.title)+' · '+stages[level][0]+'</div>'
+ let html='<small>18.1 · THE FIRST SEVEN &nbsp; / &nbsp; DAY '+day()+'</small><div class="title110">'+esc(s.title)+' · '+stages[level][0]+'</div>'
  if(next)html+='<small>Next · '+next[0]+' · '+s.folk.length+'/'+next[1]+' residents · '+(next[2]?'✓ ':'○ ')+next[3]+'</small>'
  const events=events110().filter(e=>!e.muted)
  const card=e=>button((e.critical?'⚠ ':e.favorite?'★ ':'◇ ')+e.title+' · '+timing110(e),()=>directorPanel110(e.key))
@@ -20683,19 +20757,30 @@ function gardenPanel(old=null,cells=null){
   }
   html+=choices.size?'<p>Only suitable, reachable tiles are included. Farmers sow, tend, harvest and replant. Tending speeds growth by 25%. Weather affects harvest time.</p>':'<p>No suitable soil. Try reachable, open ground away from structures and supplies.</p>'
   html+='<button id="redrawGarden">Draw another area</button>'
- }else html+=list.map(g=>'<button data-garden="'+g.id+'">'+summary(g)+'</button>').join('')||'<p>Drag across open ground or tap two corners to create your first growing zone.</p>'
+ }else html+='<button id="redrawGarden">Draw growing zone</button>'+ (list.map(g=>'<button data-garden="'+g.id+'">'+summary(g)+'</button>').join('')||'<p>Drag across open ground or tap two corners to create your first growing zone.</p>')
  modal(old?'Growing zone '+old.id:'Growing zones',html+'</section>')
  const finish=msg=>{if(brush78?.garden)brush78.preview=null;$('panel').close();update();draw();tell(msg);save()}
- for(const el of $('gardenMenu').querySelectorAll('[data-sow]'))el.onclick=()=>{
-  if(s!==town||!brush78?.garden)return
+ for(const el of $('gardenMenu').querySelectorAll('[data-sow]')){
+  // A map drag can suppress the browser's next synthetic click.
+  let start
+  el.addEventListener('touchstart',e=>{start=e.touches.length===1?e.touches[0]:null},{passive:true})
+  el.addEventListener('touchend',e=>{
+   const t=e.changedTouches[0]
+   if(!start||!e.cancelable||t.identifier!==start.identifier||Math.hypot(t.clientX-start.clientX,t.clientY-start.clientY)>10)return
+   e.preventDefault()
+   el.click()
+  },{passive:false})
+  el.onclick=()=>{
+  if(s!==town||(!old&&!brush78?.garden))return
   const name=el.dataset.sow
   if(old){Growing.changeCrop(old,name);finish('Zone '+old.id+' · Next crop '+name);return}
   const g=Growing.create(cells,name)
   if(!g)return gardenPanel(null,cells)
   finish(name+' · '+g.cells.length+' growing tiles')
+  }
  }
  for(const el of $('gardenMenu').querySelectorAll('[data-garden]'))el.onclick=()=>gardenPanel(list.find(g=>g.id===+el.dataset.garden))
- if(choices)$('redrawGarden').onclick=startGardenBrush
+ $('redrawGarden').onclick=startGardenBrush
  if(old){
   $('findGarden').onclick=()=>{locate(old.cells[0]);draw()}
   $('removeGarden').onclick=()=>{Growing.remove(old);finish('Zone removed · Existing plants kept')}
@@ -36878,7 +36963,7 @@ function mainMenu(page='home'){
  panel.innerHTML=`<div id="expedition"><div id="court">
  <canvas id="dusk" width="640" height="360" aria-hidden="true"></canvas>
  <div id="courtLayout"><div id="courtNav">
- <small>18.0 &nbsp; ◆ &nbsp; The First Seven</small>
+ <small>18.1 &nbsp; ◆ &nbsp; Colony Command</small>
  <h1>Degen<br>Dungeon</h1>
  <nav>${running?'<button id="livingWorld" onclick="livingPanel()">Living world</button><button id="continueGame">'+(s.over?'Inspect ruins · ':'Continue · ')+escapeTitle(s.title)+'</button>':''}
  <button id="beginDungeon">The Awakening <span>New game</span></button>
@@ -38837,7 +38922,7 @@ function showSchedule(){
  const current=dayBlock(),safe=v=>String(v??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;');
  const blocks=dailyBlocks.map(b=>'<div style="display:grid;grid-template-columns:125px 1fr;gap:10px;padding:9px 12px;'+(b===current?'background:#354743;color:#ffda89;border-left:3px solid #ffda89':'border-left:3px solid transparent')+'"><b>'+clockText(b[0])+' – '+clockText(b[1])+'</b><span>'+b[3]+'</span></div>').join('');
  const people=[...s.folk,...childrenOf()].map(d=>'<div class="shift56"><span>'+safe(d.name)+' · '+safe(d.minor?(ageYears(d)<6?'Young child':d.intent==='apprentice'?'Apprentice':'Pupil'):d.specialty||d.role)+'</span><b>'+safe(d.minor?d.action:taskLabel(d)===d.role?'':taskLabel(d))+'</b><button onclick="editHours('+d.id+')">'+(d.work126?'★ ':'')+activityAt(d)+' · Edit</button></div>').join('');
- modal('Work &amp; hours · '+clockText(),'<p class="shiftNow56">'+current[3]+' · '+clockText(current[0])+' – '+clockText(current[1])+'</p><h3>Default hours</h3>'+blocks+'<p>Select Edit to set priorities and hours. A star marks custom priorities. Equal priorities favor the worker’s trade. Lunch keeps the current assignment. Unfinished orders are reserved for the next morning. Deliveries in progress, urgent needs and emergencies can run outside these hours.</p><p>Children study or play in the morning. Apprentices train with a mentor in the afternoon.</p><h3>Residents · edit individual hours</h3>'+people)
+ modal('Work &amp; hours · '+clockText(),'<button onclick="Camp160.matrix()">‹ Work priorities</button><p class="shiftNow56">'+current[3]+' · '+clockText(current[0])+' – '+clockText(current[1])+'</p><h3>Default hours</h3>'+blocks+'<p>Select Edit to set priorities and hours. A star marks custom priorities. Equal priorities favor the worker’s trade. Lunch keeps the current assignment. Unfinished orders are reserved for the next morning. Deliveries in progress, urgent needs and emergencies can run outside these hours.</p><p>Children study or play in the morning. Apprentices train with a mentor in the afternoon.</p><h3>Residents · edit individual hours</h3>'+people)
 }
 
 // Classify both participants before either moves. Never pair a passerby
@@ -38913,6 +38998,13 @@ function nextDutyTick(d){
  return s.t
 }
 function rank126(d,key){return d.work126?.[key]??2}
+function applyRanks181(d,ranks){
+ if(Object.keys(ranks).length)d.work126=ranks;else delete d.work126
+ const held=s.orders[d.resumeJob]
+ if(held?.returning===d.id&&!rank126(d,trade126(held,d.resumeJob))){
+  delete held.returning;delete held.returnBy;delete d.resumeJob
+ }
+}
 function trade126(o,i){
  if(o.food95)return o.food95
  if(o.source77!=null||o.plot75!=null)return o.k===2?'Chop':o.k===1?'Mine':'Build'
@@ -38951,11 +39043,7 @@ function commitHours(id){
   if(!d.minor){
    const overrides={}
    for(const el of $('panel').querySelectorAll('[data-trade126]'))if(+el.value!==2)overrides[el.dataset.trade126]=+el.value
-   if(Object.keys(overrides).length)d.work126=overrides;else delete d.work126
-   const held=s.orders[d.resumeJob]
-   if(held?.returning===d.id&&!rank126(d,trade126(held,d.resumeJob))){
-    delete held.returning;delete held.returnBy;delete d.resumeJob
-   }
+   applyRanks181(d,overrides)
   }
   if(hours.every((v,h)=>v===dayBlock(((h+18)%24)*5)[2]))delete d.hours;
   else d.hours=hours;
@@ -40336,7 +40424,7 @@ function dockMenu(name,index=null){
   const node=document.createElement(tag);if(text)node.textContent=text;if(cls)node.className=cls;parent.append(node);return node
  };
  const head=add(pop,'div',null,'head82');
- add(head,'strong',name==='Work'?'Orders':name);add(head,'span',floorTitles[z]+'  ·  '+(name==='Work'?'Any available worker':s.stock.Wood+' wood  ·  '+s.stock.Stone+' stone'));
+ add(head,'strong',name==='Work'?'Orders':name);add(head,'span',floorTitles[z]+'  ·  '+(name==='Work'?'Any available worker':name==='Zones'?Growing.list().length+' growing · '+Object.keys(s.piles).length+' storage tiles':s.stock.Wood+' wood  ·  '+s.stock.Stone+' stone'));
  const close=add(head,'button','×','dockClose');close.title='Close';close.onclick=closeDock;
  let grid;
  function group(title,hint){
@@ -40406,9 +40494,18 @@ function dockMenu(name,index=null){
   for(let k=15;k<venueTool;k++)basic(k,tools[k][0],null,1);
   group('City & culture','Planning and research');
   panel('City plan','W','City','Roads & districts');panel('Library','s','Library','Books & research');panel('Culture','v','Culture & Knowledge','Discoveries')
+ }else if(name==='Zones'){
+  item('Growing zone','F','Drag or tap two corners',startGardenBrush)
+  item('Manage crops','Food',Growing.list().length+' zones · change crops',()=>gardenPanel())
+  item('Stockpiles','Wood','Filter goods or clear tiles',stores)
+  item('General storage','K','Paint all goods',()=>{filter='All';select(12);tell('Drag to mark storage · Tap a tile for one pile')})
+  item('Districts','W','Homes, trade & mixed use',()=>zones78())
+  item('Pastures','F','Herds & breeding',()=>stockPanel45())
+  special('Grove','Plant trees','T','Choose clear ground','Forest plots',z===1?0:z)
+  item('Field guide','T','Weather & soil',naturePanel)
  }else if(name==='Work'){
   basic(2,'Chop','Trees or groves');basic(1,'Mine','Rock & veins')
-  item('Growing zone','F','Drag · choose crop',()=>startGardenBrush())
+
   for(const [kind,pic,hint] of [['Forage','Food','Gather wild food'],['Hunt','Food','Find nearby game'],['Farm','F','Plant or harvest']]){
    if(s.frontier){item(kind,pic,hint,()=>pickFood171(kind));continue}
    const job=Object.keys(s.orders).find(i=>s.orders[i].food95===kind);
@@ -40419,8 +40516,8 @@ function dockMenu(name,index=null){
    })
   }
   item('Track orders','Mine','Workers & delays',()=>OrderBoard171.open())
-  group('Storage & other jobs','Hauling, fishing & crews')
-  item('Stockpiles','Wood','Paint zones & track loads',stores);
+  group('Other jobs','Fishing, gathering & crews')
+
   if(s.frontier)item('Food','Food','Supplies & reserves',()=>foodPanel95())
   special('Fish','Fish','~','Choose a river tile or clear bank','River or bank',0);
   special('Gather','Harvest','Food','Choose a ripe managed plot','Ready plots');
@@ -41020,22 +41117,47 @@ const Camp160=(()=>{
   ctx.restore()
  }
  function matrix(){
-  const esc=sheetText
-  modal('Work priorities','<section id="event110"><small>1 FIRST · 2 NORMAL · 3 LOW · – OFF</small><p>Tap a rank to change it. Off prevents new assignments, including direct orders. Workers finish active jobs. Emergencies take priority.</p><div style="overflow:auto;max-height:50vh"><table style="width:max-content"><thead><tr><th>Resident</th>'+Object.values(trades).map(v=>'<th>'+v+'</th>').join('')+'</tr></thead><tbody>'+s.folk.map(d=>'<tr><th style="position:sticky;left:0;background:#192932;text-align:left">'+esc(d.name)+'<small>'+esc(d.role)+'</small></th>'+Object.keys(trades).map(k=>'<td><button style="min-width:42px;margin:1px" data-rank="'+k+'" data-person="'+d.id+'"></button></td>').join('')+'</tr>').join('')+'</tbody></table></div><button id="balance160">AMP · Match skills and needs</button> <button id="reset160">Restore autonomy</button> <button onclick="showSchedule()">Hours</button></section>')
-  const link=document.createElement('button');link.id='ordersWork171';link.textContent='Track orders';link.onclick=()=>OrderBoard171.open();$('event110').querySelector('p').after(link)
   const keys=Object.keys(trades)
-  for(const el of $('event110').querySelectorAll('[data-rank]')){
+  const rows=s.folk.filter(d=>!d.minor&&d.hp>0)
+  modal('Colony work','<section id="work181">'+
+   '<div class="tabs181"><button id="hours181">Schedules</button><button id="ordersWork171">Track orders</button><button id="reset160">Restore autonomy</button></div>'+
+   '<div class="legend181"><b>1 First</b> · 2 Normal · 3 Low · – Off</div>'+
+   '<div class="tabs181" id="filters181"><button>All</button><button>Construction</button><button>Food</button></div>'+
+   '<div id="ranks181"><table><thead><tr><th>Resident</th>'+keys.map(k=>'<th data-col="'+k+'">'+k+'</th>').join('')+'</tr></thead><tbody>'+
+   rows.map(d=>'<tr><th><button data-shift="'+d.id+'">'+sheetText(d.name)+'<small>'+sheetText(d.role)+'</small></button></th>'+
+    keys.map(k=>'<td data-col="'+k+'"><button data-rank="'+k+'" data-person="'+d.id+'"></button></td>').join('')+'</tr>').join('')+
+   '</tbody></table></div><p id="hint181" role="status">Tap a rank to cycle it. Choose a name to edit hours.</p>'+
+   '<button id="balance160">Match skills and needs</button><details><summary>How priorities work</summary>Off blocks new assignments, including direct orders. Active jobs finish. Matching skills replaces custom ranks. Restore autonomy keeps schedules.</details></section>')
+  $('hours181').onclick=()=>showSchedule()
+  $('ordersWork171').onclick=()=>OrderBoard171.open()
+  for(const el of $('work181').querySelectorAll('[data-shift]'))el.onclick=()=>editHours(+el.dataset.shift)
+  const tabs=Array.from($('filters181').children)
+  function filter181(index){
+   tabs.forEach((b,i)=>b.setAttribute('aria-pressed',String(i===index)))
+   for(const el of $('ranks181').querySelectorAll('[data-col]')){
+    const building=['Build','Mine','Haul','Chop'].includes(el.dataset.col)
+    el.hidden=index===1?!building:index===2?building:false
+   }
+   $('ranks181').scrollLeft=0
+  }
+  tabs.forEach((b,i)=>b.onclick=()=>filter181(i))
+  filter181(matchMedia('(max-width:600px)').matches?1:0)
+  for(const el of $('ranks181').querySelectorAll('[data-rank]')){
    const d=resident(+el.dataset.person),k=el.dataset.rank
-   if(!d)continue
    function show(){
     const n=rank126(d,k)
-    el.textContent=n||'–';el.style.color=['#a4a6ab','#85efcd','#f8e5bd','#c1bbad'][n]
+    el.textContent=n||'–';el.dataset.value=n
     el.setAttribute('aria-label',d.name+' '+k+' '+(n||'off'))
    }
-   el.onclick=()=>{(d.work126??={})[k]=(rank126(d,k)+1)%4;show()}
+   el.onclick=()=>{
+    const ranks={...d.work126},n=(rank126(d,k)+1)%4
+    if(n===2)delete ranks[k];else ranks[k]=n
+    applyRanks181(d,ranks);show()
+    $('hint181').textContent=d.name+' · '+k+' · '+['Off','First','Normal','Low'][n]
+   }
    show()
   }
-  $('reset160').onclick=()=>{for(const d of s.folk)delete d.work126;matrix()}
+  $('reset160').onclick=()=>{for(const d of rows)applyRanks181(d,{});matrix()}
   $('balance160').onclick=()=>{balance();matrix()}
  }
  function balance(){
@@ -41046,7 +41168,7 @@ const Camp160=(()=>{
    const weights={}
    for(const k in trades)weights[k]=15+(role[k]===d.role?48:0)+Math.min(20,d.craft?.[role[k]]||0)+(k==='Build'?duty*25+15:k==='Haul'?care*40:['Farm','Hunt','Forage','Fish'].includes(k)?(food?28:0)+care*12:drive*22)
    const top=localChoice61(d,'work priorities',weights,{food:foodCount95(),role:d.role,projects:s.city?.plans?.length||0})
-   d.work126=Object.fromEntries(Object.keys(trades).map(k=>[k,k===top?1:weights[k]>=27?2:3]))
+   applyRanks181(d,Object.fromEntries(Object.keys(trades).map(k=>[k,k===top?1:weights[k]>=27?2:3])))
   }
  }
  function target(){
@@ -43567,7 +43689,7 @@ function select(k){
  window.commandHUD?.dismiss();
  closeDock();frontierCursor=null;driveCursor=null;fieldCursor=null;waterCursor=null;surveying=null;jailSite=null;tool=k;drag=null;
  $('tip').textContent=toolHint86(k);$('commandName').textContent=k?tools[k][0]:'';
- const menu=k===0?'Inspect':k===9?'Structure':[1,2,3,landTool].includes(k)?'Work':[8,10,11,13,14].includes(k)?'Structure':'Build';
+ const menu=k===0?'Inspect':k===12?'Zones':k===9?'Structure':[1,2,3,landTool].includes(k)?'Work':[8,10,11,13,14].includes(k)?'Structure':'Build';
  for(const b of $('bar').children)b.classList.toggle('active',b.dataset.menu===(menu==='Structure'?'Build':menu))
 }
 dockSetup();select(0);
@@ -44829,7 +44951,7 @@ window.Shelter172=(()=>{
   display(plan);center(plan);draw()
  }
  function suggest(){
-  const d=draft,p=d.plan,origin=s.frontier.fire91??s.frontier.camp170?.site??hub
+  const d=draft,p=d.plan,origin=d.mode.shared?(s.landing172?.tile??hub):(s.frontier.fire91??s.frontier.camp170?.site??hub)
   const custom=p&&(d.mode.line?p.w===1||p.h===1:p.w>=3&&p.h>=3&&(!d.mode.shared||(p.w-2)*(p.h-2)>=7)&&(!d.mode.bed||p.w+p.h>=7))
   const w=custom?p.w:d.mode.shared?5:4,h=custom?p.h:d.mode.line?1:d.mode.shared?5:4
   const x0=custom?p.x:X(origin)-Math.floor(w/2),y0=custom?p.y:Y(origin)-Math.floor(h/2)
@@ -45449,7 +45571,8 @@ window.MapOrders=(()=>{
  brush.lastChild.onclick=()=>{select(0);draw()}
  $('field').append(brush)
  function showTool(k){
-  brush.hidden=k!==1&&k!==2
+  brush.hidden=k!==1&&k!==2&&k!==12
+  if(k===12){brush.firstChild.textContent=(filter==='Clear'?'Clear storage':'Store · '+filter)+' · Tap or drag';return}
   if(!brush.hidden)brush.firstChild.textContent=k===1?'Mine · Tap rock or drag across a vein':'Chop · Tap a tree or drag across a grove'
  }
  function iconFor(name){
@@ -46290,7 +46413,7 @@ window.Court18=(()=>{
  requestAnimationFrame(draw);
  document.addEventListener('click',e=>{
   if(compact.matches&&e.target.closest('#commands button:not(.dockClose)')&&!$('panel').open&&(tool||frontierCursor))
-   tell($('commandName').textContent+' · Tap a tile or hold and drag for an area')
+   tell($('commandName').textContent+([1,2,12].includes(tool)?' · Drag to mark · Pan with two fingers':' · Tap a tile or hold and drag for an area'))
  });
  const count=document.createElement('output');
  count.id='areaCount';$('field').append(count);
@@ -46342,7 +46465,7 @@ window.Court18=(()=>{
   if(g.mode==='area'){hover=point(e);redraw();return}
   const dx=e.clientX-g.x,dy=e.clientY-g.y;
   if(g.mode==='tap'&&Math.hypot(dx,dy)<9)return;
-  if(g.mode==='tap'&&(brush78?.garden||g.draft&&g.draft===Shelter172.active())&&g.tile>=0){
+  if(g.mode==='tap'&&(brush78?.garden||[1,2,12].includes(tool)||g.draft&&g.draft===Shelter172.active())&&g.tile>=0){
    g.mode='area';drag=g.tile;hover=point(e);redraw();return
   }
   clearTimeout(holdTimer);if(g.mode!=='pan')commandHUD.detach();g.mode='pan';hover=-1;
@@ -55014,8 +55137,16 @@ window.hud56=(()=>{
  for(const [menu,key,label] of [['Work','order','Orders'],['Build','build','Build']]){
   $('bar').querySelector('[data-menu="'+menu+'"]').innerHTML=svg(key)+'<span>'+label+'</span>'
  }
+ paths.zones='M3 4h7v7H3zM14 4h7v16h-7zM3 15h7v5H3z'
+ const zones181=document.createElement('button')
+ zones181.dataset.menu='Zones'
+ zones181.innerHTML=svg('zones')+'<span>Zones</span>'
+ zones181.setAttribute('aria-controls','commands')
+ zones181.setAttribute('aria-expanded','false')
+ zones181.onclick=()=>{hide();dockMenu('Zones')}
+ $('bar').append(zones181)
  const work162=document.createElement('button')
- work162.id='work162';work162.innerHTML=svg('clock')+'<span>Priorities</span>';work162.title='Work priorities for all residents'
+ work162.id='work162';work162.innerHTML=svg('clock')+'<span>Work</span>';work162.title='Work priorities for all residents'
  work162.onclick=()=>{hide();closeDock();commandHUD.dismiss();Camp160.matrix()}
  $('bar').append(work162)
  peopleButton.id='people121Button';$('bar').append(peopleButton);
@@ -55023,8 +55154,7 @@ window.hud56=(()=>{
  link(peoplePage,'Medical care','People',healthPanel128).id='care128';
  link(peoplePage,'Jobs','Settlement',()=>communityPanel('Jobs'));
  link(peoplePage,'Objectives','Stories',objectives132).id='objectives132';
- link(peoplePage,'Work priorities','clock',()=>Camp160.matrix());
- link(peoplePage,'Work & hours','clock',()=>showSchedule()).id='work126';
+ link(peoplePage,'Work & hours','clock',()=>Camp160.matrix()).id='work126';
  link(peoplePage,'Behavior Designer','Decisions',()=>designer122()).id='openBT122';
  peoplePage.insertAdjacentHTML('beforeend','<section id="filter121"><input type="search" placeholder="Find by name or job" aria-label="Find followers by name or job"><button aria-pressed="false" title="Show followers who need medical care, food, drink or rest">Urgent</button></section>');
  const finder=$('filter121').firstChild,urgent=finder.nextSibling;
@@ -55076,7 +55206,7 @@ window.hud56=(()=>{
   }
   while(rows.childElementCount>list.length)rows.lastChild.remove()
  }
- control($('sideToggle'),'fort','Manage',fort);
+ control($('sideToggle'),'fort','Colony',fort);
  control($('more'),'menu','Menu',$('extras'));
  const view=control(document.createElement('button'),'view','View',camera,'Map controls');
  view.id='view56';field.append(view,$('clayToggle'));view.append($('floor'));
@@ -55383,7 +55513,7 @@ window.hud56=(()=>{
     care162.innerHTML='<b>✚ '+urgent+' need'+(urgent===1?'s':'')+' care</b><small>'+sheetText(line)+' ›</small>'
    }
   }
-  const caption=urgent?'People '+urgent:'People';
+  const caption='People';peopleButton.dataset.count=urgent||'';
   if(peopleButton.lastChild.textContent!==caption)peopleButton.lastChild.textContent=caption;
   peopleButton.classList.toggle('urgent121',urgent>0);
   peopleButton.title=urgent?urgent+' need care, food, drink or rest':'Manage followers';
