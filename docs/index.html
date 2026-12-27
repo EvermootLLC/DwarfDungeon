@@ -1086,11 +1086,11 @@ body.quiet58 :is(#quiet58,#exitAvatar,#stick56):hover{opacity:1}
 @media(max-width:519px){#faces59 button{width:44px;height:52px}#faces59 canvas{width:34px;height:34px}#faces59 span{font-size:10px}}
 @media(max-height:500px){#residents59{top:5px}#faces59 button{height:48px}#faces59 canvas{width:32px;height:32px}}
 @media(max-height:500px) and (max-width:759px){#residents59{top:56px}}
-#field:has(#miniBox:not([hidden]),#tileCard:not([hidden])) #residents59{display:none}
+#field:has(#tileCard:not([hidden])) #residents59{display:none}
 #journal60{position:absolute;left:10px;bottom:12px;z-index:3;display:flex;align-items:center;gap:8px;max-width:min(345px,65%);min-height:44px;padding:8px 12px;background:#101e28ed;border:1px solid #587589;border-radius:9px;color:#c2e5ee;font:600 13px system-ui;box-shadow:0 4px 12px #0006;margin:0}
 #journal60 svg{flex:none}#journal60 span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #journal60.due60{color:#ffdd93;background:#30271df5;border-color:#d9a652}
-#journal60[hidden],.walking56 #journal60,#field:has(#miniBox:not([hidden]),#tileCard:not([hidden])) #journal60{display:none}
+#journal60[hidden],.walking56 #journal60,#field:has(#tileCard:not([hidden])) #journal60{display:none}
 #faces59 button.pinned60:before,#faces59 button.asking60:after{position:absolute;top:0;background:#15212a;color:#ffd27a;line-height:15px;font-size:13px;min-width:13px;border-radius:4px}
 #faces59 button.pinned60:before{content:'★';left:0}#faces59 button.asking60:after{content:'!';right:0;background:#ffcc72;color:#30201b}
 #living60{max-width:620px;margin:auto;text-align:left;line-height:1.45}
@@ -1119,7 +1119,7 @@ body.quiet58 :is(#quiet58,#exitAvatar,#stick56):hover{opacity:1}
 #desk62 #journal60{position:static;min-width:0;max-width:345px}
 #crown62{display:flex;align-items:center;justify-content:center;gap:6px;min-height:44px;margin:0;position:relative;font:700 15px system-ui;color:#ffda90;border:1px solid #967447;border-radius:9px;background:#241e18f5;box-shadow:0 4px 12px #0005}
 #crown62.waiting62:after{content:'';position:absolute;right:0;top:0;background:#ffac59;width:9px;height:9px;border-radius:50%;box-shadow:0 0 6px #ffac59}
-#desk62[hidden],.walking56 #desk62,#field:has(#miniBox:not([hidden]),#tileCard:not([hidden])) #desk62{display:none}
+#desk62[hidden],.walking56 #desk62,#field:has(#tileCard:not([hidden])) #desk62{display:none}
 #field:has(#tracking:not([hidden])) #desk62{max-width:calc(100% - 192px)}
 #living60.office62 h3{text-transform:none;font:600 18px Georgia,serif;margin:15px 0 6px}
 .tally62,.counts62,#living60 .link62{display:flex;align-items:center;justify-content:space-between;gap:5px;flex-wrap:wrap}
@@ -1229,7 +1229,7 @@ body>footer{background:#101b22;border-top:1px solid #465963}
 #faces59{flex-direction:column;touch-action:pan-x}
 #residents59 .roll59{flex-direction:row;min-width:52px;height:44px}
 #residents59>button:not(.roll59){width:100%;height:44px;transform:rotate(90deg)}
-#field:has(#zoneBar78,#miniBox:not([hidden]),#tileCard:not([hidden])) #sites84,.walking56 #sites84,#sites84[hidden],#sites84 [hidden]{display:none}
+#field:has(#zoneBar78,#tileCard:not([hidden])) #sites84,.walking56 #sites84,#sites84[hidden],#sites84 [hidden]{display:none}
 #field #sites84{position:absolute;padding:0;margin:0;z-index:3;right:8px;top:60px;max-width:min(238px,56%);max-height:calc(100% - 130px);border:1px solid #506974;border-radius:9px;background:#111f29f5;box-shadow:0 6px 16px #0005;overflow:auto;overscroll-behavior:contain}
 #sites84>div:first-child:not([hidden]){display:flex;position:sticky;top:0;background:#192c35;border-bottom:1px solid #49616a;z-index:1}
 #sites84 button{margin:0;border:0;box-shadow:none;padding:8px;min-height:44px;border-radius:0;background:none;color:#def0ec;font:600 13px system-ui}
@@ -2550,7 +2550,7 @@ body #field #sites84[id]{
  display:flex;flex-direction:column;max-height:calc(100% - 145px)
 }
 body #field #sites84[id][hidden],body.walking56 #field #sites84[id],
-body #field:has(#zoneBar78,#miniBox:not([hidden]),#tileCard:not([hidden])) #sites84[id]{display:none}
+body #field:has(#zoneBar78,#tileCard:not([hidden])) #sites84[id]{display:none}
 body #field #sites84[id].folded21{--rail-width:206px;overflow:hidden}
 body #field #sites84[id].folded21>:not(#rail21){display:none!important}
 #sites84 #rail21{
@@ -2652,6 +2652,42 @@ body #field #sites84[id].folded21>:not(#rail21){display:none!important}
  #field:has(#diorama20:not([hidden])) #audience18{max-width:calc(50% - 128px)}
 }
 html.large190 #field :is(#lead21,#faces59,#desk62) small{font-size:var(--txt190)}
+
+/* Keep navigation separate from the order rail and bottom-center camera. */
+#field #miniBox,#field #miniPin213{
+ position:absolute;inset:auto 12px 12px auto;z-index:6;color:#ffda92;
+ background:#10252bf5;border:1px solid #587174;box-shadow:0 4px 14px #0005;border-radius:9px
+}
+#field #miniBox{width:clamp(176px,15vw,236px);padding:0 7px 7px;overflow:hidden}
+#field #miniBox>div{gap:0}
+#field #miniTitle{flex:1;white-space:nowrap;font:650 12px system-ui;color:#f5dfb9}
+#field #miniBox button,#field #miniPin213{padding:0;display:grid;place-items:center;min-width:34px;min-height:34px;color:#ffda92}
+#field #miniBox button{background:transparent;border:0}
+#field #miniPin213{width:44px;height:44px}
+#field #miniBox svg,#field #miniPin213 svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linejoin:round}
+#field #miniMap{height:auto;box-sizing:border-box;border-color:#60797a;border-radius:4px;cursor:crosshair}
+#field #miniBox small{font:600 11px system-ui;padding-inline:1px}
+#field #miniBox[hidden],#field #miniPin213[hidden],body.walking56 #field #miniPin213,
+#field:has(#talk18,#draft172,#focus171,#dwarf173,#tileCard:not([hidden]),#zoneBar78,#brush173:not([hidden])) :is(#miniBox,#miniPin213),
+body:has(#commands:not([hidden])) #field :is(#miniBox,#miniPin213){display:none!important}
+#field:has(#survey170) #miniPin213{display:none!important}
+#field:has(#audience18:not([hidden])) :is(#miniBox,#miniPin213){bottom:82px}
+@media(max-width:920px),(pointer:coarse) and (max-width:1180px){
+ #field #miniBox{width:min(216px,65vw,calc(145dvh - 330px));min-width:176px}
+ #field #miniBox button{min-height:44px;min-width:44px}
+ #field #miniBox,#field #miniPin213{right:8px;bottom:8px}
+ #field:has(#diorama20:not([hidden])) #miniBox{bottom:78px}
+ #field:has(#miniBox:not([hidden])) #sites84:not(.folded21){display:none!important}
+}
+@media(max-width:470px){
+ #field:has(#diorama20:not([hidden])) #miniPin213{bottom:78px}
+ #field:has(#diorama20:not([hidden])):has(#audience18:not([hidden])) :is(#miniBox,#miniPin213){bottom:132px}
+}
+@media(max-height:520px){
+ #field #miniBox{bottom:5px!important;width:174px;max-height:calc(100% - 8px);z-index:45}
+ #field:has(#miniBox:not([hidden])) #audience18{display:none!important}
+ #field #miniBox small{display:none}
+}
 </style><style>
 #commands #creative193[aria-pressed=true]{background:#183e39;border-color:#84dec4}
 #commands #creative193[aria-pressed=true] b{color:#a8f1d6}
@@ -2736,7 +2772,7 @@ body:has(#draft172,#talk18,#dwarf173,#focus171,#tileCard:not([hidden])) footer #
 #dwarf173 .top173 #close173{width:30px;padding:0}
 #dwarf173 .top173 #center173{padding:0}
 #field #audience18[hidden],.walking56 #field #audience18,
-#field:has(#survey170,#draft172,#dwarf173,#focus171,#talk18,#zoneBar78,#miniBox:not([hidden]),#tileCard:not([hidden]),#brush173:not([hidden])) #audience18,
+#field:has(#survey170,#draft172,#dwarf173,#focus171,#talk18,#zoneBar78,#tileCard:not([hidden]),#brush173:not([hidden])) #audience18,
 body:has(#commands:not([hidden]),#fortPanel.revealed) #audience18,
 #field:has(#talk18) :is(#sites84,#tracking,#desk62,#notice,#areaCount,#enterAvatar,#miniBox),
 #field:has(#audience18.urgent18:not([hidden])) #journal60,
@@ -2934,7 +2970,7 @@ function creator101(next,initial,action='Continue to world map'){
    if(custom)return worldOpening(w,null,0);
    const site=w.sites.find(v=>v.risk===0&&v.type===6)||w.sites.find(v=>v.type===6)||w.sites[0];
    if(activeSlot&&s&&!saveBlocked&&!await save(false,'',true)){tell('Save your settlement before starting again.');return}
-   w.mapWidth=90;w.awakening120=true;
+   w.mapWidth=180;w.awakening120=true;
    const party=newParty(w,site,0);
    Object.assign(party.cargo,{Food:18,Ale:16,Wood:18,Stone:2,Gold:0,Seeds:4});
    party.title=site.name;party.banner=standard();
@@ -6961,7 +6997,8 @@ function forumGraph({node,edge,person,id,site}){
 let W=60,H=40,N=W*H;
 function fortressSize(world){
  const width=world?.mapWidth;
- return [60,90,120,160].includes(width)?[width,width===160?120:width*2/3]:[60,40]
+ // Saved tile ids depend on both dimensions. Keep all original sizes intact.
+ return [60,90,120,160,180,320].includes(width)?[width,width===160||width===320?width*3/4:width*2/3]:[60,40]
 }
 function grid52(world){
  const [width,height]=fortressSize(world);
@@ -7433,23 +7470,7 @@ function cornerStand183(p,i){
  return i+(X(i)===p.x?1:-1)+(Y(i)===p.y?W:-W)
 }
 function preview172(a,b,options={}){
- if(!creativePlayer193()||![a,b].every(i=>Number.isInteger(i)&&i>=0&&i<N))return outline172(a,b,options)
- const removed=[]
- try{
-  for(let y=Math.min(Y(a),Y(b));y<=Math.max(Y(a),Y(b));y++)
-   for(let x=Math.min(X(a),X(b));x<=Math.max(X(a),X(b));x++){
-    const j=at(x,y)
-    if(obstacle76(j)){removed.push([j,s.map[j]]);s.map[j]='.'}
-   }
-  const plan=outline172(a,b,options)
-  if(plan.ok){
-   const blocked=new Set(plan.pieces.flatMap(v=>v.k===10?[v.i]:v.k===4?v.cells.slice(1):[]))
-   if(mapPeople().some(d=>blocked.has(d.i))||blocked.has(s.hero?.i)){
-    plan.ok=false;plan.reason='Move occupants clear of the walls and bed.'
-   }
-  }
-  return plan
- }finally{for(const [i,tile] of removed)s.map[i]=tile}
+ return outline172(a,b,{...options,replace213:options.replace213||creativePlayer193()})
 }
 function outline172(a,b,options){
  const material=options.material==='Stone'?'Stone':'Wood',line=!!options.line
@@ -7474,7 +7495,7 @@ function outline172(a,b,options){
    rim.push(i)
    if(!endX||!endY)doors.push(i)
   }
-  const reason=conflict172(i)
+  const reason=options.replace213?'':conflict172(i)
   if(reason)conflicts.push({i,reason})
  }
  const footprint=new Set(area)
@@ -7515,6 +7536,11 @@ function outline172(a,b,options){
   if(tail==null)return fail('Choose two interior tiles away from the doorway or omit the bed.',options.bedAt??b)
  }
  if(conflicts.length)return fail(conflicts[0].reason)
+ if(options.replace213){
+  plan.work213=footprint213(area)
+  plan.ok=true
+  return plan
+ }
  const walls=[...pendingWalls(),...Object.keys(s.yardPart91||{}).map(Number),...rim.filter(i=>i!==door)]
  if(tail!=null)walls.push(tail)
  const hearth=s.frontier?.opening91?.fire
@@ -7551,6 +7577,10 @@ function commit172(a,b,options={}){
  const plan=preview172(a,b,options)
  if(!plan.ok)return plan
  if(!authority62())return {...plan,ok:false,reason:'Shelter orders are unavailable.'}
+ if(plan.work213){
+  const reason=clearSite213(plan.work213)
+  if(reason)return {...plan,ok:false,reason}
+ }
  const list=s.shelters172??=[]
  const {pieces,cost,area,cells,material,door,bedAt,line,x,y,w,h}=plan
  const p={id:list.length+1,pieces,cost,area,cells,material,door,bedAt,line,x,y,w,h}
@@ -7564,6 +7594,7 @@ function commit172(a,b,options={}){
     for(const j of part.cells.slice(1))s.map[j]='q'
    }
    s.map[part.i]=tools[part.k][3]
+   if(part===pieces.at(-1))connectDoor213(door,plan.work213.cells)
    finishPiece172(part.i,{shelter172:p.id})
   }
   const blocked=new Set(cells.filter(i=>!open(i)))
@@ -12670,63 +12701,230 @@ function postClearing76(p){
 }
 function playerPlot76(i,plan,rooms,cost,crates,work){
  const c=cityState(),p=catalog70[plan.ever70];
- const job={manual76:true,id:++c.serial,i,plan:{...plan},cost,paid:{Stone:0,Wood:0},crates,day:day(),name:'Overseer',
+ const job={manual76:true,replace213:work.replace213,id:++c.serial,i,plan:{...plan},cost,paid:{Stone:0,Wood:0},crates,day:day(),name:'Overseer',
   type:rooms[0].type,kind:districts73[p.family][0],reason:'Player placement',approach:work.approach,
   origin70:i-p.entry%p.w-Math.floor(p.entry/p.w)*W,cells:[...rooms.flatMap(roomTiles),...work.approach]};
  c.plans.push(job);reserve70(job);
  if(!postClearing76(job))provision77(job);
  return ''
 }
-// Only direct Overseer placement enters here. The autonomous design and
-// supply queues never see a zero-cost project or a fictitious crew.
+// A direct placement replaces a footprint. Surveys, commissions and autonomous
+// expansion still go through buildingSite(), including its route protections.
+function footprint213(tiles){
+ const cells=new Set(tiles),anchors=new Set(),cuts=[]
+ let changed=0
+ for(const i of cells){
+  const r=roomAt(i)
+  if(r)anchors.add(r.anchor??r.i)
+  if(obstacle76(i))cuts.push(i)
+  else if(r||s.orders[i]||s.piles[i]||s.city?.roads[i]||s.city?.network73?.reserved[i]||
+   s.finishes?.[i]||s.space95?.[i]!=null||Growing.atCell(i)||fieldAt(i)||s.reserved172?.[i]||
+   s.drive?.parts[i]||s.hydro?.plants[i]||!('., '.includes(s.map[i])))changed++
+ }
+ const notice=[]
+ if(anchors.size)notice.push('Replaces '+anchors.size+' entire building'+(anchors.size===1?'':'s')+' on all floors')
+ if(changed&&!anchors.size)notice.push('Replaces existing tiles and orders')
+ if(cuts.length)notice.push('Clears '+cuts.length+' terrain tile'+(cuts.length===1?'':'s'))
+ if(cells.has(hub)||cells.has(s.frontier?.fire91))notice.push('Moves camp supplies')
+ return {cells,anchors,cuts,approach:[],notice:notice.join(' · ')}
+}
+function surveyPlayer213(i,p){
+ const rooms=makeBuilding(i,p)
+ const reason=!rooms?'Outside the map or wrong level':p.ever70===pyramid99&&(Z(i)!==0||p.levels>1)?'Pyramids require one surface floor':''
+ return {rooms,reason,work:reason?{}:footprint213(rooms.flatMap(roomTiles))}
+}
+function clearSite213(work){
+ const {cells,anchors}=work,affected=new Set(cells)
+ const parts=(s.rooms||[]).filter(r=>anchors.has(r.anchor??r.i))
+ for(const r of parts)for(const j of roomTiles(r))affected.add(j)
+ const touches=i=>affected.has(i)
+ const people=new Set(mapPeople())
+ if(s.hero?.i!=null)people.add(s.hero)
+ const busy=new Set([...people].map(d=>d.i))
+ const f=s.frontier,kit=f?.kit160
+ if(kit)for(const j of [kit.wash,kit.wc,kit.wc2,...Object.values(kit.rolls)])busy.add(j)
+ // Reserve distinct safe places before touching an order, person or item.
+ const reserved=new Map()
+ function relocate(key,i,level=Z(i)){
+  const start=at(X(i),Y(i),level)
+  const available=j=>!touches(j)&&!busy.has(j)&&!s.orders[j]&&!s.piles[j]&&!roomAt(j)&&!prisonAt(j)&&
+   !s.reserved172?.[j]&&!s.space95?.[j]&&!Growing.atCell(j)&&!fieldAt(j)&&'.,'.includes(s.map[j])&&waterDepth(j)<15
+  for(let r=1;r<Math.max(W,H);r++){
+   for(let x=Math.max(0,X(start)-r);x<=Math.min(W-1,X(start)+r);x++){
+    const left=x===X(start)-r||x===X(start)+r
+    for(let y=Y(start)-r;y<=Y(start)+r;y+=left?1:2*r){
+     if(y<0||y>=H)continue
+     const j=at(x,y,level)
+     if(available(j)){busy.add(j);reserved.set(key,j);return true}
+    }
+   }
+  }
+  return false
+ }
+ const refuge='Leave space outside the building for people and camp supplies.'
+ if(touches(hub)&&!relocate('hub',hub))return refuge
+ if(touches(f?.fire91)&&!relocate('fire',f.fire91))return refuge
+ if(kit)for(const group of [kit,kit.rolls])for(const k of group===kit?['wash','wc','wc2']:Object.keys(group)){
+  if(touches(group[k])&&!relocate(k,group[k]))return refuge
+ }
+ for(const cell of s.economy?.justice?.cells||[]){
+  if((touches(cell.tile)||anchors.has(cell.fortDD))&&(cell.inmate!=null||cell.fortDD==null)&&
+     !relocate(cell,cell.tile,s.sealed?1:0))return refuge
+ }
+ for(const d of people)if(touches(d.i)&&!relocate(d,d.i,Z(d.i)===2?0:Z(d.i))&&
+    !relocate(d,reserved.get('hub')??hub))return refuge
+ for(const cell of s.economy?.justice?.cells||[])if(reserved.has(cell)){
+  delete cell.fortDD;cell.tile=reserved.get(cell)
+  if(cell.inmate!=null)reserved.set(resident(cell.inmate),cell.tile)
+ }
+ if(f?.opening91?.cells?.some(touches))cancelCamp170('Camp site replaced. Choose a new hearth.')
+ for(const p of [...(s.city?.plans||[])])if(p.cells?.some(touches))releasePlot76(p)
+ for(const p of activePlans())if(footprint(p).some(touches))abandonLot(p)
+ for(const p of s.shelters172||[])if(!p.cancelled&&p.area.some(touches)){
+  if(!p.done)cancel172(p)
+  else p.cancelled=true
+ }
+ for(const [key,o] of Object.entries(s.orders)){
+  if(o.urban&&(touches(+key)||o.route73?.path.some(touches)||anchors.has(o.route73?.a)||anchors.has(o.route73?.b)))cancelCityJob(+key)
+ }
+ const net=s.city?.network73
+ if(net){
+  delete net.survey
+  net.lines=(net.lines||[]).filter(l=>!l.path?.some(touches)&&!anchors.has(l.a)&&!anchors.has(l.b))
+  for(const i of cells)delete net.reserved[i]
+ }
+ Growing.trim(cells)
+ for(const d of s.folk){
+  if(touches(d.visit70?.site))cancel70(d)
+  if(touches(d.i)||touches(d.job)||touches(d.destination)||d.path?.some(touches)||touches(d.load?.to))release(d)
+ }
+ for(const j of affected){
+  const placed=placed95(j)
+  if(placed){
+   for(const d of s.folk)if(d.visit70?.site===placed.r.i)cancel70(d)
+   remove95(j)
+  }
+  if(s.map[j]==='B')vacateBed(j)
+ }
+ for(const i of anchors){
+  const r=roomAt(i)
+  if(!r)continue
+  if(r.anchor==null)takeDown(r)
+  else if(!dismantleBuilding(r,true))return 'Could not remove the existing structure.'
+ }
+ if(reserved.has('hub')){
+  hub=reserved.get('hub')
+  if(s.sealed)s.refuge=hub
+  else if(f)f.camp=hub
+  s.piles[hub]='All'
+ }
+ if(reserved.has('fire')){
+  f.fire91=reserved.get('fire');s.map[f.fire91]='!'
+  if(f.camp170)f.camp170.site=f.fire91
+  delete kit?.boiler
+  if(f.camp125)delete f.camp125.cook
+ }
+ if(kit)for(const group of [kit,kit.rolls])for(const k of group===kit?['wash','wc','wc2']:Object.keys(group)){
+  if(reserved.has(k))group[k]=reserved.get(k)
+ }
+ const jobs=new Set(cells)
+ for(const j of cells){
+  const a=s.yardPart91?.[j]??j
+  if(s.yard91?.[a]){
+   jobs.add(a)
+   if(s.map[a]==='B')vacateBed(a)
+   removeYard91(a)
+   if('BAK'.includes(s.map[a]))s.map[a]=Z(a)?',':'.'
+  }
+  if(s.orders[j-N]?.k===8)jobs.add(j-N)
+  if(s.orders[j-2*N]?.k===13)jobs.add(j-2*N)
+ }
+ for(const i of jobs){
+  const o=s.orders[i]
+  if(!o)continue
+  clearRequests171(i)
+  for(const d of s.folk)if(d.job===i)release(d)
+  if(o.urban)cancelCityJob(i)
+  else{if(o.cost)pay(o.cost,-1);delete s.orders[i]}
+ }
+ for(const a of s.items)if(a.freight&&(touches(a.i)||touches(a.freight.dest)||a.freight.path.some(touches)))unloadFreight(a)
+ for(const i of cells){
+  const c=s.map[i]
+  if('SUR'.includes(c)){
+   const other=i+(Z(i)?-1:1)*(c==='S'?N:2*N)
+   if(s.map[other]===c&&!cells.has(other))s.map[other]=Z(other)===1?',':Z(other)===2?'^':'.'
+  }
+  if(fieldAt(i)){resolveCrop(fieldAt(i),false);delete s.land.plots[i]}
+  if(s.hydro?.v[i])waterTake(i,s.hydro.v[i])
+  for(const dict of [s.piles,s.supply161?.bins,s.finishes,s.farmCrops,s.bedCulture,s.city?.roads,s.drive?.parts,s.hydro?.plants])if(dict)delete dict[i]
+  s.map[i]=Z(i)===2?' ':Z(i)===1||'#ogr,'.includes(c)?',':'.'
+ }
+ if(s.hydro)for(const k of ['channel','inlets','wet','flooded'])if(Array.isArray(s.hydro[k]))s.hydro[k]=s.hydro[k].filter(j=>!cells.has(j))
+ if(f?.camp125?.beds)f.camp125.beds=f.camp125.beds.filter(j=>!touches(j)&&s.map[j]==='B')
+ for(const d of people){
+  if(reserved.has(d))d.i=reserved.get(d)
+  if(d.path?.some(touches)||reserved.has(d))d.path=[]
+ }
+ for(const a of s.items)if(!a.offsite&&touches(a.i))a.i=hub
+ if(typeof window!=='undefined')window.commandHUD?.invalidateMini?.()
+ return ''
+}
+// Give an isolated entrance a way back to the camp where one can be cut
+// through natural terrain. Never demolish a neighboring building for access.
+function connectDoor213(door,cells){
+ if(door==null||route(hub,door))return
+ const reach=flood(new Set()),parents=new Map([[door,null]])
+ for(const i of parents.keys()){
+  if(reach.has(i)){
+   for(let j=i;j!==door;j=parents.get(j)){
+    if(s.map[j]==='~')s.map[j]='='
+    else if(obstacle76(j))s.map[j]=Z(j)===1?',':'.'
+   }
+   return
+  }
+  for(const j of around(i)){
+   if(parents.has(j)||cells.has(j)||!open(j)&&!obstacle76(j)&&s.map[j]!=='~')continue
+   if(!open(j)&&(roomAt(j)||s.orders[j]||s.reserved172?.[j]||s.space95?.[j]!=null))continue
+   parents.set(j,i)
+  }
+ }
+}
 function creativeBuilding193(i,p){
  if(!creativePlayer193())return 'Creative mode is off'
  if(!p?.ever70||!catalog70[p.ever70])return 'Choose an Evermoot blueprint'
- if(p.ever70===pyramid99&&(Z(i)!==0||p.levels>1))return 'Pyramids require one surface floor'
- const parts=makeBuilding(i,p),work={}
- const problem=buildingSite(parts,work)
- if(problem)return problem
- const base=parts[0],pending=new Set(pendingWalls())
- const tiles=parts.flatMap(roomTiles)
- if(tiles.some(j=>s.orders[j]))return 'Cancel existing work on this site first'
- const original=s.map,next=original.slice()
- // Resolve approach cuts, both stair landings and cave exits before committing
- // any terrain. A rejected preview must leave the old map intact.
- try{
-  s.map=next
-  for(const j of work.approach)s.map[j]=s.map[j]==='T'?'.':','
-  const before=flood(pending)
-  for(const r of parts){
-   r.ground=r.ground.map(c=>c==='T'?'.':'#og'.includes(c)?',':c)
-   for(const j of r.cells70)s.map[j]=structuralTile(r,j)
-  }
-  const lower=parts.find(r=>Z(r.i)===1)
-  const after=lower?passages72(lower,before,pending):flood(pending)
-  const walls=new Set(parts.flatMap(roomWalls))
-  if([...before].some(j=>!walls.has(j)&&!after.has(j))||!after.has(i))return 'This plan blocks an existing route'
-  if(parts.some(r=>r.stations70.some(a=>!after.has(a.at)||a.staff!=null&&!after.has(a.staff))))return 'A workstation needs a clear approach'
-  if(mapPeople().some(d=>walls.has(d.i))||walls.has(s.hero?.i))return 'Move occupants away from the walls and furniture'
-  if(s.items.some(a=>walls.has(a.i)&&a.site185!=null))return 'Move reserved supplies away from this site'
- }finally{s.map=original}
+ const {rooms:parts,work,reason}=surveyPlayer213(i,p)
+ if(reason)return reason
+ const issue=clearSite213(work)
+ if(issue)return issue
  for(const r of parts){
+  r.ground=r.cells70.map(j=>s.map[j])
   stamp98(r,p)
   r.built=day();r.crew={}
+  for(const j of r.cells70)s.map[j]=structuralTile(r,j)
  }
- base.pattern=JSON.parse(JSON.stringify(p))
- for(const j of [...tiles,...work.approach])s.map[j]=next[j]
+ parts[0].pattern=JSON.parse(JSON.stringify(p))
  ;(s.rooms??=[]).push(...parts)
  s.hasPlans70=true
- const walls=new Set(parts.flatMap(roomWalls))
- for(const a of s.items)if(walls.has(a.i))a.i=i
- for(const d of s.folk)if(d.path?.some(j=>walls.has(j)))release(d)
+ connectDoor213(i,work.cells)
  for(const r of parts)open70(r)
  return ''
 }
-function orderBuilding(i,p,paid,crates=[],project=null){
+function orderBuilding(i,p,paid,crates=[],project=null,player=false){
  if(!p?.ever70||!catalog70[p.ever70])return 'Choose an Evermoot blueprint';
  if(p.ever70===pyramid99&&(Z(i)!==0||p.levels>1||!project&&!makers99()))return 'Pyramids need Sand Dwarves on the desert surface';
  const rooms=makeBuilding(i,p),cost=project?.cost??draftCost(p);
- const work={},problem=buildingSite(rooms,work,project);if(problem)return problem;
+ if(!rooms)return 'Outside the map or wrong level'
+ const work={replace213:player||project?.replace213}
+ if(work.replace213){
+  work.cuts=[];work.approach=[]
+  if(player){
+   const problem=clearSite213(footprint213(rooms.flatMap(roomTiles)))
+   if(problem)return problem
+   for(const r of rooms)r.ground=r.cells70.map(j=>s.map[j])
+  }else if(rooms.some(r=>r.cells70.some(j=>roomAt(j)||s.orders[j])))return 'Waiting for conflicting work'
+ }else{
+  const problem=buildingSite(rooms,work,project);if(problem)return problem
+ }
  if(project&&work.cuts.length)return "Access changed";
  const due={Stone:cost.Stone-(paid?.Stone||0),Wood:cost.Wood-(paid?.Wood||0)};
  s.hasPlans70=true;
@@ -12738,6 +12936,7 @@ function orderBuilding(i,p,paid,crates=[],project=null){
  rooms[0].pattern=JSON.parse(JSON.stringify(p));
  s.orders[i]={i,k:designTool,site70:p.ever70,cost,crates,craft77:{blocks:0,beams:0},started:day(),left:Math.ceil(rooms.flatMap(roomTiles).length*(p.ever70 ? .48 : 1.6))};
  begin80(s.orders[i],rooms,project);
+ if(work.replace213)s.orders[i].replace213=true
  if(p.ever70&&p.levels===3)prepare72(s.orders[i],rooms[0],rooms[2]);
  (s.rooms??=[]).push(...rooms);return ''
 }
@@ -12749,7 +12948,7 @@ function finishBuilding(i){
  // Builders set loose drops inside the room before closing the surrounding wall.
  const drops=loose().filter(o=>walls.has(o.i));
  const movable=new Set(drops);
- if((parts[0].link53&&!attached53(parts[0].link53))||!safeWing53([...walls,...pendingWalls(i)])||s.items.some(o=>walls.has(o.i)&&!movable.has(o))||s.enemies.some(d=>walls.has(d.i))){
+ if((parts[0].link53&&!attached53(parts[0].link53))||(!s.orders[i]?.replace213&&!safeWing53([...walls,...pendingWalls(i)]))||s.items.some(o=>walls.has(o.i)&&!movable.has(o))||s.enemies.some(d=>walls.has(d.i))){
   dismantleBuilding(parts[0]);log('Building canceled and refunded because the site became unsafe.');return false
  }
  for(const o of drops)o.i=roomAt(o.i).i;
@@ -12769,7 +12968,7 @@ function finishBuilding(i){
  if(parts[0].ever70){for(const part of parts)open70(part);return true}
  start54(parts[0]);assignHomes();household53(parts[0]);settleHome(parts[0]);log('Completed a building with '+parts.length+' rooms.');return true
 }
-function dismantleBuilding(r){
+function dismantleBuilding(r,replacing=false){
  if(buildingParts(r).some(v=>v.stations70?.some(o=>o.plan95))){log('Move or remove individual fixtures before dismantling.');return false}
  const parts=buildingParts(r),i=r.anchor;
  if(s.orders[i]?.work72)return cancelCityJob(i);
@@ -12783,18 +12982,20 @@ function dismantleBuilding(r){
  }else{
   const cells=new Set(parts.flatMap(roomTiles));
   const upper=new Set(parts.flatMap(v=>roomTiles(v).filter((j,n)=>v.ground[n]===' ')));
-  const before=flood(new Set()),original=s.map;
-  let after;
-  try{
-   s.map=original.slice();
-   for(const v of parts)roomTiles(v).forEach((j,n)=>s.map[j]=v.ground[n]);
-   after=flood(new Set())
-  }finally{s.map=original}
-  if([...before].some(j=>!upper.has(j)&&!after.has(j))){
-   log('Provide another route to all levels before dismantling.');return false
-  }
-  if(upper.size&&([...s.folk,...childrenOf(),...s.enemies,...s.items].some(v=>upper.has(v.i)))){
-   log('Clear the upper story and provide other stair access before dismantling.');return false
+  if(!replacing){
+   const before=flood(new Set()),original=s.map;
+   let after;
+   try{
+    s.map=original.slice();
+    for(const v of parts)roomTiles(v).forEach((j,n)=>s.map[j]=v.ground[n]);
+    after=flood(new Set())
+   }finally{s.map=original}
+   if([...before].some(j=>!upper.has(j)&&!after.has(j))){
+    log('Provide another route to all levels before dismantling.');return false
+   }
+   if(upper.size&&([...s.folk,...childrenOf(),...s.enemies,...s.items].some(v=>upper.has(v.i)))){
+    log('Clear the upper story and provide other stair access before dismantling.');return false
+   }
   }
   for(const d of [...s.folk,...childrenOf()])if(d.path?.some(j=>cells.has(j))||cells.has(d.destination)){
    if(!d.minor)release(d);d.path=[]
@@ -12871,8 +13072,7 @@ function paintPlanCell(g,r,i,x,y,w){
  }
 }
 function surveyBuilding76(i){
- const rooms=makeBuilding(i,blueprint),work={};
- return {rooms,work,reason:blueprint.ever70===pyramid99&&Z(i)!==0?'Pyramids need the desert surface':buildingSite(rooms,work)}
+ return surveyPlayer213(i,blueprint)
 }
 function previewBuilding(i,survey=surveyBuilding76(i)){
  const {rooms,work,reason}=survey;if(!rooms)return;
@@ -31404,6 +31604,15 @@ const Growing=(()=>{
   for(const i of g.cells)if(s.orders[i]?.garden===g.id)cancelCityJob(i)
   s.growing.zones=list().filter(v=>v!==g);index.delete(s.growing)
  }
+ function trim(cells){
+  if(!list().length)return
+  for(const g of list()){
+   for(const i of g.cells)if(cells.has(i)&&s.orders[i]?.garden===g.id)cancelCityJob(i)
+   g.cells=g.cells.filter(i=>!cells.has(i))
+  }
+  s.growing.zones=list().filter(g=>g.cells.length)
+  index.delete(s.growing)
+ }
  function tick(now=false){
   if(!list().length||!now&&s.t%6!==1||s.over||s.enemies.length||s.recall)return
   let slots=Math.min(10,Math.max(3,Math.ceil(s.folk.length/2)))
@@ -31433,7 +31642,7 @@ const Growing=(()=>{
    if(--slots<=0)return
   }
  }
- return {list,atCell,available,options,create,changeCrop,remove,tick}
+ return {list,atCell,available,options,create,changeCrop,remove,trim,tick}
 })()
 
 
@@ -38174,7 +38383,7 @@ function worldOpening(w=expeditionWorld(),location,heritage=-1,league=false,plan
   })
  }
  speed=0;restoreAtlas74(w);populatePeoples(w);
- if(!journey&&w!==capital?.world)w.mapWidth??=160;
+ if(!journey&&w!==capital?.world)w.mapWidth??=320;
  const panel=$('panel'),saved=s&&capital&&!saveBlocked;
  let selected=location==null?w.sites[0]:scoutSite(w,location)||w.sites[0];
  panel.innerHTML=`<div id="expedition">
@@ -38191,7 +38400,7 @@ function worldOpening(w=expeditionWorld(),location,heritage=-1,league=false,plan
  <div class="voyageSites">${w.sites.map(v=>'<button data-scout="'+v.i+'"><b>'+v.name+'</b><span>'+(regionName98(w,v)==='Coast'?'Coast · ':'')+landName98(w,v)+'</span></button>').join('')}</div>
  <details><summary>Chronicle &nbsp; · &nbsp; 100 years of history</summary>${w.history.map(([y,h])=>'<p>Year '+y+' &nbsp; '+h+'</p>').join('')}</details></div>
  <section class="sitePanel"><label for="scale52">Fortress map · each level</label>
- <select id="scale52"><option value="160">Vast · 160 × 120</option><option value="120">Expansive · 120 × 80</option><option value="90">Large · 90 × 60</option><option value="60">Classic · 60 × 40</option></select><div id="siteReport" aria-live="polite"></div>
+ <select id="scale52"><option value="320">Frontier · 320 × 240</option><option value="180">Great expanse · 180 × 120</option><option value="160">Vast · 160 × 120</option><option value="120">Expansive · 120 × 80</option><option value="90">Large · 90 × 60</option><option value="60">Classic · 60 × 40</option></select><div id="siteReport" aria-live="polite"></div>
  <label for="founders">${journey?'Founding people':'Your first followers'}</label>
  <select id="founders"><option value="-1">Mixed expedition</option>${w.peoples.map(p=>'<option value="'+p.id+'">'+p.name+'</option>').join('')}</select>
  <div id="kinGallery" aria-label="Founding races"></div><div id="foundingCustom"></div>
@@ -40358,7 +40567,7 @@ function drawWords(g,anchors){
   const boxes=[];
   // Use canvas coordinates even when the HUD is scaled. Never fall back to
   // drawing over an open control or the other half of the conversation.
-  for(const id of ['depth','zoom','raid','notice','where','levels20','roof20','enterAvatar','clayToggle','campButton170','residents59','sites84','desk62','journal60','crown62','audience18','diorama20','miniBox','tileCard','dwarf173','focus171','draft172','zoneBar78','brush173','survey170','talk18','commands']){
+  for(const id of ['depth','zoom','raid','notice','where','levels20','roof20','enterAvatar','clayToggle','campButton170','residents59','sites84','desk62','journal60','crown62','audience18','diorama20','miniBox','miniPin213','tileCard','dwarf173','focus171','draft172','zoneBar78','brush173','survey170','talk18','commands']){
    const p=$(id)?.getBoundingClientRect();
    if(p?.width&&p.height)boxes.push({x:(p.left-frame.left)*sx,y:(p.top-frame.top)*sy,w:p.width*sx,h:p.height*sy})
   }
@@ -45993,8 +46202,10 @@ if(!clayView){
 const atmosphere=weatherAt();
 const climateTints=({1:'#daa14c88',2:'#15553d55',3:'#85746366',4:'#daeffacc'});
 const activeRoof=z===2?new Set(activePlans().flatMap(footprint)):null;
-for(let b=0;b<H;b++)for(let a=0;a<W;a++){
-let x=ox+a*size,y=oy+b*size;if(x<-size||y<-size||x>w||y>h)continue;
+const x0=Math.max(0,Math.ceil(-ox/size)-1),x1=Math.min(W-1,Math.floor((w-ox)/size))
+const y0=Math.max(0,Math.ceil(-oy/size)-1),y1=Math.min(H-1,Math.floor((h-oy)/size))
+for(let b=y0;b<=y1;b++)for(let a=x0;a<=x1;a++){
+let x=ox+a*size,y=oy+b*size;
 let i=at(a,b,z),c=s.map[i],n=(i*77+a*b*3)%23,rock='#ogr'.includes(c);
 if(z===2&&c===' '){
  ctx.fillStyle=(a+b)%2?'#233443':'#263949';ctx.fillRect(x,y,size,size);
@@ -46203,9 +46414,24 @@ map.onpointerup=e=>{
  if(a==null)return;
  commandHUD.action(a,hover)
 };
+function directWall213(){
+ if(!creativePlayer193()||s.sealed&&z!==1)return
+ const k=frontierCursor?.fort===s?finishTypes[frontierCursor.kind]?.[2]:tool
+ if(k===10||k===11)return k
+}
 function commitMap(a,target){
  if(window.performance59?.busy){const owner=s,choice=tool,level=z;performance59.done.then(()=>{if(owner===s&&choice===tool&&z===level)commitMap(a,target)});return}
  hover=target;
+ const wall=directWall213()
+ if(wall){
+  const cells=region(a,target),reason=clearSite213(footprint213(cells))
+  if(reason)return tell(reason)
+  for(const i of cells){
+   s.map[i]=tools[wall][3]
+   if(frontierCursor?.fort===s)(s.finishes??={})[i]=frontierCursor.kind
+  }
+  tell(cells.length+' placed · Creative');update();draw();return
+ }
 if(frontierCursor?.fort===s){
  const cells=region(a,hover),n=cells.filter(i=>designate(i,frontierCursor.kind,false,creativePlayer193())).length;
  tell(n?n+(creativePlayer193()&&frontierCursor.kind!=='Fish'&&frontierCursor.kind!=='Gather'?' placed':' orders placed'):'No suitable site or missing supplies. '+$('tip').textContent);update();draw();return
@@ -46219,7 +46445,7 @@ function manual(i,ok){
  if(ok)for(const p of activePlans())if(footprint(p).includes(i)||tool===8&&footprint(p).includes(i+N)||tool===13&&footprint(p).includes(i+2*N))abandonLot(p);
  return ok
 }
-if(tool===designTool){const instant=creativePlayer193(),msg=instant?creativeBuilding193(hover,blueprint):orderBuilding(hover,blueprint);tell(msg||(instant?'Building complete':'Building ordered'));if(!msg)select(0)}
+if(tool===designTool){const instant=creativePlayer193(),msg=instant?creativeBuilding193(hover,blueprint):orderBuilding(hover,blueprint,undefined,[],null,true);tell(msg||(instant?'Building complete':'Building ordered'));if(!msg)select(0)}
 else if(tool===decorTool)placePiece(hover);
 else if(tool==12){let n=region(a,hover).filter(i=>manual(i,zone(i,filter))).length;tell(n+' storage tiles changed')}else if(tool==0)commandHUD.inspect(hover)
 else{let n=region(a,hover).filter(i=>manual(i,playerOrder193(i,tool))).length;if(n&&creativePlayer193()&&tool>=3&&tool!==9)tell(n+' placed · Creative');if(!n)tell(!creativePlayer193()&&!afford(buildCost86(tools[tool][2]))?'Insufficient supplies':'No suitable tiles here. '+toolHint86(tool))}
@@ -46271,10 +46497,11 @@ window.commandHUD=(()=>{
   <button id="undoOrder" title="Cancel last pending orders (Ctrl or Command Z)" disabled>↶ Undo</button>
   <button id="tracking" hidden title="Stop following"></button>
  </div>
- <section id="miniBox" hidden>
-  <div><b id="miniTitle"></b><button id="miniClose" aria-label="Close minimap">×</button></div>
-  <canvas id="miniMap" width="240" height="160" aria-label="Navigate this level" tabindex="0"></canvas>
-  <small><span>● People</span> <span>● Foes</span> <span>◆ Hatches & stairs</span></small>
+ <button hidden id="miniPin213" type="button" aria-controls="miniBox" aria-label="Open minimap" title="Open minimap (M)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m2 5 7-3 6 3 7-3v17l-7 3-6-3-7 3zM9 2v17m6-14v17"/></svg></button>
+ <section id="miniBox" aria-label="Minimap" hidden>
+  <div><b id="miniTitle"></b><button id="miniHome213" title="Center on camp" aria-label="Center on camp"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m2 11 10-9 10 9M5 9v12h5v-7h4v7h5V9"/></svg></button><button id="miniClose" title="Collapse minimap (M)" aria-label="Close minimap">−</button></div>
+  <canvas id="miniMap" width="360" height="240" aria-label="Navigate this level. Click, drag or use the arrow keys." tabindex="0"></canvas>
+  <small><span>● People</span> <span>● Foes</span> <span>◆ Stairs</span></small>
  </section>
  <section id="tileCard" hidden aria-label="Tile actions">
   <div><b id="tileTitle"></b><button id="tileClose" aria-label="Dismiss actions">×</button></div>
@@ -46309,41 +46536,79 @@ window.commandHUD=(()=>{
   const pos=walkerPose(following);cx=pos.x+.5;cy=pos.y+.5;z=Z(following.i);
   $('tracking').hidden=false;$('tracking').textContent='◎ '+following.name+' ×'
  }
- function toggle(open=box.hidden){
-  box.hidden=!open;$('miniToggle').setAttribute('aria-expanded',String(open));
-  if(open&&s)renderMini()
+ function toggle(open,remember=open===undefined){
+  open??=box.hidden
+  // Entering another tool temporarily dismisses overlays on narrow screens.
+  if(!remember&&!open&&!small.matches)return
+  if(remember)localStorage.setItem('dd.minimap.'+(small.matches?'touch':'wide'),open?'1':'0')
+  box.hidden=!open;$('miniPin213').hidden=open
+  $('miniToggle').setAttribute('aria-expanded',String(open))
+  if(open&&s){miniAt=0;renderMini()}
+ }
+ const terrain213=document.createElement('canvas'),basemap=terrain213.getContext('2d')
+ let miniWorld,miniFloor,miniAt=0
+ function preferred213(){
+  const saved=localStorage.getItem('dd.minimap.'+(small.matches?'touch':'wide'))
+  return saved==null?!small.matches:saved==='1'
  }
  const tint={'.':'#736f49',',':'#66616a','~':'#3583a6','=':'#cd9864','#':'#41424a',' ':'#13202b',T:'#315b42',o:'#a77052',g:'#d29d45',r:'#ba88cd',W:'#b6b2a5',F:'#9eae50','^':'#bcc3c3'};
  function renderMini(){
-  if(mini.width!==W*4||mini.height!==H*4){mini.width=W*4;mini.height=H*4}
-  pen.setTransform(1,0,0,1,0,0);
-  $('miniTitle').textContent=floorTitles[z]+' · '+clockText();
-  for(let n=0;n<N;n++){
-   const i=z*N+n,v=s.map[i];
-   pen.fillStyle=concealed(i)?'#20232c':'SUR'.includes(v)?'#ffcf65':s.orders[i]?'#8e91e4':roadAt(i)?'#b69970':tint[v]||'#ddaf78';
-   pen.fillRect(X(i)*4,Y(i)*4,4,4)
+  if(!box.offsetWidth)return
+  const now=performance.now()
+  // Sample terrain at most twice per second. Camera and units stay live.
+  if(miniWorld!==s||miniFloor!==z||!miniAt||now-miniAt>500){
+   miniWorld=s;miniFloor=z;miniAt=now
+   if(terrain213.width!==W||terrain213.height!==H){
+    terrain213.width=W;terrain213.height=H;mini.width=480;mini.height=Math.round(480*H/W)
+   }
+   $('miniTitle').textContent='↑ N · '+floorTitles[z]
+   const hidden=new Set(z===1?(s.caves||[]).filter(c=>!c.found).flatMap(c=>c.tiles):[])
+   const stairs=[]
+   for(let y=0;y<H;y++){
+    let color,start=0
+    for(let x=0;x<=W;x++){
+     const i=z*N+y*W+x,v=s.map[i]
+     const next=x===W?null:hidden.has(i)?'#20232c':s.orders[i]?'#a599ee':s.city?.roads[i]?'#d4ad7c':tint[v]||'#ddaf78'
+     if(x<W&&!hidden.has(i)&&'SUR'.includes(v))stairs.push(i)
+     if(next===color)continue
+     if(x){basemap.fillStyle=color;basemap.fillRect(start,y,x-start,1)}
+     color=next;start=x
+    }
+   }
+   basemap.fillStyle='#ffcf65'
+   const k=W/90
+   for(const i of stairs)basemap.fillRect(X(i)+.5-k,Y(i)+.5-k,2*k,2*k)
+  }
+  pen.setTransform(mini.width/W/4,0,0,mini.height/H/4,0,0)
+  pen.imageSmoothingEnabled=false;pen.drawImage(terrain213,0,0,W*4,H*4)
+  const home=z===0?(s.frontier?.fire91??hub):null
+  if(home!=null){
+   const x=X(home)*4+2,y=Y(home)*4+2,r=W/35
+   pen.strokeStyle='#ffdc82';pen.lineWidth=W/65;pen.beginPath();pen.arc(x,y,r*2,0,Math.PI*2);pen.stroke()
   }
   for(const d of [...s.folk,...childrenOf(),...s.enemies])if(Z(d.i)===z){
-   const x=X(d.i)*4,y=Y(d.i)*4;
-   pen.fillStyle='#10181b';pen.fillRect(x-1,y-1,6,6);
-   pen.fillStyle=d.enemy?'#ff6559':d===following?'white':'#63f7dc';pen.fillRect(x,y,4,4)
+   const x=X(d.i)*4+2,y=Y(d.i)*4+2,r=W/24
+   pen.fillStyle=d.enemy||s.enemies.includes(d)?'#ff6559':d===following?'white':'#63f7dc'
+   pen.beginPath();pen.arc(x,y,r,0,Math.PI*2);pen.fill()
+   pen.strokeStyle='#10181b';pen.lineWidth=W/65;pen.stroke()
   }
   for(const q of s.trails88?.sites||[]){
    const i=lead88(q);if(q.result||Z(i)!==z||concealed(i))continue;
-   const x=X(i)*4+2,y=Y(i)*4+2,r=Math.max(5,W/12);
+   const x=X(i)*4+2,y=Y(i)*4+2,r=W/24;
    pen.save();pen.translate(x,y);pen.rotate(Math.PI/4);pen.fillStyle='#302036';pen.fillRect(-r,-r,2*r,2*r);
    pen.fillStyle=q.trip?'#6bf3d0':'#ffcf61';pen.fillRect(-r*.7,-r*.7,1.4*r,1.4*r);pen.restore()
   }
   for(const v of s.depths89?.list||[]){
    const i=z===0?v.gate:v.rooms.filter(r=>r.open).at(-1)?.i;
    if(i==null||Z(i)!==z)continue;
-   const k=Math.max(5,W/12);
+   const k=W/22;
    pen.fillStyle='#160e1b';pen.fillRect(X(i)*4+2-k,Y(i)*4+2-k,2*k,2*k);
    pen.fillStyle=v.done?'#79e0ac':'#fc876a';pen.fillRect(X(i)*4+2-k*.7,Y(i)*4+2-k*.7,k*1.4,k*1.4)
   }
   const w=map.width/size*4,h=map.height/(size*rowScale)*4;
-  pen.strokeStyle='#fff5d0';pen.lineWidth=Math.max(2,W/40);
-  pen.save();pen.translate(cx*4,cy*4);if(D20.on())pen.rotate(-D20.yaw);pen.strokeRect(-w/2,-h/2,w,h);pen.restore()
+  pen.save();pen.translate(cx*4,cy*4);if(D20.on())pen.rotate(-D20.yaw)
+  pen.strokeStyle='#172636';pen.lineWidth=W/18;pen.strokeRect(-w/2,-h/2,w,h)
+  pen.strokeStyle='#fff5d0';pen.lineWidth=W/36;pen.strokeRect(-w/2,-h/2,w,h);pen.restore()
  }
  let moving=null;
  function navigate(e){
@@ -46356,11 +46621,17 @@ window.commandHUD=(()=>{
  mini.onlostpointercapture=()=>moving=null;
  mini.onkeydown=e=>{
   const step={ArrowLeft:[-3,0],ArrowRight:[3,0],ArrowUp:[0,-3],ArrowDown:[0,3]}[e.key];
-  if(!step)return;e.preventDefault();following=null;$('tracking').hidden=true;
+  if(!step)return;e.preventDefault();e.stopPropagation();following=null;$('tracking').hidden=true;
   cx+=step[0];cy+=step[1];clamp();draw()
  };
  $('miniToggle').onclick=()=>{if(box.hidden&&small.matches)dismiss();toggle()};
- $('miniClose').onclick=()=>toggle(false);
+ $('miniPin213').onclick=$('miniToggle').onclick
+ $('miniClose').onclick=()=>toggle(false,true)
+ $('miniHome213').onclick=()=>{
+  const i=s.frontier?.fire91??hub
+  following=null;$('tracking').hidden=true
+  z=Z(i);cx=X(i)+.5;cy=Y(i)+.5;hover=-1;clamp();draw()
+ }
  $('tracking').onclick=()=>{detach();draw()};
  $('tileClose').onclick=()=>{dismiss();hover=-1;draw()};
  function show(i,title,text){
@@ -46706,6 +46977,7 @@ function inspect122(d){
    ({work,reason}=plan.survey)
   }
   else if(tool===9&&cells.some((j,n)=>{const [tile,job,built]=plan.targets[n];return s.map[j]!==tile||s.orders[j]!==job||roomAt(j)?.built!==built}))reason='Selection changed. Select again.';
+  else if(directWall213())work=footprint213(cells)
   else if(tool!==9&&tool<suiteTool&&cells.some(campReserved170)){
    plan.blocked=new Set(cells.filter(campReserved170));reason='Camp supplies need this space.'
   }
@@ -46724,7 +46996,7 @@ function inspect122(d){
    if(reason&&plan.noSpace)reason+=' No suitable space within 16 tiles.'
   }
   confirm.disabled=!!reason||!deferred&&!afford(cost);
-  const clearing=work.cuts?.length?clearanceLabel76(work.cuts)+(work.approach.length?' · '+work.approach.length+' outside for access':''):'';
+  const clearing=work.notice||'';
   const ready=deferred?'Crew will gather '+Object.entries(cost).filter(([k,n])=>n>s.stock[k]).map(([k,n])=>(n-s.stock[k])+' '+k.toLowerCase()).join(' and '):clearing?'Clear before building':afford(cost)?'Ready to build':'Insufficient supplies';
   const text=tool===9?(reason||'Finished structures cannot be restored.'):[summary,reason||(instant?clearing:[clearing,ready].filter(Boolean).join(' · '))].filter(Boolean).join(' · ');
   if($('tileDetail').textContent!==text)$('tileDetail').textContent=text;
@@ -46767,10 +47039,10 @@ function inspect122(d){
    for(const j of span?.cells||[anchor])mark(j,'#ffd780')
   }
  }
- small.addEventListener('change',()=>toggle(false));
+ small.addEventListener('change',()=>toggle(preferred213(),true));
  window.addEventListener('keydown',e=>{if(e.key==='Escape')dismiss()});
- toggle(false);
- return {action,inspect,person,context,undo,follow,following:()=>!!following,focused:()=>selected91||following,track,paint,detach,dismiss,toggle,record171,record172,planning:()=>!!plan}
+ toggle(preferred213(),true);
+ return {action,inspect,person,context,undo,follow,following:()=>!!following,focused:()=>selected91||following,track,paint,detach,dismiss,toggle,record171,record172,planning:()=>!!plan,invalidateMini:()=>{miniAt=0}}
 })();
 
 </script><script>
@@ -47159,7 +47431,7 @@ window.Shelter172=(()=>{
   $('bar').after(nav)
   $('field').append(card)
   const shared=!line&&s.frontier.camp170?.site!=null&&!s.shelters172?.some(p=>p.bunks&&!p.cancelled)
-  const ui=draft={town:s,card,nav,mode:{line,material:'Wood',shared,bed:!line&&!shared},heading:card.querySelector('b'),bill:card.querySelector('strong'),note:card.querySelector('p')}
+  const ui=draft={town:s,card,nav,mode:{line,material:'Wood',shared,bed:!line&&!shared,replace213:true},heading:card.querySelector('b'),bill:card.querySelector('strong'),note:card.querySelector('p')}
   const bind=(id,fn)=>$(id+'172').onclick=()=>{if(active()===ui&&card.isConnected)fn()}
   bind('close',()=>{close();draw()})
   bind('edit',()=>{
@@ -47250,6 +47522,7 @@ window.Shelter172=(()=>{
   d.bill.textContent=creativePlayer193()?'Creative · Instant, no cost':!costs.length?'Free construction':need+'  ·  '+(gather.length?'Crew gathers '+gather.map(([k,n])=>n+(costs.length>1?' '+k.toLowerCase():' more')).join(' + '):'Materials available')
   d.note.textContent=m.shared?Object.keys(plan.bunks).length+' beds · Rolls move inside.':(m.line?'Drag a wall. Tap a middle tile for a door.':'Tap to move. Drag to resize. Tap a wall for the door.')+
    (gather.some(([k])=>k==='Stone')?' Crews may dig quarry stairs.':'')
+  if(plan.work213?.notice)d.note.textContent=plan.work213.notice
  }
  function choose(a,b){
   const d=active()
@@ -47350,7 +47623,7 @@ window.Shelter172=(()=>{
   }
   seen.clear()
   if(p?.ok){d.note.textContent='No other clear site. Your current plan still fits.';return}
-  d.note.textContent=d.mode.shared?'No clear site for seven beds. Mark trees, haul the logs, then return to Build.':'No clear site. Draw a different outline or clear trees.'
+  d.note.textContent='Draw a site to replace existing terrain and structures.'
   $('suggest172').hidden=false;$('suggest172').textContent='Mark trees'
   $('suggest172').onclick=()=>{close();select(2);draw();tell('Mark trees to chop. Return to Build after hauling.')}
   $('go172').textContent='Resume play'
@@ -58781,11 +59054,11 @@ const fortPlansDD={"School/library/0/":{"w":25,"h":21,"outdoor":"F","g":"#######
    c.id=n+1
   })
  }
- dismantleBuilding=function(r){
+ dismantleBuilding=function(r,replacing=false){
   if(s.economy?.justice?.cells.some(c=>c.fortDD===r.anchor&&c.inmate!=null)){
    log('Wait until all occupied cells are released before dismantling.');return false
   }
-  return nativeRemove(r)
+  return nativeRemove(r,replacing)
  }
  change72=function(base,level,add,...args){
   if(!add&&level===Z(base.i)&&s.economy?.justice?.cells.some(c=>c.fortDD===base.i))
