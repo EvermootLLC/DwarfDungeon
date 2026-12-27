@@ -26537,9 +26537,12 @@ function questDay47(){
  for(const d of [...s.folk].sort((a,b)=>score(b)-score(a)))if(champion47(q,d))break
 }
 function relic47(d){return d.relic47&&capital.realm?.deeds47?.relics[d.relic47-1]}
+function currentHero47(q,d){
+ return !!d&&q.hero===d.id&&d.hp>0&&!confined(d)&&s.folk.find(a=>a.id===q.hero)===d
+}
 function questStep47(d){
  const q=s.hall47?.active;
- if(!q||q.hero!==d.id||day()>=q.due||d.path.length||d.hunger>98||d.thirst>98||d.fatigue>105||s.recall)return false;
+ if(!q||!currentHero47(q,d)||(q.stage===2&&!(q.work>=q.need))||day()>=q.due||d.path.length||d.hunger>98||d.thirst>98||d.fatigue>105||s.recall)return false;
  const o=omens47[q.kind],goal=q.stage===2?q.base:q.target;
  if(d.i!==goal){
   if(q.blocked>s.t)return false;
@@ -26556,7 +26559,9 @@ function questStep47(d){
  return true
 }
 function settle47(q,d){
- const h=hall47();if(h.active!==q)return;
+ const h=hall47();if(!q||h.active!==q)return;
+ // Only the current roster object may turn in completed fieldwork. Null is reserved for overdue quests.
+ if(d===null?day()<q.due:(!currentHero47(q,d)||day()>=q.due||q.stage!==2||!(q.work>=q.need)||d.i!==q.base))return;
  const o=omens47[q.kind],ledger=deeds47();
  let text;
  if(d){
