@@ -2974,7 +2974,7 @@ function arrival101(review=false){
  panel.innerHTML=`<section id="arrival101">
  <header>${portrait101(p)}<div><small>Human &nbsp; ✦ &nbsp; Overseer</small><h2>${name}</h2><span>${escapeTitle(s.title)} · Day ${day()} · Paused</span></div></header>
  ${awakening?`<section class="wild120">
- <small>21.1 · Hearth & Home</small>
+ <small>21.2 · Hearth &amp; Harvest</small>
  <blockquote id="welcome170"></blockquote>
  <strong>${foodCount95()} food + ${s.frontier?.rations160||0} emergency rations · ${s.stock.Ale} ale · ${s.stock.Wood} wood · ${s.stock.Stone} stone stored</strong>
  ${s.landing172?'<br>Loose at the landing · '+s.landing172.Wood+' wood · '+s.landing172.Stone+' stone':''}
@@ -7377,7 +7377,7 @@ function count(c){return s.map.reduce((n,x)=>n+(x==c),0)}
 function dawn(){
 let a=s.stock,n=s.folk.length,b=count('B');
 youthDawn();if(s.over)return;workshops();armoryDay();dialogueDay();if(!s.slot)civilization();civicDay();economyDay();polityDay();communityDawn();assignHomes();historyDawn();scholarshipDawn();evolve42();regional98();sample43();politicsDay44();loreDawn46();questDay47();petitionsTick48();accordDay51();if(s.free51)movementDay50();
-if(a.Food<n||a.Ale<n)log('Supplies low. Expand farms and stills.');
+if(foodCount95()<n||a.Ale+(Camp160.active()?.water||0)<n)log('Supplies low. Check food and drinking water.');
 
 if(!s.sealed&&!s.recall&&!s.autoClose&&day()%4==0&&b>s.folk.length+childCount()+reservedBeds()&&a.Food>=n&&s.folk.length+childCount()<16){recruit();log(s.folk.at(-1).name+' joined the settlement.')}
 }
@@ -8340,9 +8340,12 @@ function needs(d){
  const body=d.genes43?.body;
  const strain=body?strain43(d,body):0;
  // New arrivals are rested and provisioned. Ease back to the usual rates over two days.
+ const camp=s.frontier?.camp170&&day()>1
  const pace180=s.frontier?.camp170?Math.min(1,.70+s.t/800):1
- d.hunger+=pace180*(.8+(body?(body.metabolism-50)*.0016:0));
- d.thirst+=pace180*(.84+strain*.5);
+ // Sleeping residents use less of their packed provisions overnight.
+ const nutrition=pace180*(camp?(asleep?.50:.94):1)
+ d.hunger+=nutrition*(.8+(body?(body.metabolism-50)*.0016:0));
+ d.thirst+=nutrition*(.84+strain*.5);
  if(asleep)d.fatigue=Math.max(0,d.fatigue-(covered125(d.i)||Camp160.roll(d)===d.i?3:s.map[d.i]==='B'?4:2)*(body?1+(body.recovery-50)*.002+(body.metabolism-50)*.001:1));
  else d.fatigue+=pace180*(s.frontier?.camp170&&day()>1?.68:1)*(ageYears(d)>=60?1.15:1)*(hasDiscovery('Insulated cloaks')?.8:1)*(d.trait=='Restless'?.96:.75)*(body?1+(50-body.stamina)*.002+strain:1)+(d.wounds.torso?.22:0);
  if(activityAt(d)==='Work'){
@@ -8379,6 +8382,16 @@ function personalTime(d){
    if(!edges(d.i).includes(d.path.at(-1))){release(d);return true}
    const before=d.i
    walkStep(d)
+   // Use the worksite walking pace on a long journey back to camp. Each
+   // step still goes through the traffic reservations and blocked doors.
+   if(s.frontier?.camp170&&day()>1&&d.i!==before&&!d.wounds.leg&&waterDepth(d.i)<6){
+    for(let n=0;n<2&&d.path.length>3&&edges(d.i).includes(d.path.at(-1))&&waterDepth(d.path.at(-1))<6;n++){
+     const prev=d.i
+     footTraffic.get(s)?.moved.delete(d)
+     walkStep(d)
+     if(d.i===prev)break
+    }
+   }
    if(s.frontier?.camp170&&d.path.length&&d.i===before){
     // A sleeping resident may block the only bunkhouse doorway all night.
     d.stall191=d.wait191===s.t-1?d.stall191+1:1;d.wait191=s.t
@@ -8661,7 +8674,10 @@ function walkStep(d,path=d.path){
     advance(d,path.pop());return
    }
   }
-  if(Z(next)!==Z(d.i)||!open(d.i)||moved.has(other)||other.care128||
+  // Opposing trips can exchange stair landings in one reservation,
+  // provided both links still exist. Neither endpoint is double-booked.
+  const stairs=swap&&s.map[next]==='S'&&s.map[d.i]==='S'&&edges(next).includes(d.i)
+  if(Z(next)!==Z(d.i)&&!stairs||!open(d.i)||moved.has(other)||other.care128||
      other.plan==='Resting'&&!other.path?.length||other.chatPause||other.enemy||other.guardian89){
    if(d.plan==='Resting'&&path.length===1){d.destination=d.i;path.length=0}
    return
@@ -8669,11 +8685,12 @@ function walkStep(d,path=d.path){
   // Take the opening at the side of a busy path instead of displacing the
   // walker behind us. In a one-cell passage, pair both halves of the pass.
   if(!swap){
-   if(!s.folk.includes(other))return
+   const guest=!s.folk.includes(other)
+   if(guest&&(!other.visitor129||other.visit70||other.path?.length))return
    const busy=other.job!=null||other.load||other.visit70||other.path?.length
    if(busy&&d.waitTile!==next){d.waitTile=next;return}
    const spare=around(next).find(j=>laneOpen(frame,j)&&j!==path.at(-2))
-   if(spare==null&&other.visit70)return
+   if(spare==null&&(guest||other.visit70))return
    if(busy)other.path.push(next)
    advance(other,spare??d.i)
   }else{
@@ -8898,11 +8915,22 @@ function inventory124(){
 function binLabel124(bin){
  return bin?[...bin].map(([k,n])=>n+' '+k).join(' · '):'Empty'
 }
+// Kettles occupy a blocked tile. Keep the batch at its real source until
+// a hauler reaches a free side, including batches from older saves.
+function pickup212(d,item){
+ if(item.k!=='Ale'||s.map[item.i]!=='!')return item.i
+ const busy=footTraffic.get(s)?.tiles
+ const score=i=>i===d.i?-1:distance(d.i,i)+(busy?.has(i)?6:0)
+ return around(item.i).filter(i=>open(i)&&waterDepth(i)<15)
+  .sort((a,b)=>score(a)-score(b)).find(i=>directRoute171(d,i))
+}
 function takeLoad(d,provisions=false){
  if(d.load||d.work126&&!rank126(d,'Haul'))return false;
  let list=loose();
  const hunger=foodCount95()<Supply161.target()&&list.some(o=>Supply161.edible(o.k))
- if(!provisions&&!hunger&&collectInputs(d))return true;
+ const camp=Camp160.active()
+ const drinks=camp&&s.stock.Ale<mouths95()&&list.some(o=>o.k==='Ale')
+ if(!provisions&&!hunger&&!drinks&&collectInputs(d))return true;
  if(provisions){
   const n=mouths95(),food=foodCount95();
   list=list.filter(o=>neededFood95(o.k,n,food))
@@ -8920,13 +8948,15 @@ function takeLoad(d,provisions=false){
  const reserving=preparing();
  const bias=Supply161.bias(d,list,hunger,needed);
  const urgent=o=>hunger&&Supply161.edible(o.k)?-5:clear.has(o.i)?-2.4:o.k==='Sand'||o.k==='Sandstone'?-2.05:s.land?.auto&&o.k==='Wood'&&s.stock.Wood<9?-2.25:s.land?.auto&&o.k==='Stone'&&s.stock.Stone<6?-2.1:['Food','Ale'].includes(o.k)&&s.stock[o.k]<3?-3:reserving&&['Food','Meal','Ale'].includes(o.k)&&s.stock[o.k]<s.folk.length*3?-2.5:needed.has(o.k)||['Water','Fiber','Fuel'].includes(o.k)&&s.stock[o.k]<3?-1:s.stock[o.k]<8?0:1;
- list.sort((a,b)=>urgent(a)-urgent(b)+(bias(b.k)-bias(a.k))||distance(d.i,a.i)-distance(d.i,b.i));
+ const need=o=>drinks&&o.k==='Ale'?(s.stock.Ale+camp.water<mouths95()?-6:-3.5):urgent(o)
+ list.sort((a,b)=>need(a)-need(b)+(bias(b.k)-bias(a.k))||distance(d.i,a.i)-distance(d.i,b.i));
  const tried=new Set();let reachable;
  for(let item of list){
   if(tried.has(item.k))continue;
-  const p=route(d.i,item.i);if(!p)continue;
+  const pickup=pickup212(d,item)
+  const p=route(d.i,pickup);if(!p)continue;
   let to=storeFor(item.k,item.i,reachable);
-  if(to!=null&&!reachable&&!route(item.i,to)){
+  if(to!=null&&!reachable&&!route(pickup,to)){
    reachable=flood(new Set(),d.i);to=storeFor(item.k,item.i,reachable)
   }
   if(to==null){tried.add(item.k);continue}
@@ -8934,7 +8964,7 @@ function takeLoad(d,provisions=false){
   for(let o of batch){o.owner=d.id;o.to=to}
   d.load={to,k:item.k,n:batch.length,from:item.i};d.path=p;return true
  }
- return !provisions&&(hunger&&collectInputs(d)||Supply161.distribute(d))
+ return !provisions&&((hunger||drinks)&&collectInputs(d)||Supply161.distribute(d))
 }
 function delivered171(item,d,site=false){
  if(item.batch171==null)return
@@ -8954,6 +8984,14 @@ function hauling(d){
   const b=crate186(h)
   if(!b||b.carrier!==d.id||b.done){dropLoad(d);return}
   if(d.i!==target&&!edges(d.i).includes(target)){
+   // A stockpile may be occupied long after the path was planned.
+   // Switch to an open neighboring face, keeping the same reserved crate.
+   if(d.path.length<=5&&footTraffic.get(s)?.tiles.has(d.path.at(-1))){
+    const busy=footTraffic.get(s).tiles
+    const alternate=around(target).filter(i=>!busy.has(i)&&open(i)&&waterDepth(i)<15)
+     .map(i=>route(d.i,i,false,busy)).filter(p=>p&&!p.some(i=>waterDepth(i)>=40)).sort((a,b)=>a.length-b.length)[0]
+    if(alternate)d.path=alternate
+   }
    if(d.path.length)move(d);else dropLoad(d)
    return
   }
@@ -8965,7 +9003,13 @@ function hauling(d){
   b.i=h.to;b.done=true;b.by=d.name;delete b.carrier
   practice(d,'Hauler');dropLoad(d);continueCrew184(d);return
  }
- const beside=(h.shelter172!=null&&!d.carrying||h.plot77!=null)&&d.path.length===1&&d.path[0]===target&&edges(d.i).includes(target)||!h.feed&&h.plot77==null&&s.piles[target]&&d.path.length===1&&d.path[0]===target&&edges(d.i).includes(target)&&footTraffic.get(s)?.tiles.has(target)
+ const kettle=!d.carrying&&h.k==='Ale'&&s.map[target]==='!'
+ if(kettle&&distance(d.i,target)!==1&&(!d.path.length||!open(d.path[0])||footTraffic.get(s)?.tiles.has(d.path[0]))){
+  const spot=pickup212(d,{i:target,k:h.k})
+  if(spot==null){dropLoad(d);return}
+  d.path=directRoute171(d,spot)
+ }
+ const beside=kettle&&distance(d.i,target)===1||(h.shelter172!=null&&!d.carrying||h.plot77!=null)&&d.path.length===1&&d.path[0]===target&&edges(d.i).includes(target)||!h.feed&&h.plot77==null&&s.piles[target]&&d.path.length===1&&d.path[0]===target&&edges(d.i).includes(target)&&footTraffic.get(s)?.tiles.has(target)
  if(d.path.length&&!beside){move(d);return}
  if(!beside&&d.i!==target){dropLoad(d);return}
  if(!h.feed&&h.plot77==null&&h.shelter172==null){
@@ -9048,7 +9092,7 @@ function workshops(){
  // A small camp kettle bridges the interval before the first brewery opens.
  const fire=s.frontier?.fire91
  if(!s.sealed&&fire!=null&&s.map[fire]==='!'&&s.land?.auto!==false&&!count('A')&&rawTotal('Ale')<2*s.folk.length){
-  const input=s.stock.Grain?'Grain':s.stock.Food>Supply161.target()?'Food':null
+  const input=s.stock.Grain>(s.frontier?.camp170?1:0)?'Grain':s.stock.Food>Supply161.target()?'Food':null
   if(input){change(input,-1);produce('Ale',5,fire)}
  }
  // Use the first available still for malt when food must stay in the pantry.
@@ -9155,8 +9199,15 @@ function careTick128(){
  for(const d of patients){
   const m=d.care128
   const bed=i=>s.map[i]==='B'&&open(i)&&waterDepth(i)<15
+  // A bed blocked by another sleeper must not prevent field treatment.
+  if(m.bed!=null&&m.bed!==d.i){
+   const left=distance(d.i,m.bed)
+   if(m.best212==null||left<m.best212){m.best212=left;m.advanced212=s.t}
+   else if(s.t-m.advanced212>=6){delete m.bed;m.retry=s.t+24}
+  }
   if(!bed(m.bed)||d.i!==m.bed&&!route(d.i,m.bed)){
    delete m.bed
+   delete m.best212
    if(s.t>=(m.retry||0)){
     const i=sleepSpot(d)
     if(bed(i)&&!patients.some(f=>f!==d&&f.care128?.bed===i))m.bed=i
@@ -9546,16 +9597,23 @@ function conclude(a,t,text,facet=0){
 function traits(a){return signals.map(k=>a.profile.values[k]/100)}
 function personalChoice(d){
  // Packed provisions remain available on a long walk to a bed or a companion.
- if(s.t<(d.reviewAt||0)||d.plan&&Math.max(d.hunger,d.thirst)<100)return;
+ const camp=!!s.frontier?.camp170&&!!Camp160.active()
+ const need=Math.max(d.hunger,d.thirst)
+ // A ration and a drink are separate decisions. Don't spend an hour
+ // waiting for the next review when both are nearly critical.
+ const cooldown=s.t<(d.reviewAt||0)
+ if(camp?(cooldown||d.plan)&&need<92:cooldown||d.plan&&need<100)return;
  const weights={},delta={},[duty,care,drive,fear]=traits(d);
- const meal=['Breakfast','Lunch'].includes(activityAt(d));
- if((!mealAtHome(d)||d.hunger>=108)&&d.hunger>=(meal?60:102)&&(s.stock.Food||s.stock.Meal||personalItem(d,"Food")||personalItem(d,"Meal"))){weights.eat=d.hunger+fear*12;delta.eat=8}
- if(d.thirst>=(meal?60:102)&&(s.stock.Ale||personalItem(d,"Ale")||Camp160.active()?.water>0)){weights.drink=d.thirst+drive*10;delta.drink=8}
+ const block=activityAt(d),meal=block==='Breakfast'||block==='Lunch'||camp&&(block==='Supper'||block==='Leisure'&&activityAt(d,s.t+5)==='Sleep')
+ const eatAt=camp?(meal?68:87):(meal?60:102)
+ const drinkAt=camp?(meal?64:84):(meal?60:102)
+ if((!mealAtHome(d)||d.hunger>=(camp?93:108))&&d.hunger>=eatAt&&(s.stock.Food||s.stock.Meal||personalItem(d,"Food")||personalItem(d,"Meal"))){weights.eat=d.hunger+fear*12;delta.eat=8}
+ if(d.thirst>=drinkAt&&(s.stock.Ale||personalItem(d,"Ale")||Camp160.active()?.water>0)){weights.drink=d.thirst+drive*10;delta.drink=8}
  const idle=!inParty89(d)&&!d.chatPause&&!d.plan&&d.tending==null&&!d.load&&d.job==null&&!s.enemies.length;
- if(idle&&(d.fatigue>=115||d.hp<45&&d.fatigue>45)){weights.sleep=d.fatigue+fear*18+(100-d.hp);delta.sleep=7}
+ if(idle&&(d.fatigue>=(camp?94:115)||d.hp<45&&d.fatigue>45)){weights.sleep=d.fatigue+fear*18+(100-d.hp);delta.sleep=7}
  if(idle&&!mealAtHome(d)&&activityAt(d)==='Leisure'&&!s.community?.active&&!s.community?.routines?.some(p=>!p.done&&p.seats&&(p.a===d.id||p.b===d.id))&&(d.lonely>=78||d.mood<28&&d.lonely>40)){weights.socialize=d.lonely+care*24+(d.trait=='Sociable'?15:0);delta.socialize=6}
  if(!Object.keys(weights).length)return;
- weights.continue=Math.max(d.hunger,d.thirst)>=110?12:65+32*duty;
+ weights.continue=need>=(camp?92:110)?12:camp&&meal?32+20*duty:65+32*duty;
  const prior=d.trace,margin=100-Math.ceil(Math.max(d.hunger,d.thirst,d.fatigue,d.lonely));
  const t=choose(d,'needs',weights,{margin,health:d.hp,hunger:d.hunger,thirst:d.thirst,fatigue:d.fatigue,company:d.lonely},delta);
  const k=t.proposal;
@@ -9573,7 +9631,7 @@ function personalChoice(d){
   }else result='Continued current duty';
   return result
  }))conclude(d,t,result,k=='socialize'?1:3);
- d.reviewAt=s.t+5;
+ d.reviewAt=s.t+(camp&&need>=82?2:5);
  if(s.enemies.length||d.tending!=null||d.job!=null||d.load){d.interlude=t;d.trace=prior}
 }
 function stance(a,targets){
@@ -10956,7 +11014,7 @@ function behaviorStep122(d,live=null){
   switch(key){
    case 'hold':result=active(d.hp<=0||confined(d)||d.sailing100);break
    case 'party':
-    if(!live&&inParty89(d)){d.action=s.depths89.run.stage+' · '+s.depths89.list[s.depths89.run.site].name;result='running'}
+    if(!live&&inParty89(d)){d.action=(s.depths89.run.rest212?'Resting on the trail':s.depths89.run.stage)+' · '+s.depths89.list[s.depths89.run.site].name;result='running'}
     break
    case 'flood':result=active(!s.recall&&escapeFlood(d));break
    case 'recall':result=active(s.recall&&!live);break
@@ -10969,6 +11027,7 @@ function behaviorStep122(d,live=null){
    case 'talk':result=active(pauseForTalk(d));break
    case 'squad':result=active(BT122.follow(d,v));break
    case 'available':
+    if(!d.plan&&!d.visit70&&!dutyActive(d)&&!d.chatPause&&readyCrew212(d)){result='failure';break}
     if(activityAt(d)==='Work'&&!d.plan&&!d.visit70&&!dutyActive(d)&&!d.chatPause&&s.autonomy&&Camp160.dispatch(d))break
     if(s.autonomy&&BT122.free(d)&&!s.community?.active&&!d.meal&&(!d.routine||d.routine.done)&&
        !(scenes.get(d)?.end>s.t&&['Eat','Drink','Sit'].includes(scenes.get(d).kind)))result='success'
@@ -16235,7 +16294,7 @@ function experience150(stars=false){
   return '<button data-feed="'+(ops.push(fn)-1)+'">'+esc(text)+'</button>'
  }
  const stages=stages150(b),level=b.stage150||0,next=stages[level+1],done=b.day150||[]
- let html='<small>21.1 · FROM CAMP TO COLONY &nbsp; / &nbsp; DAY '+day()+'</small><div class="title110">'+esc(s.title)+' · '+stages[level][0]+'</div>'
+ let html='<small>21.2 · FROM CAMP TO COLONY &nbsp; / &nbsp; DAY '+day()+'</small><div class="title110">'+esc(s.title)+' · '+stages[level][0]+'</div>'
  if(next)html+='<small>Next · '+next[0]+' · '+s.folk.length+'/'+next[1]+' residents · '+(next[2]?'✓ ':'○ ')+next[3]+'</small>'
  const events=events110().filter(e=>!e.muted)
  const card=e=>button((e.critical?'⚠ ':e.favorite?'★ ':'◇ ')+e.title+' · '+timing110(e),()=>directorPanel110(e.key))
@@ -20220,6 +20279,7 @@ function pantry95(){
  return s.food95??={off:{},patches:[],log:[],last:{},totals:{Forage:0,Hunt:0,Farm:0}}
 }
 function foodCount95(){return s.stock.Food+(s.stock.Meal||0)}
+function drinkCount212(){return s.stock.Ale+(Camp160.active()?.water||0)}
 function mouths95(){return Math.max(1,s.folk.length+childCount())}
 function foodNote95(kind,text,i,n=0){
  const f=pantry95();
@@ -20557,7 +20617,7 @@ function foodPanel95(message=''){
   Hunt:['Hunting',qty(wild.length,'nearby target'),'Wild adult game only. Hunters leave at least two eligible animals alive. Game can escape.'],
   Farm:['Farming',qty(count('F'),'farm')+' · '+qty(crops.length,'grain field'),'Harvest ripe grain first. Otherwise plant a local food crop. Farms yield at dawn.']
  };
- let body='<div id="survival95"><div class="pantry95">'+[[food,'Stored food & meals'],[pending,'Awaiting delivery'],[n,'Residents'],[s.stock.Ale,'Ale']].map(([v,k])=>'<span><b>'+v+'</b>'+k+'</span>').join('')+'</div>'+
+ let body='<div id="survival95"><div class="pantry95">'+[[food,'Stored food & meals'],[pending,'Awaiting delivery'],[n,'Residents'],[drinkCount212(),'Ready drinks']].map(([v,k])=>'<span><b>'+v+'</b>'+k+'</span>').join('')+'</div>'+
   '<p role="status">'+esc(message||(!can?'Food orders unavailable during shelter, emergencies or local self-rule.':!automatic?'Automatic food gathering is paused.':food<2*n?'Low reserves · Food work takes priority over new construction.':'Workers gather food at founding and when reserves fall below four rations per resident.'))+'</p>'+
   campPanel125()+(s.frontier?.camp170?'<p>New expeditions start automatic foraging on day two. Use Auto to change it. Two food and one spare clean water make three portions of stew when reserves run low. Batches cooked · '+(s.frontier.camp125?.stews185||0)+'</p>':'')+'<p>Auto applies to survival orders. Existing jobs and regular land management continue.</p>';
  for(const [k,[title,summary,help]] of Object.entries(kinds)){
@@ -23242,9 +23302,22 @@ const Sanitation140=(()=>{
     choices.push({site:i,n:-1,goal,san140,score:range71(d.i,goal)+15})
   }
   if(!toilet)for(const l of s.city?.works?.lines||[])if(l.live&&l.kind==='Well')add(l.i,'well')
+  const kit=Camp160.active()
+  if(kit&&s.frontier?.camp170){
+   // Compare actual walking distance to the camp facilities and the
+   // private bathroom. Retain a preference for privacy when close.
+   for(const spot of toilet?[kit.wc,kit.wc2]:[kit.wash]){
+    if(!Camp160.valid(spot)||s.folk.some(a=>a!==d&&(a.i===spot||a.visit70?.goal===spot)))continue
+    choices.push({site:spot,n:-1,goal:spot,san140:toilet?'wc':'well',camp160:true,score:range71(d.i,spot)+4})
+   }
+  }
   function take(){
-   for(const v of choices.sort((a,b)=>a.score-b.score).slice(0,12)){
-    const path=route(d.i,v.goal)
+   const options=choices.sort((a,b)=>a.score-b.score).slice(0,12).map(v=>({v,path:route(d.i,v.goal)}))
+   if(kit&&s.frontier?.camp170)options.sort((a,b)=>{
+    const cost=({v,path})=>(path?.length??Infinity)+v.score-range71(d.i,v.goal)
+    return cost(a)-cost(b)
+   })
+   for(const {v,path} of options){
     if(!path||path.some(i=>waterDepth(i)>=40))continue
     // Wait for the camp basin if the river trip would consume the shift
     // or leave an exhausted worker far from the bedrolls.
@@ -23257,8 +23330,8 @@ const Sanitation140=(()=>{
    }
   }
   if(take())return true
-  const kit=Camp160.active(),spot=toilet?[kit?.wc,kit?.wc2].find(i=>Camp160.valid(i)&&!s.folk.some(a=>a.visit70?.camp160&&a.visit70.site===i)):kit?.wash
-  if(spot!=null&&Camp160.valid(spot)){
+  const spot=toilet?[kit?.wc,kit?.wc2].find(i=>Camp160.valid(i)&&!s.folk.some(a=>a.visit70?.camp160&&a.visit70.site===i)):kit?.wash
+  if(!s.frontier?.camp170&&spot!=null&&Camp160.valid(spot)){
    choices.length=0
    if(!s.folk.some(a=>a.visit70?.camp160&&a.visit70.site===spot))choices.push({site:spot,n:-1,goal:spot,san140:toilet?'wc':'well',camp160:true,score:0})
    if(take())return true
@@ -23287,6 +23360,7 @@ const Sanitation140=(()=>{
   }
   const v=d.visit70,k=v.san140
   if(!k)return false
+  if(s.frontier?.camp170&&day()>1&&activityAt(d)==='Sleep'&&!v.until&&!v.out141&&d.bladder<88){cancel70(d);return false}
   const r=v.n>=0&&site95(v.site),o=r?.stations70?.[v.n]
   if(s.recall||s.enemies.length||d.hp<=0||confined(d)||s.t>v.expires||waterDepth(v.goal)>=40||
     (v.n>=0?o?.k!==k||o.at!==v.goal||o.pin90==='off'||!stationOpen82(r,o):v.camp160?!Camp160.valid(v.site):k==='river'?s.map[v.site]!=='~':!s.city?.works?.lines.some(l=>l.live&&l.i===v.site&&l.kind==='Well'))){
@@ -23300,7 +23374,12 @@ const Sanitation140=(()=>{
   if(Privacy141.wait(d,v,r,o))return true
   if(d.i!==v.goal){
    if(!d.path.length||!edges(d.i).includes(d.path.at(-1))||waterDepth(d.path.at(-1))>=40){cancel70(d);return false}
-   d.action= k==='wc'?'Finding a toilet':'Going to wash';move(d);return true
+   d.action= k==='wc'?'Finding a toilet':'Going to wash';move(d)
+   if(s.frontier?.camp170&&day()>1&&d.i!==v.goal){
+    if(v.left212==null||d.path.length<v.left212){v.left212=d.path.length;v.advanced212=s.t}
+    else if(s.t-v.advanced212>=8){cancel70(d);d.next140=s.t+1}
+   }
+   return true
   }
   d.action=labels[k];v.until??=s.t+(k==='wc'?3:k==='pool'?8:5)
   if(s.t>=v.until){
@@ -27420,7 +27499,7 @@ function checkApproach80(d,o,w){
  if(!last||last.goal!==goal||d.path.length<last.left){
   approach80.set(w,{goal,left:d.path.length,at:s.t});return
  }
- if(s.t-last.at<4)return;
+ if(s.t-last.at<(o.founding188&&o.site70?.startsWith('House/cottage/')?2:4))return;
  approach80.delete(w);
  const box=w.kind==='haul'?o.crates[w.box]:null;
  const target=box?(box.carrier==null?box.i:box.drop185??o.i):w.kind==='craft'?w.bench185??o.i:w.tile;
@@ -27448,8 +27527,9 @@ function checkApproach80(d,o,w){
  release(d);d.nextDuty=Math.max(d.nextDuty||0,s.t+4)
 }
 function supplyTick80(){
- if(s.t%4||!s.city?.sites80?.length)return;
+ if(!s.city?.sites80?.length)return;
  for(const o of sites80()){
+  if(s.t%4&&!(o.founding188&&o.site70?.startsWith('House/cottage/')))continue
   if(!o.team80.live82){restoreSite82(o);o.team80.live82=true}
   for(const id of Object.keys(o.team80.workers)){
    const d=resident(+id);
@@ -27516,8 +27596,14 @@ function label80(o){
 }
 // Active assignments reserve capacity even before the builder reaches the site.
 function materialReady103(o,k,workers){
- const t=o.team80,made=o.craft77[k==='Stone'?'blocks':'beams'],n=t.slots[k].length;
- const limit=o.cost[k]===0?n:Math.min(n-Number(made<o.cost[k]),Math.ceil(made*n/o.cost[k]));
+ const t=o.team80,n=t.slots[k].length;
+ // The original wall budget stays earmarked for walls. Only extra cut
+ // slabs can cover timber slots, including after a mid-build conversion.
+ const slabs=o.slabs212||0,wallCost=o.cost.Stone-slabs
+ const cost=k==='Stone'?wallCost:o.cost.Wood+slabs
+ const made=k==='Stone'?Math.min(wallCost,o.craft77.blocks):
+  o.craft77.beams+Math.max(0,o.craft77.blocks-wallCost)
+ const limit=cost===0?n:Math.min(n-Number(made<cost),Math.ceil(made*n/cost));
  return t.used[k]+workers.filter(w=>w.kind==='lay'&&w.k===k).length<limit
 }
 function installTile103(o,r,j,k){
@@ -27731,7 +27817,11 @@ function work80(d,o){
   r.laid80[j]=1
   // Workshop crews can use the newly installed benches for final fitting.
   const bench=phase189(r,j)===2&&o.site70?.startsWith('Workshop/')&&r.stations70?.some(a=>stationOpen82(r,a))
-  progress[j]=(progress[j]||0)+fittingRate190(d,r,j,w.k,t.total)*(bench?1.3:1)
+  // Pre-cut blocks on small, single-storey cottages use the previous
+  // course as a template. The first course and complex fittings take full time.
+  const repeat=o.site70?.startsWith('House/cottage/')&&t.total<=96&&w.k==='Stone'&&
+   t.used.Stone>=3&&o.craft77.blocks>=o.cost.Stone&&phase189(r,j)===2
+  progress[j]=(progress[j]||0)+fittingRate190(d,r,j,w.k,t.total)*(bench?1.3:repeat?1.25:1)
   if(progress[j]<1)return
   delete progress[j]
   installTile103(o,r,j,w.k)
@@ -27747,8 +27837,31 @@ function continueCrew184(d){
  if(d.job!=null||d.load||d.plan||d.resumeJob!=null||d.requestedJob!=null||d.path.length||
     !canWork171(d)||activityAt(d)!=='Work'||Math.max(d.hunger,d.thirst,d.fatigue)>=98||d.bladder>=85||s.front)return
  if(d.work126&&rank126(d,"Build")===1&&blueprint192(s.orders[d.crewSite81])&&schedule80(d,1))return
+ if(readyCrew212(d))return
  if(d.work126)assignWork(d,null,null,true)
  else schedule80(d)
+}
+
+// Keep fitters at the bench for a short handoff between floors, furniture
+// and walls. A real shortage, higher priority, or long wait frees them.
+function readyCrew212(d){
+ const o=s.orders[d.crewSite81]
+ if(!o?.team80||!o.site70?.startsWith('House/cottage/')||!(d.fitTick190>=s.t-3)||
+    d.requestedJob!=null||d.resumeJob!=null||!rank126(d,'Build')||higherPriority171(d,'Build')||
+    !s.autonomy||s.front||s.recall||s.enemies.length||activityAt(d)!=='Work'||
+    Math.max(d.hunger,d.thirst,d.fatigue,d.bladder)>=88||foodCount95()<mouths95())return false
+ const phase=buildPhase189(o)
+ if(phase>=2)return false
+ const t=o.team80,crew=Object.values(t.workers)
+ if(!materialReady103(o,phase===0?'Wood':'Stone',crew))return false
+ const pending=new Set(crew.filter(w=>w.kind==='lay').map(w=>w.tile))
+ if(!pending.size)return false
+ for(const j of t.slots.Wood){
+  const r=roomAt(j)
+  if(r.laid80[j]!==2&&phase189(r,j)===phase&&!pending.has(j))return false
+ }
+ d.action=phase?'Preparing wall sections':'Preparing fittings'
+ return true
 }
 
 function blueprint192(p){
@@ -27763,7 +27876,11 @@ function blueprintCrew192(){
  const sites=[...(s.city.plans||[]),...sites80()].filter(p=>blueprint192(p)&&(p.team80||p.manual76||running))
  if(!sites.length)return
  const frame=footTraffic.get(s)
- const passes=sites.some(p=>(p.site70||p.plan?.ever70||"").startsWith("Workshop/"))?20:9
+ const steps=p=>{
+  const id=p.site70||p.plan?.ever70||''
+  return id.startsWith('Workshop/')?20:id.startsWith('House/cottage/')?14:9
+ }
+ const passes=Math.max(...sites.map(steps))
  for(let n=0;n<passes;n++)for(const d of s.folk){
   if(n&&!d.load&&d.job==null)continue
   if(activityAt(d)!=='Work'||!canWork171(d)||d.plan||d.care128||d.helping128!=null||d.chatPause||d.visit70||d.tending!=null||Math.max(d.hunger,d.thirst,d.fatigue)>=110)continue
@@ -27781,7 +27898,7 @@ function blueprintCrew192(){
   const p=sites.find(p=>o===p||
    p.id!=null&&(h?.plot77===p.id||h?.stage186===p.id||o?.source77===p.id||o?.plot75===p.id)||
    h?.from!=null&&['Wood','Stone','Ore'].includes(h.k)&&(p.cells?.includes(h.from)||range71(p.i,h.from)<=14))
-  if(!p||n>=9&&!(p.site70||p.plan?.ever70||"").startsWith("Workshop/"))continue
+  if(!p||n>=steps(p))continue
   if(h||d.path.length){
    frame.moved.delete(d)
    stepping191=d
@@ -28173,6 +28290,7 @@ function muster89(){
  let v=b.list.find(q=>q.request);
  if(!v){
   if(!s.autonomy||day()<4||s.t%120!==10||s.stock.Food<8||s.stock.Ale<5||s.trails88?.sites.some(q=>q.request))return;
+  if(s.frontier?.camp170&&(foodCount95()<mouths95()*2||s.stock.Ale+(Camp160.active()?.water||0)<mouths95()*2))return
   // Small founding crews secure their first shelter before splitting up.
   if(s.folk.length<10&&!s.city?.paused&&!s.rooms?.some(r=>r.built&&!r.type))return;
   if(s.city&&(s.city.plans.length||s.city.sites80?.length)&&workload80(s.city).workers.length<9)return;
@@ -28229,7 +28347,7 @@ function award89(v,team){
 function dismiss89(v,reason){
  const b=s.depths89,run=b.run,team=members89();
  if(!run)return;
- if(run.treasure&&!reason&&team.length&&team.every(d=>d.i===hub))award89(v,team);
+ if(run.treasure&&!reason&&team.length&&team.every(d=>assembled89(d,hub)))award89(v,team);
  const text=reason||run.why||'Returned to camp';
  for(const d of team){
   endExperience(d,run.studies[run.ids.indexOf(d.id)],v.done?1:0,text);
@@ -28240,22 +28358,39 @@ function dismiss89(v,reason){
  if(!v.done){v.note=text;v.rest=!!run.retreat;partyNote89(v,text);log(v.name+' · '+text)}
  delete b.run;b.next=s.t+120
 }
+// Allow a short queue at a shared meeting point with a single approach.
+// Combat still requires each member to reach their own assigned post.
+function assembled89(d,i){
+ if(d.i===i)return true
+ if(Z(d.i)!==Z(i)||distance(d.i,i)>2)return false
+ return edges(d.i).some(j=>j===i||Z(j)===Z(i)&&waterDepth(j)<40&&edges(j).includes(i))
+}
 // Paths are stored in reverse order, as in normal resident movement. Revalidate
 // each step against new walls, floods and stairs, including after a save reload.
 function march89(run,team,targets){
- let arrived=true;
+ const shared=targets.every(i=>i===targets[0]);
+ const foes=new Set(guardians89().map(d=>d.i));
+ const reached=(d,n)=>d.i===targets[n]||shared&&n>0&&assembled89(d,targets[n]);
  for(const [n,d] of team.entries()){
   const i=targets[n];
-  if(d.i===i)continue;
+  if(reached(d,n))continue;
   let path=run.paths[d.id];
-  if(!path?.length||path[0]!==i||!edges(d.i).includes(path.at(-1)))path=run.paths[d.id]=route(d.i,i);
+  if(!path?.length||path[0]!==i||!edges(d.i).includes(path.at(-1)))path=run.paths[d.id]=route(d.i,i,false,foes.size?foes:null);
   if(!path?.length||waterDepth(path.at(-1))>=40)return -1;
-  if(s.t%walkInterval(d)===0){d.i=path.pop();run.last=s.t}
-  if(d.i!==i)arrived=false
+  if(s.t%walkInterval(d)===0){
+   walkStep(d,path)
+   // A blocked doorway can bounce the same traveler back every tick.
+   // Only genuine progress toward the destination renews the route.
+   const legs=run.legs212??={},prior=legs[d.id]
+   if(!prior||prior.goal!==i||path.length<prior.left){
+    legs[d.id]={goal:i,left:path.length}
+    run.last=s.t
+   }
+  }
  }
- return Number(arrived)
+ return Number(team.every(reached))
 }
-function stage89(run,name){run.stage=name;run.paths={};run.last=s.t;run.work=0}
+function stage89(run,name){run.stage=name;run.paths={};delete run.legs212;run.last=s.t;run.work=0}
 function trap89(v,r,team){
  const skill=d=>(['Miner','Smith','Builder'].includes(d.role)?24:0)+livedValue(d,'Mastery')*.42+(legendary89(d)==='Key'?25:0)+Math.min(12,d.xp);
  const expert=team.slice().sort((a,b)=>skill(b)-skill(a))[0],tools=s.stock.Tools>0;
@@ -28280,7 +28415,18 @@ function delve89(){
  if(!leader||s.sealed||s.enemies.length||s.recall||team.some(d=>confined(d)||dutyActive(d)||d.plan||d.visit70)){
   dismiss89(v,'Company stood down');return
  }
- if(s.t-run.last>65||s.t-run.started>490){dismiss89(v,'Route lost');return}
+ if(s.t-run.started>490||run.stage==='Returning'&&s.t-run.last>65){dismiss89(v,'Route lost');return}
+ if(s.t-run.last>65)return89(v,'No progress · returning to camp')
+ // Long approaches and the journey home can span an entire sleep shift.
+ // Take a short trail rest between encounters, without skipping the route.
+ if(s.frontier?.camp170&&['Rally','Descending','Returning'].includes(run.stage)&&
+    !run.retreat&&!team.some(d=>d.hp<28||d.hunger>=110||d.thirst>=110)){
+  if(!run.rest212&&team.some(d=>d.fatigue>=86))run.rest212=10
+  if(run.rest212>0){
+   for(const d of team)d.fatigue=Math.max(0,d.fatigue-5)
+   run.rest212--;return
+  }
+ }
  if(run.stage!=='Returning'&&(run.retreat||team.length<2||team.some(d=>d.hp<28||d.hunger>=116||d.thirst>=116))){
   return89(v,run.retreat?'Recalled by the Overseer':'Retreated for safety')
  }
@@ -28305,7 +28451,8 @@ function delve89(){
  if(!r.open&&!reveal89(v,r,leader)){return89(v,'Chamber obstructed');return}
  const foe=r.foe,alive=foe?.hp>0;
  if(run.stage==='Descending'){
-  const goals=team.map((d,n)=>alive?r.posts[n]:n===0?r.i:r.posts[n-1]);
+  // Leave the stair landing free for the rest of the company.
+  const goals=team.map((d,n)=>alive||s.map[r.i]==='S'?r.posts[n]:n===0?r.i:r.posts[n-1]);
   const moved=march89(run,team,goals);
   if(moved<0){return89(v,'Passage blocked');return}
   if(!moved)return;
@@ -28974,6 +29121,7 @@ function materials77(p){
  const counts=['Stone','Wood'].map(k=>(p.paid?.[k]||0)+'/'+p.cost[k]+' '+(k==='Stone'?masonry99(p):k).toLowerCase());
  const transit=p.id==null?0:s.folk.reduce((n,d)=>n+(d.load?.plot77===p.id?d.load.n:0),0);
  if(p.sandstone99&&!pyramidSite99(p))counts.push(p.sandstone99+' sandstone included');
+ if(p.slabs212)counts.push(p.slabs212+' stone for floors instead of timber')
  if(transit)counts.push(transit+' in transit');
  if(p.sinking77&&Object.values(s.orders).some(o=>o.quarry77))counts.push('Carving quarry stairs');
  if(p.stage==='Gathering materials'&&p.wait77)counts.push('Waiting for accessible '+p.wait77);
@@ -29049,6 +29197,18 @@ function provision77(p){
   if(jobs.some(o=>o.quarry77)||quarry77(p,reach,reserved)!=null){
    p.wait77='';p.sinking77=true;need.Stone=0
   }
+ }
+ // A glacier or island can run out of reachable trees. Only substitute
+ // uncommitted timber, after counting loose goods, groves and felling orders.
+ // The new stone still goes through reservation, hauling and block cutting.
+ if(need.Wood>0&&slots>0&&p.founding188&&p.team80&&!p.manual76&&
+    !s.stock.Wood&&s.stock.Stone>0&&![...options].some(i=>s.map[i]==='T')){
+  const slabs=Math.min(need.Wood,s.stock.Stone)
+  p.cost={...p.cost,Stone:p.cost.Stone+slabs,Wood:p.cost.Wood-slabs}
+  p.slabs212=(p.slabs212||0)+slabs
+  need.Wood-=slabs
+  reserve70(p)
+  if(p.slabs212===slabs)log(p.name+' switched to stone slabs for the floors. No timber within reach.')
  }
  if(slots>0&&(need.Stone>0||need.Wood>0)){
   p.wait77=Object.keys(need).filter(k=>need[k]>0).join(' and ').toLowerCase();
@@ -30904,7 +31064,8 @@ function fieldYield(p,motor=false,worker){
  }
  if(worker&&!worker.load&&worker.i===i){
   const loads=s.items.filter(o=>o.id>first);
-  const k=loads.find(o=>o.k==='Food'&&s.stock.Food<s.folk.length||o.k==='Stone'&&s.stock.Stone<10)?.k||loads[0]?.k;
+  const reserve=s.frontier?.camp170?Math.max(mouths95()*2,Supply161.target()):s.folk.length
+  const k=loads.find(o=>o.k==='Food'&&s.stock.Food<reserve||o.k==='Stone'&&s.stock.Stone<10)?.k||loads[0]?.k;
   gatherLoad124(worker,i,first,k)
  }
  resolveCrop(p,false)
@@ -38590,7 +38751,7 @@ function mainMenu(page='home'){
  panel.innerHTML=`<div id="expedition"><div id="court">
  <canvas id="dusk" width="640" height="360" aria-hidden="true"></canvas>
  <div id="courtLayout"><div id="courtNav">
- <small>21.1 &nbsp; ◆ &nbsp; Hearth & Home</small>
+ <small>21.2 &nbsp; ◆ &nbsp; Hearth &amp; Harvest</small>
  <h1>Degen<br>Dungeon</h1>
  <nav>${running?'<button id="livingWorld" onclick="livingPanel()">Living world</button><button id="continueGame">'+(s.over?'Inspect ruins · ':'Continue · ')+escapeTitle(s.title)+'</button>':''}
  <button id="beginDungeon">The Awakening <span>New game</span></button>
@@ -40331,7 +40492,7 @@ function blockedFood171(i,o){return o?.food95&&foodBlock171(i,o)}
 function higherPriority171(d,trade){
  const rank=rank126(d,trade)
  if(!d.work126||rank===1)return false
- if(rank126(d,'Haul')&&rank126(d,'Haul')<rank&&loose().some(x=>storeFor(x.k,x.i)!=null&&directRoute171(d,x.i)))return true
+ if(rank126(d,'Haul')&&rank126(d,'Haul')<rank&&loose().some(x=>storeFor(x.k,x.i)!=null&&directRoute171(d,pickup212(d,x))))return true
  return Object.entries(s.orders).some(([i,o])=>{
   const priority=rank126(d,trade126(o,+i))
   return priority&&priority<rank&&!o.team80&&!o.wait160&&!o.need172&&o.owner==null&&!blockedFood171(+i,o)&&
@@ -40514,6 +40675,9 @@ function shiftStep(d){
  if(block==='Leisure'&&site?.owner===d.id&&!d.path.length&&site.left>0&&site.left<=4&&
     !site.team80&&d.fatigue<100&&(site.k===4||site.shelter172!=null||site.plot75!=null))return false
  if(block==='Sleep'){
+  // Don't let a routine supply run consume an entire night. Finish a
+  // nearby delivery or set it down, preserving each physical item.
+  if(d.load&&s.frontier?.camp170&&day()>1&&(!d.carrying||d.path.length>6||activityAt(d,s.t-8)==='Sleep'))dropLoad(d)
   if(d.load&&d.fatigue>=110)dropLoad(d)
   if(d.load)return false;
   leaveWorksite(d);
@@ -40539,6 +40703,7 @@ function shiftStep(d){
   if(diningPause(d)&&scenes.get(d)?.kind!=='Sit')return true;
   // Only rank new routine work. Explicit requests and active deliveries keep their handlers.
   if(globalThis.DirectOrders?.dispatch(d))return false
+  if(readyCrew212(d))return true
   if(Camp160.dispatch(d))return false
   if(s.shelters172?.length&&(fitNearby182(d)||fetchShelter172(d)))return false
   const custom=d.work126&&d.requestedJob==null
@@ -40656,7 +40821,7 @@ function prepareTalks(){
 function walkInterval(d,from=d.i){
  if(waterDepth(from)>5)return 4;
  if(d.wounds.leg)return 3;
- if(s.frontier?.camp170&&day()>1&&(d.visit70?.camp160||d.plan==='Resting'||d.load))return 1
+ if(s.frontier?.camp170&&day()>1&&(d.visit70?.san140||d.plan==='Resting'||d.load))return 1
  // Field crews use the same pace as site builders. At the old walking
  // pace a 29-step commute exhausted both shifts before a single work tick.
  if(d.load?.shelter172!=null||s.orders[d.job]?.shelter172!=null||s.frontier?.camp170&&(d.job!=null||campJob171(d))||s.orders[d.job]?.target171!=null)return 1
@@ -42806,6 +42971,12 @@ function installed91(r,i){
 function covered125(i){
  return s.map[i]==='B'&&s.frontier?.camp125?.beds.includes(i)
 }
+function porridge212(){
+ const kit=Camp160.active()
+ // Keep enough seed grain for a replant and a full round of drinking water.
+ return !!(kit&&s.frontier.camp170&&kit.water>mouths95()&&s.stock.Grain>1&&
+  foodCount95()<Math.max(2*mouths95(),Supply161.target()))
+}
 function campDuty125(d){
  const f=s.frontier,fire=f?.fire91
  if(fire==null||s.map[fire]!=='!'||!campRunning170())return false
@@ -42817,10 +42988,11 @@ function campDuty125(d){
   if(job&&s.t-job.last>2){delete c[key];job=null}
   if(job&&job.id!==d.id)continue
   if(!job){
+   if(f.camp170&&activityAt(d)==='Work'&&s.orders[d.crewSite81]?.site70?.startsWith('House/cottage/')&&foodCount95()>=mouths95())continue
    if(s.frontier.camp170&&day()>1&&activityAt(d)==='Work'&&range71(d.i,fire)>6&&s.stock.Meal>0)continue
    if(d.path.length||c.cookAfter>s.t||c.cookOff||Object.values(s.orders).some(o=>o.firstOrder101&&o.owner==null))continue
-   if(s.stock.Food<3||s.stock.Meal>=mouths95()||s.land?.auto===false)continue
-   const i=around(fire).filter(j=>open(j)&&waterDepth(j)<15)
+   if(s.stock.Food<3&&!porridge212()||s.stock.Meal>=mouths95()||s.land?.auto===false)continue
+   const i=around(fire).filter(j=>open(j)&&waterDepth(j)<15&&(!footTraffic.get(s)?.tiles.has(j)||j===d.i)&&f.kit160?.boiler?.spot!==j)
     .sort((a,b)=>distance(d.i,a)-distance(d.i,b)||distance(a,fire)-distance(b,fire)).find(j=>route(d.i,j))
    if(i==null){c[key+'After']=s.t+8;continue}
    job=c[key]={i,id:d.id,left:4,last:s.t}
@@ -42840,13 +43012,16 @@ function campDuty125(d){
   if(--job.left>0)return true
   delete c[key]
   {
-   if(s.stock.Food<3||s.land?.auto===false)return false
+   const grain=porridge212()
+   if(s.stock.Food<3&&!grain||s.land?.auto===false)return false
    const first=s.serial
    const kit=f.kit160
-   const stew=day()>1&&f.camp170&&kit?.water>mouths95()&&foodCount95()<mouths95()*3
+   const stew=!grain&&day()>1&&f.camp170&&kit?.water>mouths95()&&foodCount95()<mouths95()*3
    const portions=stew?3:2
-   if(stew)kit.water--
-   change('Food',-2);produce('Meal',portions,i);gatherLoad124(d,i,first,'Meal')
+   if(stew||grain)kit.water--
+   if(grain){change('Grain',-1);c.porridge212=(c.porridge212||0)+1}
+   else change('Food',-2)
+   produce('Meal',portions,i);gatherLoad124(d,i,first,'Meal')
    if(stew)c.stews185=(c.stews185||0)+1
    c.cooked+=portions;c.cookAfter=s.t+14
    practice(d,'Brewer')
@@ -42863,10 +43038,12 @@ function campPanel125(){
  const kit=Camp160.active(),built=(c?.beds.filter(covered125).length||0)+s.folk.filter(d=>Camp160.roll(d)!=null).length
  return `<article id="camp125"><h3>Campfire · ${s.stock.Meal||0} meals stored</h3>
  <p>${c?.cook&&s.t-c.cook.last<=2?'Cooking now':(c?.cooked||0)+' meals cooked'} · ${built} camp beds · ${s.folk.filter(d=>d.plan==='Resting'&&!d.path.length).length} asleep</p>
- <p>${f.rations160||0} emergency rations · 💧 ${kit?.water||0} safe drinks · ${kit?.raw||0} collected · ${kit?.boiler?'Boiling now':'Rain and dew replenish the barrel'}</p>
- <p>When ale is low, residents use canteens. The brewer boils water at the fire. ${Camp160.valid(kit?.wc)?'Latrine ready':'Latrine blocked'} · ${Camp160.valid(kit?.wash)?'Basin ready':'Basin blocked'}</p>
+ <p>${s.stock.Ale} ale · ${kit?.water||0} clean water · ${kit?.raw||0} ${kit?.boiler?'boiling':'to boil'}</p>
+ <details><summary>Kitchen &amp; water</summary>
+ <p>${f.rations160||0} emergency rations · ${kit?.boiled212||0} water boiled · ${c?.porridge212||0} pots of porridge</p>
+ <p>Rain and dew refill the barrel. Residents boil water at the fire and collect finished ale from the side. ${Camp160.valid(kit?.wc)?'Latrine ready':'Latrine blocked'} · ${Camp160.valid(kit?.wash)?'Basin ready':'Basin blocked'}</p>
+ <p>Two food make two meals. Spare water stretches them to three. When food is low, one spare grain and one clean water make two bowls of porridge.</p></details>
  <button onclick="Camp160.matrix()">Work priorities</button>
- <p>Two stored food make two meals. The cook leaves at least one raw ration. Shelter comes from housing blueprints.</p>
  <button data-locate95="${f.fire91}">Find fire</button> <button data-camp125="cook">${c?.cookOff?'Resume':'Pause'} cooking</button></article>`
 }
 
@@ -42914,12 +43091,15 @@ const Camp160=(()=>{
  }
  function boil(d){
   const c=active()
-  if(!c||!c.raw||c.water>10||!s.autonomy||s.sealed||s.enemies.length||s.recall||d.job!=null||d.load||d.plan||d.visit70||d.tending!=null||d.chatPause||d.requestedJob!=null||!['Work','Leisure'].includes(activityAt(d)))return false
+  if(!c||!c.raw||!s.autonomy||s.sealed||s.enemies.length||s.recall||d.job!=null||d.load||d.plan||d.visit70||d.tending!=null||d.chatPause||d.requestedJob!=null||!['Work','Leisure'].includes(activityAt(d)))return false
+  const reserve=s.frontier.camp170&&day()>1?Math.min(21,Math.max(10,mouths95()*2)):10
+  if(c.water>reserve)return false
   if(c.boiler&&s.t-c.boiler.at>2)delete c.boiler
   if(!c.boiler){
-   if(d.path.length||d.role!=='Brewer'&&c.water>=Math.max(6,mouths95()))return false
+   const spare=activityAt(d)==='Leisure'&&s.frontier.camp170&&day()>1
+   if(d.path.length||d.role!=='Brewer'&&c.water>=(spare?reserve:Math.max(6,mouths95())))return false
    const taken=new Set(mapPeople().filter(a=>a!==d).map(a=>a.i))
-   const spot=around(s.frontier.fire91).filter(i=>!taken.has(i)&&open(i)&&waterDepth(i)<15)
+   const spot=around(s.frontier.fire91).filter(i=>!taken.has(i)&&open(i)&&waterDepth(i)<15&&s.frontier.camp125?.cook?.i!==i)
     .sort((a,b)=>distance(d.i,a)-distance(d.i,b)).find(i=>route(d.i,i))
    if(spot==null)return false
    c.boiler={id:d.id,spot,left:3,at:s.t}
@@ -42937,6 +43117,7 @@ const Camp160=(()=>{
   if(--b.left<=0){
    const n=Math.min(7,c.raw)
    c.water+=n;c.raw-=n;delete c.boiler
+   c.boiled212=(c.boiled212||0)+n
    practice(d,'Brewer')
   }
   return true
@@ -42957,6 +43138,16 @@ const Camp160=(()=>{
   }
   if(!f.kit160&&f.fire91!=null&&s.map[f.fire91]==='!')pitch(f.fire91)
   const c=active()
+  // An interrupted stove trip has no ordinary job to clear its route.
+  // Release only the abandoned walk when a meal or shift interrupts it.
+  for(const [owner,key] of [[c,'boiler'],[f.camp125,'cook']]){
+   const trip=owner?.[key]
+   if(!trip)continue
+   const d=resident(trip.id)
+   if(d&&s.t-(trip.at??trip.last)<=2&&['Work','Leisure'].includes(activityAt(d)))continue
+   if(d&&!dutyActive(d)&&!d.plan&&!d.visit70&&d.path[0]===(trip.spot??trip.i))d.path=[]
+   delete owner[key]
+  }
   if(c&&day()===1&&s.t>=55&&!c.dusk182){
    c.dusk182=true
    const n=s.folk.filter(d=>d.hp>0&&roll(d)!=null).length
@@ -43128,7 +43319,9 @@ const Camp160=(()=>{
    }
   }
   if((d.role==='Farmer'||!d.work126&&foodCount95()<mouths95()*2)&&s.city?.founding188&&rank126(d,'Farm')&&!higherPriority171(d,'Farm')&&!s.sealed&&!s.enemies.length&&!s.recall&&!s.front){
-   const ripe=Object.entries(s.orders).find(([i,o])=>o.garden&&o.fieldWork==='Gather'&&o.owner==null&&!reservation171(o))
+   const ripe=Object.entries(s.orders).filter(([i,o])=>o.garden&&o.owner==null&&!reservation171(o)&&
+    (o.fieldWork==='Gather'||d.role==='Farmer'&&o.fieldWork==='Grain'&&s.frontier?.camp170&&day()>1))
+    .sort(([i,a],[j,b])=>Number(b.fieldWork==='Gather')-Number(a.fieldWork==='Gather')||range71(d.i,+i)-range71(d.i,+j))[0]
    if(ripe){search(d,null,+ripe[0]);if(d.job!=null)return true}
   }
   // Keep a food crew free even if the player marks a shelter urgent.
@@ -43262,6 +43455,7 @@ function* muster8959(){
  let v=b.list.find(q=>q.request);
  if(!v){
   if(!s.autonomy||day()<4||s.t%120!==10||s.stock.Food<8||s.stock.Ale<5||s.trails88?.sites.some(q=>q.request))return;
+  if(s.frontier?.camp170&&(foodCount95()<mouths95()*2||s.stock.Ale+(Camp160.active()?.water||0)<mouths95()*2))return
   // Small founding crews secure their first shelter before splitting up.
   if(s.folk.length<10&&!s.city?.paused&&!s.rooms?.some(r=>r.built&&!r.type))return;
   if(s.city&&(s.city.plans.length||s.city.sites80?.length)&&workload80(s.city).workers.length<9)return;
@@ -43319,7 +43513,18 @@ function* delve8959(){
  if(!leader||s.sealed||s.enemies.length||s.recall||team.some(d=>confined(d)||dutyActive(d)||d.plan||d.visit70)){
   dismiss89(v,'Company stood down');return
  }
- if(s.t-run.last>65||s.t-run.started>490){dismiss89(v,'Route lost');return}
+ if(s.t-run.started>490||run.stage==='Returning'&&s.t-run.last>65){dismiss89(v,'Route lost');return}
+ if(s.t-run.last>65)return89(v,'No progress · returning to camp')
+ // Long approaches and the journey home can span an entire sleep shift.
+ // Take a short trail rest between encounters, without skipping the route.
+ if(s.frontier?.camp170&&['Rally','Descending','Returning'].includes(run.stage)&&
+    !run.retreat&&!team.some(d=>d.hp<28||d.hunger>=110||d.thirst>=110)){
+  if(!run.rest212&&team.some(d=>d.fatigue>=86))run.rest212=10
+  if(run.rest212>0){
+   for(const d of team)d.fatigue=Math.max(0,d.fatigue-5)
+   run.rest212--;return
+  }
+ }
  if(run.stage!=='Returning'&&(run.retreat||team.length<2||team.some(d=>d.hp<28||d.hunger>=116||d.thirst>=116))){
   return89(v,run.retreat?'Recalled by the Overseer':'Retreated for safety')
  }
@@ -43344,7 +43549,8 @@ function* delve8959(){
  if(!r.open&&!reveal89(v,r,leader)){return89(v,'Chamber obstructed');return}
  const foe=r.foe,alive=foe?.hp>0;
  if(run.stage==='Descending'){
-  const goals=team.map((d,n)=>alive?r.posts[n]:n===0?r.i:r.posts[n-1]);
+  // Leave the stair landing free for the rest of the company.
+  const goals=team.map((d,n)=>alive||s.map[r.i]==='S'?r.posts[n]:n===0?r.i:r.posts[n-1]);
   const moved=march89(run,team,goals);
   if(moved<0){return89(v,'Passage blocked');return}
   if(!moved)return;
@@ -43839,9 +44045,12 @@ function* needs59(d){
  const body=d.genes43?.body;
  const strain=body?strain43(d,body):0;
  // New arrivals are rested and provisioned. Ease back to the usual rates over two days.
+ const camp=s.frontier?.camp170&&day()>1
  const pace180=s.frontier?.camp170?Math.min(1,.70+s.t/800):1
- d.hunger+=pace180*(.8+(body?(body.metabolism-50)*.0016:0));
- d.thirst+=pace180*(.84+strain*.5);
+ // Sleeping residents use less of their packed provisions overnight.
+ const nutrition=pace180*(camp?(asleep?.50:.94):1)
+ d.hunger+=nutrition*(.8+(body?(body.metabolism-50)*.0016:0));
+ d.thirst+=nutrition*(.84+strain*.5);
  if(asleep)d.fatigue=Math.max(0,d.fatigue-(covered125(d.i)||Camp160.roll(d)===d.i?3:s.map[d.i]==='B'?4:2)*(body?1+(body.recovery-50)*.002+(body.metabolism-50)*.001:1));
  else d.fatigue+=pace180*(s.frontier?.camp170&&day()>1?.68:1)*(ageYears(d)>=60?1.15:1)*(hasDiscovery('Insulated cloaks')?.8:1)*(d.trait=='Restless'?.96:.75)*(body?1+(50-body.stamina)*.002+strain:1)+(d.wounds.torso?.22:0);
  if(activityAt(d)==='Work'){
@@ -43918,7 +44127,7 @@ function* behaviorStep12259(d,live=null){
   switch(key){
    case 'hold':result=active(d.hp<=0||confined(d)||d.sailing100);break
    case 'party':
-    if(!live&&inParty89(d)){d.action=s.depths89.run.stage+' · '+s.depths89.list[s.depths89.run.site].name;result='running'}
+    if(!live&&inParty89(d)){d.action=(s.depths89.run.rest212?'Resting on the trail':s.depths89.run.stage)+' · '+s.depths89.list[s.depths89.run.site].name;result='running'}
     break
    case 'flood':result=active(!s.recall&&escapeFlood(d));break
    case 'recall':result=active(s.recall&&!live);break
@@ -43931,6 +44140,7 @@ function* behaviorStep12259(d,live=null){
    case 'talk':result=active(pauseForTalk(d));break
    case 'squad':result=active(BT122.follow(d,v));break
    case 'available':
+    if(!d.plan&&!d.visit70&&!dutyActive(d)&&!d.chatPause&&readyCrew212(d)){result='failure';break}
     if(activityAt(d)==='Work'&&!d.plan&&!d.visit70&&!dutyActive(d)&&!d.chatPause&&s.autonomy&&Camp160.dispatch(d))break
     if(s.autonomy&&BT122.free(d)&&!s.community?.active&&!d.meal&&(!d.routine||d.routine.done)&&
        !(scenes.get(d)?.end>s.t&&['Eat','Drink','Sit'].includes(scenes.get(d).kind)))result='success'
@@ -43977,7 +44187,7 @@ function* behaviorStep12259(d,live=null){
 function* dawn59(){
 let a=s.stock,n=s.folk.length,b=count('B');
 {yield null;youthDawn();}if(s.over)return;{yield null;workshops();}{yield null;(yield* armoryDay59());}{yield null;dialogueDay();}if(!s.slot){yield null;(yield* civilization59());}{yield null;(yield* civicDay59());}{yield null;(yield* economyDay59());}{yield null;(yield* polityDay59());}{yield null;communityDawn();}{yield null;assignHomes();}{yield null;historyDawn();}{yield null;scholarshipDawn();}{yield null;evolve42();}{yield null;regional98();}{yield null;sample43();}{yield null;(yield* politicsDay4459());}{yield null;(yield* loreDawn4659());}{yield null;questDay47();}{yield null;petitionsTick48();}{yield null;accordDay51();}if(s.free51){yield null;movementDay50();}
-if(a.Food<n||a.Ale<n){yield null;log('Supplies low. Expand farms and stills.');}
+if(foodCount95()<n||a.Ale+(Camp160.active()?.water||0)<n){yield null;log('Supplies low. Check food and drinking water.');}
 
 if(!s.sealed&&!s.recall&&!s.autoClose&&day()%4==0&&b>s.folk.length+childCount()+reservedBeds()&&a.Food>=n&&s.folk.length+childCount()<16){{yield null;recruit();}{yield null;log(s.folk.at(-1).name+' joined the settlement.')}}
 }
@@ -44183,16 +44393,23 @@ function* endMotion4459(p,result,pass=false){
 }
 function* personalChoice59(d){
  // Packed provisions remain available on a long walk to a bed or a companion.
- if(s.t<(d.reviewAt||0)||d.plan&&Math.max(d.hunger,d.thirst)<100)return;
+ const camp=!!s.frontier?.camp170&&!!Camp160.active()
+ const need=Math.max(d.hunger,d.thirst)
+ // A ration and a drink are separate decisions. Don't spend an hour
+ // waiting for the next review when both are nearly critical.
+ const cooldown=s.t<(d.reviewAt||0)
+ if(camp?(cooldown||d.plan)&&need<92:cooldown||d.plan&&need<100)return;
  const weights={},delta={},[duty,care,drive,fear]=traits(d);
- const meal=['Breakfast','Lunch'].includes(activityAt(d));
- if((!mealAtHome(d)||d.hunger>=108)&&d.hunger>=(meal?60:102)&&(s.stock.Food||s.stock.Meal||personalItem(d,"Food")||personalItem(d,"Meal"))){weights.eat=d.hunger+fear*12;delta.eat=8}
- if(d.thirst>=(meal?60:102)&&(s.stock.Ale||personalItem(d,"Ale")||Camp160.active()?.water>0)){weights.drink=d.thirst+drive*10;delta.drink=8}
+ const block=activityAt(d),meal=block==='Breakfast'||block==='Lunch'||camp&&(block==='Supper'||block==='Leisure'&&activityAt(d,s.t+5)==='Sleep')
+ const eatAt=camp?(meal?68:87):(meal?60:102)
+ const drinkAt=camp?(meal?64:84):(meal?60:102)
+ if((!mealAtHome(d)||d.hunger>=(camp?93:108))&&d.hunger>=eatAt&&(s.stock.Food||s.stock.Meal||personalItem(d,"Food")||personalItem(d,"Meal"))){weights.eat=d.hunger+fear*12;delta.eat=8}
+ if(d.thirst>=drinkAt&&(s.stock.Ale||personalItem(d,"Ale")||Camp160.active()?.water>0)){weights.drink=d.thirst+drive*10;delta.drink=8}
  const idle=!inParty89(d)&&!d.chatPause&&!d.plan&&d.tending==null&&!d.load&&d.job==null&&!s.enemies.length;
- if(idle&&(d.fatigue>=115||d.hp<45&&d.fatigue>45)){weights.sleep=d.fatigue+fear*18+(100-d.hp);delta.sleep=7}
+ if(idle&&(d.fatigue>=(camp?94:115)||d.hp<45&&d.fatigue>45)){weights.sleep=d.fatigue+fear*18+(100-d.hp);delta.sleep=7}
  if(idle&&!mealAtHome(d)&&activityAt(d)==='Leisure'&&!s.community?.active&&!s.community?.routines?.some(p=>!p.done&&p.seats&&(p.a===d.id||p.b===d.id))&&(d.lonely>=78||d.mood<28&&d.lonely>40)){weights.socialize=d.lonely+care*24+(d.trait=='Sociable'?15:0);delta.socialize=6}
  if(!Object.keys(weights).length)return;
- weights.continue=Math.max(d.hunger,d.thirst)>=110?12:65+32*duty;
+ weights.continue=need>=(camp?92:110)?12:camp&&meal?32+20*duty:65+32*duty;
  const prior=d.trace,margin=100-Math.ceil(Math.max(d.hunger,d.thirst,d.fatigue,d.lonely));
  const t=(yield* choose59(d,'needs',weights,{margin,health:d.hp,hunger:d.hunger,thirst:d.thirst,fatigue:d.fatigue,company:d.lonely},delta));
  const k=t.proposal;
@@ -44210,7 +44427,7 @@ function* personalChoice59(d){
   }else result='Continued current duty';
   return result
  }))conclude(d,t,result,k=='socialize'?1:3);
- d.reviewAt=s.t+5;
+ d.reviewAt=s.t+(camp&&need>=82?2:5);
  if(s.enemies.length||d.tending!=null||d.job!=null||d.load){d.interlude=t;d.trace=prior}
 }
 function* choose59(a,domain,weights,sense,deltas={}){
@@ -44263,6 +44480,9 @@ function* shiftStep59(d){
  if(block==='Leisure'&&site?.owner===d.id&&!d.path.length&&site.left>0&&site.left<=4&&
     !site.team80&&d.fatigue<100&&(site.k===4||site.shelter172!=null||site.plot75!=null))return false
  if(block==='Sleep'){
+  // Don't let a routine supply run consume an entire night. Finish a
+  // nearby delivery or set it down, preserving each physical item.
+  if(d.load&&s.frontier?.camp170&&day()>1&&(!d.carrying||d.path.length>6||activityAt(d,s.t-8)==='Sleep'))dropLoad(d)
   if(d.load&&d.fatigue>=110)dropLoad(d)
   if(d.load)return false;
   leaveWorksite(d);
@@ -44288,6 +44508,7 @@ function* shiftStep59(d){
   if(diningPause(d)&&scenes.get(d)?.kind!=='Sit')return true;
   // Only rank new routine work. Explicit requests and active deliveries keep their handlers.
   if(globalThis.DirectOrders?.dispatch(d))return false
+  if(readyCrew212(d))return true
   if(Camp160.dispatch(d))return false
   if(s.shelters172?.length&&(fitNearby182(d)||fetchShelter172(d)))return false
   const custom=d.work126&&d.requestedJob==null
@@ -57241,6 +57462,7 @@ function overview84(){
  for(const k of stocks){
   const row=$(k).closest('.row');row.title=k;
   const mirror=row.cloneNode(true);mirror.querySelector('b').id='supply84'+k;
+  if(k==='Ale')row.querySelector('small').textContent='Drinks'
   $('stocks').append(mirror)
  }
  const tracker=document.createElement('section');tracker.id='sites84';tracker.hidden=true;tracker.setAttribute('aria-label','Food and construction');
@@ -57314,13 +57536,14 @@ function overview84(){
    return used<p.needed[k]?[(p.needed[k]-used)+' '+k.toLowerCase()]:[]
   })
   const ledger=$('ledger190')
-  const detail=Object.entries(materials).map(([k,[landing,loose,held]])=>'<b>'+k+' · '+(s.stock[k]+landing+loose)+' available</b><br>'+s.stock[k]+' stored · '+landing+' at landing · '+loose+' loose · '+held+' assigned').join('<br>')
+  const drinks=drinkCount212(),drinksLabel=drinks+' drinks · '+s.stock.Ale+' ale · '+(drinks-s.stock.Ale)+' clean water'
+  const detail='<b>'+drinksLabel+'</b><br>'+Object.entries(materials).map(([k,[landing,loose,held]])=>'<b>'+k+' · '+(s.stock[k]+landing+loose)+' available</b><br>'+s.stock[k]+' stored · '+landing+' at landing · '+loose+' loose · '+held+' assigned').join('<br>')
   if(ledger&&ledger.dataset.key!==detail){ledger.dataset.key=detail;ledger.innerHTML=detail}
   for(const k of stocks){
-   const row=$(k).closest('.row'),n=k==='Food'?foodCount95():s.stock[k]+(materials[k]?materials[k][0]+materials[k][1]:0),low=needed[k]??Math.max(0,s.folk.length-n);
+   const row=$(k).closest('.row'),n=k==='Food'?foodCount95():k==='Ale'?drinks:s.stock[k]+(materials[k]?materials[k][0]+materials[k][1]:0),low=needed[k]??Math.max(0,mouths95()-n);
    $('supply84'+k).textContent=s.stock[k];
    $(k).textContent=n;
-   row.classList.toggle('low84',!!low);row.title=k+' · '+n+(low?' · '+low+(needed[k]?' to source':' below one per resident'):'');labels.push(row.title)
+   row.classList.toggle('low84',!!low);row.title=(k==='Ale'?drinksLabel:k+' · '+n)+(low?' · '+low+(needed[k]?' to source':' below one per resident'):'');labels.push(row.title)
   }
   inventory.title=labels.join('\n');inventory.setAttribute('aria-label','Supplies · '+labels.join(' · '));
   const camp=s.frontier?.opening91;
