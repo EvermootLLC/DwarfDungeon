@@ -54697,7 +54697,6 @@ void main(){
  bool dawn=style==3&&rigScale.z< -1.5;
  bool garment=dawn&&rigScale.z== -3.&&clayRegion>=11&&clayRegion<=14;
  if(dawn)n=normalize(mix(n,faceforward(normalize(normal),-n,normalize(normal)),garment?(clayRegion==11?.52:.18):rigScale.z== -3.?.78:.90));
- if(alpha<.999&&hash(gl_FragCoord.xy+filmShift)>alpha)discard;
  vec2 coord=p.xz+vec2(.47,.69)*p.y;
  float grain=noise(coord*(clayMap?12.:9.))-.5;
  float grit=hash(floor(coord*125.))-.5;
@@ -54900,7 +54899,7 @@ void main(){
   }
   paint=mix(paint,haze,fog);
  }
- color=vec4(film(paint),1.);
+ color=vec4(film(paint),alpha);
 }`
 // Pixel pass, adapted to the two Clay camera projections. The scene's film()
 // has already mapped the colors for display. Do not apply gamma a second time.
@@ -54913,6 +54912,8 @@ function pixelProgram(g){
  const fragmentSource=`#version 300 es
  precision highp float;
  uniform highp sampler2D imageTex,normalTex,depthTex;
+ uniform highp sampler2D roofTex,roofDepth;
+ uniform ivec2 roofOffset;
  uniform vec2 edges;
  uniform float tile;
  out vec4 result;
@@ -54950,6 +54951,17 @@ function pixelProgram(g){
   }
   vec3 shaded=ink.rgb*(1.-edges.y*outline+edges.x*rim*(1.-outline));
   if(border>0.)shaded=mix(shaded,mix(vec3(.054,.085,.102),vec3(1.,.85,.46),selected),mix(.52,.94,selected));
+  // Composite only the nearest roof surface. Keep the scene's depth and
+  // character masks intact, even where eaves, shingles and beams overlap.
+  if(roofOffset.x>=0){
+   ivec2 r=q+roofOffset;
+   float d=texelFetch(roofDepth,r,0).r;
+   if(d<texelFetch(depthTex,q,0).r){
+    vec4 roof=texelFetch(roofTex,r,0);
+    float strength=surface.a<.72||border>0. ? .35 : 1.;
+    shaded=mix(shaded,roof.rgb,roof.a*strength);
+   }
+  }
   result=vec4(shaded,ink.a);
  }`
  const program=g.createProgram()
@@ -54962,8 +54974,8 @@ function pixelProgram(g){
   const problem=g.getProgramInfoLog(program);g.deleteProgram(program);throw Error(problem)
  }
  g.useProgram(program)
- for(const [i,name] of ['imageTex','normalTex','depthTex'].entries())g.uniform1i(g.getUniformLocation(program,name),4+i)
- return {program,tile:g.getUniformLocation(program,'tile'),edges:g.getUniformLocation(program,'edges')}
+ for(const [i,name] of ['imageTex','normalTex','depthTex','roofTex','roofDepth'].entries())g.uniform1i(g.getUniformLocation(program,name),4+i)
+ return {program,tile:g.getUniformLocation(program,'tile'),edges:g.getUniformLocation(program,'edges'),roofOffset:g.getUniformLocation(program,'roofOffset')}
 }
 // Square-edged ground meets its neighbors exactly, even at eye level.
 const seamlessGround=new Set(['grass','snow','sand','stone','dirt','mud','moss','forest'])
@@ -55204,6 +55216,7 @@ class Stage{
  }
  begin(width,height,px,cx,cy,time,yaw=0,aspect=1,eye=null,pixels=null,tick=null){
   this.originCount=0;this.lastOrigins=null
+  this.roofBatches=[]
   const g=this.g,c=this.canvas
   if(this.lost||g.isContextLost())throw Error('WebGL context lost')
   this.pixels=pixels
@@ -55252,7 +55265,12 @@ class Stage{
   if(b.moving)this.instance(b.moving,x,z,y,yaw,scale,tone,action,phase,tool,opacity,outfit)
   if(!b.n)return
   if(action===91&&!b.dynamic){action=phase=tool=0;outfit=null}
-  if(!b.count)this.batches.push(b)
+  // Translucent map instances are roof parts. Share geometry with solid
+  // instances such as timber walls, but upload their transforms separately.
+  if(opacity<1&&b.style!==3&&this.cacheScenery&&this.pixels){
+   b=b.faded??={...b,count:0,instances:new Float32Array(b.stride*8),saved:null}
+   if(!b.count)this.roofBatches.push(b)
+  }else if(!b.count)this.batches.push(b)
   const i=b.count++*b.stride
   if(i===b.instances.length){let a=new Float32Array(i*2);a.set(b.instances);b.instances=a}
   const v=b.instances
@@ -55307,25 +55325,29 @@ class Stage{
  targets(w,h){
   const g=this.g
   const pixel=!!this.pixels,key=[w,h,this.pad,pixel].join()
-  if(this.savedSize===key)return
-  this.lastKey=null
+  const resize=this.savedSize!==key,fade=this.roofBatches.length>0
+  if(!resize&&!!this.roofLayer===fade)return
+  if(resize)this.lastKey=null
+  this.lastRoofs=null
   if(pixel&&!this.pixelFx){
    this.pixelFx=pixelProgram(g)
    g.useProgram(this.program)
   }
   // Cache both attachments together so moving actors and the cached scenery
   // get identical edge treatment. Only the final composite needs sampling.
-  for(let target of ['scenery','composite']){
-   const old=this[target],cached=target==='scenery'
+  for(let target of ['scenery','composite','roofLayer']){
+   const old=this[target],cached=target==='scenery',roof=target==='roofLayer'
+   if(!resize&&!roof)continue
    if(old){
     g.deleteFramebuffer(old.fb)
     for(const buf of old.buffers)old.sample?g.deleteTexture(buf):g.deleteRenderbuffer(buf)
    }
+   if(roof&&!fade){this[target]=null;continue}
    const t=this[target]={fb:g.createFramebuffer(),buffers:[],sample:pixel&&!cached}
-   const width=cached?this.sw:w,height=cached?this.sh:h
+   const width=cached||roof?this.sw:w,height=cached||roof?this.sh:h
    g.bindFramebuffer(g.FRAMEBUFFER,t.fb)
    const attachments=[[g.RGBA8,g.COLOR_ATTACHMENT0]]
-   if(pixel)attachments.push([g.RGBA8,g.COLOR_ATTACHMENT1])
+   if(pixel&&!roof)attachments.push([g.RGBA8,g.COLOR_ATTACHMENT1])
    attachments.push([g.DEPTH_COMPONENT24,g.DEPTH_ATTACHMENT])
    for(const [format,attachment] of attachments){
     if(t.sample){
@@ -55340,7 +55362,7 @@ class Stage{
      g.framebufferRenderbuffer(g.FRAMEBUFFER,attachment,g.RENDERBUFFER,rb)
     }
    }
-   if(pixel)g.drawBuffers([g.COLOR_ATTACHMENT0,g.COLOR_ATTACHMENT1])
+   if(pixel&&!roof)g.drawBuffers([g.COLOR_ATTACHMENT0,g.COLOR_ATTACHMENT1])
    if(g.checkFramebufferStatus(g.FRAMEBUFFER)!==g.FRAMEBUFFER_COMPLETE)throw Error('No depth buffer')
   }
   g.bindFramebuffer(g.FRAMEBUFFER,null)
@@ -55355,8 +55377,26 @@ class Stage{
   for(const [i,tex] of this.composite.buffers.entries()){
    g.activeTexture(g.TEXTURE4+i);g.bindTexture(g.TEXTURE_2D,tex)
   }
+  g.uniform2i(fx.roofOffset,this.roofLayer?this.cropX:-1,this.cropY)
+  if(this.roofLayer)for(const [i,tex] of this.roofLayer.buffers.entries()){
+   g.activeTexture(g.TEXTURE7+i);g.bindTexture(g.TEXTURE_2D,tex)
+  }
   g.drawArrays(g.TRIANGLES,0,3)
   g.activeTexture(g.TEXTURE0);g.enable(g.DEPTH_TEST);g.useProgram(this.program)
+ }
+ // Include every transform, height, orientation, tint and door state.
+ batchesChanged(list,last,dirty){
+  dirty=dirty||last?.length!==list.length
+  for(let i=0;i<list.length;i++){
+   const b=list[i],count=b.count*b.stride
+   if(!dirty&&(last[i]!==b||b.saved?.length!==count))dirty=true
+   if(!dirty)for(let j=0;j<count;j++)if(b.saved[j]!==b.instances[j]){dirty=true;break}
+   if(dirty){
+    if(b.saved?.length===count)b.saved.set(b.instances.subarray(0,count))
+    else b.saved=b.instances.slice(0,count)
+   }
+  }
+  return dirty
  }
  finish(){
   if(typeof OriginsDD!=='undefined')OriginsDD.upload(this)
@@ -55368,25 +55408,21 @@ class Stage{
   // Light, pitch and view direction affect color but not the sun's projection.
   // A new anchor, scale or caster set always needs a fresh depth pass.
   const sunKey=[this.lightStep,this.anchor.x,this.anchor.z,this.first,this.sw,this.sh,this.aspect,this.px,this.detailPx,this.ready].join()
-  let shadowDirty=this.lastSunKey!==sunKey||this.lastStill?.length!==still.length
-  let dirty=shadowDirty||this.lastKey!==this.cameraKey
-  // Include every transform, height, orientation, tint and door state. No gameplay dirty flags.
-  for(let i=0;i<still.length;i++){
-   const b=still[i],count=b.count*b.stride
-   if(!shadowDirty&&(this.lastStill[i]!==b||b.saved?.length!==count))shadowDirty=true
-   if(!shadowDirty)for(let j=0;j<count;j++)if(b.saved[j]!==b.instances[j]){shadowDirty=true;break}
-   if(shadowDirty){
-    dirty=true
-    if(b.saved?.length===count)b.saved.set(b.instances.subarray(0,count))
-    else b.saved=b.instances.slice(0,count)
-   }
-  }
+  const shadowDirty=this.batchesChanged(still,this.lastStill,this.lastSunKey!==sunKey)
+  const dirty=shadowDirty||this.lastKey!==this.cameraKey
   this.reused=!dirty
   if(dirty){
    this.pass(still,this.scenery.fb,true,shadowDirty)
    this.lastSunKey=sunKey
    this.lastKey=this.cameraKey;this.lastStill=still
   }else for(let b of still)b.count=0
+  if(this.roofLayer){
+   // Fade never casts a solid shadow. Reuse the padded roof image on pans.
+   if(this.batchesChanged(this.roofBatches,this.lastRoofs,dirty)){
+    this.pass(this.roofBatches,this.roofLayer.fb,true,false)
+    this.lastRoofs=this.roofBatches
+   }else for(const b of this.roofBatches)b.count=0
+  }
   g.bindFramebuffer(g.READ_FRAMEBUFFER,this.scenery.fb)
   g.bindFramebuffer(g.DRAW_FRAMEBUFFER,this.composite.fb)
   const x=this.cropX,y=this.cropY
@@ -56081,7 +56117,7 @@ window.ClayGame=(()=>{
      else put(floor,0,1,0,.967+(n%9)*.008)
     }
     if(!eye&&roof!=='Cut'&&(!tool||D20.mode===2)&&r?.built&&!r.yard95&&!r.court55&&!r.deck55?.includes(i)&&z!==1&&r!==cut&&!(cut&&cut.anchor!=null&&cut.anchor===r.anchor)&&!(z===0&&lookup.get(i+2*N)?.built))
-     {if(roof==='On')covered20.add(i);roofTile(r,i,x,y,roof==='Fade'?(inside.has(r)?.21:.42):1)}
+     {if(roof==='On')covered20.add(i);roofTile(r,i,x,y,roof==='Fade'?(inside.has(r)?.16:.30):1)}
     if(covered20.has(i)&&!'WHJ'.includes(c))continue
     if(s.sand99&&i<N&&c==='.'&&!r){
      const model=s.orders[i]?.sand99==='Press'?'sand-press':s.sand99.curing.some(v=>v.i===i)?'sand-blocks':
