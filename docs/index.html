@@ -2319,6 +2319,19 @@ body #panel #work181 #ranks181{max-height:min(57dvh,540px)!important}
 #life194 .ties195 .who194 b.rival195{color:#ffae94}
 #dwarf173 #ties195{width:100%;min-height:35px;text-align:left;font-size:14px}
 @media(max-width:550px){#life194 nav button{flex:1 1 44%;min-height:44px}}
+
+/* Living Diorama camera strip */
+#diorama20:not([hidden]){display:flex;position:absolute;left:50%;transform:translateX(-50%);bottom:85px;gap:2px;z-index:37;padding:3px;background:#141e22ef;border:1px solid #977954;border-radius:12px;box-shadow:0 3px 10px #0005}
+#diorama20 button{font:600 21px system-ui;color:#ffe5ae;background:#273439;border:0;border-radius:8px;min-width:40px;min-height:38px;padding:2px 7px;touch-action:manipulation}
+#diorama20 button:is(:nth-child(2),:nth-child(3)){font-size:12px;min-width:85px;color:#c3ebed}
+#diorama20 button:hover{background:#41585d}
+body.quiet20 :is(#focus171,#residents59,#where,#zoom,#fortPanel,#mini,#residents,#goals,#track,#ledger,#storyFeed){display:none!important}
+body.film20 #field>:not(canvas,#diorama20),body.film20 main>:not(#field),body.film20>:is(header,footer,nav,#bar){visibility:hidden!important;pointer-events:none!important}
+body.film20 #diorama20:not([hidden]){bottom:8px;opacity:.65}
+body.film20 #diorama20 button:nth-child(3){display:none}
+body.film20 #field{position:fixed!important;inset:0!important;width:100vw!important;height:100dvh!important;z-index:100}
+body.film20 #diorama20:hover{opacity:1}
+@media(max-width:700px){#diorama20:not([hidden]){bottom:76px}#diorama20 button{min-height:44px;min-width:44px}}
 </style><style>#dwarf173{position:absolute;z-index:6;bottom:10px;left:50%;transform:translateX(-50%);width:min(450px,calc(100% - 16px));box-sizing:border-box;max-height:60%;overflow:auto;overscroll-behavior:contain;background:#10212bfa;color:#d8e5e8;border:1px solid #ab8c60;box-shadow:0 6px 20px #0006;border-radius:10px;padding:10px 13px;font:14px/1.4 system-ui;text-align:left}
 #dwarf173 :is(.top173,.status173,#needs173){display:flex;align-items:center;gap:6px}
 #dwarf173 button,#dwarf173 select{background:#203842;color:#e3eded;border:1px solid #44616b;border-radius:6px;box-shadow:none;margin:0;font:600 14px system-ui;min-height:40px;padding:6px 10px;cursor:pointer}
@@ -2616,7 +2629,7 @@ function arrival101(review=false){
  panel.innerHTML=`<section id="arrival101">
  <header>${portrait101(p)}<div><small>Human &nbsp; ✦ &nbsp; Overseer</small><h2>${name}</h2><span>${escapeTitle(s.title)} · Day ${day()} · Paused</span></div></header>
  ${awakening?`<section class="wild120">
- <small>19.3 · Secrets &amp; Consequences</small>
+ <small>20.0 · The Living Diorama</small>
  <blockquote id="welcome170"></blockquote>
  <strong>${foodCount95()} food + ${s.frontier?.rations160||0} emergency rations · ${s.stock.Ale} ale · ${s.stock.Wood} wood · ${s.stock.Stone} stone stored</strong>
  ${s.landing172?'<br>Loose at the landing · '+s.landing172.Wood+' wood · '+s.landing172.Stone+' stone':''}
@@ -2999,7 +3012,8 @@ function talk102(d){
 // Pixel figure and badge shared by the settlement and walking views.
 function drawHuman102(g){
  const place=visibleHuman102();if(!place||window.avatar56?.firstPerson)return;
- const p=s.world.player101,x=ox+size*place.x,y=(oy+size*place.y)*rowScale;
+ if(D20.on()&&(D20.mode===2||ClayGame.covered(humanTile102(place))))return
+ const p=s.world.player101,[x,y]=D20.screen(ox+size*place.x,(oy+size*place.y)*rowScale);
  if(x<-size||y<-size||x>g.canvas.width+size||y>g.canvas.height+size*2)return;
  const clay=window.ClayGame?.active,step=window.avatar56?.stride||0;
  const ink='#201a2a',bright='#ffe38b',gold='#df9436';
@@ -15650,7 +15664,7 @@ function experience150(stars=false){
   return '<button data-feed="'+(ops.push(fn)-1)+'">'+esc(text)+'</button>'
  }
  const stages=stages150(b),level=b.stage150||0,next=stages[level+1],done=b.day150||[]
- let html='<small>19.3 · FROM CAMP TO COLONY &nbsp; / &nbsp; DAY '+day()+'</small><div class="title110">'+esc(s.title)+' · '+stages[level][0]+'</div>'
+ let html='<small>20.0 · FROM CAMP TO COLONY &nbsp; / &nbsp; DAY '+day()+'</small><div class="title110">'+esc(s.title)+' · '+stages[level][0]+'</div>'
  if(next)html+='<small>Next · '+next[0]+' · '+s.folk.length+'/'+next[1]+' residents · '+(next[2]?'✓ ':'○ ')+next[3]+'</small>'
  const events=events110().filter(e=>!e.muted)
  const card=e=>button((e.critical?'⚠ ':e.favorite?'★ ':'◇ ')+e.title+' · '+timing110(e),()=>directorPanel110(e.key))
@@ -27844,9 +27858,9 @@ function drawVaults89(clay){
  for(const v of s.depths89?.list||[]){
   const ink=hues89[v.theme],active=s.depths89.run?.site===v.id;
   if((!s.hideLandmarks||active)&&z===0&&(s.map[v.gate]==='S'||wildTile88(v.gate))){
-   const x=ox+(X(v.gate)+.5)*size,y=oy+(Y(v.gate)+.5)*size;
+   const [x,y]=D20.screen(ox+(X(v.gate)+.5)*size,(oy+(Y(v.gate)+.5)*size)*rowScale);
    const k=Math.max(10,Math.min(size*.47,19));
-   ctx.save();ctx.translate(x,y);ctx.scale(k,k);ctx.lineWidth=.115;
+   ctx.save();ctx.resetTransform();ctx.translate(x,y);ctx.scale(k,k);ctx.lineWidth=.115;
    ctx.beginPath();ctx.moveTo(0,-1.12);ctx.lineTo(.94,-.54);ctx.lineTo(.94,.55);ctx.lineTo(0,1.12);ctx.lineTo(-.94,.55);ctx.lineTo(-.94,-.54);ctx.closePath();
    ctx.fillStyle='#251a30';ctx.fill();ctx.strokeStyle=active?'#ffe381':ink;ctx.stroke();
    ctx.fillStyle=ink;ctx.beginPath();ctx.arc(0,-.08,.53,0,2*Math.PI);ctx.fill();ctx.fillRect(-.32,.18,.64,.36);
@@ -28011,9 +28025,9 @@ function drawTrails88(clay){
   }
   if(s.hideLandmarks&&!q.trip&&q.id!==s.trails88.tracked)continue;
   const i=lead88(q);if(q.result||Z(i)!==z||concealed(i)||!wildTile88(i))continue;
-  const x=ox+(X(i)+.5)*size,y=oy+(Y(i)+.5)*size;
-  if(x<-size||x>map.width||y<-size||y*rowScale>map.height)continue;
-  ctx.save();ctx.translate(x,y);
+  const [x,y]=D20.screen(ox+(X(i)+.5)*size,(oy+(Y(i)+.5)*size)*rowScale);
+  if(x<-size||x>map.width||y<-size||y>map.height+size)continue;
+  ctx.save();ctx.resetTransform();ctx.translate(x,y);
   const r=Math.max(9,Math.min(16,size*.38)),ink=q.trip?'#87ffe0':'#ffda78';
   const offset=clay?.42*size:0;
   ctx.translate(0,-offset);
@@ -37978,7 +37992,7 @@ function mainMenu(page='home'){
  panel.innerHTML=`<div id="expedition"><div id="court">
  <canvas id="dusk" width="640" height="360" aria-hidden="true"></canvas>
  <div id="courtLayout"><div id="courtNav">
- <small>19.3 &nbsp; ◆ &nbsp; Secrets &amp; Consequences</small>
+ <small>20.0 &nbsp; ◆ &nbsp; The Living Diorama</small>
  <h1>Degen<br>Dungeon</h1>
  <nav>${running?'<button id="livingWorld" onclick="livingPanel()">Living world</button><button id="continueGame">'+(s.over?'Inspect ruins · ':'Continue · ')+escapeTitle(s.title)+'</button>':''}
  <button id="beginDungeon">The Awakening <span>New game</span></button>
@@ -38687,11 +38701,12 @@ function drawActors(){
  const layer=$('actors');
  if(layer.width!==map.width||layer.height!==map.height){layer.width=map.width;layer.height=map.height}
  const g=layer.getContext('2d');g.clearRect(0,0,layer.width,layer.height);g.imageSmoothingEnabled=false;
- g.save();g.scale(1,rowScale);HatchMotion.paint(g);wildLayer(g);g.restore();
+ g.save();g.scale(1,rowScale);if(D20.on())D20.apply(g);HatchMotion.paint(g);wildLayer(g);g.restore();
  for(const d of [...s.folk,...s.enemies,...childrenOf(),...guardians89(),...visitors129()]){
   if(d.sailing100||Z(d.i)!==z)continue;
+  if(D20.on()&&ClayGame.covered(d.i))continue
   const walk=walkerPose(d);
-  const x=ox+size*walk.x,y=(oy+size*walk.y)*rowScale;
+  const [sx,sy]=D20.screen(ox+size*(walk.x+.5),(oy+size*(walk.y+.5))*rowScale),x=sx-size*.5,y=sy-size*.5*rowScale;
   if(x<-size*2||y<-size*2||x>layer.width+size||y>layer.height+size)continue;
   if(words.chat?.a===d||words.chat?.b===d||words.quip170?.d===d&&words.quip170.until>readingTime){
    const top=window.ClayGame?.active?y-size*rowScale*(ClayGame.height(d)-.5):y
@@ -38719,7 +38734,8 @@ function drawActors(){
   }
   if(!d.enemy)shoppingArt(g,d,x,y);
   }
-  if(d.visitor129&&d.phase!=='Leaving'&&!window.avatar56?.eye){
+  if(D20.on()&&D20.mode===2)continue
+  if(d.visitor129&&(!D20.on()||!D20.mode&&hover===d.i)&&d.phase!=='Leaving'&&!window.avatar56?.eye){
    const label=size<27?'◆':d.performer?(d.phase==='Performing'?'On stage':'Performer'):d.event1218!=null?'Festival guest':d.sale1212||d.booking1211?d.phase:d.merchant1212?'Merchant':d.role,top=y-size*(window.ClayGame?.active?.65:.24)
    g.save();g.font='bold 11px system-ui';g.textAlign='center'
    const w=g.measureText(label).width+8
@@ -38731,12 +38747,12 @@ function drawActors(){
  }
  g.save();g.scale(1,rowScale);window.avatar56?.hands.paint(g);g.restore();
  drawHuman102(g);
- paintDaylight(g);skyLayer(g);drawTurfUW(g);
- if(size>=29&&s.living70&&!window.avatar56?.eye&&typeof shiftLabels90==='function')shiftLabels90(g,anchors);
+ paintDaylight(g);skyLayer(g);if(D20.on()&&D20.mode===2)return;drawTurfUW(g);
+ if(!D20.on()&&size>=29&&s.living70&&!window.avatar56?.eye&&typeof shiftLabels90==='function')shiftLabels90(g,anchors);
  if(!window.avatar56?.eye)for(const r of s.rooms||[]){
   const b=r.bout1214
   if(!b||!b.next||Z(b.spots[0])!==z)continue
-  const x=ox+size*(X(b.spots[0])+.5),y=(oy+size*Y(b.spots[0]))*rowScale-size*1.4
+  const [x,by]=D20.screen(ox+size*(X(b.spots[0])+.5),(oy+size*Y(b.spots[0]))*rowScale),y=by-size*1.4
   const text=b.names[0].split(' ')[0]+'  '+b.points.join(' – ')+'  '+b.names[1].split(' ')[0]
   g.save();g.font='bold 12px system-ui';g.textAlign='center'
   const w=g.measureText(text).width+18
@@ -40340,15 +40356,32 @@ function paintDaylight(g){
  const m=lightMask.getContext('2d');
  m.clearRect(0,0,w,height);m.fillStyle='rgba('+[r,v,u,alpha]+')';m.fillRect(0,0,w,height);
  function pool(i,reach){
-  const x=(ox+(X(i)+.5)*size)/2,y=(oy+(Y(i)+.5)*size)*rowScale/2;
+  if(D20.on()&&ClayGame.covered(i))return
+  const [u,v]=D20.screen(ox+(X(i)+.5)*size,(oy+(Y(i)+.5)*size)*rowScale),x=u/2,y=v/2;
   const rad=size*reach*(.5+.015*Math.sin(motionTime*.006+i));
   if(x<-rad||y<-rad||x>w+rad||y>height+rad)return;
+  m.save()
+  if(D20.on()){
+   // Clip warm pools at the first opaque wall along each ray.
+   m.beginPath()
+   for(let k=0;k<40;k++){
+    const a=k*Math.PI/20,c=Math.cos(a),b=Math.sin(a)
+    let t=.4
+    for(;t<reach;t+=.3){
+     const j=at(Math.floor(X(i)+.5+c*t),Math.floor(Y(i)+.5+b*t),z)
+     if('W#ogr'.includes(s.map[j]))break
+    }
+    const [dx,dy]=D20.rot(c*t,b*t)
+    m.lineTo(x+dx*size/2,y+dy*size*rowScale/2)
+   }
+   m.closePath();m.clip()
+  }
   const halo=m.createRadialGradient(x,y,0,x,y,rad);
   halo.addColorStop(0,'#ffda83');halo.addColorStop(.35,'#ffac48ad');halo.addColorStop(1,'#ff851200');
   m.fillStyle=halo;m.globalCompositeOperation='destination-out';
   m.fillRect(x-rad,y-rad,rad*2,rad*2);
   m.globalCompositeOperation='source-over';m.globalAlpha=alpha*.5;
-  m.fillRect(x-rad,y-rad,rad*2,rad*2);m.globalAlpha=1
+  m.fillRect(x-rad,y-rad,rad*2,rad*2);m.restore();m.globalAlpha=1
  }
  for(const [i,reach] of lightSources)pool(i,reach);
  if(z===1)for(const d of s.folk)if(Z(d.i)===1&&d.job!=null&&s.orders[d.job]&&workKind(s.orders[d.job],d.job)==='Mine')pool(d.i,2);
@@ -44908,6 +44941,26 @@ window.performance59=perf59;
 "use strict";
 const $=id=>document.getElementById(id),map=$('map'),ctx=map.getContext('2d'),key='Emberdeep_three_floors';
 let z=0,cx=30,cy=20.5,size=32,tool=1,hover=-1,drag=null,pan=null,toastTimer,cache={},ox,oy,rowScale=1;
+// Ground-space canvases use tile coordinates. Text and input stay in CSS pixels.
+const D20={
+ yaw:35*Math.PI/180,mode:0,
+ on(){return window.ClayGame?.active&&!window.avatar56?.firstPerson},
+ rot(x,y,a=this.yaw){const c=Math.cos(a),b=Math.sin(a);return [c*x-b*y,b*x+c*y]},
+ screen(x,y){
+  if(!this.on())return [x,y]
+  const [u,v]=this.rot(x-map.width/2,(y-map.height/2)/rowScale)
+  return [map.width/2+u,map.height/2+v*rowScale]
+ },
+ delta(x,y){return this.on()?this.rot(x,y/rowScale,-this.yaw):[x,y/rowScale]},
+ ground(x,y){
+  const [u,v]=this.delta(x-map.width/2,y-map.height/2)
+  return [map.width/2+u,map.height/2/rowScale+v]
+ },
+ apply(g){
+  const x=map.width/2,y=map.height/2/rowScale
+  g.translate(x,y);g.rotate(this.yaw);g.translate(-x,-y)
+ }
+};
 const colors=['#cd6642','#6398ad','#d99d43','#85a059','#a984b7','#b35366','#7899cc'];
 function sprite(type,n=0){
 let id=type+'_'+n;if(cache[id])return cache[id];
@@ -45118,7 +45171,8 @@ if(gather?.bundles&&gather.stage!=='Shelter'&&Z(gather.fire)===z){
  ctx.fillText('♨',x,y+size*.21);ctx.restore()
 }
 }
-drawTrails88(clayView);drawVaults89(clayView);collectLights();if(!clayView)drawWorkMeters();drawActors();
+if(!clayView||!D20.mode){drawTrails88(clayView);drawVaults89(clayView)}else trailHits88.length=0;collectLights();if(!clayView)drawWorkMeters();drawActors();
+if(clayView&&D20.mode===2){ctx.resetTransform();return}
 const quest=s.hall47?.active;
 if(quest){
  const i=quest.stage===2?quest.base:quest.target;
@@ -45209,7 +45263,7 @@ function actorHit(x,y){
  }
 }
 function point(e){
- const r=map.getBoundingClientRect(),x=e.clientX-r.left,y=(e.clientY-r.top)/rowScale;
+ const r=map.getBoundingClientRect(),[x,y]=D20.ground(e.clientX-r.left,e.clientY-r.top);
  const tx=(x-ox)/size,ty=(y-oy)/size,a=Math.floor(tx),b=Math.floor(ty);
  if(brush78?.garden)return a>=0&&a<W&&b>=0&&b<H?at(a,b,z):-1
  if(window.DwarfSelection?.active()){
@@ -45221,12 +45275,12 @@ function point(e){
   return i
  }
  if(choosing170()||OrderBoard171.picking()||Shelter172.active()||tool||frontierCursor||fieldCursor||driveCursor||waterCursor)return a>=0&&a<W&&b>=0&&b<H?at(a,b,z):-1
- return trailHit88(x,y)??actorHit(tx,ty)??(a>=0&&a<W&&b>=0&&b<H?at(a,b,z):-1)
+ return trailHit88(e.clientX-r.left,e.clientY-r.top)??actorHit(tx,ty)??(a>=0&&a<W&&b>=0&&b<H?at(a,b,z):-1)
 }
 map.oncontextmenu=e=>e.preventDefault();
 map.onpointerdown=e=>{map.setPointerCapture(e.pointerId);hover=point(e);if(e.button!=0)pan=[e.clientX,e.clientY,cx,cy];else if(hover>=0)drag=hover;draw()};
 function clamp(){cx=Math.max(0,Math.min(W,cx));cy=Math.max(0,Math.min(H,cy))}
-map.onpointermove=e=>{if(pan){if(Math.hypot(pan[0]-e.clientX,pan[1]-e.clientY)>5){pan.moved=true;window.commandHUD?.detach()}cx=pan[2]+(pan[0]-e.clientX)/size;cy=pan[3]+(pan[1]-e.clientY)/(size*rowScale);clamp()}hover=point(e);draw()};
+map.onpointermove=e=>{if(pan){if(Math.hypot(pan[0]-e.clientX,pan[1]-e.clientY)>5){pan.moved=true;window.commandHUD?.detach()}const [dx,dy]=D20.delta(pan[0]-e.clientX,pan[1]-e.clientY);cx=pan[2]+dx/size;cy=pan[3]+dy/size;clamp()}hover=point(e);draw()};
 map.onpointerup=e=>{
  const secondary=pan&&!pan.moved&&e.button===2&&Math.hypot(pan[0]-e.clientX,pan[1]-e.clientY)<5;
  pan=null;hover=point(e);let a=drag;drag=null;if(hover<0)return;
@@ -45269,7 +45323,7 @@ map.onwheel=e=>{
   if(!window.ClayGame?.active||$('panel').open){wheelRequest=null;return}
   const k=size
   size=Math.abs(size-aim)<.36?aim:size+(aim-size)*.48
-  cx+=x*(1/k-1/size);cy+=y/rowScale*(1/k-1/size);clamp();draw()
+  const [dx,dy]=D20.delta(x,y);cx+=dx*(1/k-1/size);cy+=dy*(1/k-1/size);clamp();draw()
   wheelRequest=size===aim?null:{id:requestAnimationFrame(step),aim}
  }
  step()
@@ -45375,7 +45429,7 @@ window.commandHUD=(()=>{
   }
   const w=map.width/size*4,h=map.height/(size*rowScale)*4;
   pen.strokeStyle='#fff5d0';pen.lineWidth=Math.max(2,W/40);
-  pen.strokeRect(cx*4-w/2,cy*4-h/2,w,h)
+  pen.save();pen.translate(cx*4,cy*4);if(D20.on())pen.rotate(-D20.yaw);pen.strokeRect(-w/2,-h/2,w,h);pen.restore()
  }
  let moving=null;
  function navigate(e){
@@ -45775,7 +45829,7 @@ function inspect122(d){
    if(tool===designTool)previewBuilding(plan.i,plan.survey);
    else for(const i of plan.cells){
     const x=ox+X(i)*size,y=oy+Y(i)*size;
-    if(x<-size||x>map.width||y<-size||y*rowScale>map.height)continue;
+    if(!D20.on()&&(x<-size||x>map.width||y<-size||y*rowScale>map.height))continue;
     if([4,5,6].includes(tool)){
      const key=({4:'bed',5:'brewing vat',6:'smith hearth'})[tool],span=outdoor91(i,tool===6?'forge':key,true);
      if(span){
@@ -46384,11 +46438,11 @@ window.Shelter172=(()=>{
  // Draw labels in screen pixels even on the tilted map.
  function labels(plan){
   const placed=[],left=ox+plan.x*size,right=left+plan.w*size
-  ctx.save();ctx.scale(1,1/rowScale)
+  ctx.save();ctx.resetTransform()
   ctx.font='600 13px system-ui';ctx.textAlign='center';ctx.textBaseline='middle'
   function tag(i,text,color){
    if(i==null)return
-   const x=ox+(X(i)+.5)*size,y=(oy+(Y(i)+.5)*size)*rowScale
+   const [x,y]=D20.screen(ox+(X(i)+.5)*size,(oy+(Y(i)+.5)*size)*rowScale)
    if(x<0||x>map.width||y<0||y>map.height)return
    const w=Math.ceil(ctx.measureText(text).width)+16,anchor=text==='Fire'?x-w/2:x<(left+right)/2?left-16-w:right+16
    for(const dy of [0,-30,30,-60,60]){
@@ -46811,11 +46865,11 @@ window.DwarfSelection=(()=>{
  function markWorker(d){
   if(Z(d.i)!==z)return
   const pos=walkerPose(d)
-  const x=ox+(pos.x+.5)*size,y=oy+(pos.y+.5)*size
+  const [x,sy]=D20.screen(ox+(pos.x+.5)*size,(oy+(pos.y+.5)*size)*rowScale),y=sy/rowScale
   const clay=window.ClayGame?.active
   const lift=clay?ClayGame.height(d):.55
   ctx.save()
-  ctx.scale(1,1/rowScale)
+  ctx.resetTransform()
   // A marker above the head stays readable in a crowd at low camera angles.
   const top=(y-lift*size)*rowScale-5
   ctx.font='bold 12px system-ui';ctx.textAlign='center';ctx.textBaseline='middle'
@@ -46861,11 +46915,11 @@ window.DwarfSelection=(()=>{
   if(!p.ok&&kind==='Auto'&&!s.orders[hover]&&'.,'.includes(s.map[hover]))return
   const label=p.ok?p.label:p.reason
   if(!label)return
-  ctx.scale(1,1/rowScale)
+  ctx.resetTransform()
   ctx.font='600 13px system-ui';ctx.textAlign='center';ctx.textBaseline='middle'
   const width=Math.min(map.width-10,Math.ceil(ctx.measureText(label).width)+18)
-  const x=Math.max(5,Math.min(map.width-width-5,ox+(X(hover)+.5)*size-width/2))
-  const top=(oy+Y(hover)*size)*rowScale
+  const [mx,top]=D20.screen(ox+(X(hover)+.5)*size,(oy+Y(hover)*size)*rowScale)
+  const x=Math.max(5,Math.min(map.width-width-5,mx-width/2))
   const y=top<94?top+size*rowScale+5:top-31
   ctx.beginPath();ctx.roundRect(x,y,width,26,5);ctx.fillStyle='#11232c';ctx.fill()
   ctx.fillStyle=ctx.strokeStyle=p.ok?'#a7efc8':'#ffc096';ctx.lineWidth=1;ctx.stroke()
@@ -46926,8 +46980,10 @@ window.MapOrders=(()=>{
   const selected=DwarfSelection.active()
   const mode=selected?kind:tool===1?'Mine':tool===2?'Chop':''
   if(!['Chop','Mine','Farm'].includes(mode))return
-  const left=Math.max(0,Math.floor(-ox/size)),right=Math.min(W,Math.ceil((map.width-ox)/size))
-  const top=Math.max(0,Math.floor(-oy/size)),bottom=Math.min(H,Math.ceil((map.height/rowScale-oy)/size))
+  const corners=[[0,0],[map.width,0],[0,map.height],[map.width,map.height]].map(([x,y])=>D20.ground(x,y))
+  const xs=corners.map(p=>(p[0]-ox)/size),ys=corners.map(p=>(p[1]-oy)/size)
+  const left=Math.max(0,Math.floor(Math.min(...xs))),right=Math.min(W,Math.ceil(Math.max(...xs)))
+  const top=Math.max(0,Math.floor(Math.min(...ys))),bottom=Math.min(H,Math.ceil(Math.max(...ys)))
   ctx.save()
   ctx.strokeStyle='#b1f2cd';ctx.lineWidth=1.5
   ctx.fillStyle='#a1e5c329'
@@ -47777,9 +47833,9 @@ window.Court18=(()=>{
   if(!active())return
   const d=session.d
   if(!Number.isInteger(d.i)||Z(d.i)!==z)return
-  const pos=walkerPose(d),x=ox+(pos.x+.5)*size,y=oy+(pos.y+.5)*size
+  const pos=walkerPose(d),[x,sy]=D20.screen(ox+(pos.x+.5)*size,(oy+(pos.y+.5)*size)*rowScale),y=sy/rowScale
   const lift=window.ClayGame?.active?ClayGame.height(d):.6
-  ctx.save();ctx.scale(1,1/rowScale)
+  ctx.save();ctx.resetTransform()
   const edge=(y-lift*size)*rowScale-5
   ctx.beginPath();ctx.ellipse(x,y*rowScale,size*.56,size*rowScale*(window.ClayGame?.active?.34:.56),0,0,Math.PI*2)
   ctx.strokeStyle='#10212b';ctx.lineWidth=5;ctx.stroke()
@@ -47819,7 +47875,7 @@ window.Court18=(()=>{
   commandHUD.detach();
   clearTimeout(holdTimer);drag=null;hover=-1;
   const p=span(),r=map.getBoundingClientRect();
-  gesture={mode:'pinch',scale:size/p.length,x:(p.x-r.left-ox)/size,y:((p.y-r.top)/rowScale-oy)/size};redraw()
+  const [u,v]=D20.ground(p.x-r.left,p.y-r.top);gesture={mode:'pinch',scale:size/p.length,x:(u-ox)/size,y:(v-oy)/size};redraw()
  }
  function begin(e,resuming=false){
   const tile=point(e);
@@ -47844,7 +47900,7 @@ window.Court18=(()=>{
   if(contacts.size>=2){
    const p=span(),r=map.getBoundingClientRect();
    size=Math.max(16,Math.min(window.ClayGame?.active?120:64,Math.round(g.scale*p.length)));
-   cx=g.x-(p.x-r.left-r.width/2)/size;cy=g.y-(p.y-r.top-r.height/2)/(size*rowScale);clamp();redraw();return
+   const [u,v]=D20.delta(p.x-r.left-r.width/2,p.y-r.top-r.height/2);cx=g.x-u/size;cy=g.y-v/size;clamp();redraw();return
   }
   if(g.mode==='menu')return;
   if(g.mode==='area'){hover=point(e);redraw();return}
@@ -47854,7 +47910,7 @@ window.Court18=(()=>{
    g.mode='area';drag=g.tile;hover=point(e);redraw();return
   }
   clearTimeout(holdTimer);if(g.mode!=='pan')commandHUD.detach();g.mode='pan';hover=-1;
-  cx=g.cx-dx/size;cy=g.cy-dy/(size*rowScale);clamp();redraw()
+  const [u,v]=D20.delta(dx,dy);cx=g.cx-u/size;cy=g.cy-v/size;clamp();redraw()
  }
  const mouseDown=map.onpointerdown,mouseMove=map.onpointermove,releaseMap=map.onpointerup;
  map.onpointerdown=e=>{
@@ -53269,7 +53325,7 @@ function models(){
 }
 // Orthographic camera. A vertical unit and a north/south unit project
 // onto the same screen axis, so their squared lengths must sum to one.
-const elevations=[48,58,40],minTilt=30,maxTilt=75
+const elevations=[38,48,58],minTilt=30,maxTilt=75
 let tilt=elevations[0]
 try{
  const stored=Number(localStorage.getItem('dd.mapElevation'))
@@ -53309,6 +53365,7 @@ uniform vec3 rigScale;
 uniform vec2 idleLoop;
 uniform vec4 screen;
 uniform float rise;
+uniform highp vec2 sun20;
 uniform bool clayMap;
 uniform vec4 cam;
 uniform vec4 eyeView;
@@ -53740,6 +53797,7 @@ void main(){
   col=mix(mix(packedSoil(outfit.x),packedSoil(outfit.y),f.x),
           mix(packedSoil(outfit.z),packedSoil(outfit.w),f.x),f.y);
   if(outfit.x==0.)col=vec3(.48,.56,.25);
+  surfaceID=int(anim.x);
   if(anim.x==3.&&col.g>col.r)col=mix(col,vec3(.37,.36,.40),.75);
  }else if(style==0&&state>=87&&state<=90){
   // Retain the sampled stone and bark. Recolor foliage by season and grove.
@@ -53766,7 +53824,7 @@ void main(){
  }
  if(style==1&&p.y<-.076)p.y+=.009*sin(p.z*7.-2.*cam.w+p.x*4.);
  vec2 origin=p.xz-cam.xy;
- vec3 light=vec3((origin+vec2(.65,-.48)*p.y)/extent,-p.y*.1);
+ vec3 light=vec3((origin+sun20*p.y)/extent,-p.y*.1);
  sunUV=light*.5+.5;
  if(depthOnly){gl_Position=vec4(light,1.);return;}
  if(eyeView.x>0.){
@@ -53790,6 +53848,7 @@ uniform highp sampler2DShadow depthMap;
 uniform highp sampler2D originsFace;
 uniform bool depthOnly;
 uniform float softness;
+uniform highp vec2 sun20;
 uniform bool clayMap;
 uniform vec2 filmShift;
 uniform float rise;
@@ -53932,7 +53991,7 @@ void main(){
   if(style!=3)n=normalize(n+vec3(.046*grain,.032*grit,-.069*grain));
  }
  surfaceNormal=vec4(n*.5+.5,1.);
- float sun=max(0.,dot(n,vec3(-.48,.798,.36)));
+ float sun=max(0.,dot(n,clayMap?normalize(vec3(-sun20.x,1.,-sun20.y)):vec3(-.48,.798,.36)));
  float shadow=1.;
  if(softness>0.&&min(sunUV.x,sunUV.y)>.005&&max(sunUV.x,sunUV.y)<.995){
   vec3 uvz=sunUV-vec3(0.,0.,.00155+.0031*(1.-sun));
@@ -53948,11 +54007,11 @@ void main(){
  if(clayMap){
   float edge=pow(max(0.,1.-abs(dot(n,normalize(vec3(sin(cam.z),screen.w/rise,cos(cam.z)))))),3.);
   paint=col*(vec3(.49,.465,.48)+vec3(.66,.625,.57)*sun+.068*n.y);
-  if(style!=3)paint+=col*(grit*.042+grain*.065)+vec3(.115,.096,.081)*edge;
+  if(style!=3)paint+=col*(grit*.026+grain*.038)+vec3(.115,.096,.081)*edge;
  }
  if(style==3){
   // Keep the unlit side of a face distinct from its hair and costume.
-  paint+=col*vec3(.043,.065,.098)*max(0.,dot(n,vec3(.72,.32,.61)));
+  paint+=col*(clayMap?vec3(.115,.133,.149):vec3(.043,.065,.098))*max(0.,dot(n,vec3(.72,.32,.61)));
   // Tiny painted catchlights travel with the eyes and fade out at strategy zoom.
   float aa=max(.025,.5*length(fwidth(uv)));
   if(surfaceID==4&&uv.x<2.){
@@ -53965,7 +54024,7 @@ void main(){
  }
  vec3 shade=mix(clayMap?vec3(.84,.86,.99):vec3(.933,.743,1.184),vec3(1.),shadow)*shadow;
  if(dawn){
-  float wrap=clamp((dot(n,vec3(-.48,.798,.36))+.38)/1.38,0.,1.);
+  float wrap=clamp((dot(n,clayMap?normalize(vec3(-sun20.x,1.,-sun20.y)):vec3(-.48,.798,.36))+.38)/1.38,0.,1.);
   vec3 key=vec3(.58,.53,.61)+vec3(.60,.59,.45)*wrap;
   paint=col*key;
   vec3 eye=eyeView.x>0.?normalize(vec3(cam.x,eyeView.x,cam.y)-p):normalize(vec3(sin(cam.z),screen.w/rise,cos(cam.z)));
@@ -54037,7 +54096,16 @@ void main(){
   vec3 moss=mix(vec3(.36,.36,.163),vec3(.585,.526,.247),variation);
   float pasture=smoothstep(.05,.2,col.g-col.b)*(1.-smoothstep(.1,.27,col.r-col.g));
   vec3 soil=mix(col,moss,pasture*.78);
-  soil*=.854+.25*patches+.076*grain;
+  soil*=.90+.18*patches+.041*grain;
+  if(surfaceID>=16){
+   // Intersect soft capsules at the tile centre. Noise stays in world space.
+   vec2 q=fract(land)-.5;
+   vec2 lo=vec2((surfaceID&1)!=0?-.5:0.,(surfaceID&4)!=0?-.5:0.);
+   vec2 hi=vec2((surfaceID&2)!=0?.5:0.,(surfaceID&8)!=0?.5:0.);
+   float d=min(length(q-vec2(clamp(q.x,lo.x,hi.x),0.)),length(q-vec2(0.,clamp(q.y,lo.y,hi.y))));
+   float worn=1.-smoothstep(.17,.43,d+.14*(patches-.5)+.045*grain);
+   soil=mix(soil,vec3(.665,.505,.338)*(.88+.22*patches+.067*grain),worn*.88);
+  }
   vec2 shard=land*vec2(3.73,4.52);
   shard.x+=shard.y*.47;
   float flake=hash(floor(shard));
@@ -54085,7 +54153,7 @@ void main(){
  // Mineral pigments for the map, with soft highlights on wood, water and snow.
  float lum=dot(paint,vec3(.27,.6,.13));
  if(clayMap){
-  paint=mix(vec3(lum),paint,style==3?.94:style==0?.72:.78);
+  paint=mix(vec3(lum),paint,style==3?1.08:style==0?.75:.78);
   paint+=vec3(.026,.019,.026)*(1.-lum);
   if(style==0&&col.r>1.2&&col.g>.81)paint=vec3(1.44,1.07,.51);
   vec3 highlight=max(paint-.74,vec3(0.));
@@ -54295,6 +54363,7 @@ class Stage{
   this.g=g
   if(!g.getProgramParameter(program,g.LINK_STATUS))throw Error(g.getProgramInfoLog(program))
   g.useProgram(program)
+  this.sun20=g.getUniformLocation(program,'sun20')
   g.uniform1i(g.getUniformLocation(program,'clayMap'),cacheScenery?1:0)
   g.uniform1i(g.getUniformLocation(program,'originsTex'),3)
   g.uniform1i(g.getUniformLocation(program,'originsFace'),2)
@@ -54396,7 +54465,7 @@ class Stage{
   if(this.measureProps)batch.points=data
   this.cache.set(key,batch);return batch
  }
- begin(width,height,px,cx,cy,time,yaw=0,aspect=1,eye=null,pixels=null){
+ begin(width,height,px,cx,cy,time,yaw=0,aspect=1,eye=null,pixels=null,tick=null){
   this.originCount=0;this.lastOrigins=null
   const g=this.g,c=this.canvas
   if(this.lost||g.isContextLost())throw Error('WebGL context lost')
@@ -54411,15 +54480,20 @@ class Stage{
   // in the same coordinate system. Pan by selecting another pixel rectangle.
   this.aspect=aspect
   g.uniform1f(this.rise,this.cacheScenery&&!eye?Math.sqrt(Math.max(0,1-aspect*aspect)):.86)
-  const pad=this.cacheScenery&&!eye&&!yaw?Math.min(144,Math.ceil(px*2.4),Math.ceil(Math.min(width,height)*.22)):0
-  const key=[width,height,px,pad,aspect].join()
+  const step20=tick==null?-1:Math.min(15,Math.floor((tick%120)/4))
+  this.lightStep=step20
+  const hour=step20/15*Math.PI
+  g.uniform2f(this.sun20,step20<0?.65:1.12*Math.cos(hour),step20<0?-.48:-.43)
+  const co=Math.cos(yaw),si=Math.sin(yaw)
+  const pad=this.cacheScenery&&!eye?Math.min(144,Math.ceil(px*2.4),Math.ceil(Math.min(width,height)*.22)):0
+  const key=[width,height,px,pad,aspect,yaw].join()
   let a=this.anchor
-  if(!pad||!a||key!==a.key||Math.max(Math.abs(cx-a.x),Math.abs(cy-a.z)*aspect)*px>pad){
+  if(!pad||!a||key!==a.key||Math.max(Math.abs(co*(cx-a.x)-si*(cy-a.z)),Math.abs(si*(cx-a.x)+co*(cy-a.z))*aspect)*px>pad){
    a=this.anchor={key,x:cx,z:cy}
   }
   this.pad=pad
-  this.cropX=pad+Math.round((cx-a.x)*px)
-  this.cropY=pad-Math.round((cy-a.z)*px*aspect)
+  this.cropX=pad+Math.round((co*(cx-a.x)-si*(cy-a.z))*px)
+  this.cropY=pad-Math.round((si*(cx-a.x)+co*(cy-a.z))*px*aspect)
   cx=a.x;cy=a.z
   this.sw=width+2*pad;this.sh=height+2*pad
   g.uniform4f(this.screen,this.sw,this.sh,px,aspect);g.uniform4f(this.cam,cx,cy,yaw,time)
@@ -54556,7 +54630,7 @@ class Stage{
   for(let b of this.batches)(!b.dynamic&&(b.style===0||b.style===2||b.style===6)?still:moving).push(b)
   // Light, pitch and view direction affect color but not the sun's projection.
   // A new anchor, scale or caster set always needs a fresh depth pass.
-  const sunKey=[this.anchor.x,this.anchor.z,this.first,this.sw,this.sh,this.aspect,this.px,this.detailPx,this.ready].join()
+  const sunKey=[this.lightStep,this.anchor.x,this.anchor.z,this.first,this.sw,this.sh,this.aspect,this.px,this.detailPx,this.ready].join()
   let shadowDirty=this.lastSunKey!==sunKey||this.lastStill?.length!==still.length
   let dirty=shadowDirty||this.lastKey!==this.cameraKey
   // Include every transform, height, orientation, tint and door state. No gameplay dirty flags.
@@ -54597,7 +54671,7 @@ class Stage{
   const g=this.g
   batches.sort((a,b)=>(a.style===4)-(b.style===4))
   const extent=this.first?19:.56*Math.hypot(this.sw,this.sh/(this.cacheScenery?this.aspect:1))/this.px+2
-  const shadows=this.ready&&this.detailPx>=37
+  const shadows=this.ready&&this.detailPx>=(this.cacheScenery?21:37)
   const dx=staticPass?0:this.cropX,dy=staticPass?0:this.cropY
   g.uniform2f(this.filmShift,dx,dy)
   g.uniform1f(this.extent,extent);g.uniform1f(this.softness,shadows?.016/extent:0)
@@ -54639,8 +54713,8 @@ window.ClayGame=(()=>{
  surface.setAttribute('aria-hidden','true')
  surface.style.cssText='position:absolute;inset:0;width:100%;height:100%;pointer-events:none;image-rendering:auto;display:none'
  map.before(surface);map.style.position='relative'
- let enabled=false,active=false,stage,roof='Cut',lastWorld,lookup,chunks=new Map(),lastRooms
- try{enabled=localStorage.getItem('dd.clay.view')!=='2d'}catch{}
+ let enabled=false,active=false,stage,roof='On',lastWorld,lookup,chunks=new Map(),lastRooms
+ try{enabled=localStorage.getItem('dd.clay.view')==='3d'}catch{}
  const angle=Math.PI/2,hits=[],actorHeights=new WeakMap()
  const tiltPanel=document.createElement('div')
  tiltPanel.id='clayTiltPanel'
@@ -54652,7 +54726,52 @@ window.ClayGame=(()=>{
   '<label for="pixelDepth">Outlines</label><input id="pixelDepth" type="range" min="0" max="1" step=".05">'+
   '<label for="pixelNormal">Highlights</label><input id="pixelNormal" type="range" min="0" max="1" step=".05"></div>'
  $('clayRoof').after(tiltPanel)
- const pixels={size:2,normal:.3,depth:.4}
+ const controls=document.createElement('div')
+ controls.id='diorama20'
+ controls.innerHTML='<button title="Rotate left (Q)" aria-label="Rotate left">↶</button><button title="Cycle HUD visibility (V)">Standard</button><button title="Rotate right (E)" aria-label="Rotate right">↷</button>'
+ const rooftops=document.createElement('button')
+ rooftops.title='Roof visibility'
+ rooftops.onclick=()=>$('clayRoof').click()
+ controls.children[1].after(rooftops)
+ $('field').append(controls)
+ function mode20(mode){
+  D20.mode=mode
+  controls.children[1].textContent=['Standard','Immersive','Cinematic'][mode]
+  document.body.classList.toggle('quiet20',mode===1)
+  document.body.classList.toggle('film20',mode===2)
+ }
+ // The cinematic view permits dragging without issuing invisible orders.
+ let filmDrag=null
+ map.addEventListener('pointerdown',e=>{
+  if(D20.mode!==2)return
+  e.stopImmediatePropagation();map.setPointerCapture(e.pointerId)
+  filmDrag={id:e.pointerId,x:e.clientX,y:e.clientY,cx,cy}
+ },true)
+ map.addEventListener('pointermove',e=>{
+  if(D20.mode!==2)return
+  e.stopImmediatePropagation()
+  if(filmDrag?.id!==e.pointerId)return
+  const [x,y]=D20.delta(filmDrag.x-e.clientX,filmDrag.y-e.clientY)
+  cx=filmDrag.cx+x/size;cy=filmDrag.cy+y/size;clamp();draw()
+ },true)
+ for(const event of ['pointerup','pointercancel'])map.addEventListener(event,e=>{
+  if(D20.mode===2)e.stopImmediatePropagation()
+  if(filmDrag?.id===e.pointerId)filmDrag=null
+ },true)
+ function camera20(n){
+  if(n)D20.yaw=(D20.yaw+n*angle+2*Math.PI)%(2*Math.PI)
+  else mode20((D20.mode+1)%3)
+  hover=-1;draw()
+ }
+ Array.from(controls.children).filter(b=>b!==rooftops).forEach((b,i)=>b.onclick=()=>camera20(i-1))
+ document.addEventListener('keydown',e=>{
+  if(!D20.on()||e.ctrlKey||e.metaKey||e.altKey||e.target.closest('input,select,textarea,[contenteditable]')||document.querySelector('dialog[open]'))return
+  if(e.key==='Escape'&&D20.mode){mode20(0);draw();return}
+  const turn={q:-1,e:1,v:0}[e.key.toLowerCase()]
+  if(turn==null)return
+  e.preventDefault();e.stopImmediatePropagation();if(!e.repeat)camera20(turn)
+ },true)
+ const pixels={size:1,normal:.18,depth:.28}
  try{
   const saved=JSON.parse(localStorage.getItem('dd.clay.pixels'))
   if([1,2,3,4,6].includes(saved?.size))pixels.size=saved.size
@@ -54806,7 +54925,7 @@ window.ClayGame=(()=>{
    const base=floor58(x,y),rise=ClayRender.mapRise/ClayRender.mapDepth
    stage.put('work-'+Sanitation140.model(d),x,y,base,.16,1)
    actorHeights.set(d,(base+1)*rise)
-   hits.push({x,y:y-base*rise-.48*rise,i:d.i,scale:1,height:rise})
+   hits.push({x,y,lift:base*rise+.48*rise,i:d.i,scale:1,height:rise})
    return
   }
   const pose=socialPose(d)||visibleTask(d)
@@ -54842,7 +54961,7 @@ window.ClayGame=(()=>{
   if(hug){x+=Math.sin(yaw)*.31*hug;y+=Math.cos(yaw)*.31*hug}
   if(work){state=21;x=work.origin[0];y=work.origin[2];yaw=work.yaw}
   const {id,colors,kit}=appearance(peopleOf(d),d,state)
-  const scale=d.guardian89?(d.max89>=78?1.3:1.03):d.minor?.52+ageYears(d)/60:.96
+  const scale=d.guardian89?(d.max89>=78?1.3:1.03):d.minor?.52+ageYears(d)/60:stage.first||state===10?.96:1.09
   // Ease changes of heading and the idle/stride handoff without resetting between adjacent steps.
   const previous=turns.get(d),dt=previous?Math.max(0,motionTime-previous.time):Infinity
   if(!work&&previous&&dt<400){
@@ -54850,7 +54969,7 @@ window.ClayGame=(()=>{
    // and turn through the short arc at a bounded rate on sudden reversals.
    if(!walking&&!watching&&!seat&&!pose&&target==null)yaw=previous.yaw
    const delta=yaw-previous.yaw,arc=Math.atan2(Math.sin(delta),Math.cos(delta))
-   const limit=dt*(walking ? .0065 : .008)
+   const limit=dt*(walking ? .008 : .006)
    yaw=previous.yaw+bound(arc*(1-Math.exp(-dt/(walking?105:85))),-limit,limit)
   }
   const gait=[1,15,17].includes(state),stand=state===0||state===16
@@ -54880,7 +54999,7 @@ window.ClayGame=(()=>{
   const base=floor58(x,y),rise=ClayRender.mapRise/ClayRender.mapDepth
   const projected=height*rise
   actorHeights.set(d,(base+height)*rise)
-  hits.push({x,y:y-base*rise-projected*.48,i:d.i,scale:scale*breadth,height:projected})
+  hits.push({x,y,lift:base*rise+projected*.48,i:d.i,scale:scale*breadth,height:projected})
   const bed=state===10&&(pose?.bed137||s.map[d.i]==='B'||seatFixture(d.i)==='bed')
   if(work)colors.grip=WorkMotion.bind(work,base)
   if(state===10){
@@ -54935,11 +55054,49 @@ window.ClayGame=(()=>{
    if(stage.models.entries[held124])stage.put(held124,x+Math.sin(yaw)*reach,y+Math.cos(yaw)*reach,base+lift*scale*tall*(colors.race?.rise||1)-(seat?.34:0),yaw,(drink?.58:.37)*scale,1,0,0,0,1,{held:true})
   }
  }
+ // Desire lines are derived from entrances, with no path costs or save data.
+ let pathKey20,paths20=new Map()
+ const bounds20=new WeakMap(),covered20=new Set()
+ function refreshPaths20(){
+  const key=[z,Math.floor(s.t/30),s.frontier?.fire91,lastRooms].join(':')
+  if(key===pathKey20)return
+  pathKey20=key;paths20.clear()
+  if(z!==0)return
+  const nodes=new Set(),directions=[-1,1,-W,W]
+  if(s.frontier?.fire91!=null)nodes.add(s.frontier.fire91)
+  for(const [i,r] of lookup){
+   if(!r.built||Z(i)!==0||!'HJ'.includes(s.map[i]))continue
+   const queue=[i],prev=new Map([[i,null]])
+   let end=null
+   for(let n=0;n<queue.length&&n<900;n++){
+    const q=queue[n]
+    if(nodes.has(q)||roadAt(q)){end=q;break}
+    for(const d of directions){
+     const j=q+d
+     if(prev.has(j)||Z(j)!==0||Math.abs(X(j)-X(q))>1)continue
+     if(!nodes.has(j)&&(!'.,='.includes(s.map[j])||lookup.has(j)||fieldAt(j)||s.piles[j]||s.orders[j]))continue
+     prev.set(j,q);queue.push(j)
+    }
+   }
+   nodes.add(i)
+   while(end!=null){nodes.add(end);paths20.set(end,16);end=prev.get(end)}
+  }
+  for(const i of paths20.keys())directions.forEach((d,k)=>{if(nodes.has(i+d))paths20.set(i,paths20.get(i)|(1<<k))})
+ }
  function refreshRooms(){
   const key=(s.rooms||[]).map(r=>r.i+'/'+r.width+'/'+r.height).join(',')
   if(lastWorld!==s||lastRooms!==key||lookup?.sample!==s.rooms?.[0]){
    lastRooms=key;lookup=new Map();lookup.sample=s.rooms?.[0]
-   for(let r of s.rooms||[])for(let i of roomTiles(r))lookup.set(i,r)
+   pathKey20=null
+   for(let r of s.rooms||[]){
+    let left=W,top=H,right=0,bottom=0
+    for(let i of roomTiles(r)){
+     lookup.set(i,r)
+     left=Math.min(left,X(i));right=Math.max(right,X(i))
+     top=Math.min(top,Y(i));bottom=Math.max(bottom,Y(i))
+    }
+    bounds20.set(r,{left,top,w:right-left+1,h:bottom-top+1})
+   }
    if(lastWorld!==s){chunks.clear();lastWorld=s}
   }
  }
@@ -54983,8 +55140,8 @@ window.ClayGame=(()=>{
   chunks.set(key,tiles);return tiles
  }
  function roofTile(r,i,x,y,alpha){
-  const b=r.regional98?.bounds
-  const dx=X(i)-(b?b.left+Math.floor(b.w/2):X(r.i)),dy=Y(i)-(b?b.top+Math.floor(b.h/2):Y(r.i)),span=spanY(r)
+  const b=r.regional98?.bounds||bounds20.get(r)
+  const dx=X(i)-(b?b.left+Math.floor(b.w/2):X(r.i)),dy=Y(i)-(b?b.top+Math.floor(b.h/2):Y(r.i)),span=b?Math.floor(b.h/2):spanY(r)
   if(b&&(r.roof55==='Stepped'||r.roof55==='Hull')){
    if(r.ever70===pyramid99){
     if(!dx&&!dy)stage.put('work-first-stone',x,y,.811,0,1,1,0,0,0,alpha)
@@ -54997,12 +55154,21 @@ window.ClayGame=(()=>{
    stage.put(r.roof55==='Stepped'?'work-sand-course':'flat',x,y,.811+rise,0,1,1,0,0,0,alpha)
    return
   }
-  const flat=r.roof55==='Keep',mat=flat?'flat':r.roof55==='Pavilion'?'thatch':r.wall52===0?'shingle':'clay'
-  const ridge=dy===0&&!flat
-  let h=.811+(flat?0:(span-Math.abs(dy))*.4)
+  const flat=r.roof55==='Keep',mat=flat?'flat':r.roof55==='Pavilion'?'thatch':r.ever70?.startsWith('Workshop/')?'clay':r.ever70?.startsWith('House/')?(r.i%3?'shingle':'thatch'):r.wall52===0?'shingle':'clay'
+  const even=!flat&&b&&b.h%2===0
+  const ridge=dy===0&&!flat&&!even
+  const pitch=Math.min(.87,2.65/Math.max(1,span))
+  const edge=b&&(X(i)===b.left||X(i)===b.left+b.w-1)
+  const h=.811+(flat?0:(span-Math.abs(dy)-(even&&dy>=0?1:0))*.4*pitch)
+  if(!flat&&edge&&h>.82){
+   stage.put('timber-5',x,y,.75,0,[.96,(h-.72)/.69,1],.91,0,0,0,alpha)
+  }
+  if(!flat&&b&&(Y(i)===b.top||Y(i)===b.top+b.h-1)){
+   stage.put('eaves',x,y,.734,dy<0?Math.PI:0,[1,.77,1],.84,0,0,0,alpha)
+  }
   if(!dx&&!dy)standard1223(stage,r,x,y,h,alpha)
-  stage.put(ridge?Math.abs(dx)===spanX(r)?'gable':'ridge':mat,x,y,h,dy<0?Math.PI:0,1,1,0,0,0,alpha)
-  if((dx===-1&&dy===0)&&r.place54==='Workshop')stage.put('chimney',x,y,h+.24,0,1,1,0,0,0,alpha)
+  stage.put(ridge?edge?'gable':'ridge':mat,x,y,h,dy<0||ridge&&dx<0?Math.PI:0,[1,flat?1:pitch,1],.96+(r.i%5)*.018,0,0,0,alpha)
+  if((dx===-1&&dy===0)&&(r.place54==='Workshop'||r.ever70?.startsWith('Workshop/')))stage.put('chimney',x,y,h+.24,0,1,1,0,0,0,alpha)
  }
  function paint(w,h){
   active=false
@@ -55030,10 +55196,15 @@ window.ClayGame=(()=>{
    const depth=eye?1:ClayRender.mapDepth
    const originY=Math.round(h/2-cy*size*depth)
    if(eye)stage.begin(width,height,65,eye.x,eye.y,motionTime*.001,eye.yaw,1,eye,fxPixels)
-   else stage.begin(width,height,size*factor,(w/2-ox)/size,(h/2-originY)/(size*depth),motionTime*.001,0,depth,null,fxPixels)
+   else stage.begin(width,height,size*factor,(w/2-ox)/size,(h/2-originY)/(size*depth),motionTime*.001,D20.yaw,depth,null,fxPixels,s.t)
    refreshRooms()
    // Keep the static tile set stable as the map scrolls inside the cached border.
-   const view=stage.anchor,hw=stage.sw/(2*stage.px),hh=stage.sh/(2*stage.px*depth)
+   const view=stage.anchor,u20=stage.sw/(2*stage.px),v20=stage.sh/(2*stage.px*depth)
+   const co=Math.cos(D20.yaw),si=Math.sin(D20.yaw)
+   const hw=Math.abs(co)*u20+Math.abs(si)*v20+5,hh=Math.abs(si)*u20+Math.abs(co)*v20+5
+   controls.hidden=!!eye
+   if(eye&&D20.mode)mode20(0)
+   if(!eye)refreshPaths20()
    const left=Math.max(0,Math.floor(eye?eye.x-17:view.x-hw-1))
    const top=Math.max(0,Math.floor(eye?eye.y-17:view.z-hh-1))
    const right=Math.min(W,Math.ceil(eye?eye.x+17:view.x+hw+1))
@@ -55074,7 +55245,8 @@ window.ClayGame=(()=>{
    }
    if(eye)approach(eye.x,eye.y)
    else if(human)approach(human.x,human.y)
-   const cut=lookup.get(hover),season=weatherAt().season,snow=season===3
+   covered20.clear()
+   const cut=D20.mode===2?null:lookup.get(hover),season=weatherAt().season,snow=season===3
    Wildlands87.begin(season)
    const glows=[];hits.length=0
    for(let cy0=top&~7;cy0<bottom;cy0+=8)for(let cx0=left&~7;cx0<right;cx0+=8)
@@ -55085,6 +55257,7 @@ window.ClayGame=(()=>{
      const dx=x-eye.x,dy=y-eye.y
      if(!inView59(dx,dy))continue
     }
+    if(!eye&&(Math.abs(co*(x-view.x)-si*(y-view.z))>u20+4||Math.abs(si*(x-view.x)+co*(y-view.z))>v20+6))continue
     const put=(id,yaw=0,k=1,h=.03,tone=1,state=0)=>stage.put(id,x,y,h,yaw,k,tone,state)
     if(c===' '&&(!r&&!s.orders[i]||z===2&&r&&!r.built&&!r.laid80?.[i]))continue
     if(concealed(i)){put('cliff',0,1,0,.72);continue}
@@ -55097,12 +55270,15 @@ window.ClayGame=(()=>{
     const edge=manual||r&&(r.built||placed)&&'WHJ'.includes(c)?floorEdge(r,i,x,y):null
     if(natural||edge&&z!==2){
      const material=ground==='sand'?1:ground==='snow'?2:ground==='stone'?3:0;
-     stage.put(stream?'stream57':rock?'ridge57':'ground57',x,y,0,0,1,wild.phase,material,rock,stream,1,wild.colors)
+     stage.put(stream?'stream57':rock?'ridge57':'ground57',x,y,0,0,1,wild.phase,!eye&&!snow&&!r&&c==='.'&&paths20.has(i)?paths20.get(i):material,rock,stream,1,wild.colors)
     }
     if(!natural){
      if(edge)stage.put(floor,edge[0],edge[1],0,0,edge[2],.967+(n%9)*.008)
      else put(floor,0,1,0,.967+(n%9)*.008)
     }
+    if(!eye&&roof!=='Cut'&&(!tool||D20.mode===2)&&r?.built&&!r.yard95&&!r.court55&&!r.deck55?.includes(i)&&z!==1&&r!==cut&&!(cut&&cut.anchor!=null&&cut.anchor===r.anchor)&&!(z===0&&lookup.get(i+2*N)?.built))
+     {if(roof==='On')covered20.add(i);roofTile(r,i,x,y,roof==='Fade'?(inside.has(r)?.21:.42):1)}
+    if(covered20.has(i)&&!'WHJ'.includes(c))continue
     if(s.sand99&&i<N&&c==='.'&&!r){
      const model=s.orders[i]?.sand99==='Press'?'sand-press':s.sand99.curing.some(v=>v.i===i)?'sand-blocks':
       s.sand99.beds.some(v=>v.i===i&&v.ready<=s.t)?'sand-bed':null
@@ -55154,6 +55330,12 @@ window.ClayGame=(()=>{
      const m=mask(i,'WHJ'),side=(m&5)&&!(m&10),yaw=side?angle:0
      const style=f==='Palisade'?'plank':['plank','rough','finished','timber','rough'][r?.wall52]||'finished'
      const scale=eye?[1,1.85,1]:1
+     if(!eye&&r&&c==='W'){
+      // Stone plinths run beneath walls, never through a threshold.
+      put('flagstone',yaw,[1,.96,.57],.047,.81)
+      if((m&5)&&(m&10))put('low-wall',0,[.63,.40,.63],.046,.85)
+      if(window55(r,i))put('boards',yaw,[.91,.78,.55],.33,.86)
+     }
      if(c==='W')put(r&&window55(r,i)?'window':style+'-'+m,r&&window55(r,i)?yaw:0,scale)
      else {
       const shut=Privacy141.holder(i)||Bedrooms143.closed(r,i)
@@ -55235,11 +55417,10 @@ window.ClayGame=(()=>{
        }else put(piece,piece==='bed'||piece==='work-cot'?0:r?.yaw70?.[i]??seatYaw.get(i)??0,occupied.has(i)&&!['bed','work-cot','work-couch','stairs','work-hatch','rug','chair','bench','stool','pew','throne'].includes(piece)?.68:occupied.has(i-W)&&piece==='forge'?[1,.48,1]:1,.041)
       }
      }else if(natural&&(c==='.'||c===',')&&!r&&!f&&!s.piles[i]&&!s.orders[i]&&!occupied.has(i)&&!s.drive?.parts[i]&&!s.hydro?.plants[i]&&!waterDepth(i)){
-     Wildlands87.scatter(stage,x,y,n,wild,stream,rock,eye)
+     const grove=Math.sin(x*.49+y*.29)+Math.cos(y*.63-x*.23)+Math.sin(.18*x-.51*y)
+     if(eye||!paths20.has(i)&&(grove>.36||n%13===0)&&!around(i).some(j=>lookup.has(j)||roadAt(j)))Wildlands87.scatter(stage,x,y,n,wild,stream,rock,eye)
      }
     }
-    if(!eye&&roof!=='Cut'&&!tool&&r?.built&&!r.court55&&!r.deck55?.includes(i)&&z!==1&&r!==cut&&!(cut&&cut.anchor!=null&&cut.anchor===r.anchor)&&!(z===0&&lookup.get(i+2*N)?.built))
-     roofTile(r,i,x,y,inside.has(r)?.21:roof==='Fade'?.42:1)
    }
    if(!z&&s.harbor100)for(const v of s.harbor100.ships){
     const pos=shipPosition100(v)
@@ -55262,7 +55443,7 @@ window.ClayGame=(()=>{
     if(r.open&&visible(i)&&wildTile88(i))glows.push([X(i)+.78,Y(i)+.2,'lantern'])
    }
    const stacks=new Map(),carriers124=new Set(s.folk.filter(d=>d.carrying).map(d=>d.id))
-   for(let o of s.items)if(visible(o.i)&&!o.offsite&&!o.freight&&!carriers124.has(o.owner)&&!concealed(o.i)){
+   for(let o of s.items)if(visible(o.i)&&!covered20.has(o.i)&&!o.offsite&&!o.freight&&!carriers124.has(o.owner)&&!concealed(o.i)){
     let p=stacks.get(o.i)||{k:o.k,n:0};p.n+=o.n||1;stacks.set(o.i,p)
    }
    for(let [i,v] of stacks){
@@ -55281,20 +55462,20 @@ window.ClayGame=(()=>{
     stage.put('wild-'+a.kind,x,y,flying?.32+Math.sin(motionTime*.007+a.id)*.1:.032+t*(1-t)*.32,dx||dy?Math.atan2(dx,dy):a.id*2.4,k)
    }
    const ambient=z===0?weatherAt().temp:14
-   for(let d of crowd)if(!eye||Math.hypot(X(d.i)+.5-eye.x,Y(d.i)+.5-eye.y)>.34)actor(d,grips.get(d),ambient)
+   for(let d of crowd)if(!covered20.has(d.i)&&(!eye||Math.hypot(X(d.i)+.5-eye.x,Y(d.i)+.5-eye.y)>.34))actor(d,grips.get(d),ambient)
    finishFalls(visible,crowd)
-   if(!eye&&human&&visible(humanTile102(human)))modelHuman102(stage,human)
+   if(!eye&&human&&!covered20.has(humanTile102(human))&&visible(humanTile102(human)))modelHuman102(stage,human)
    stage.finish();surface.style.display='block';ctx.clearRect(0,0,w,h)
    if(eye){active=true;return true}
    // The map canvas uses tile coordinates. The actor/HUD canvas stays
    // in real pixels so labels, speech and health bars keep their proportions.
    rowScale=depth;oy=originY/depth
-   ctx.setTransform(1,0,0,rowScale,0,0)
+   ctx.setTransform(1,0,0,rowScale,0,0);D20.apply(ctx)
    ctx.save()
    for(let [x,y,piece] of glows){
     const fire=/forge|hearth|oven|cook|campfire/.test(piece)
     const height=piece==='sconce'?1.036:HearthProps.light[piece]||.46
-    const u=ox+x*size,v=oy+(y-height*ClayRender.mapRise/depth)*size
+    const lift=height*ClayRender.mapRise/depth,u=ox+(x-si*lift)*size,v=oy+(y-co*lift)*size
     let a=size*(fire?1.47:/candle/.test(piece)?.72:1.05)*(1+.051*Math.sin(motionTime*.007+x))
     let light=ctx.createRadialGradient(u,v,0,u,v,a)
     light.addColorStop(0,'#fff7a0f2');light.addColorStop(.09,'#ffbb37ab');light.addColorStop(.27,'#ff8d2359');light.addColorStop(.61,'#ff86241f');light.addColorStop(1,'#ff730000')
@@ -55309,22 +55490,23 @@ window.ClayGame=(()=>{
  }
  function pickActor(x,y){
   if(!active||tool!==0||frontierCursor||driveCursor||fieldCursor||waterCursor||districtBrush||brush78||surveying===s||jailSite===s)return
-  return hits.findLast(p=>Math.hypot((x-p.x)/(.33*p.scale),(y-p.y)/(.56*p.height))<1)?.i
+  return hits.findLast(p=>{const [dx,dy]=D20.rot(x-p.x,y-p.y);return Math.hypot(dx/(.33*p.scale),(dy+p.lift)/(.56*p.height))<1})?.i
  }
  function labels(){
   $('clayToggle').setAttribute('aria-pressed',String(enabled))
   $('clayToggle').title=enabled?'Switch to 2D':'Switch to 3D'
-  tiltPanel.hidden=!enabled
+  controls.hidden=tiltPanel.hidden=!enabled
+  if(!enabled)mode20(0)
   slider.value=ClayRender.elevation
   slider.setAttribute('aria-valuetext',ClayRender.elevation+' degrees above ground')
   $('tiltValue').value=ClayRender.elevation+'°'
-  $('clayRoof').hidden=!enabled;$('clayRoof').textContent='Roof · '+roof
+  $('clayRoof').hidden=!enabled;$('clayRoof').textContent=rooftops.textContent='Roof · '+roof
  }
  function setMode(v){enabled=v;labels();draw()}
  $('clayToggle').onclick=()=>{setMode(!enabled);try{localStorage.setItem('dd.clay.view',enabled?'3d':'2d')}catch{}}
  $('clayRoof').onclick=()=>{roof=({Cut:'On',On:'Fade',Fade:'Cut'})[roof];labels();draw()}
  labels()
- return {appearance,stature,assets59,fall,paint,setMode,pickActor,portrait,height:d=>actorHeights.get(d)||1,get pixelSettings(){return {...pixels}},get active(){return active},get stats(){return {reused:stage?.reused,triangles:stage?.triangles,batches:stage?.batches.length,chunks:chunks.size}}}
+ return {covered:i=>active&&covered20.has(i),appearance,stature,assets59,fall,paint,setMode,pickActor,portrait,height:d=>actorHeights.get(d)||1,get pixelSettings(){return {...pixels}},get active(){return active},get stats(){return {reused:stage?.reused,triangles:stage?.triangles,batches:stage?.batches.length,chunks:chunks.size}}}
 })()
 
 
