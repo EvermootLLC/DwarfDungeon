@@ -2325,6 +2325,9 @@ body #panel #work181 #ranks181{max-height:min(57dvh,540px)!important}
 #diorama20 button{font:600 21px system-ui;color:#ffe5ae;background:#273439;border:0;border-radius:8px;min-width:40px;min-height:38px;padding:2px 7px;touch-action:manipulation}
 #diorama20 button:is(:nth-child(2),:nth-child(3)){font-size:12px;min-width:85px;color:#c3ebed}
 #diorama20 button:hover{background:#41585d}
+#diorama20 #north20{font-size:14px;white-space:nowrap}
+#diorama20 #north20[aria-pressed=true]{color:#acf1ff;background:#183c4c;box-shadow:inset 0 0 0 1px #88dafa;text-shadow:0 0 8px #58cdff}
+@media(max-width:360px){#diorama20 button:is(:nth-child(2),:nth-child(3)){min-width:0;padding-inline:4px;white-space:nowrap}}
 body.quiet20 :is(#focus171,#residents59,#where,#zoom,#fortPanel,#mini,#residents,#goals,#track,#ledger,#storyFeed){display:none!important}
 body.film20 #field>:not(canvas,#diorama20),body.film20 main>:not(#field),body.film20>:is(header,footer,nav,#bar){visibility:hidden!important;pointer-events:none!important}
 body.film20 #diorama20:not([hidden]){bottom:8px;opacity:.65}
@@ -54758,16 +54761,43 @@ window.ClayGame=(()=>{
   if(D20.mode===2)e.stopImmediatePropagation()
   if(filmDrag?.id===e.pointerId)filmDrag=null
  },true)
+ // Four diagonal headings and four cardinal headings. Zero yaw is map north.
+ const diagonal20=D20.yaw
+ let heading20=0,lastDiagonal20=0
+ try{
+  const saved=Number(localStorage.getItem('dd.clay.heading'))
+  if(Number.isInteger(saved)&&saved>=0&&saved<8)heading20=saved
+ }catch{}
+ const north20=document.createElement('button')
+ north20.id='north20'
+ north20.textContent='↑ N'
+ north20.setAttribute('aria-label','North up')
+ north20.onclick=()=>camera20('north')
+ function orient20(){
+  if(heading20<4)lastDiagonal20=heading20
+  D20.yaw=(heading20<4?diagonal20:0)+(heading20%4)*angle
+  north20.setAttribute('aria-pressed',String(heading20===4))
+  north20.title=heading20===4?'Return to diagonal view (N)':'Face north (N)'
+ }
+ orient20()
  function camera20(n){
-  if(n)D20.yaw=(D20.yaw+n*angle+2*Math.PI)%(2*Math.PI)
+  if(n){
+   if(n==='north')heading20=heading20===4?lastDiagonal20:4
+   else heading20=(heading20>=4?4:0)+(heading20+n+4)%4
+   orient20()
+   try{localStorage.setItem('dd.clay.heading',String(heading20))}catch{}
+  }
   else mode20((D20.mode+1)%3)
   hover=-1;draw()
  }
- Array.from(controls.children).filter(b=>b!==rooftops).forEach((b,i)=>b.onclick=()=>camera20(i-1))
+ controls.firstElementChild.onclick=()=>camera20(-1)
+ controls.children[1].onclick=()=>camera20(0)
+ controls.lastElementChild.onclick=()=>camera20(1)
+ rooftops.after(north20)
  document.addEventListener('keydown',e=>{
   if(!D20.on()||e.ctrlKey||e.metaKey||e.altKey||e.target.closest('input,select,textarea,[contenteditable]')||document.querySelector('dialog[open]'))return
   if(e.key==='Escape'&&D20.mode){mode20(0);draw();return}
-  const turn={q:-1,e:1,v:0}[e.key.toLowerCase()]
+  const turn={q:-1,e:1,v:0,n:'north'}[e.key.toLowerCase()]
   if(turn==null)return
   e.preventDefault();e.stopImmediatePropagation();if(!e.repeat)camera20(turn)
  },true)
