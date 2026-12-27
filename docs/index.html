@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Degen Dungeon</title>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Degen Dungeon</title><link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23112329'/%3E%3Cpath d='M5 9L11 15L16 6L21 15L27 9L24 22H8Z M8 24H24V26H8Z' fill='%23ffda92'/%3E%3C/svg%3E">
 <style>
 *{box-sizing:border-box}body{margin:0;background:#101519;color:#eee2c4;font:14px "Segoe UI",sans-serif;overflow:hidden;--gold:#f5bf65;--line:#384044;--dark:#141b1f}button,select{font:inherit;color:inherit;background:#222b30;border:1px solid #424b4c;border-radius:5px;padding:7px 11px;cursor:pointer}button:hover,button.active{background:#443827;border-color:#db9d4c;color:#ffcf78}button:disabled{opacity:.45;cursor:default}header,footer,.row,#stocks,.group{display:flex;align-items:center;gap:8px}header,footer{height:72px;padding:0 20px;background:#151b1e;border-bottom:1px solid #554630;justify-content:space-between}h1,h2,h3,p{margin:0}h1,h2{font: bold 24px Georgia;color:#ffcf7c}h1{font-size:21px;letter-spacing:1px}small,h3{display:block;font:bold 10px "Segoe UI";letter-spacing:1.5px;text-transform:uppercase;color:#a9ada6}h3{color:#d8b477;font-size:11px;margin-bottom:12px}#stocks{gap:clamp(8px,2vw,38px)}#stocks b{font: bold 17px Georgia}canvas{image-rendering:pixelated}main{display:grid;grid-template-columns:1fr 302px;height:calc(100vh - 158px)}#field{position:relative;overflow:hidden}#map{display:block;width:100%;height:100%;cursor:crosshair;touch-action:none}aside{background:#161d21;overflow:auto;border-left:1px solid #554630;scrollbar-width:thin;scrollbar-color:#504a3f transparent}section{padding:17px 18px;border-bottom:1px solid var(--line)}p{line-height:1.5;color:#c1c7c3;margin-top:6px}.split{justify-content:space-between}.person{display:flex;width:100%;align-items:center;text-align:left;padding:4px;background:none;border:1px solid transparent;gap:9px}.person span{flex:1}.person em{font:12px "Segoe UI";color:#acbdbd}.meter{height:5px;background:#343c40;margin:10px 0 0}.meter div{background:#88b586;height:100%}.person i{width:7px;height:7px;background:#9ac581;border-radius:50%}#history p{font-size:13px}#history b{color:#cea66c;margin-right:7px}.float{position:absolute;background:#10171bee;padding:8px;box-shadow:0 4px 14px #0006;border:1px solid #635439;border-radius:6px}#depth{top:16px;left:16px}#where{bottom:12px;left:16px;color:#e2d7ba;pointer-events:none}#zoom{right:16px;top:16px}footer{height:86px;border-top:1px solid #554630;padding:0 16px}#bar{display:flex;gap:6px;flex:1}#bar button{position:relative;width:90px;padding:4px;font-size:12px}#bar canvas{display:block;margin:auto}kbd{position:absolute;top:4px;left:6px;color:#aaa;font-size:10px}#tip{width:24%;font-size:13px;color:#bfcbc7}dialog{color:inherit;background:#182025;border:1px solid #ba9054;border-radius:8px;width:min(500px,95vw);padding:24px}dialog::backdrop{background:#060a10aa}dialog button{margin-top:12px}dialog h3{margin-top:20px}#notice{position:absolute;bottom:52px;left:50%;transform:translateX(-50%);background:#101519ee;color:#ffd593;padding:9px;pointer-events:none}#notice:empty{display:none}strong{color:var(--gold)}@media(max-width:1150px){#tip,#brand small,#stocks small{display:none}main{grid-template-columns:1fr 250px}#bar button{flex:1}header{padding:0 8px}#stocks{gap:7px}h1{font-size:16px}}@media(max-width:800px){aside,#brand,#stocks canvas{display:none}main{grid-template-columns:1fr}button{padding:5px}footer{overflow:auto}#bar button{min-width:60px}#stocks small{display:block;font-size:8px}}
 dialog:has(#atlas){width:min(700px,96vw)}#atlas{display:block;width:100%;margin-top:14px;background:#102331}input{background:#0d151a;color:#ffcf7c;padding:9px;width:130px;border:1px solid #635439}.scroll{max-height:220px;overflow:auto}.warn{color:#ff9579}#raid{top:70px;left:16px;color:#ffba92}#raid[hidden]{display:none}@media(max-width:800px){aside{display:block;position:absolute;right:0;top:128px;max-height:42vh;width:210px}}#bar{min-width:0}#bar button{flex:1;max-width:90px}#bar{overflow-x:auto}#bar button{min-width:60px}#tip{padding-left:8px}@media(max-width:1080px){aside section button{padding:6px}} dialog:has(#blueprints){width:min(670px,96vw)}.bluecard{border-top:1px solid var(--line);margin:14px 0;padding:0 0 10px}.blueprint{display:grid;gap:2px;line-height:21px;font-family:monospace;text-align:center}.planbody{display:flex;gap:20px;flex-wrap:wrap;align-items:center;margin:15px 0}
@@ -2650,6 +2650,10 @@ body:has(#draft172,#talk18,#dwarf173,#focus171,#tileCard:not([hidden])) footer #
  #commands #creative193 .switch21{width:29px}
  #commands .head82 span{font-size:12px}
 }
+
+#survey170 .options170:has(#mode21){grid-template-columns:1fr 1.25fr 1fr}
+#survey170 .options170:has(#mode21) button{min-height:44px;min-width:0;padding:4px}
+#survey170 #mode21[aria-pressed="true"]{color:#a2efd7;background:#183c38;border-color:#83debf}
 </style><style>#dwarf173{position:absolute;z-index:6;bottom:10px;left:50%;transform:translateX(-50%);width:min(450px,calc(100% - 16px));box-sizing:border-box;max-height:60%;overflow:auto;overscroll-behavior:contain;background:#10212bfa;color:#d8e5e8;border:1px solid #ab8c60;box-shadow:0 6px 20px #0006;border-radius:10px;padding:10px 13px;font:14px/1.4 system-ui;text-align:left}
 #dwarf173 :is(.top173,.status173,#needs173){display:flex;align-items:center;gap:6px}
 #dwarf173 button,#dwarf173 select{background:#203842;color:#e3eded;border:1px solid #44616b;border-radius:6px;box-shadow:none;margin:0;font:600 14px system-ui;min-height:40px;padding:6px 10px;cursor:pointer}
@@ -3050,7 +3054,7 @@ function surveyTile170(i){
     if(c==='~')water++
     if('#og'.includes(c))rock++
    }
-  ui.message.innerHTML='<b>'+(route(hub,i)?.length??distance(hub,i))+' steps from supplies · '+trees+' trees</b><br>'+ (water?'Waterside':'Inland')+' · '+(rock?rock+' exposed rock':'No nearby rock')+' · '+(trees<5?'Scarce timber':trees>=14?'Dense timber':'Light woods')+'<br><span class="roll170">🛏 '+Object.keys(plan.kit.rolls).length+' rolls</span>　<span class="wash170">💧 Wash</span>　<span class="privy170">WC Privies</span>　<span class="bundle170">🪓 Fuel & stone</span>'
+  ui.message.innerHTML='<b>'+(route(hub,i)?.length??distance(hub,i))+' steps from supplies · '+trees+' trees</b><br>'+ (water?'Waterside':'Inland')+' · '+(rock?rock+' exposed rock':'No nearby rock')+' · '+(trees<5?'Scarce timber':trees>=14?'Dense timber':'Light woods')+'<br><span class="roll170">🛏 '+Object.keys(plan.kit.rolls).length+' rolls</span>　<span class="wash170">💧 Wash</span>　<span class="privy170">WC Privies</span>　'+(creativePlayer193()?'<span class="roll170">Free</span>':'<span class="bundle170">🪓 Fuel & stone</span>')
  }
  draw()
 }
@@ -3096,15 +3100,28 @@ function startSurvey170(suggest=false){
  ui.next=0
  ui.title.textContent='Choose your hearth   /   Paused'
  ui.message.textContent=camp.reason||'Tap open ground to preview camp. Your supplies stay at the landing. Nothing is placed until you confirm.'
- ui.add('Suggest a site','find170',()=>{suggestCamp170();$('find170').textContent='Next site'})
- ui.confirm=ui.add('Establish camp','commit170',()=>{
-  const plan=commitCamp170(ui.i)
+ ui.add('Find site','find170',()=>{suggestCamp170();$('find170').textContent='Next site'})
+ const mode=ui.add('','mode21',()=>{
+  s.creative193=!creativePlayer193()
+  showMode()
+  if(ui.i!=null)surveyTile170(ui.i)
+ })
+ function showMode(){
+  const instant=creativePlayer193()
+  mode.textContent=instant?'Creative on':'Creative off'
+  mode.setAttribute('aria-pressed',String(instant))
+  mode.title='Toggle free, instant placement for your camp and builds. Colonists work normally.'
+  ui.confirm.textContent=instant?'Place now':'Send crew'
+ }
+ ui.confirm=ui.add('','commit170',()=>{
+  const plan=commitCamp170(ui.i,creativePlayer193())
   if(!plan.ok){ui.confirm.disabled=true;ui.message.textContent=plan.reason;return}
   if($('field').clientWidth<=760){
    cx=(X(hub)+X(ui.i)+1)/2;cy=(Y(hub)+Y(ui.i)+1)/2;clamp()
   }
   firstOrders170();save()
  })
+ showMode()
  ui.confirm.disabled=true
  if(suggest)suggestCamp170()
  draw()
@@ -3122,7 +3139,7 @@ function firstOrders170(){
   const available=stock172('Wood').filter(x=>x.site185==null&&x.supplyFor==null).length
   ui.title.textContent='First day · '+done.length+' / 4 · Paused'
   ui.message.innerHTML='<b>'+(!shelter?'Shelter the seven':!lit?'Light the campfire':!done.includes(3)?'Hear a resident':'Check food stores')+'</b><br>'+
-   (!shelter?'Seven beds before nightfall. '+available+' wood available.':!lit?'Press Play to start the shift.':'Select a portrait to inspect a resident.')+
+   (!shelter?(creativePlayer193()?'Place a free bunkhouse for all seven.':'Seven beds before nightfall. '+available+' wood available.'):!lit?'Press Play to start the shift.':'Select a portrait to inspect a resident.')+
    '<details><summary>Day goals</summary>'+['Gather wild food','Light the fire','Plan shelter','Answer a resident'].map((name,i)=>'<div>'+(done.includes(i)?'✓ ':'○ ')+name+'</div>').join('')+'</details>'
  }
  const add=ui.add
@@ -3186,7 +3203,7 @@ function paintCamp170(){
    for(const i of Object.values(plan.kit.rolls))badge(i,'#a8e6ba','🛏')
    for(const i of [plan.kit.wc,plan.kit.wc2])badge(i,'#e5b0ed','WC')
    badge(plan.kit.wash,'#88d7ff','💧')
-   for(const b of plan.bundles)badge(b.at,'#ffbb79',b.role==='Miner'?'⛏':'🪓')
+   if(!creativePlayer193())for(const b of plan.bundles)badge(b.at,'#ffbb79',b.role==='Miner'?'⛏':'🪓')
   }
  }else if(plan?.cells&&(tool||frontierCursor)){
   ctx.strokeStyle='#ffcd73';ctx.setLineDash([3,3])
@@ -42337,7 +42354,7 @@ function previewCamp170(fire){
  const cells=[fire,...access,kit.wash,kit.wc,kit.wc2,...Object.values(kit.rolls),...bundles.map(b=>b.at)]
  return {ok:true,reason:'',cells,fire,stands:access,bundles,kit}
 }
-function commitCamp170(i){
+function commitCamp170(i,instant=false){
  const plan=previewCamp170(i)
  if(!plan.ok)return plan
  const f=s.frontier
@@ -42345,8 +42362,20 @@ function commitCamp170(i){
  f.camp170.site=i
  delete f.camp170.reason
  f.opening91={...plan,stage:'Gathering',builder:plan.stands[2],left:5}
- log('Hearth ordered · Gather fallen kindling and fieldstone, then build the fire.')
+ if(instant&&creativePlayer193()){
+  pitchHearth21(f.opening91)
+  advance150(book60())
+  log('Camp established by the Overseer.')
+ }else log('Hearth ordered · Gather fallen kindling and fieldstone, then build the fire.')
  return plan
+}
+function pitchHearth21(c){
+ for(const a of s.folk)if(a.path.includes(c.fire))a.path=[]
+ c.stage='Shelter'
+ s.frontier.fire91=c.fire
+ s.map[c.fire]='!'
+ Camp160.pitch(c.fire)
+ if(s.frontier.camp170)delete s.frontier.opening91
 }
 function cancelCamp170(reason='Camp order cancelled. Choose another site.'){
  const f=s.frontier,c=f?.opening91
@@ -42506,10 +42535,8 @@ function campStep91(d){
     }
     return true
    }
-   for(const a of s.folk)if(a.path.includes(c.fire))a.path=[];
-   book60().lighter150=d.id;c.stage='Shelter';s.frontier.fire91=c.fire;s.map[c.fire]='!';
-   Camp160.pitch(c.fire)
-   if(s.frontier.camp170)delete s.frontier.opening91
+   book60().lighter150=d.id
+   pitchHearth21(c)
    sharedWork127([d,...c.bundles.map(b=>resident(b.worker))],'Campfire',true);
    practice(d,'Builder');remember(d,'Lit our first campfire.',3);
    log(d.name+' lit the campfire. Secure food and shelter.')
