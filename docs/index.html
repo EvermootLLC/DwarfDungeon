@@ -2323,15 +2323,21 @@ body #panel #work181 #ranks181{max-height:min(57dvh,540px)!important}
 /* Living Diorama camera strip */
 #diorama20:not([hidden]){display:flex;position:absolute;left:50%;transform:translateX(-50%);bottom:85px;gap:2px;z-index:37;padding:3px;background:#141e22ef;border:1px solid #977954;border-radius:12px;box-shadow:0 3px 10px #0005}
 #diorama20 button{font:600 21px system-ui;color:#ffe5ae;background:#273439;border:0;border-radius:8px;min-width:40px;min-height:38px;padding:2px 7px;touch-action:manipulation}
-#diorama20 button:is(:nth-child(2),:nth-child(3)){font-size:12px;min-width:85px;color:#c3ebed}
+#diorama20 button:nth-child(2){font-size:12px;min-width:85px;color:#c3ebed}
 #diorama20 button:hover{background:#41585d}
-#diorama20 #north20{font-size:14px;white-space:nowrap}
-#diorama20 #north20[aria-pressed=true]{color:#acf1ff;background:#183c4c;box-shadow:inset 0 0 0 1px #88dafa;text-shadow:0 0 8px #58cdff}
-@media(max-width:360px){#diorama20 button:is(:nth-child(2),:nth-child(3)){min-width:0;padding-inline:4px;white-space:nowrap}}
+#bearing20{align-self:center;text-align:center;width:36px;font:700 13px system-ui;color:#ffdf9c}
+#levels20{position:absolute;top:8px;left:8px;z-index:4;display:flex;align-items:center;gap:5px}
+#levels20 #view56{position:static}
+#roof20:not([hidden]){display:flex;align-items:center;justify-content:center;gap:4px;min-height:44px;min-width:44px;padding:3px 7px;margin:0;color:#c7d8dd;background:#142128ed;border:1px solid #536976;box-shadow:0 3px 10px #0006;touch-action:manipulation}
+#roof20 small{font:600 12px system-ui;color:inherit;text-transform:none;letter-spacing:0}
+#roof20[data-state=On]{color:#acf1ff;border-color:#88dafa}
+#roof20[data-state=Fade]{color:#ffda91}
+body.walking56 #levels20,#roof20[hidden]{display:none!important}
+@media(max-width:520px){#roof20:not([hidden]){flex-direction:column;gap:0;padding:1px 3px}#levels20 #view56{padding:3px 5px;gap:3px}}
+@media(max-width:380px){#levels20 #view56 svg{display:none}#levels20 #view56{min-width:44px}}
 body.quiet20 :is(#focus171,#residents59,#where,#zoom,#fortPanel,#mini,#residents,#goals,#track,#ledger,#storyFeed){display:none!important}
 body.film20 #field>:not(canvas,#diorama20),body.film20 main>:not(#field),body.film20>:is(header,footer,nav,#bar){visibility:hidden!important;pointer-events:none!important}
 body.film20 #diorama20:not([hidden]){bottom:8px;opacity:.65}
-body.film20 #diorama20 button:nth-child(3){display:none}
 body.film20 #field{position:fixed!important;inset:0!important;width:100vw!important;height:100dvh!important;z-index:100}
 body.film20 #diorama20:hover{opacity:1}
 @media(max-width:700px){#diorama20:not([hidden]){bottom:76px}#diorama20 button{min-height:44px;min-width:44px}}
@@ -44946,7 +44952,7 @@ const $=id=>document.getElementById(id),map=$('map'),ctx=map.getContext('2d'),ke
 let z=0,cx=30,cy=20.5,size=32,tool=1,hover=-1,drag=null,pan=null,toastTimer,cache={},ox,oy,rowScale=1;
 // Ground-space canvases use tile coordinates. Text and input stay in CSS pixels.
 const D20={
- yaw:35*Math.PI/180,mode:0,
+ yaw:Math.PI/4,mode:0,
  on(){return window.ClayGame?.active&&!window.avatar56?.firstPerson},
  rot(x,y,a=this.yaw){const c=Math.cos(a),b=Math.sin(a);return [c*x-b*y,b*x+c*y]},
  screen(x,y){
@@ -54716,7 +54722,7 @@ window.ClayGame=(()=>{
  surface.setAttribute('aria-hidden','true')
  surface.style.cssText='position:absolute;inset:0;width:100%;height:100%;pointer-events:none;image-rendering:auto;display:none'
  map.before(surface);map.style.position='relative'
- let enabled=false,active=false,stage,roof='On',lastWorld,lookup,chunks=new Map(),lastRooms
+ let enabled=false,active=false,stage,roof='Cut',lastWorld,lookup,chunks=new Map(),lastRooms
  try{enabled=localStorage.getItem('dd.clay.view')==='3d'}catch{}
  const angle=Math.PI/2,hits=[],actorHeights=new WeakMap()
  const tiltPanel=document.createElement('div')
@@ -54733,9 +54739,9 @@ window.ClayGame=(()=>{
  controls.id='diorama20'
  controls.innerHTML='<button title="Rotate left (Q)" aria-label="Rotate left">↶</button><button title="Cycle HUD visibility (V)">Standard</button><button title="Rotate right (E)" aria-label="Rotate right">↷</button>'
  const rooftops=document.createElement('button')
- rooftops.title='Roof visibility'
+ rooftops.id='roof20'
  rooftops.onclick=()=>$('clayRoof').click()
- controls.children[1].after(rooftops)
+ $('field').append(rooftops)
  $('field').append(controls)
  function mode20(mode){
   D20.mode=mode
@@ -54761,29 +54767,29 @@ window.ClayGame=(()=>{
   if(D20.mode===2)e.stopImmediatePropagation()
   if(filmDrag?.id===e.pointerId)filmDrag=null
  },true)
- // Four diagonal headings and four cardinal headings. Zero yaw is map north.
- const diagonal20=D20.yaw
- let heading20=0,lastDiagonal20=0
+ // Saved values 0–3 are diagonals and 4–7 are cardinal views.
+ // Interleave them in yaw order, keeping older camera preferences valid.
+ const headings20=[4,0,5,1,6,2,7,3]
+ const bearing20=document.createElement('span')
+ bearing20.id='bearing20'
+ bearing20.setAttribute('aria-live','polite')
+ controls.children[1].after(bearing20)
+ let heading20=0
  try{
   const saved=Number(localStorage.getItem('dd.clay.heading'))
-  if(Number.isInteger(saved)&&saved>=0&&saved<8)heading20=saved
+  if(headings20.includes(saved))heading20=saved
  }catch{}
- const north20=document.createElement('button')
- north20.id='north20'
- north20.textContent='↑ N'
- north20.setAttribute('aria-label','North up')
- north20.onclick=()=>camera20('north')
  function orient20(){
-  if(heading20<4)lastDiagonal20=heading20
-  D20.yaw=(heading20<4?diagonal20:0)+(heading20%4)*angle
-  north20.setAttribute('aria-pressed',String(heading20===4))
-  north20.title=heading20===4?'Return to diagonal view (N)':'Face north (N)'
+  const step=headings20.indexOf(heading20)
+  D20.yaw=step*Math.PI/4
+  const direction=['N','NW','W','SW','S','SE','E','NE'][step]
+  bearing20.textContent=direction
+  bearing20.title='Top of map · '+direction
  }
  orient20()
  function camera20(n){
   if(n){
-   if(n==='north')heading20=heading20===4?lastDiagonal20:4
-   else heading20=(heading20>=4?4:0)+(heading20+n+4)%4
+   heading20=n==='north'?4:headings20[(headings20.indexOf(heading20)+n+8)%8]
    orient20()
    try{localStorage.setItem('dd.clay.heading',String(heading20))}catch{}
   }
@@ -54793,7 +54799,6 @@ window.ClayGame=(()=>{
  controls.firstElementChild.onclick=()=>camera20(-1)
  controls.children[1].onclick=()=>camera20(0)
  controls.lastElementChild.onclick=()=>camera20(1)
- rooftops.after(north20)
  document.addEventListener('keydown',e=>{
   if(!D20.on()||e.ctrlKey||e.metaKey||e.altKey||e.target.closest('input,select,textarea,[contenteditable]')||document.querySelector('dialog[open]'))return
   if(e.key==='Escape'&&D20.mode){mode20(0);draw();return}
@@ -55530,7 +55535,13 @@ window.ClayGame=(()=>{
   slider.value=ClayRender.elevation
   slider.setAttribute('aria-valuetext',ClayRender.elevation+' degrees above ground')
   $('tiltValue').value=ClayRender.elevation+'°'
-  $('clayRoof').hidden=!enabled;$('clayRoof').textContent=rooftops.textContent='Roof · '+roof
+  $('clayRoof').hidden=rooftops.hidden=!enabled
+  const state=roof==='Cut'?'Off':roof
+  $('clayRoof').textContent='Roof · '+state
+  rooftops.dataset.state=state
+  if(rooftops.lastElementChild)rooftops.lastElementChild.textContent=state
+  rooftops.title='Roofs '+state+' · '+({Cut:'Show roofs',On:'Fade roofs',Fade:'Hide roofs'})[roof]
+  rooftops.setAttribute('aria-label',rooftops.title)
  }
  function setMode(v){enabled=v;labels();draw()}
  $('clayToggle').onclick=()=>{setMode(!enabled);try{localStorage.setItem('dd.clay.view',enabled?'3d':'2d')}catch{}}
@@ -56828,7 +56839,13 @@ window.hud56=(()=>{
  control($('sideToggle'),'fort','Colony',fort);
  control($('more'),'menu','Menu',$('extras'));
  const view=control(document.createElement('button'),'view','View',camera,'Map controls');
- view.id='view56';field.append(view,$('clayToggle'));view.append($('floor'));
+ view.id='view56';view.append($('floor'))
+ const levels=document.createElement('div')
+ levels.id='levels20'
+ const roof=$('roof20')
+ roof.innerHTML=svg('Settlement')+'<small>'+roof.dataset.state+'</small>'
+ levels.append(view,roof)
+ field.append(levels,$('clayToggle'))
  const raceButton=document.createElement('button');
  raceButton.id='raceView';raceButton.textContent='Race Editor';
  raceButton.onclick=()=>{hide();RaceEditor.open()};
