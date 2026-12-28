@@ -22902,7 +22902,10 @@ function furnishing70(k){
  return 'chest'
 }
 function project70(i,b,floor=0){
- const p=b.plan142||layout72(b.ever70,floor,b.revision72||0);if(!p||Z(i)===2&&!floor)return;
+ const src=catalog70[b.ever70]
+ if(!src&&!b.plan142)return
+ const style=b.stairStyle223||stairStyle223(b),core=b.core223||landings71(src||b.plan142,style)
+ const p=b.plan142||layout72(b.ever70,floor,b.revision72||0,core);if(!p||Z(i)===2&&!floor)return;
  const x=X(i)-p.entry%p.w,y=Y(i)-Math.floor(p.entry/p.w);
  if(x<1||y<1||x+p.w>=W||y+p.h>=H)return;
  const tile=n=>at(x+n%p.w,y+Math.floor(n/p.w),Z(i));
@@ -22911,6 +22914,7 @@ function project70(i,b,floor=0){
   const c=p.g[n];if(c===' ')continue;
   const j=tile(n);r.cells70.push(j);r.mask70[j]=c;if(c==='+')r.doors.push(j)
  }
+ r.core223=core;r.stairStyle223=style
  r.ground=r.cells70.map(j=>s.map[j]);
  r.stations70=p.places.map(([n,id,k,f,a,action,t,service,room,accepts,capacity])=>{
   const j=tile(n);r.furniture[j]=furnishing70(k);r.yaw70[j]=({S:0,W:-1,E:1,N:2}[f]||0)*Math.PI/2;
@@ -23436,7 +23440,7 @@ function drawing70(p,sel,levels=1,floor=0,r=null){
  }
  p.places.forEach(([j,,,,a,,t],n)=>{box(j,n===sel?'#fff':'#d99362',.14);box(a,'#7ae6ce',.32);if(t!=null)box(t,'#c7a1ff',.29)});
  if(Number.isInteger(sel)&&sel>=0){
-  const dest=p.places[sel][4],prev=new Map([[floor?landings71(p)[floor===2?0:1]:p.entry,null]]);
+  const dest=p.places[sel][4],prev=new Map([[floor?(r?core223(r):landings71(p))[floor===2?0:1]:p.entry,null]]);
   for(const [i] of prev){
    if(i===dest)break;
    for(const j of [i-1,i+1,i-p.w,i+p.w])if(p.g[j]&&!' *#'.includes(p.g[j])&&Math.abs(j%p.w-i%p.w)<=1&&!prev.has(j))prev.set(j,i)
@@ -23444,7 +23448,7 @@ function drawing70(p,sel,levels=1,floor=0,r=null){
   if(prev.has(dest))for(let j=dest;j!=null;j=prev.get(j))box(j,'#93ffe2',.37)
  }
  if(!floor)box(p.entry,'#fff',.3);
- if(levels>1)landings71(p).slice(0,levels-1).forEach((i,n)=>{
+ if(levels>1)(r?core223(r):landings71(p)).slice(0,levels-1).forEach((i,n)=>{
   if(floor&&floor!==(n?1:2))return;
   box(i,'#71d7ff');g.fillStyle='#122336';g.textAlign='center';g.font='bold '+Math.round(u*.88)+'px sans-serif';
   g.fillText(floor?(n?'↑':'↓'):(n?'↓':'↑'),(i%p.w+.5)*u,(Math.floor(i/p.w)+.82)*u)
@@ -24993,17 +24997,89 @@ function floor71(id,level=0){
  const q={...p,g:grid.join(''),places,production:null,rooms:themes.map(([title],n)=>title+' '+(n+1)),suite71:name};
  floors71.set(key,q);return q
 }
-function planFor71(r){if(r.plan142)return r.plan142;return r.rev72==null?floor71(r.ever70,r.floor71):layout72(r.ever70,r.floor71,r.rev72)}
-function landings71(p){
+function planFor71(r){if(r.plan142)return r.plan142;return r.rev72==null?floor71(r.ever70,r.floor71):layout72(r.ever70,r.floor71,r.rev72,core223(r))}
+// Reconstruct the original partitions for saves made before stair planning.
+function legacy223(p){
  if(p.landings72)return p.landings72;
  const busy=new Set([p.entry,...p.places.flatMap(o=>[o[4],o[6]])]),near=i=>[i-1,i+1,i-p.w,i+p.w];
  const score=i=>Math.abs(i%p.w-p.entry%p.w)+Math.abs(Math.floor(i/p.w)-Math.floor(p.entry/p.w))+near(i).filter(j=>p.g[j]==='+').length*10;
  return Array.from(p.g,(_,i)=>i).filter(i=>p.g[i]>='A'&&!busy.has(i)).sort((a,b)=>score(a)-score(b)).slice(0,2)
 }
+function core223(r){return r.core223||legacy223(catalog70[r.ever70])}
+function stairStyle223(b){
+ return b?.roof55||regions98[s.regional98?.surface]?.roof||style55(b?.culture).roof
+}
+const cores223=new WeakMap()
+function landings71(p,style=stairStyle223()){
+ if(p.landings72)return p.landings72
+ let cache=cores223.get(p)
+ if(!cache)cores223.set(p,cache=new Map())
+ if(cache.has(style))return cache.get(style)
+ const {g,w,entry}=p,near=i=>[i-w,i+1,i+w,i-1]
+ const busy=new Set([entry,...p.places.flatMap(o=>[o[4],o[6]])])
+ const open=i=>g[i]&&!' #*'.includes(g[i])
+ const distance=(i,j)=>Math.abs(i%w-j%w)+Math.abs(Math.floor(i/w)-Math.floor(j/w))
+ // Walk the plan rather than scoring through walls.
+ const reach=new Map([[entry,0]])
+ for(const [i,d] of reach)for(const j of near(i))if(open(j)&&distance(i,j)===1&&!reach.has(j))reach.set(j,d+1)
+ const options=[]
+ for(const [i,path] of reach){
+  if(busy.has(i)||g[i]<'A')continue
+  const n=near(i),room=p.rooms[g.charCodeAt(i)-65]||''
+  const walls=n.filter(j=>g[j]==='#').length,exits=n.filter(open).length
+  const aisle=n.filter(j=>open(j)&&!busy.has(j)&&g[j]!=='+').length
+  const yard=(!p.generated85&&p.outdoor?.includes(g[i]))||/yard|court\b|garden|terrace|deck|lane|plots/i.test(room)
+  const privateRoom=/bath|wash|bedroom|privy|toilet|changing|cell\b|vault/i.test(room)
+  const hall=/hall|foyer|passage|lobby|entry|hearth|common|vestibule|landing|gallery/i.test(room)
+  const nearDoor=n.includes(entry)||n.some(j=>g[j]==='+')
+  const wallStyle=style==='Keep'||style==='Stepped'
+  const fit=wallStyle?walls*6:style==='Pavilion'?exits*3:walls===1?9:0
+  const base=fit+Math.min(2,aisle)*5+(hall?18:0)-(yard?180:0)-(privateRoom?65:0)-
+   (nearDoor?35:0)-(exits<2?36:0)-Math.min(24,path*.94)-n.filter(j=>busy.has(j)).length*4
+  options.push({i,base,service:/kitchen|store|pantry|receiving|shop|workroom|cellar/i.test(room)})
+ }
+ const result=[]
+ for(let k=0;k<2;k++){
+  let best=-Infinity,choice
+  for(const a of options){
+   if(a.i===result[0])continue
+   const gap=k?distance(a.i,result[0]):0
+   const score=a.base+(a.service?(k?23:-6):0)-(k?(gap===1?50:Math.abs(gap-3)*2):0)
+   if(score>best){best=score;choice=a.i}
+  }
+  if(choice!=null)result.push(choice)
+ }
+ cache.set(style,result)
+ return result
+}
+const stairColors223={
+ Gable:['#613424','#b66c39','#fbc480','#7b402d'],Keep:['#3d3949','#827887','#cbbfb8','#514458'],
+ Stepped:['#734034','#c48852','#ffdb95','#924e33'],Pavilion:['#203e39','#579579','#c6d493','#365549'],
+ Hull:['#283d58','#527f93','#bce2de','#244665']
+}
+function stair223(r,i){
+ const code=r.stairs[i],main=i%N,level=Z(i)
+ const base=level?roomAt(main):r
+ const style=r.stairStyle223||base?.stairStyle223||stairStyle223(r)
+ const dir=r.bearing223?.[i]??base?.bearing223?.[main]??0
+ return {style:stairColors223[style]?style:'Gable',dir,up:code==='U'?level===0:level===1}
+}
+function align223(base,r,j,k){
+ const step=[-W,1,W,-1]
+ const score=(p,i)=>p.mask70[i]>='A'&&!p.stairs[i]?3:p.mask70[i]==='+'?1:0
+ let best=-1,bearing=0
+ for(let a=0;a<4;a++){
+  const v=step[a],s=score(base,j-v)+score(r,k+v)
+  if(s>best){best=s;bearing=a}
+ }
+ if(base.stairs[j]==='S')bearing=(bearing+2)%4
+ ;(base.bearing223??={})[j]=bearing
+ ;(r.bearing223??={})[k]=bearing
+}
 function stack71(i,b){
  if(b.levels===1||!b.levels)return project70(i,b);
  if(Z(i)!==0||![2,3].includes(b.levels))return;
- const p=catalog70[b.ever70],stairs=landings71(p);
+ const p=catalog70[b.ever70],stairs=b.core223||landings71(p,stairStyle223(b));
  if(stairs.length<b.levels-1)return;
  const base=project70(i,b)?.[0];if(!base)return;
  const parts=[base];base.levels71=b.levels;
@@ -25012,6 +25088,7 @@ function stack71(i,b){
   const r=project70(i+N*level,b,level)[0];
   r.anchor=i;r.levels71=b.levels;r.annex=planFor71(r).suite71;
   base.stairs[link]=code;r.stairs[link+level*N]=code;
+  align223(base,r,link,link+level*N)
   parts.push(r)
  }
  return parts
@@ -25329,11 +25406,12 @@ const Venue137=(()=>{
 // Repartition the buildable interior, preserving the street entrances and both vertical shafts.
 // Generate once per design, store only the layout revision on the building.
 const layouts72=new Map();
-function layout72(id,z,rev=0){
+function layout72(id,z,rev=0,core){
  const src=floor71(id,z),base=catalog70[id];
  if(!z&&!rev)return base;
- const key=[id,z,rev].join('|');if(layouts72.has(key))return layouts72.get(key);
- const w=src.w,h=src.h,landings=landings71(base),ends=new Set([base.entry,...landings]);
+ const landings=core||landings71(base)
+ const key=[id,z,rev,...landings].join('|');if(layouts72.has(key))return layouts72.get(key);
+ const w=src.w,h=src.h,ends=new Set([base.entry,...landings]);
  const near=i=>[i-w,i+w,...(i%w?[i-1]:[]),...(i%w<w-1?[i+1]:[])];
  const inside=i=>base.g[i]&&base.g[i]!==' ';
  const coords=Array.from(base.g,(_,i)=>i),x=i=>i%w,y=i=>Math.floor(i/w);
@@ -25386,7 +25464,7 @@ function layout72(id,z,rev=0){
   if(!split)break
  }
  const shape=g=>g.replace(/[^#+ ]/g,'.');
- const other=z===2?layout72(id,1,rev):null;
+ const other=z===2?layout72(id,1,rev,landings):null;
  const matches=()=>[base,other].some(p=>p&&shape(p.g)===shape(grid.join('')));
  if((z||rev)&&matches())for(const j of free){
   if(grid[j]!=='.'||ends.has(j)||!near(j).some(i=>grid[i]==='#'))continue;
@@ -25510,7 +25588,7 @@ function change72(base,level,add,d,why,plan142,player=false){
  if(plan142?.suites143&&!freeBuild86())cost.Wood+=plan142.suites143.reduce((n,q)=>n+q.rank+q.decor.length,0)
  if(!afford(cost))return 'Needs '+cost.Stone+' stone and '+cost.Wood+' wood';
  const rev=add?0:(old.rev72??0)+1;
- const blueprint={...draft70(id,add?parts.length+1:parts.length),culture:base.culture,revision72:rev,plan142};
+ const blueprint={...draft70(id,add?parts.length+1:parts.length),culture:base.culture,revision72:rev,plan142,core223:core223(base),stairStyle223:base.stairStyle223};
  const target=project70(add?base.i+level*N:old.i,blueprint,add?level:old.floor71||0)?.[0];
  if(!target)return 'Floor blocked, reserved or flooded';
  if(!add&&old.cells70.some(i=>s.orders[i]||waterDepth(i)>=15))return 'Finish other work or clear flooding first';
@@ -25559,7 +25637,7 @@ function finish72(d,i,o){
    }
   }
  }
- const target=job.add?old:project70(old.i,{...draft70(old.ever70),culture:old.culture,revision72:job.rev,plan142:job.plan142},old.floor71||0)[0];
+ const target=job.add?old:project70(old.i,{...draft70(old.ever70),culture:old.culture,revision72:job.rev,plan142:job.plan142,core223:core223(base)},old.floor71||0)[0];
  if(!job.add)target.stairs=old.stairs; 
  const w=new Set(roomWalls(target)),link=job.add?+Object.keys(target.stairs)[0]%N:null;
  const pending=new Set(pendingWalls(i)),before=flood(pending),original=s.map;
@@ -25587,6 +25665,7 @@ function finish72(d,i,o){
   old.renovated=day();old.lastFitVisits72=old.stations70.reduce((n,a)=>n+(a.visits||0),0);old.reason=job.why
  }else{
   base.stairs[link]=s.map[link]=job.level===1?'S':'U';
+  align223(base,old,link,link+job.level*N)
   for(const part of parts)part.levels71=parts.length;
   base.pattern={...base.pattern,levels:parts.length};
   old.built=day()
@@ -25755,7 +25834,7 @@ function householdPlan142(base,level,old,bath,extra){
  const g=[...p.g],rooms=p.rooms.slice(),places=p.places.map(q=>q.slice())
  const near=i=>[i-w,i+w,...(i%w?[i-1]:[]),...(i%w<w-1?[i+1]:[])]
  const letter=n=>String.fromCharCode(65+n)
- const busy=new Set([p.entry,...landings71(catalog70[id])])
+ const busy=new Set([p.entry,...core223(base)])
  const doorways=new Set(g.flatMap((c,i)=>c==='+'?near(i):[]))
  const bedroom=q=>q[2]==='bed'
  const minimum=(old?.stations70.filter(o=>o.k==='bed').length||0)+extra
@@ -25863,7 +25942,7 @@ const Bedrooms143=(()=>{
   const p=catalog70[base.ever70],w=p.w,h=p.h
   const near=i=>[i-w,i+w,i-1,i+1]
   const inside=i=>p.g[i]&&p.g[i]!==' '
-  const landing=landings71(p)[level===2?0:1]
+  const landing=core223(base)[level===2?0:1]
   const shell=Array.from(p.g,(_,i)=>!inside(i)?' ':i%w===0||i%w===w-1||near(i).some(j=>!inside(j))?'#':'A')
   if(shell[landing]!=='A')return
   // Each candidate has an enclosed sleeping area and one door onto the common hall.
@@ -26027,7 +26106,7 @@ const Bedrooms143=(()=>{
   const room=places.find(q=>['table','hearth','range'].includes(q[2]))?.[8]??0
   if(places.some(q=>q[8]===room&&q[2]==='wc'))return false
   const letter=String.fromCharCode(65+room),near=i=>[i-w,i+w,i-1,i+1]
-  const busy=new Set([p.entry,...landings71(catalog70[base.ever70]),...places.flatMap(q=>[q[4],q[6]])])
+  const busy=new Set([p.entry,...core223(base),...places.flatMap(q=>[q[4],q[6]])])
   const candidates=grid.flatMap((c,i)=>c===letter&&near(i).some(j=>grid[j]==='#')&&!near(i).some(j=>grid[j]==='+')?[i]:[])
   const items=[],order=[...new Set([tradition,...crafts,...accents])]
   function connected(){
@@ -26039,7 +26118,9 @@ const Bedrooms143=(()=>{
    if(items.length>=Math.min(order.length,2+rank))break
    const j=base.i+i%w-p.entry%w+(Math.floor(i/w)-Math.floor(p.entry/w))*W
    if(busy.has(i)||base.cover91?.[j]!=null||base.stairs[j]||s.piles[j]||s.items.some(o=>o.i===j))continue
-   const at=near(i).find(k=>grid[k]===letter&&!busy.has(k))
+   // In tight dorms, a bedside standing spot can double as access to wall decor.
+   const at=near(i).find(k=>grid[k]===letter&&!busy.has(k))??
+    near(i).find(k=>grid[k]===letter&&places.some(q=>q[2]==='bed'&&q[4]===k)&&!core223(base).includes(k))
    if(at==null)continue
    grid[i]='*'
    if(!connected()){grid[i]=letter;continue}
@@ -44122,7 +44203,7 @@ function fitsInside91(r,i,key,manual=false){
  if(!r?.ever70||length91(key)<2)return;
  const o=r.stations70.find(a=>a.tile===i),blocked=new Set([r.i,...r.stations70.flatMap(a=>[a.tile,a.at,a.staff])]);
  const p=catalog70[r.ever70];
- for(const n of landings71(p))blocked.add(r.i+n%p.w-p.entry%p.w+(Math.floor(n/p.w)-Math.floor(p.entry/p.w))*W);
+ for(const n of core223(r))blocked.add(r.i+n%p.w-p.entry%p.w+(Math.floor(n/p.w)-Math.floor(p.entry/p.w))*W);
  const aisle=r.cells70.filter(j=>r.mask70[j]!=='#'&&(r.cover91?.[j]==null&&r.mask70[j]!=='*'||r.furniture[j]==='bed'||r.stairs[j]));
  const pass=new Set(aisle),start=aisle[0];
  if(start==null)return;
@@ -49892,10 +49973,39 @@ const TileArt218=(()=>{
    paintDoor(g,p,i,t,x,y,w,m,{open:c==='J'?1:0,locked:false})
   }
  }
+ function flight223(g,r,i,x,y,w){
+  const {style,dir,up}=stair223(r,i)
+  const a=stamp('stair223/'+[style,dir,up],(b,box,g)=>{
+   const [edge,tread,rim,rail]=stairColors223[style]
+   g.translate(16,16);g.rotate(dir*Math.PI/2);g.translate(-16,-16)
+   box(1,1,30,30,ink);box(2,2,28,28,edge)
+   for(let j=0;j<6;j++){
+    const y=4+j*4
+    b(6,y,20,4,edge);b(6,y,20,3,tread);b(6,y+2,20,1,rim)
+    if(!up)b(6,y,20,4,'rgba(22,17,31,'+(j*.14)+')')
+   }
+   for(const l of [2,25]){
+    b(l,3,5,26,ink);b(l+1,4,3,24,rail);b(l+1,4,1,24,rim)
+    for(const h of [2,25]){
+     box(l-1,h,7,6,ink,1);b(l,h+1,5,4,rim);b(l+1,h+2,3,2,rail)
+    }
+   }
+   if(!up){g.translate(32,32);g.rotate(Math.PI)}
+   for(let j=0;j<5;j++){
+    b(14-j,8+j,4+2*j,5,ink)
+   }
+   b(13,13,6,10,ink);b(15,13,2,9,up?'#fff2ad':'#9beaff')
+   for(let j=0;j<5;j++)b(15-j,9+j,2+2*j,1,up?'#fff2ad':'#9beaff')
+  })
+  put(g,a,x,y,w)
+ }
  function planCell(g,r,i,x,y,w,tile){
   const f=texture(r,i)
   if(!structure(tile)){
    put(g,f,x,y,w)
+   if(r.ever70&&r.stairs?.[i]&&(tile==='U'||tile==='S'&&Z(i)!==0)){
+    flight223(g,r,i,x,y,w);return true
+   }
    // Contact shadows sit on the adjacent floor, never on top of the character.
    const shade=(j)=>member(r,j)&&(!r.laid80||r.built||r.laid80[j]===2)&&structuralTile(r,j)==='W'
    if(shade(i-W)){g.fillStyle='#281c302b';g.fillRect(x,y,w,Math.ceil(w*.11))}
@@ -54048,7 +54158,7 @@ const HearthProps=(()=>{
        plum=0x594752,flame=0xff9a20,glow=0xffe187
  const sides=[-1,1],tau=Math.PI*2
  function mesh(id){
-  if(!names.has(id)&&!id.startsWith('portal1223:')&&!id.startsWith('standard1223:')&&!id.startsWith('threshold220:')&&!id.startsWith('window221:'))return
+  if(!names.has(id)&&!id.startsWith('portal1223:')&&!id.startsWith('standard1223:')&&!id.startsWith('threshold220:')&&!id.startsWith('window221:')&&!id.startsWith('stair223:'))return
   if(built.has(id))return built.get(id)
   // Moving groups 21–23 turn about X/Y/Z, 24 slides, 25 pays out rope.
   let joint=id.startsWith('work-hand-')?21:0
@@ -54077,6 +54187,33 @@ const HearthProps=(()=>{
   function box(x,y,z,w,h,d,c,angle=0){
    const b=Math.min(.35*h,.15*w,.15*d,.39)
    lathe(x,y,z,w,d,[[0,.9,-.78],[b,1,0],[h-b,1,.04],[h,.9,.87]],c,true,angle)
+  }
+  if(id.startsWith('stair223:')){
+   const [,style,way]=id.split(':'),up=way==='up'
+   const [base,tread,lip,rail]=stairColors223[style].map(c=>parseInt(c.slice(1),16))
+   box(0,0,0,15.6,.42,15.6,iron)
+   const height=j=>up?1.4+j*1.68:.63+j*.41
+   for(let j=0;j<7;j++){
+    const h=height(j),z=6.42-2.14*j
+    box(0,.23,z,12.5,h-.22,2.29,base)
+    box(0,h-.18,z,12.7,.39,2.27,up||j>2?tread:rail)
+    box(0,h+.14,z+.9,12.35,.16,.29,up||j>2?lip:steel)
+    if(j>=2&&j<=4){
+     const n=up?4-j:j-2
+     box(0,h+.2,z,1.3+n*2,.15,1.22,up?glow:0x9beaff)
+    }
+    for(const sign of sides){
+     const x=sign*6.61,post=j===0||j===6||j===3
+     box(x,.25,z,1.48,h+.56,2.31,rail)
+     if(post){
+      box(x,h,z,1.85,3.24,1.9,base)
+      box(x,h+3,z,2.25,.68,2.29,style==='Keep'?steel:brass)
+     }
+     box(x,h+1.44,z,1.36,up?1.92:.86,2.37,lip)
+    }
+   }
+   const out={data:new Float32Array(data),idx:new Uint32Array(idx)}
+   built.set(id,out);return out
   }
   if(id==='window221:shutter'){
    // Pivot at the outer edge of a single timber leaf, along local +X.
@@ -61323,6 +61460,13 @@ window.ClayGame=(()=>{
     }else{
      const r=lookup.get(i)||s.yards95?.[i];
      const fire=c==='!',wide=installed91(r,i);
+     if(r?.ever70&&r.stairs?.[i]&&(c==='U'||c==='S'&&z!==0)){
+      const {style,dir,up}=stair223(r,i),id='stair223:'+style+':'+(up?'up':'down')
+      stage.models.entries[id]??={id,category:'Props',states:['Still']}
+      stage.put(id,x,y,.044,-dir*angle,1)
+      stage.shadow(x,y,.97)
+      continue
+     }
      let piece=covered125(i)?'work-brush125':fire?'work-campfire':({B:'bed',A:'brew',K:'forge',D:'pillar',C:'cook',S:z===0?'work-hatch':'stairs',U:'stairs'})[c]
      let furniture=r?.built||placed?furnitureAt(r,i):null
      if(r?.place54==='Workshop'&&furniture==='counter')piece='craft'
