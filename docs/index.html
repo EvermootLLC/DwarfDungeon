@@ -15329,6 +15329,126 @@ const Decor226=(()=>{
  }
  return {get,layout,design,palette}
 })()
+// The street is the connected void outside the plan, excluding closed courts.
+const Frontage227=(()=>{
+ const cache=new WeakMap()
+ const icons={
+  mug:[116,124,71,85,87,68,124],hammer:[62,127,28,8,8,8,8],
+  scales:[8,127,42,107,8,8,62],book:[0,54,73,73,73,54,8],
+  cross:[28,28,127,127,127,28,28],shield:[62,127,107,107,62,28,8],
+  grain:[8,42,28,42,28,8,8],crate:[127,99,85,73,85,99,127],
+  sun:[8,42,28,119,28,42,8],music:[15,9,9,9,57,123,54],
+  fish:[0,29,59,127,59,29,0],key:[48,72,72,52,10,5,2]
+ }
+ function symbol(p){
+  if(/fish|dock|wharf/i.test(p.key))return 'fish'
+  return ({Market:'scales',Office:'scales',Civic:'scales',School:'book',Tavern:'mug',Church:'sun',Military:'shield',Castle:'shield',Medical:'cross',Entertainment:'music',Farm:'grain','Food Production':'grain',Stockpile:'crate',House:'key'})[p.family]||'hammer'
+ }
+ function design(p,style,form,level,windows,occupied=new Set()){
+  const out=new Map()
+  if(level===1||!p)return out
+  const {w,h,g,entry,family}=p,exterior=new Set()
+  const step=(i,d)=>d===1&&i%w===w-1||d===-1&&i%w===0||i+d<0||i+d>=g.length?-1:i+d
+  const dirs=[w,-w,1,-1]
+  for(let i=0;i<g.length;i++)if(g[i]===' '&&(i<w||i>=w*(h-1)||i%w===0||i%w===w-1))exterior.add(i)
+  for(const i of exterior)for(const d of dirs){
+   const j=step(i,d)
+   if(g[j]===' ')exterior.add(j)
+  }
+  const faces=[],doors=[]
+  for(let i=0;i<g.length;i++)if(g[i]==='#'||g[i]==='+'){
+   for(const d of dirs){
+    const j=step(i,d),inside=g[step(i,-d)]
+    if(j!==-1&&!exterior.has(j)||!inside||inside===' '||inside==='#')continue
+    const side=Math.abs(d)===1?w:1
+    if(![side,-side].every(t=>['#','+'].includes(g[step(i,t)])))continue
+    const f={i,d,side,dx:side===w?d:0,dy:side===1?d/w:0}
+    if(g[i]==='+')doors.push(f)
+    else faces.push(f)
+   }
+  }
+  const dist=(i,j)=>Math.abs(i%w-j%w)+Math.abs(Math.floor(i/w)-Math.floor(j/w))
+  doors.sort((a,b)=>dist(a.i,entry)-dist(b.i,entry))
+  const main=doors[0],icon=symbol(p)
+  const green=form==='elf'||form==='reed'||style==='Pavilion'
+  const civic=['Castle','Military','Church','Civic','School'].includes(family)
+  const shop=['Market','Tavern','Artisan','Food Production','Workshop','Entertainment','Medical'].includes(family)
+  const domestic=family==='House'
+  const front=f=>main&&main.d===f.d&&(f.i-main.i)%f.side===0&&
+    (f.side!==1||Math.floor(f.i/w)===Math.floor(main.i/w))
+  const rank=f=>(front(f)?0:1000)+(occupied.has(f.i)?6:0)+dist(f.i,main?.i??entry)
+  faces.sort((a,b)=>rank(a)-rank(b))
+  const put=(f,kind)=>out.set(f.i,{kind,style,form,icon,dx:f.dx,dy:f.dy})
+  const clear=f=>!windows.has(f.i)&&!out.has(f.i)
+  if(!level&&main){
+   const sign=faces.find(f=>clear(f)&&front(f))||faces.find(clear)
+   if(sign)put(sign,domestic||civic?'crest':'sign')
+  }
+  if(shop&&!level&&main){
+   const row=faces.filter(f=>front(f)&&clear(f))
+   let best=[]
+   for(const f of row){
+    const run=[f]
+    for(let k=1;k<3;k++){
+     const next=row.find(v=>v.i===f.i+k*f.side)
+     if(!next)break
+     run.push(next)
+    }
+    if(run.length>best.length)best=run
+   }
+   for(const f of best)put(f,'awning')
+  }
+  const garden=domestic||green||['Tavern','Market','Medical','School','Farm','Office'].includes(family)
+  if(garden){
+   let count=green?4:domestic?3:2
+   for(const f of faces){
+    const pane=windows.get(f.i)
+    if(!count||!pane||pane.normal!==f.d||pane.start!==f.i||['Slit','Frosted'].includes(pane.kind))continue
+    const row=faces.filter(v=>v.d===f.d&&windows.get(v.i)?.start===f.i)
+    if(row.length!==pane.count)continue
+    for(const v of row)put(v,'flowers')
+    count--
+   }
+  }
+  // Repeated emblems for institutions, trailing greenery for residential buildings.
+  let accents=civic?3:green?2:1
+  for(const f of faces){
+   if(!accents||!clear(f)||occupied.has(f.i)||doors.some(v=>dist(v.i,f.i)<2))continue
+   if([...out.keys()].some(j=>dist(j,f.i)<3))continue
+   if(!garden&&!civic&&!shop)break
+   put(f,civic?'crest':garden?'ivy':'bracket')
+   accents--
+  }
+  return out
+ }
+ function layout(r){
+  const interior=Decor226.layout(r),cached=cache.get(r)
+  if(cached?.interior===interior)return cached.items
+  const p=planFor71(r),items=new Map()
+  if(!p)return items
+  const origin=r.i-p.entry%p.w-Math.floor(p.entry/p.w)*W
+  const tile=n=>origin+n%p.w+Math.floor(n/p.w)*W
+  const local=j=>p.entry+X(j)-X(r.i)+(Y(j)-Y(r.i))*p.w
+  const panes=new Map(),used=new Set()
+  for(const [j,v] of Windows221.planned(r)||[])panes.set(local(j),{...v,start:local(v.start),normal:Math.sign(v.normal)*(v.vertical?1:p.w)})
+  for(const map of [interior,Lighting225.layout(r)])for(const j of map.keys())used.add(local(j))
+  const g=Array.from(p.g,(_,n)=>r.mask70[tile(n)]||' ').join('')
+  const form=folkStyle(r.culture??s.polity.people),style=r.stairStyle223||r.roof55||'Gable'
+  for(const [n,v] of design({...p,g},style,form,r.floor71,panes,used))items.set(tile(n),v)
+  cache.set(r,{interior,items})
+  return items
+ }
+ function get(r,i){
+  if(!r?.ever70||!r.built||r.floor71===1||s.map[i]!=='W')return
+  const v=layout(r).get(i)
+  if(!v)return
+  const j=i+v.dx+W*v.dy
+  if('WHJ#ogrT'.includes(s.map[j])||roomAt(j)||s.yardPart91?.[j]!=null||s.yard91?.[j])return
+  if(v.kind==='flowers'&&!Windows221.get(r,i))return
+  return v
+ }
+ return {design,layout,get,icons}
+})()
 function window55(r,i){
  if(r.ever70)return !!Windows221.get(r,i)
  if(!r.window55||r.window55==='None'||Z(i)===1||r.court55||!roomEdge(r,i)||r.doors?.includes(i)||r.deck55?.includes(i))return false;
@@ -23637,6 +23757,11 @@ function drawing70(p,sel,levels=1,floor=0,r=null){
  const panes=r?null:Windows221.design(p,style55().window,floor)
  const lights=r?Lighting225.layout(r):Lighting225.design(p,stairStyle223(),floor,panes,levels>1?landings71(p).slice(0,levels-1):[])
  const decor=r?Decor226.layout(r):Decor226.design(p,stairStyle223(),folkStyle(s.polity.people),floor,panes,lights,levels>1?landings71(p).slice(0,levels-1):[])
+ const street=r?Frontage227.layout(r):Frontage227.design(p,stairStyle223(),folkStyle(s.polity.people),floor,panes,new Set([...lights.keys(),...decor.keys()]))
+ for(const [j,v] of street){
+  const i=r?p.entry+X(j)-X(r.i)+(Y(j)-Y(r.i))*p.w:j
+  TileArt218.frontage(g,v,i%p.w*u,Math.floor(i/p.w)*u,u)
+ }
  for(const [j,v] of decor){
   const i=r?p.entry+X(j)-X(r.i)+(Y(j)-Y(r.i))*p.w:j
   box(i,({plant:'#76b856',painting:'#946744',banner:'#b64252',rug:'#925154'})[v.kind],v.kind==='rug'?.05:.18)
@@ -50289,6 +50414,51 @@ const TileArt218=(()=>{
   const t=r?.floor52??r?.type??0
   return floor(t,hash(i)%5)
  }
+ function frontage(g,v,x,y,w){
+  const {kind,style,form,icon,dx,dy}=v
+  const {base,cloth,frame,gold,edge,pattern}=Decor226.palette(form,style)
+  const a=stamp(['street',kind,style,form,icon].join('/'),(b,box)=>{
+   if(kind==='awning'){
+    b(0,5,32,23,'#28192350');b(0,2,32,5,ink)
+    for(let j=0;j<4;j++){
+     const c=j%2?'#ffe6bc':cloth
+     b(j*8,4,8,16,c);b(j*8,5,8,2,j%2?'#fff9da':gold)
+     b(j*8,17,8,7,ink);b(j*8,17,8,5,j%2?edge:base)
+     box(j*8,19,8,7,c,style==='Keep'?0:2)
+     b(j*8,16,8,2,'#26183249')
+    }
+    b(0,2,32,2,frame)
+   }else if(kind==='flowers'||kind==='ivy'){
+    if(kind==='flowers'){
+     box(1,13,30,13,ink);b(2,14,28,10,frame);b(3,16,26,4,timber[3])
+     for(const j of [5,24])b(j,13,3,11,edge)
+    }else{
+     b(6,8,20,5,frame);b(7,8,18,2,edge)
+     for(let i=0;i<9;i++){b(6+i,10+i,3,5,'#386646');b(23-i,10+i,3,5,'#386646')}
+    }
+    for(let n=0;n<7;n++){
+     const px=2+n*4,py=kind==='ivy'?6+[0,3,9,15,8,4,0][n]:7+(n*3)%5
+     box(px,py,6,7,'#294936');box(px,py,5,5,n%2?'#76a947':'#9cc35d')
+     if(n%2){box(px-1,py-3,6,6,form==='elf'?'#fa8eba':n===3?'#ff704b':gold);b(px+1,py-1,2,2,'#fff6ba')}
+    }
+   }else if(kind==='bracket'){
+    box(5,5,22,22,ink,7);box(7,7,18,18,edge,6);box(9,9,14,14,frame,5);box(13,13,6,6,cloth)
+   }else{
+    const crest=kind==='crest'
+    b(4,2,24,4,ink);b(5,2,22,2,edge)
+    for(const xx of [8,22])b(xx,4,2,6,ink)
+    box(2,7,28,21,ink,3);box(3,8,26,19,edge,2);box(5,9,22,17,crest?base:frame,2)
+    if(crest)for(let j=0;j<5;j++)b(7+j*2,26+j,18-j*4,1,base)
+    const bits=crest?pattern:Frontage227.icons[icon],u=crest?3:2
+    bits.forEach((row,j)=>{for(let k=0;k<bits.length;k++)if(row&(1<<(bits.length-k-1)))b(9+k*u,10+j*u,u,u,crest?gold:'#fff3c9')})
+   }
+  })
+  const turn=kind==='awning'||kind==='flowers'||kind==='ivy'
+  const off=kind==='awning'?.6:kind==='flowers'?.54:kind==='ivy'?.39:.49
+  g.save();g.translate(x+(.5+off*dx)*w,y+(.5+off*dy)*w)
+  if(turn)g.rotate(Math.atan2(-dx,dy))
+  put(g,a,-w/2,-w/2,w);g.restore()
+ }
  function paint226(g,v,x,y,w){
   const {kind,form,style,width=1,height=1}=v
   const image=stamp(['interior226',kind,form,style,width,height].join('/'),(b,box)=>{
@@ -50567,7 +50737,7 @@ const TileArt218=(()=>{
   if(c==='hatch')return prop('hatch')
   if(objectTags[c])return prop(objectTags[c])
  }
- return {paintDoor,ground,field,camp,structure,structureAt,planCell,links,furnishing,swatch,drawing,icon,wall,door,prop,tree,rock,ruin,river,floor,turf,road,bridge,crop}
+ return {frontage,paintDoor,ground,field,camp,structure,structureAt,planCell,links,furnishing,swatch,drawing,icon,wall,door,prop,tree,rock,ruin,river,floor,turf,road,bridge,crop}
 })()
 
 </script><script>
@@ -50710,6 +50880,7 @@ ctx.imageSmoothingEnabled=false;ctx.fillStyle='#10151a';ctx.fillRect(0,0,w,h);
 rowScale=1;ox=Math.round(w/2-cx*size);oy=Math.round(h/2-cy*size);
 function tile(t,x,y,n=0){ctx.drawImage(sprite(t,n),x,y,size,size)}
 const clayView=window.ClayGame?.paint(w,h);
+const street227=[]
 if(clayView&&window.avatar56?.firstPerson)return;
 if(!clayView){
 Doorways220.beginMap()
@@ -50727,6 +50898,10 @@ if(z===2&&c===' '){
 }
 if(concealed(i)){ctx.drawImage(TileArt218.rock(15,n%5,''),x,y,size,size);continue}
 const room=roomAt(i),finish=s.finishes?.[i]
+if(c==='W'&&room?.ever70){
+ const detail=Frontage227.get(room,i)
+ if(detail)street227.push([detail,x,y])
+}
 if(c!==' ')TileArt218.ground(ctx,i,c,x,y,size,atmosphere)
 if(s.mountain&&(c==='R'||c==='^'||c===','&&s.mountain.heights[i]))mountainTile(i,x,y,n)
 if(c==='.'&&s.sand99)sandTile99(i,x,y)
@@ -50807,7 +50982,9 @@ for(const p of s.economy?.parcels||[]){
 }
 ctx.restore();
 const seen=new Set();for(let o of s.items){let i=o.i;if(Z(i)!=z||seen.has(i)||o.owner!=null&&s.folk.find(d=>d.id==o.owner)?.carrying)continue;seen.add(i);let x=ox+X(i)*size,y=oy+Y(i)*size;ctx.drawImage(sprite(o.k),x+size*.22,y+size*.22,size*.56,size*.56)}
-cityRoofs();drawShips100();
+cityRoofs()
+for(const [v,x,y] of street227)TileArt218.frontage(ctx,v,x,y,size)
+drawShips100();
 for(const f of s.economy?.firms||[])if(f.cart?.day===day()&&Z(f.cart.tile)===z&&counterOpen(f)){
  const j=f.cart.tile;paintStall(ctx,f,ox+X(j)*size,oy+Y(j)*size,size,true)
 }
@@ -54594,7 +54771,7 @@ const HearthProps=(()=>{
        plum=0x594752,flame=0xff9a20,glow=0xffe187
  const sides=[-1,1],tau=Math.PI*2
  function mesh(id){
-  if(!names.has(id)&&!id.startsWith('decor226:')&&!id.startsWith('light225:')&&!id.startsWith('trim224:')&&!id.startsWith('portal1223:')&&!id.startsWith('standard1223:')&&!id.startsWith('threshold220:')&&!id.startsWith('window221:')&&!id.startsWith('stair223:'))return
+  if(!names.has(id)&&!id.startsWith('street227:')&&!id.startsWith('decor226:')&&!id.startsWith('light225:')&&!id.startsWith('trim224:')&&!id.startsWith('portal1223:')&&!id.startsWith('standard1223:')&&!id.startsWith('threshold220:')&&!id.startsWith('window221:')&&!id.startsWith('stair223:'))return
   if(built.has(id))return built.get(id)
   // Moving groups 21–23 turn about X/Y/Z, 24 slides, 25 pays out rope.
   let joint=id.startsWith('work-hand-')?21:0
@@ -54760,6 +54937,57 @@ const HearthProps=(()=>{
   function wax(x,y,z,h){
    disc(x,y,z,.85,.24,bronze);disc(x,y+.24,z,.52,h,linen)
    disc(x,y+h+.25,z,.09,.33,dark);flameAt(x,y+h+.45,z,1.36)
+  }
+  if(id.startsWith('street227:')){
+   const [,kind,style,form,icon]=id.split(':')
+   const colors=Decor226.palette(form,style),rgb=k=>parseInt(colors[k].slice(1),16)
+   const frame=rgb('frame'),cloth=rgb('cloth'),base=rgb('base'),rim=rgb('edge'),gold=rgb('gold')
+   function face(x,y,z,w,h,c,fall=0){
+    const n=data.length/10
+    for(const [u,v] of [[0,0],[1,0],[1,1],[0,1]]){
+     const len=Math.hypot(h,fall)
+     data.push((x+u*w)/16,(y+v*h)/16,(z-v*fall)/16,0,fall/len,h/len,(c>>16)/255,((c>>8)&255)/255,(c&255)/255,0)
+    }
+    idx.push(n,n+1,n+2,n,n+2,n+3)
+   }
+   if(kind==='awning'){
+    box(0,8,-1,16,.85,2.5,heart)
+    box(0,3.82,9.8,16,.73,.81,frame)
+    for(const side of sides)box(7.3*side,3.6,4.6,.58,.66,11.36,bronze)
+    for(let j=0;j<4;j++){
+     const x=-8+4*j,c=j%2?linen:cloth
+     face(x,4.35,10,4.02,4.56,c,10.4)
+     box(x+2,1.6,10,4.02,2.92,.61,c)
+     if(style!=='Keep')box(x+2,.92,10,3.06,1.1,.59,c)
+     box(x+2,3.55,10.33,4,.52,.26,j%2?rim:base)
+    }
+   }else if(kind==='flowers'||kind==='ivy'){
+    const box227=kind==='flowers'
+    if(box227){
+     box(0,0,1.8,14.8,3.8,5.6,frame)
+     box(0,3,1.8,15.3,1.04,5.9,oak)
+     for(const a of sides)box(5.23*a,0,1.8,1.11,4.08,6.04,rim)
+    }else box(0,7,.35,11,1.3,2.6,wood)
+    for(let j=0;j<7;j++){
+     const x=(j-3)*1.91,y=box227?3.46:6.8-Math.max(0,3-Math.abs(j-3))*2,z=box227?2.54:1
+     lathe(x,y,z,3.8,4.3,[[0,.53,-.86],[1.6,1,.05],[2.85,.45,.88]],j%2?0x649746:0x83b947)
+     if(j%2)disc(x,y+2.09,z+1,1.48,1.69,form==='elf'?0xff94b5:j===3?0xf27343:gold)
+    }
+   }else if(kind==='bracket'){
+    box(0,3,0,7,7,2.34,frame);box(0,4,1,5,5,1.32,rim);box(0,5,1.74,3,3,.84,base)
+   }else{
+    const crest=kind==='crest'
+    box(0,11.6,0,14.88,.95,2.25,heart)
+    for(const side of sides)box(side*4.87,9.7,.63,.73,2.31,.94,rim)
+    box(0,.4,.58,13.8,10.05,1.74,frame)
+    face(-6.44,.94,1.52,12.88,9.03,rim)
+    face(-5.82,1.38,1.61,11.64,8.18,crest?base:frame)
+    if(crest)for(let j=0;j<3;j++)box(0,-j*.65,.6,10-j*3,.8,1.72,base)
+    const bits=crest?colors.pattern:Frontage227.icons[icon],u=7/bits.length
+    bits.forEach((row,j)=>{for(let a=0;a<bits.length;a++)if(row&(1<<(bits.length-a-1)))face(-3.5+a*u,8.96-(j+1)*u,1.74,u,u,crest?gold:linen)})
+   }
+   const out={data:new Float32Array(data),idx:new Uint32Array(idx)}
+   built.set(id,out);return out
   }
   if(id.startsWith('decor226:')){
    const [,kind,style,form,w,h]=id.split(':')
@@ -61953,6 +62181,15 @@ window.ClayGame=(()=>{
      const style=f==='Palisade'?'plank':['plank','rough','finished','timber','rough'][r?.wall52]||'finished'
      const scale=eye?[1,1.85,1]:1
      const pane=c==='W'&&Windows221.get(r,i)
+     const detail=c==='W'&&Frontage227.get(r,i)
+     if(detail){
+      const {style,form,kind,icon,dx,dy}=detail
+      const id=['street227',kind,style,form,icon].join(':')
+      stage.models.entries[id]??={id,category:'Props',states:['Still']}
+      const height=kind==='flowers'?.06:kind==='awning'?.51:.2
+      const mount=eye&&kind==='awning'?1.54:height*(eye?1.85:1)
+      stage.put(id,x+dx*.345,y+dy*.345,mount,Math.atan2(dx,dy),eye?[1,1.45,1]:1)
+     }
      const legacy=c==='W'&&r&&!r.ever70&&window55(r,i)
      if(!eye&&r&&c==='W'){
       // Stone plinths run beneath walls, never through a threshold.
