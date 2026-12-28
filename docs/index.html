@@ -40365,11 +40365,61 @@ const HatchMotion=(()=>{
 function focusResident211(){
  return window.DwarfSelection?.active()||window.commandHUD?.focused?.()||window.OrderBoard171?.worker?.()
 }
+// Render in screen pixels after the lighting pass. Names stay horizontal
+// during camera rotation and follow the same interpolated step as the feet.
+function drawFootNames(g,people,anchors){
+ if(!people.length)return
+ const font=bound(Math.round(size*.32),11,14),line=font+3
+ const rows=new Map(),faces=new Map()
+ // At survey zoom the text can be as large as a sprite. Keep the front
+ // row readable without putting the next row's names across their faces.
+ if(size<26)for(const p of people){
+  const row=Math.floor(p.face/line)
+  if(!faces.has(row))faces.set(row,[])
+  faces.get(row).push(p)
+ }
+ g.save()
+ g.font='700 '+font+'px "Segoe UI",sans-serif'
+ g.textAlign='center';g.textBaseline='middle';g.lineJoin='round'
+ g.strokeStyle='#101820';g.lineWidth=3
+ // Prioritize selection and hover when there is no room for both names.
+ people.sort((a,b)=>b.rank-a.rank)
+ for(const p of people){
+  const {d,rank}=p,y=Math.round(p.feet+font*.55)
+  if(p.x<0||p.x>g.canvas.width||y<0||y>g.canvas.height)continue
+  const text=d.name.trim().split(/\s+/,1)[0]
+  if(!text)continue
+  const natural=Math.ceil(g.measureText(text).width)
+  let width=Math.min(natural,rank?100:Math.max(35,size*1.65))
+  const pad=Math.ceil(width/2)+3,x=bound(Math.round(p.x),pad,g.canvas.width-pad)
+  const row=Math.floor(y/line)
+  for(let j=row-1;j<=row+1;j++){
+   if(!rank&&faces.get(j)?.some(f=>f!==p&&Math.abs(y-f.face)<line*.75&&Math.abs(x-f.x)<width/2+size*.22)){
+    width=0;break
+   }
+   const strip=rows.get(j)
+   if(!strip)continue
+   for(const other of strip)if(Math.abs(y-other.y)<line){
+    const room=2*Math.abs(x-other.x)-other.width-7
+    width=Math.min(width,room)
+   }
+  }
+  if(width<Math.min(natural*.66,32))continue
+  if(!rows.has(row))rows.set(row,[])
+  rows.get(row).push({x,y,width})
+  g.fillStyle=rank===2?'#ffda86':rank===1?'#a3fff4':d.visitor129?'#c0eaff':'#fff9eb'
+  g.strokeText(text,x,y,width);g.fillText(text,x,y,width)
+  const a=anchors.get(d)
+  if(a)a.bottom=Math.max(a.bottom,y+line/2)
+ }
+ g.restore()
+}
 function drawActors(){
  window.performance59?.frame();
  if(!s)return;
  updateWords();
  const anchors=new Map(),words=liveWords.get(s),focus211=focusResident211();
+ const names=[],clay=D20.on(),showNames=!window.avatar56?.eye&&(!clay||D20.mode!==2)
  const layer=$('actors');
  if(layer.width!==map.width||layer.height!==map.height){layer.width=map.width;layer.height=map.height}
  const g=layer.getContext('2d');g.clearRect(0,0,layer.width,layer.height);g.imageSmoothingEnabled=false;
@@ -40377,9 +40427,23 @@ function drawActors(){
  for(const d of [...s.folk,...s.enemies,...childrenOf(),...guardians89(),...visitors129()]){
   if(d.sailing100||Z(d.i)!==z)continue;
   if(D20.on()&&ClayGame.covered(d.i))continue
-  const walk=walkerPose(d);
-  const [sx,sy]=D20.screen(ox+size*(walk.x+.5),(oy+size*(walk.y+.5))*rowScale),x=sx-size*.5,y=sy-size*.5*rowScale;
+  const spot=clay?ClayGame.actorSpot(d):null
+  const walk=spot?null:walkerPose(d)
+  const [sx,sy]=D20.screen(ox+size*(spot?spot.x:walk.x+.5),(oy+size*(spot?spot.y:walk.y+.5))*rowScale),x=sx-size*.5,y=sy-size*.5*rowScale;
   if(x<-size*2||y<-size*2||x>layer.width+size||y>layer.height+size)continue;
+  const social=clay||walk.moving?null:socialPose(d)
+  const task=!clay&&!social&&!d.minor&&!d.enemy?visibleTask(d):null
+  const rank=d===focus211?2:d.i===hover?1:0
+  if(showNames&&d.name&&!d.enemy&&!d.guardian89&&(!clay||spot&&(!D20.mode||rank))){
+   let nx=sx,feet=spot?sy+size*rowScale*(.16-spot.ground):y+size*.95
+   const pose=social||(!walk?.moving&&task?.item137?task:null)
+   if(pose?.seat137||pose?.bed137){
+    nx+=bound(X(pose.target)-X(d.i),-1,1)*size*.64
+    feet+=bound(Y(pose.target)-Y(d.i),-1,1)*size*.64
+   }
+   const face=feet-size*(spot?rowScale*(spot.height*.8+.16):.49)
+   names.push({d,x:nx,feet,face,rank})
+  }
   if(focus211===d||words.chat?.a===d||words.chat?.b===d||words.quip170?.d===d&&words.quip170.until>readingTime){
    const top=window.ClayGame?.active?y-size*rowScale*(ClayGame.height(d)-.5):y
    anchors.set(d,{x:x+size/2,y:top,bottom:y+size*rowScale})
@@ -40393,8 +40457,6 @@ function drawActors(){
    g.strokeStyle=d===focus211?'#ffe29d':'#a6f8ed';g.lineWidth=2.5;g.stroke()
    g.restore()
   }
-  const social=walk.moving?null:socialPose(d)
-  const task=!social&&!d.minor&&!d.enemy?visibleTask(d):null
   const tray=walk.moving&&d.visit70?.ticket138?.stage==='Delivering'?Dining138.pose(d):null
   if(!walk.moving&&Sanitation140.bathing(d)){
    g.save();g.translate(x,y);g.scale(size/16,size/16);Joinery90.sprite(g,Sanitation140.model(d));g.restore()
@@ -40444,6 +40506,7 @@ function drawActors(){
   g.fillStyle='#171522ee';g.fillRect(x-w/2,y-15,w,22)
   g.fillStyle='#ffda91';g.fillText(text,x,y);g.restore()
  }
+ drawFootNames(g,names,anchors)
  drawWords(g,anchors);
 }
 function animateWorkers(now){
@@ -59518,7 +59581,7 @@ window.ClayGame=(()=>{
  map.before(surface);map.style.position='relative'
  let enabled=false,active=false,stage,roof='Cut',lastWorld,lookup,chunks=new Map(),lastRooms
  try{enabled=localStorage.getItem('dd.clay.view')==='3d'}catch{}
- const angle=Math.PI/2,hits=[],actorHeights=new WeakMap()
+ const angle=Math.PI/2,hits=[],actorSpots=new Map()
  const tiltPanel=document.createElement('div')
  tiltPanel.id='clayTiltPanel'
  tiltPanel.innerHTML='<label for="clayTilt">Camera tilt</label><output id="tiltValue" for="clayTilt"></output>'+
@@ -59747,14 +59810,19 @@ window.ClayGame=(()=>{
    stage.put(f.id,f.x,f.y,f.base,f.yaw,f.scale,1,13,0,0,f.kit,colors)
   }
  }
+ // One ground contact for picking, captions and the model, including
+ // raised surfaces and the local offsets for chairs and beds.
+ function actorSpot(d,x,y,ground,height,scale){
+  const spot={x,y,ground,height,scale,i:d.i,lift:ground+height*.48}
+  hits.push(spot);actorSpots.set(d,spot)
+ }
  function actor(d,work,temp,focus211){
   const walk=walkerPose(d),{dx,dy,moving:walking}=walk
   let x=walk.x+.5,y=walk.y+.5
   if(!walking&&Sanitation140.bathing(d)){
    const base=floor58(x,y),rise=ClayRender.mapRise/ClayRender.mapDepth
    stage.put('work-'+Sanitation140.model(d),x,y,base,.16,1)
-   actorHeights.set(d,(base+1)*rise)
-   hits.push({x,y,lift:base*rise+.48*rise,i:d.i,scale:1,height:rise})
+   actorSpot(d,x,y,base*rise,rise,1)
    return
   }
   const pose=socialPose(d)||visibleTask(d)
@@ -59827,8 +59895,7 @@ window.ClayGame=(()=>{
   const breadth=stage.first||state===10||colors[5]?.startsWith('dd-origins-')?1:1.17
   const base=floor58(x,y),rise=ClayRender.mapRise/ClayRender.mapDepth
   const projected=height*rise
-  actorHeights.set(d,(base+height)*rise)
-  hits.push({x,y,lift:base*rise+projected*.48,i:d.i,scale:scale*breadth,height:projected})
+  actorSpot(d,x,y,base*rise,projected,scale*breadth)
   const bed=state===10&&(pose?.bed137||s.map[d.i]==='B'||seatFixture(d.i)==='bed')
   if(work)colors.grip=WorkMotion.bind(work,base)
   if(state===10){
@@ -60091,7 +60158,7 @@ window.ClayGame=(()=>{
    covered20.clear()
    const cut=D20.mode===2?null:lookup.get(hover),season=weatherAt().season,snow=season===3
    Wildlands87.begin(season)
-   const glows=[];hits.length=0
+   const glows=[];hits.length=0;actorSpots.clear()
    const kit21=Camp160.active(),campTiles21=new Set(kit21?[...Object.values(kit21.rolls),kit21.wash,kit21.wc,kit21.wc2]:[])
    const sheltered21=new Set(campTiles21)
    for(const hut of s.shelters172||[])if(hut.done&&!hut.cancelled)for(const i of hut.area)sheltered21.add(i)
@@ -60370,7 +60437,7 @@ window.ClayGame=(()=>{
  $('clayToggle').onclick=()=>{setMode(!enabled);try{localStorage.setItem('dd.clay.view',enabled?'3d':'2d')}catch{}}
  $('clayRoof').onclick=()=>{roof=({Cut:'On',On:'Fade',Fade:'Cut'})[roof];labels();draw()}
  labels()
- return {covered:i=>active&&covered20.has(i),appearance,stature,assets59,fall,paint,setMode,pickActor,portrait,height:d=>actorHeights.get(d)||1,get pixelSettings(){return {...pixels}},get active(){return active},get stats(){return {reused:stage?.reused,triangles:stage?.triangles,batches:stage?.batches.length,chunks:chunks.size}}}
+ return {covered:i=>active&&covered20.has(i),appearance,stature,assets59,fall,paint,setMode,pickActor,portrait,actorSpot:d=>actorSpots.get(d),height:d=>{const p=actorSpots.get(d);return p?p.ground+p.height:1},get pixelSettings(){return {...pixels}},get active(){return active},get stats(){return {reused:stage?.reused,triangles:stage?.triangles,batches:stage?.batches.length,chunks:chunks.size}}}
 })()
 
 
