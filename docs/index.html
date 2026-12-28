@@ -14997,7 +14997,131 @@ function court55(i,p,left){
  }
  return r
 }
+// Derive glazing from the final floor plan. The mask stays solid for construction,
+// routing and privacy. One opening can own several wall cells in both views.
+const Windows221=(()=>{
+ const cache=new WeakMap()
+ const sleeping=/bedroom|sleeping|dormitory|bunkroom|bunkhouse|nursery|guest room|royal apartments/i
+ const tall=/shelf|bookcase|rack|wardrobe|locker|cupboard|furnace|hearth|oven|range|forge|kiln|chimney|shower|altar|statue|cabinet/i
+ function brief(name,style,p){
+  if(p.key==='crypt'||/\b(vault|storeroom|storage|stores?|stockroom|storehouse|supplies|warehouse|pantry|cellar|armou?ry|strongroom|cell|crypt|archive|stockpile|rack hall|magazine|tunnel|mine|adit|shaft|drift)\b/i.test(name))return
+  if(/\b(yard|bailey|porch|garden|terrace|deck|plots?|courtyard|outdoor|paddock|road|lane|pier|square|tent|lawn|orchard|midway|awning|fair stalls|green|plaza|stand|jetty|quay|shore|bank|walk|pit|court|cut face|practice ring|passage|stair landing)\b/i.test(name))return
+  if(p.key==='latrine'||/bath|washroom|wash hall|staff wash|toilet|privy(?! council)|changing|dressing|latrine|shower|infirmary|treatment|consultation/i.test(name))return ['Frosted',1,1]
+  if(p.family==='Detention & Confinement'||/guard|gate|watch|barracks|tower|defen|checkpoint|prison|keep\b/i.test(name))return ['Slit',2,1]
+  if(/chapel|sanctuary|shrine|choir|nave|temple|altar|prayer|baptistry/i.test(name))return ['Stained',3,2]
+  if(/bed|suite|parlor|loft|bunk|dorm|nursery|quarters|guest room|apartments/i.test(name))return [style,1,1]
+  if(/smith|forge|kiln|foundry|casting|smelt|furnace|bakehouse|brew|mill/i.test(name))return ['Clerestory',2,2]
+  if(/hall|school|class|study|reading|library|book|office|taproom|tavern|lounge|common|dining|feast|salon|shop|market|studio|workroom|gallery|council|assembly|showroom|ward|writing|atelier|trading|carving|joinery|cutting|sewing|scriptorium|weaving|drafting/i.test(name))return [style,3,2]
+  if(/hearth|kitchen|family|living|snug|kitchenette|reception|counter|cooking/i.test(name))return [style,2,2]
+  return [style,1,1]
+ }
+ function design(p,style,level=0,site=null){
+  const panes=new Map()
+  if(!p||style==='None'||level===1||['festivalGrounds','fairgrounds','racetrack'].includes(p.key))return panes
+  const {w,h,g,rooms}=p,outdoor=!level&&!p.rev72&&!p.generated85?p.outdoor||'':''
+  const fixtures=new Map(p.places.map(o=>[o[0],o]))
+  const cell=n=>site?site.cell(n):g[n]
+  const room=n=>cell(n)==='*'?fixtures.get(n)?.[8]:cell(n)?.charCodeAt(0)-65
+  const outside=n=>n<0||n>=w*h||!cell(n)||cell(n)===' '||outdoor.includes(String.fromCharCode(65+room(n)))
+  const runs=new Map()
+  // Sweep each elevation separately, including setbacks and open courts.
+  for(const normal of [-w,w,-1,1]){
+   const vertical=Math.abs(normal)===1,step=vertical?w:1,last=(vertical?w:h)-1
+   for(let row=0;row<=last;row++){
+    if(row===(normal>0?0:last))continue
+    let run
+    for(let col=1;col<(vertical?h:w)-1;col++){
+     const i=(vertical?row:row*w)+col*step
+     if(cell(i)!=='#'||cell(i-step)!=='#'||cell(i+step)!=='#')continue
+     const inside=i-normal,idx=room(inside)
+     if(!rooms[idx]||outside(inside)||tall.test(fixtures.get(inside)?.[2])||site?.blocked(inside))continue
+     if(row!==(normal>0?last:0)&&!outside(i+normal))continue
+     if(!run||run.idx!==idx||i!==run.start+step*run.length){
+      run={idx,start:i,vertical,step,normal,length:0}
+      if(!runs.has(idx))runs.set(idx,[])
+      runs.get(idx).push(run)
+     }
+     run.length++
+    }
+   }
+  }
+  const occupied=new Set()
+  for(const [idx,faces] of runs){
+   const rule=brief(rooms[idx],style,p)
+   if(!rule)continue
+   const [kind,budget,width]=rule
+   // Limit small rooms even when they have three short exposed elevations.
+   let left=Math.min(budget,Math.ceil(faces.reduce((n,f)=>n+f.length,0)/5))
+   for(const {start,step,normal,length,vertical} of faces.sort((a,b)=>b.length-a.length)){
+    if(!left)break
+    const count=width===2&&length>=4&&kind!=='Slit'&&kind!=='Round'?2:1
+    const bays=left>1&&length>=2*count+4?2:1
+    const inset=Math.floor((length-bays*count)/(bays===1?2:4))
+    for(const off of bays===1?[inset]:[inset,length-count-inset]){
+     const n=start+off*step
+     if(occupied.has(n)||occupied.has(n+(count-1)*step))continue
+     const pane={start:n,count,step,normal,vertical,kind,room:rooms[idx].replace(/-\d+$/,''),shutters:count===1&&sleeping.test(rooms[idx])}
+     for(let a=0;a<count;a++){
+      const j=n+a*step
+      panes.set(j,pane)
+      for(const k of [j,j+1,j-1,j+w,j-w])occupied.add(k)
+     }
+     left--
+    }
+   }
+  }
+  return panes
+ }
+ function get(r,i){
+  if(!r?.ever70||r.mask70?.[i]!=='#'||r.window55==='None'||Z(i)===1||r.court55)return
+  let c=cache.get(r)
+  if(!c||c.mask!==r.mask70||c.doors!==r.doors?.length||c.style!==r.window55||c.plan!==r.plan142||c.rev!==r.rev72||c.width!==W){
+   const p=planFor71(r)
+   if(!p)return
+   const origin=r.i-p.entry%p.w-Math.floor(p.entry/p.w)*W
+   const tile=n=>origin+n%p.w+Math.floor(n/p.w)*W
+   const site={
+    cell:n=>{
+     const j=tile(n)
+     return r.cover91?.[j]!=null?r.spans91?.[r.cover91[j]]?.floor:r.mask70[j]
+    },
+    blocked:n=>{
+     const j=tile(n)
+     return r.stairs?.[j]||tall.test(r.furniture?.[r.cover91?.[j]??j])
+    }
+   }
+   const panes=new Map()
+   for(const [n,v] of design(p,r.window55||style55(r.culture).window,r.floor71,site)){
+    if(n===v.start){
+     const span={...v,start:tile(n),step:v.vertical?W:1,normal:Math.sign(v.normal)*(v.vertical?1:W)}
+     for(let k=0;k<v.count;k++)panes.set(span.start+k*span.step,span)
+    }
+   }
+   cache.set(r,c={panes,mask:r.mask70,doors:r.doors?.length,style:r.window55,plan:r.plan142,rev:r.rev72,width:W})
+  }
+  const v=c.panes.get(i)
+  if(!v)return
+  // Recheck neighbors as construction proceeds, without changing the rhythm
+  // of the rest of the facade or showing half a shared frame.
+  for(let k=0;k<v.count;k++){
+   const j=v.start+k*v.step,out=j+v.normal
+   if(!r.built&&r.laid80&&r.laid80[j]!==2||r.built&&s.map[j]!=='W')return
+   if(r.mask70[j]!=='#'||r.mask70[j-v.step]!=='#'||r.mask70[j+v.step]!=='#')return
+   if('WHJr'.includes(s.map[out])||rock72(out))return
+  }
+  return v
+ }
+ // The day starts at 06:00. Shutters swing over six ticks at dawn and
+ // again at 20:00. Derive their position from time, including after reload.
+ function aperture(v){
+  if(!v.shutters)return 1
+  const t=s.t%120,u=Math.max(0,Math.min(1,t/6,(76-t)/6))
+  return u*u*(3-2*u)
+ }
+ return {design,get,aperture}
+})()
 function window55(r,i){
+ if(r.ever70)return !!Windows221.get(r,i)
  if(!r.window55||r.window55==='None'||Z(i)===1||r.court55||!roomEdge(r,i)||r.doors?.includes(i)||r.deck55?.includes(i))return false;
  const dx=X(i)-X(r.i),dy=Y(i)-Y(r.i),side=Math.abs(dx)===spanX(r);
  if(side&&Math.abs(dy)===spanY(r))return false;
@@ -15146,7 +15270,7 @@ function inspect55(part){
  const el=document.createElement('section'),style=style55(part.culture,part.tradition55);
  const floors=[0,2,1].map(z=>parts.find(r=>Z(r.i)===z)).filter(Boolean);
  el.innerHTML='<h3>'+(paths42[style.n]?.name||'Founders')+' · '+(part.court55?'Open courtyard':(part.roof55||style.roof)+' roof')+'</h3><p>'+
- parts.reduce((n,r)=>n+roomTiles(r).filter(i=>window55(r,i)).length,0)+' windows · '+parts.filter(r=>r.deck55).length+' balconies · '+parts.filter(r=>r.court55).length+' courtyards</p>'+
+ parts.reduce((n,r)=>n+roomTiles(r).filter(i=>r.ever70?Windows221.get(r,i)?.start===i:window55(r,i)).length,0)+' windows · '+parts.filter(r=>r.deck55).length+' balconies · '+parts.filter(r=>r.court55).length+' courtyards</p>'+
  floors.map(r=>'<button data-level55="'+r.i+'">Visit '+floorTitles[Z(r.i)]+'</button>').join(' ');
  $('panel').append(el);
  for(const b of el.querySelectorAll('[data-level55]'))b.onclick=()=>{inspectBuilding(roomAt(+b.dataset.level55));$('visitHouse').click()}
@@ -22770,6 +22894,8 @@ function project70(i,b,floor=0){
  if(p.wing144){r.annex=true;r.fixed72=true;r.type=0}
  if(!p.suites143&&!p.wing144)fitRooms91(r)
  if(b.plan142)r.plan142=p
+ if(b.window55)r.window55=b.window55
+ if(b.wall52!=null)r.wall52=b.wall52
  for(const q of p.suites143||[]){
   for(const o of r.stations70.filter(a=>a.room===q.room)){
    o.owners143=q.ids
@@ -22786,7 +22912,8 @@ function project70(i,b,floor=0){
  return [r]
 }
 function label70(r,i){
- const p=planFor71(r),o=r.stations70.find(v=>v.tile===i),room=p.rooms[o?.room??(r.mask70[i]?.charCodeAt(0)-65)];
+ const p=planFor71(r),o=r.stations70.find(v=>v.tile===i),win=Windows221.get(r,i)
+ const room=win?win.room+' · '+(win.count>1?'Wide ':'')+win.kind.toLowerCase()+' window':p.rooms[o?.room??(r.mask70[i]?.charCodeAt(0)-65)]
  return [r.sign90||p.name,tier71(r),buildingName98(r),r.stairs[i]?(Z(i)?'Stairs to Main':r.stairs[i]==='S'?'Hatch down':'Stairs up'):null,room?.replace(/-\d+$/,''),o?.action].filter(Boolean).join(' · ')
 }
 function open70(r,silent=false){
@@ -23270,6 +23397,17 @@ function drawing70(p,sel,levels=1,floor=0,r=null){
   const c=p.g[i];if(c===' ')continue;
   box(i,({'#':'#b8c4bc','+':'#efb762','*':'#825037'})[c]||['#254458','#345664','#344c55'][c.charCodeAt(0)%3],.024)
  }
+ const panes=r?null:Windows221.design(p,style55().window,floor)
+ for(let i=0;i<p.g.length;i++)if(p.g[i]==='#'){
+  const j=r?r.i+i%p.w-p.entry%p.w+(Math.floor(i/p.w)-Math.floor(p.entry/p.w))*W:i
+  const pane=r?Windows221.get(r,j):panes.get(i)
+  if(pane?.start!==j)continue
+  const dx=pane.vertical?1:pane.count,dy=pane.vertical?pane.count:1
+  for(const [pad,color] of [[.08,'#184051'],[.21,'#84ecff']]){
+   g.fillStyle=color
+   g.fillRect((i%p.w+pad)*u,(Math.floor(i/p.w)+pad)*u,(dx-pad*2)*u,(dy-pad*2)*u)
+  }
+ }
  p.places.forEach(([j,,,,a,,t],n)=>{box(j,n===sel?'#fff':'#d99362',.14);box(a,'#7ae6ce',.32);if(t!=null)box(t,'#c7a1ff',.29)});
  if(Number.isInteger(sel)&&sel>=0){
   const dest=p.places[sel][4],prev=new Map([[floor?landings71(p)[floor===2?0:1]:p.entry,null]]);
@@ -23304,7 +23442,7 @@ function library70(id='Tavern/hart/0/',msg='',levels=1,floor=0){
  choice('Family',[...new Set(base.map(a=>a.family))].map(f=>[f,f]),p.family)+' '+choice('Plan',base.filter(a=>a.family===p.family).map(a=>[a.key,a.name]),p.key)+'</div><div>'+
  choice('Layout',siblings.filter(a=>!a.event).map(a=>[a.seq,(a.seq>=4?'Classic · ':'')+['Original','Mirrored','Wide','Wide mirror'][a.seq%4]]),p.seq)+' '+
  choice('Event',siblings.filter(a=>a.seq===p.seq).map(a=>[a.event,a.event||'Everyday']),p.event)+'</div><div>'+choice('Stories',[[1,'One floor'],[2,'Main + Above'],[3,'Main + Above + Cellar']],levels)+' '+(levels>1?choice('Preview',[[0,'Main'],[2,profiles71[p.family][0]],[1,'Cellar']].slice(0,levels),floor):'')+'</div><b>'+p.w+' × '+p.h+' · '+p.rooms.length+' rooms · '+p.places.length+' stations</b>'+
- '<canvas id="map70" width="640" height="344" style="width:100%;max-height:32vh;object-fit:contain"></canvas><small style="color:#9fe4d5">● Visitor　<span style="color:#c7a1ff">● Staff</span>　<span style="color:#efb762">■ Door</span>　<span style="color:white">■ Entry</span>　<span style="color:#71d7ff">↕ Stairs</span></small>'+
+ '<canvas id="map70" width="640" height="344" style="width:100%;max-height:32vh;object-fit:contain"></canvas><small style="color:#9fe4d5">● Visitor　<span style="color:#c7a1ff">● Staff</span>　<span style="color:#efb762">■ Door</span>　<span style="color:#84ecff">▬ Window</span>　<span style="color:white">■ Entry</span>　<span style="color:#71d7ff">↕ Stairs</span></small>'+
  '<div>◆ '+(creativePlayer193()?'Crew cost · ':'')+buildPrice86(cost)+'　'+(p.production?sheetText(p.production.inputs.join(' + ')+' → '+p.production.output):'')+'</div>'+
  '<div><button id="place70">✥ Place on map</button> '+'<button id="order70">⚒ Commission</button>'+'</div><small>'+(freeBuild86()?'Testing · No construction materials required.':'Place with any supplies. Crews clear, gather and build together.')+' Finished rooms open as soon as residents can reach them. '+(levels===3?'Crews excavate the cellar from Main. Keep the sky open and underground utilities clear.':levels===2?'Place on Main under open sky or commission a city crew.':'Place on Main or Underground. Housing crews can start on day one.')+'</small>'+
  '<b style="color:#ffce89">'+sheetText(msg)+'</b><details><summary>Rooms & activities</summary>'+p.rooms.map((q,j)=>'<p>'+sheetText(q+' · '+p.places.filter(o=>o[8]===j).map(o=>o[5]).join(', '))+'</p>').join('')+'</details></div>');
@@ -42158,7 +42296,13 @@ function collectLights(){
  }
  for(const r of floors95())if(r.built||r.laid80)for(const i of roomTiles(r)){
   if(!r.built&&r.laid80[i]!==2)continue;
-  if(window55(r,i))sources.set(i,1.85);
+  if(r.ever70){
+   const pane=Windows221.get(r,i)
+   if(pane){
+    const light=Windows221.aperture(pane)
+    if(light>0)sources.set(i,(pane.kind==='Slit'||pane.kind==='Frosted'?1.36:1.85)*light)
+   }
+  }else if(window55(r,i))sources.set(i,1.85);
   const f=furnitureAt(r,i);
   if(f==='lamp'||f==='candle'||f==='candle stand')sources.set(i,f==='lamp'?3.6:f==='candle stand'?3:2.6)
   if(['smith hearth','bread oven','cookstove'].includes(f))sources.set(i,3.6)
@@ -42179,11 +42323,15 @@ function paintDaylight(g){
  m.clearRect(0,0,w,height);m.fillStyle='rgba('+[r,v,u,alpha]+')';m.fillRect(0,0,w,height);
  function pool(i,reach){
   if(D20.on()&&ClayGame.covered(i))return
-  const [u,v]=D20.screen(ox+(X(i)+.5)*size,(oy+(Y(i)+.5)*size)*rowScale),x=u/2,y=v/2;
+  // Window light originates halfway up the wall. Keep its halo local to
+  // the glass so the wall itself doesn't clip it to a hard dot at ground level.
+  const glass=D20.on()&&s.map[i]==='W'
+  const [u,v]=D20.screen(ox+(X(i)+.5)*size,(oy+(Y(i)+.5)*size)*rowScale),x=u/2,y=(v-(glass?.54*ClayRender.mapRise*size:0))/2
+  if(glass)reach*=.58
   const rad=size*reach*(.5+.015*Math.sin(motionTime*.006+i));
   if(x<-rad||y<-rad||x>w+rad||y>height+rad)return;
   m.save()
-  if(D20.on()){
+  if(D20.on()&&!glass){
    // Clip warm pools at the first opaque wall along each ray.
    m.beginPath()
    for(let k=0;k<40;k++){
@@ -49144,6 +49292,76 @@ const TileArt218=(()=>{
    }
   })
  }
+ // One stamp across a whole bay. Slice it at the tile boundaries so wall
+ // depth ordering, fog and placement previews all use the same silhouette.
+ function paintPane(g,p,i,t,x,y,w){
+  const {kind,count,vertical}=p,width=count*32,lit=skyPhase()!=='☀'
+  const a=stamp('pane/'+[kind,count,vertical,t,lit],(b,box,g)=>{
+   if(vertical){g.translate(32,0);g.rotate(Math.PI/2)}
+   const trim=masonry[t]||masonry[5],round=kind==='Round',slit=kind==='Slit'
+   const high=kind==='Clerestory'||kind==='Frosted',rose=kind==='Stained',arch=kind==='Arch'||rose
+   const frosted=kind==='Frosted',light=lit?'#fff2b2':frosted?'#f4fff9':'#adf4f8'
+   const glass=lit?'#ffb347':frosted?'#b9cbd0':'#55b3d4',shade=lit?'#bd6228':'#27536c'
+   if(round){
+    for(const [r,c] of [[11,ink],[10,trim[4]],[8,deep],[7,glass]])
+     for(let dy=-r;dy<=r;dy++){
+      const a=Math.round(Math.sqrt(r*r-dy*dy))
+      b(16-a,14+dy,2*a+1,1,c)
+     }
+    b(15,6,2,17,deep);b(8,13,17,2,deep)
+    b(11,10,2,3,light);b(18,8,2,2,light);b(15,13,2,2,brass)
+    return
+   }
+   const left=slit?10:3,right=width-left,top=high?5:3,bottom=high?17:23
+   const cut=arch?5:1
+   box(left,top,right-left,bottom-top,ink,cut)
+   box(left+1,top+1,right-left-2,bottom-top-2,rose?brass:trim[4],cut)
+   box(left+2,top+2,right-left-4,bottom-top-4,deep,cut-1)
+   const lights=slit?1:high?3*count:arch?count:count*2
+   const span=(right-left-6)/lights
+   for(let j=0;j<lights;j++){
+    const l=left+3+Math.round(j*span),r=left+3+Math.round((j+1)*span)-(j===lights-1?0:2),mid=l+Math.floor((r-l)/2)
+    const t0=top+3,h=bottom-3-t0
+    if(arch){
+     for(let y=0;y<h;y++){
+      const a=[6,4,3,2,1][y]||0
+      b(l+a,t0+y,r-l-2*a,1,y<2||y===h-1?shade:glass)
+      if(rose&&y>1&&y<h-1)b(mid,t0+y,r-mid-a,1,lit?'#ff8751':'#e1747e')
+     }
+     b(mid-1,t0,2,h,deep);b(l+1,t0+6,r-l-2,1,deep)
+     b(l+2,t0+7,2,4,light);b(mid+2,t0+2,2,2,light)
+     if(rose){box(mid-3,t0+2,6,6,deep,2);box(mid-2,t0+3,4,4,sun,1)}
+     continue
+    }
+    box(l,t0,r-l,h,shade,1)
+    box(l,t0+1,r-l,h-2,glass,1)
+    b(l+1,t0+2,1,Math.max(1,Math.floor(h/3)),light)
+    if(frosted)b(l+1,t0+3,Math.max(1,r-l-2),2,light)
+   }
+   if(kind==='Lattice')b(left+2,12,right-left-4,2,deep)
+   if(count>1)b(width/2-2,top+2,3,bottom-top-3,trim[1])
+   box(left-2,bottom-2,right-left+4,5,ink,1)
+   b(left-1,bottom-2,right-left+2,2,trim[5]);b(left,bottom,right-left,1,trim[2])
+   if(arch)box(width/2-2,top-1,4,4,rose?sun:trim[5],1)
+  },vertical?32:width,vertical?width:32)
+  const offset=(i-p.start)/p.step*32
+  g.drawImage(a,vertical?0:offset,vertical?offset:0,32,32,x,y,w,w)
+  if(p.shutters){
+   const span=slatWidth(p),q=Math.max(2,Math.round(span*Math.cos(1.39*Windows221.aperture(p))))
+   g.save();g.translate(x+w/2,y+w/2);g.scale(w/32,w/32)
+   if(vertical)g.rotate(Math.PI/2)
+   for(const side of [-1,1]){
+    const l=side<0?-span:span-q
+    g.fillStyle=ink;g.fillRect(l,-12,q,19)
+    g.fillStyle=timber[3];g.fillRect(l,-11,q-1,16)
+    g.fillStyle=timber[1];g.fillRect(l+Math.floor(q/2),-11,1,16)
+    g.fillStyle=deep;for(const y of [-9,2])g.fillRect(l,y,q,2)
+    g.fillStyle=brass;g.fillRect(l+(side<0?0:q-2),-9,2,1)
+   }
+   g.restore()
+  }
+ }
+ function slatWidth(p){return p.kind==='Slit'?6:p.kind==='Round'?10:12}
  function door(t,m,opened,metal,locked,count=1,axis){
   const vertical=axis??((m&5)===5&&(m&10)!==10||!(m&10)&&!!(m&5))
   const width=32*count,frame=Math.round(Number(opened)*12)
@@ -49605,8 +49823,10 @@ const TileArt218=(()=>{
    }
   }
   if(c==='W'){
-   const win=r&&window55(r,i)?({Slit:2,Round:3,Lattice:4}[r.window55]||1):0
+   const pane=Windows221.get(r,i)
+   const win=r&&!r.ever70&&window55(r,i)?({Slit:2,Round:3,Lattice:4}[r.window55]||1):0
    put(g,wall(t,m,hash(i)%3,win),x,y,w)
+   if(pane)paintPane(g,pane,i,t,x,y,w)
    if(r?.regional98&&[3,6,9,12].includes(m)){
     const design=houseDesign1223(r)
     if(design)stitch1223(design,(a,q,l,h,c)=>{g.fillStyle=c;g.fillRect(a,q,l,h)},x+w*11/32,y+w*6/32,w/16)
@@ -53782,7 +54002,7 @@ const HearthProps=(()=>{
        plum=0x594752,flame=0xff9a20,glow=0xffe187
  const sides=[-1,1],tau=Math.PI*2
  function mesh(id){
-  if(!names.has(id)&&!id.startsWith('portal1223:')&&!id.startsWith('standard1223:')&&!id.startsWith('threshold220:'))return
+  if(!names.has(id)&&!id.startsWith('portal1223:')&&!id.startsWith('standard1223:')&&!id.startsWith('threshold220:')&&!id.startsWith('window221:'))return
   if(built.has(id))return built.get(id)
   // Moving groups 21–23 turn about X/Y/Z, 24 slides, 25 pays out rope.
   let joint=id.startsWith('work-hand-')?21:0
@@ -53811,6 +54031,62 @@ const HearthProps=(()=>{
   function box(x,y,z,w,h,d,c,angle=0){
    const b=Math.min(.35*h,.15*w,.15*d,.39)
    lathe(x,y,z,w,d,[[0,.9,-.78],[b,1,0],[h-b,1,.04],[h,.9,.87]],c,true,angle)
+  }
+  if(id==='window221:shutter'){
+   // Pivot at the outer edge of a single timber leaf, along local +X.
+   box(3,4.45,0,5.9,8.62,.72,heart)
+   for(const x of [1.56,4.44])box(x,4.65,0,2.65,8.24,.89,oak)
+   for(const y of [5.5,11.08]){
+    box(3,y,0,5.9,.99,1.07,iron)
+    box(1,y+.2,0,.62,.61,1.24,brass)
+   }
+   const out={data:new Float32Array(data),idx:new Uint32Array(idx)}
+   built.set(id,out);return out
+  }
+  if(id.startsWith('window221:')){
+   const [,kind,span,style,time]=id.split(':'),half=8*Number(span),lit=time==='lit'
+   const timber=style==='plank'||style==='timber',depth=timber?5.4:8
+   const base=timber?wood:stone,cap=timber?oak:0x967b84,trim=timber?heart:plum
+   const slit=kind==='Slit',round=kind==='Round',rose=kind==='Stained',arch=rose||kind==='Arch'
+   const frost=kind==='Frosted',high=frost||kind==='Clerestory'
+   const glass=lit?0xffb543:frost?0xb4d2d7:0x56c2e0,shine=lit?0xffef9b:0xd1ffff
+   const inside=slit?2.15:round?4.75:half-2.3,sill=high?7:round?3.65:3.2
+   // Two dressed piers, a projecting sill and a continuous head across the bay.
+   box(0,0,0,half*2+.28,sill,depth,base)
+   for(const side of sides){
+    const x=side*(half+inside)*.5
+    box(x,sill-.35,0,half-inside+.38,14.6-sill,depth,cap)
+    box(x,13.65,0,half-inside+.45,1.58,depth+.38,base)
+    box(side*inside,sill,0,.84,14.5-sill,depth+.17,trim)
+   }
+   box(0,sill-.21,0,inside*2+2.2,1.09,depth+1.5,timber?honey:0xb19893)
+   box(0,13.1,0,inside*2+.7,1.46,depth+.33,trim)
+   // A slim glass inset along the lintel reads from the high strategy camera.
+   box(0,14.45,0,inside*2-.5,.34,depth*.46,glass)
+   const n=slit?1:high?3*span:2*span,step=inside*2/n
+   for(let j=0;j<n;j++){
+    const x=-inside+(j+.5)*step,c=rose?(j%2?0xf77a70:0x709cfc):glass
+    box(x,sill+.64,0,step,12.73-sill,depth-.92,c)
+    if(j)box(x-step*.5,sill+.5,0,j*2===n?1.02:.68,14.6-sill,depth+.13,trim)
+    if(arch){
+     const d=j%2?1:-1
+     box(x+step*.32*d,10.13,0,step*.36,3.25,depth+.05,trim)
+     box(x+step*.11*d,11.74,0,step*.35,1.73,depth+.06,trim)
+     box(x,12.72,0,step,.65,depth+.09,trim)
+    }
+    for(const face of sides){
+     box(x-.19*step,sill+2,face*(depth-.92)*.5,.52,high?1.64:3.82,.22,shine)
+     if(rose)box(x,7.32,face*depth*.5,1.65,2.3,.5,glow)
+    }
+   }
+   if(round||arch||kind==='Lattice')box(0,arch?9.52:8.2,0,inside*2,.76,depth+.12,trim)
+   if(round)for(const side of sides)for(const top of [false,true]){
+    box(side*4,top?10.5:4.33,0,2.02,2.72,depth,base)
+    box(side*2.56,top?12:4.33,0,1.48,1.23,depth,base)
+   }
+   if(arch)box(0,13.13,0,1.93,2.1,depth+.87,rose?brass:cap)
+   const out={data:new Float32Array(data),idx:new Uint32Array(idx)}
+   built.set(id,out);return out
   }
   if(id.startsWith('threshold220:')){
    const [,style,span]=id.split(':'),gate=style==='gate',half=8*Number(span),inside=half-2.5
@@ -60335,7 +60611,7 @@ window.ClayGame=(()=>{
     const i=humanTile102(human)
     occupied.add(i);inside.add(lookup.get(i))
    }
-   const drawnDoors=new Set(),seatYaw=new Map(),operators=new Map(),grips=new Map()
+   const drawnDoors=new Set(),drawnWindows=new Set(),seatYaw=new Map(),operators=new Map(),grips=new Map()
    Doorways220.begin()
    for(const d of crowd){
     const tile=WorkMotion.operator(d)
@@ -60436,13 +60712,34 @@ window.ClayGame=(()=>{
      const m=mask(i,'WHJ'),side=(m&5)&&!(m&10),yaw=side?angle:0
      const style=f==='Palisade'?'plank':['plank','rough','finished','timber','rough'][r?.wall52]||'finished'
      const scale=eye?[1,1.85,1]:1
+     const pane=c==='W'&&Windows221.get(r,i)
+     const legacy=c==='W'&&r&&!r.ever70&&window55(r,i)
      if(!eye&&r&&c==='W'){
       // Stone plinths run beneath walls, never through a threshold.
       put('flagstone',yaw,[1,.96,.57],.047,.81)
       if((m&5)&&(m&10))put('low-wall',0,[.63,.40,.63],.046,.85)
-      if(window55(r,i))put('boards',yaw,[.91,.78,.55],.33,.86)
+      if(legacy)put('boards',yaw,[.91,.78,.55],.33,.86)
      }
-     if(c==='W')put(r&&window55(r,i)?'window':style+'-'+m,r&&window55(r,i)?yaw:0,scale)
+     if(pane){
+      if(!drawnWindows.has(pane.start)){
+       drawnWindows.add(pane.start)
+       const dx=X(pane.start)+(pane.vertical?.5:pane.count/2),dy=Y(pane.start)+(pane.vertical?pane.count/2:.5)
+       const id='window221:'+pane.kind+':'+pane.count+':'+style+':'+(skyPhase()==='☀'?'day':'lit')
+       stage.models.entries[id]??={id,category:'Props',states:['Still']}
+       stage.put(id,dx,dy,.024,pane.vertical?angle:0,scale)
+       if(pane.shutters){
+        const leaf='window221:shutter',open=Windows221.aperture(pane)*1.39
+        stage.models.entries[leaf]??={id:leaf,category:'Props',states:['Still']}
+        const radius=pane.kind==='Slit'?2.4:pane.kind==='Round'?5:6
+        const outward=Math.sign(pane.normal),offset=outward*(style==='plank'||style==='timber'?3.56:4.87)/16
+        for(const side of [-1,1]){
+         const pivot=side*radius/16,a=-side*Math.cos(open),b=outward*Math.sin(open)
+         const tx=dx+(pane.vertical?offset:pivot),ty=dy+(pane.vertical?pivot:offset)
+         stage.put(leaf,tx,ty,.024,pane.vertical?-Math.atan2(a,b):-Math.atan2(b,a),[radius/6,eye?1.85:1,1])
+        }
+       }
+      }
+     }else if(c==='W')put(legacy?'window':style+'-'+m,legacy?yaw:0,scale)
      else {
       const door=Doorways220.span(i,r,!!side,f)
       if(!drawnDoors.has(door.start)){
@@ -60456,7 +60753,7 @@ window.ClayGame=(()=>{
       }
      }
      // A light on the left jamb marks working entrances, even with roofs cut away.
-     if(c==='W'&&(m&2)&&'HJ'.includes(s.map[i+1])&&!(r&&window55(r,i))){
+     if(c==='W'&&(m&2)&&'HJ'.includes(s.map[i+1])&&!pane&&!legacy){
       const h=eye?1.5:.846
       stage.put('wall-lamp',x+.21,y+.046,h,0,eye?1.22:1)
       if(!eye&&(roof==='Cut'||!r||r===cut))glows.push([x+.21,y+.046,'sconce'])
