@@ -17315,12 +17315,101 @@ function experience150(stars=false){
 // The owning simulation retains its case, deadline and consequences. Only
 // scheduling metadata and immutable snapshots go into the settlement save.
 const desks110={story:'Personal requests',vote:'Council rulings',case:'Disputes',build:'Building petitions'};
+// Flood watch. Presentation snapshots belong to this settlement instance only.
+// Keep one wide shot per actor and tick. Never ask the simulation to walk again.
+const floodWatch64=new WeakMap()
+function frame64(from,to,d){
+ if(!s.hydro?.alert||concealed(from)||concealed(to))return
+ let watch=floodWatch64.get(s)
+ if(!watch){watch={shots:[],archive:new Map()};floodWatch64.set(s,watch)}
+ const shots=watch.shots,tick=s.t,actor=d.id,name=String(d.name)
+ if(shots.length&&tick<shots.at(-1).tick)return
+ if(shots.some(f=>f.tick===tick&&f.actor===actor&&f.name===name))return
+ const x=X(from),y=Y(from),floor=Z(from),cells=[]
+ for(let dy=-2;dy<=2;dy++)for(let dx=-4;dx<=4;dx++){
+  if(x+dx<0||x+dx>=W||y+dy<0||y+dy>=H)continue
+  const i=at(x+dx,y+dy,floor)
+  if(concealed(i))continue
+  cells.push({dx,dy,kind:!open(i)?0:waterDepth(i)>=15?2:1})
+ }
+ const moved=from!==to
+ shots.push({actor,name,tick,x,y,floor,cells,moved,dx:X(to)-x,dy:Y(to)-y,dz:Z(to)-floor,
+  depth:waterDepth(from),after:waterDepth(to)})
+ if(shots.length>32)shots.shift()
+}
+function closeWatch64(id){
+ const w=floodWatch64.get(s)
+ if(!w)return
+ if(w.shots.length)w.archive.set(id,w.shots)
+ w.shots=[]
+ if(w.archive.size>4)w.archive.delete(w.archive.keys().next().value)
+}
+function floodCaption64(f){
+ const outcome=!f.moved?'Stranded by flood':f.dz?'Changed floor · depth '+f.after+' cm':'Moved one tile · depth '+f.after+' cm'
+ return f.name+' · '+outcome
+}
+function board64(f){
+ const rects=f.cells.map(c=>`<rect x="${(4+c.dx)*30+1}" y="${(2+c.dy)*30+1}" width="28" height="28" rx="3" fill="${['#444348','#917950','#236587'][c.kind]}"/>`).join('')
+ const x=135+30*f.dx,y=75+30*f.dy
+ const mark=!f.moved?'<path d="M125 65l20 20m0-20l-20 20" stroke="#ffad8c" stroke-width="5"/>':
+  f.dz?`<text x="135" y="84" font-size="24" text-anchor="middle" fill="white">${f.dz>0?'+':'−'}</text>`:
+  `<path stroke="#ffde83" stroke-width="4" d="M135 75L${x} ${y}"/><circle cx="${x}" cy="${y}" r="8" fill="#ffde83"/>`
+ return `<svg viewBox="0 0 270 150" aria-hidden="true" style="display:block;width:100%;max-width:340px;margin:6px auto;background:#172128;border-radius:6px">${rects}<circle cx="135" cy="75" r="11" fill="#172128" stroke="white" stroke-width="2"/>${mark}</svg>`
+}
+// The scrubber is manual. Opening a report never starts playback or moves the camera.
+function mountWatch64(root,frames,closed){
+ if(!frames?.length||!root)return
+ const shots=frames.slice(),town=s
+ const box=document.createElement('details')
+ box.id='floodWatch64'
+ box.innerHTML=`<summary>Flood watch · ${closed?'recorded':'latest'} movements (${shots.length})</summary>
+ <small></small><div data-board></div><div data-caption aria-live="polite"></div>
+ <small>Blue · flood   /   Grey · blocked   /   Gold · step   /   × · stranded</small>
+ <input aria-label="Movement in flood record" type="range" min="0" max="${shots.length-1}" style="width:100%;margin:10px 0">
+ <div style="display:flex;gap:6px"><button type="button">Previous</button><button type="button">Play</button><button type="button">Next</button></div>`
+ const slider=box.querySelector('input'),[prev,play,next]=box.querySelectorAll('button')
+ const caption=box.querySelector('[data-caption]'),stamp=box.querySelector('small'),board=box.querySelector('[data-board]')
+ let index=0,timer
+ function stop(){
+  clearInterval(timer);timer=undefined;play.textContent='Play'
+ }
+ function seek(i){
+  index=Math.min(shots.length-1,Math.max(0,i))
+  const f=shots[index]
+  stamp.textContent=`${index+1} / ${shots.length} · Tick ${f.tick} · Floor ${f.floor} · (${f.x}, ${f.y}) · ${f.depth} cm`
+  caption.textContent=floodCaption64(f)
+  board.innerHTML=board64(f)
+  slider.value=index
+  prev.disabled=index===0
+  next.disabled=index===shots.length-1
+  if(next.disabled)stop()
+ }
+ slider.oninput=()=>{stop();seek(Number(slider.value))}
+ prev.onclick=()=>{stop();seek(index-1)}
+ next.onclick=()=>{stop();seek(index+1)}
+ play.disabled=shots.length===1
+ play.onclick=()=>{
+  if(timer)return stop()
+  if(next.disabled)seek(0)
+  play.textContent='Pause'
+  timer=setInterval(()=>{
+   if(s!==town||!box.isConnected||!box.open||!box.closest('dialog')?.open||document.hidden)return stop()
+   seek(index+1)
+  },950)
+ }
+ box.ontoggle=()=>{if(!box.open)stop()}
+ box.onkeydown=e=>{if(e.key==='Escape'&&timer){e.preventDefault();e.stopPropagation();stop()}}
+ seek(shots.length-1)
+ root.append(box)
+}
+
 function director110(){
  return s.director110??={open:{},history:[],policy:{},serial:0,next:0}
 }
 function note110(key,title,text,who='Residents',thread=key){
  const d=director110();
  d.history.unshift({id:++d.serial,day:day(),tick:s.t,key,title,text,who,thread,actors:d.open[key]?.actors||[]});
+ if(key==='flood-0')closeWatch64(d.serial)
  delete d.open[key];
  d.history.length=Math.min(96,d.history.length)
 }
@@ -17498,6 +17587,10 @@ function timeline110(thread){
 }
 function history110(thread){
  modal('Decision history','<section id="event110">'+timeline110(thread)+'<button onclick="inbox110()">← All events</button></section>')
+ if(thread==='flood-0'){
+  const latest=s.director110?.history.find(h=>h.thread===thread)
+  mountWatch64($('event110'),floodWatch64.get(s)?.archive.get(latest?.id),true)
+ }
 }
 function policy110(){
  const d=director110();
@@ -17664,6 +17757,7 @@ function directorPanel110(key,message=''){
  });
  html+=btn('Story feed',experience150)+btn('← All events',inbox110)+'</div>';
  modal('Living Director','<section id="event110">'+html+'</section>');
+ if(key==='flood-0')mountWatch64($('event110'),floodWatch64.get(s)?.shots,false)
  for(const b of $('event110').querySelectorAll('[data-act]'))b.onclick=()=>{
   if(s!==town||!b.isConnected||!source110(key)){inbox110();return}
   ops[+b.dataset.act]()
@@ -31732,6 +31826,8 @@ function waterTick(){
  }
  const now=h.flooded.some(i=>open(i));
  if(!!h.alert!==now){
+  // Short floods can begin and end between director polls.
+  if(now&&floodWatch64.has(s))floodWatch64.get(s).shots=[]
   h.alert=now;const message=now?'Flood warning · seek dry ground':'Flood waters have receded';
   log(message);hydroEvent(message,h.flooded.find(i=>open(i))??hub)
  }
@@ -31758,12 +31854,15 @@ function escapeFlood(d,child=false){
   for(const j of edges(i))if(!first.has(j)&&waterDepth(j)<=Math.max(depth,30)){
    first.set(j,i===d.i?j:first.get(i));
    if(waterDepth(j)<(h.evacuateUntil>s.t?5:15)){
-    d.i=first.get(j);return true
+    const from=d.i
+    d.i=first.get(j)
+    frame64(from,d.i,d)
+    return true
    }
    queue.push(j)
   }
  }
- d.action='Stranded by flood';return true
+ d.action='Stranded by flood';frame64(d.i,d.i,d);return true
 }
 function waterLabel(i){
  const h=s.hydro;if(!h||concealed(i))return '';
@@ -47779,6 +47878,8 @@ function* waterTick59(){
  }
  const now=h.flooded.some(i=>open(i));
  if(!!h.alert!==now){
+  // Short floods can begin and end between director polls.
+  if(now&&floodWatch64.has(s))floodWatch64.get(s).shots=[]
   h.alert=now;const message=now?'Flood warning · seek dry ground':'Flood waters have receded';
   {yield null;log(message);}{yield null;hydroEvent(message,h.flooded.find(i=>open(i))??hub)}
  }
