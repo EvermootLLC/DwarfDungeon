@@ -7203,13 +7203,13 @@ const around=i=>neighborsByTile[i]?.slice()??adjacentTiles(i);
 // terrain and only need a fresh array at a vertical connection.
 function stepCandidates(i){
  const tile=s.map[i],lift=s.drive?.parts[i]?.kind==='Elevator'
- if(tile!=='S'&&tile!=='R'&&tile!=='U'&&!lift)return neighborsByTile[i]??adjacentTiles(i)
+ if(tile!=='S'&&tile!=='R'&&tile!=='U'&&!lift)return Landscape228.neighbors(i,neighborsByTile[i]??adjacentTiles(i))
  const a=around(i)
  if(tile==='S'&&!s.sealed){const j=i+(Z(i)?-N:N);if(s.map[j]==='S')a.push(j)}
  if(tile==='R')a.push(i+(Z(i)?-2*N:2*N))
  if(tile==='U'){const j=i+(Z(i)?-2*N:2*N);if(s.map[j]==='U')a.push(j)}
  if(lift)a.push(...liftLandings(i))
- return a
+ return Landscape228.neighbors(i,a)
 }
 function edges(i){return stepCandidates(i).filter(open)}
 function afford(cost){return Object.entries(cost||{}).every(([k,v])=>s.stock[k]>=v)}
@@ -7369,6 +7369,7 @@ function harvestTile103(j,k,d,drop=j){
 // Link a completed job to its actual output. Stored goods may be consumed
 // immediately, so the arrival also gets recorded by the hauler.
 function label171(o){
+ if(o.bed229)return o.crop
  if(o.garden)return ({Grain:'Sow',Tend:'Tend',Gather:'Harvest'})[o.fieldWork]+' '+o.zoneCrop
  return o.food95||(o.k===1?'Mine':o.k===2?'Chop':tools[o.k]?.[0]||'Construction')
 }
@@ -8360,10 +8361,11 @@ let routeScratch;
 function route(i,goal,hostile=false,occupied=null,maxSteps=Infinity){
  if(!Number.isInteger(i)||i<0||i>=3*N||!Number.isInteger(goal)||goal<0||goal>=3*N)return null;
  if(i===goal)return [];
- const {heap,pos,seen,back,cost,score,offset}=routeScratch??={
+ const favor=Landscape228.ground().size&&!hostile
+ const {heap,pos,seen,back,cost,score,offset,paved}=routeScratch??={
   heap:new Int32Array(3*N),pos:new Int32Array(3*N),seen:new Uint32Array(3*N),
   back:new Int32Array(3*N),cost:new Int32Array(3*N),score:new Int32Array(3*N),
-  offset:new Int32Array(3*N),epoch:0
+  offset:new Int32Array(3*N),paved:new Uint8Array(3*N),epoch:0
  };
  if(routeScratch.epoch===0xffffffff){seen.fill(0);routeScratch.epoch=0}
  const epoch=++routeScratch.epoch;
@@ -8377,13 +8379,14 @@ function route(i,goal,hostile=false,occupied=null,maxSteps=Infinity){
  // In traffic and reserved worksites retain the job search's first-step
  // preference so crews queue consistently at a shared approach.
  const queue=occupied||s.reserved172?.[i]||s.reserved172?.[goal]
- const before=(a,b)=>score[a]<score[b]||score[a]===score[b]&&(queue?
+ const before=(a,b)=>score[a]<score[b]||score[a]===score[b]&&(favor&&paved[a]!==paved[b]?paved[a]>paved[b]:queue?
   offset[a]<offset[b]||offset[a]===offset[b]&&cost[a]>cost[b]:
   cost[a]>cost[b]||cost[a]===cost[b]&&offset[a]<offset[b]);
  let size=0;
  function offer(j,g,parent,branch=0){
   let p=seen[j]===epoch?pos[j]:size++;
   seen[j]=epoch;back[j]=parent;cost[j]=g;score[j]=g+estimate(j);
+  if(favor)paved[j]=Number(Landscape228.path(j)||!!s.city?.roads?.[j])
   offset[j]=queue?branch:Math.abs(vx*(y-Y(j))-vy*(x-X(j)))
   while(p>0){
    const up=(p-1)>>1,other=heap[up];
@@ -8694,7 +8697,7 @@ function casualties(){
 }
 function tickLocal(){
  if(s.over)return;
- beginFootTraffic();s.t++;seaTick100();officeTick62();waterTick();natureTick();pollTick();
+ beginFootTraffic();s.t++;Landscape228.ground();seaTick100();officeTick62();waterTick();natureTick();pollTick();
  if(s.t%120===54&&s.economy?.firms.some(f=>!f.closed&&f.inventory.length))retailMorning(true);
  if(!s.mountain&&!s.sealed&&s.t%120===0)formMountain();
  if(s.mountain?.climber!=null&&(s.recall||s.enemies.length||!resident(s.mountain.climber)||confined(resident(s.mountain.climber))))delete s.mountain.climber;
@@ -8702,7 +8705,7 @@ function tickLocal(){
  for(let d of s.folk){if(d.sailing100)continue;lifeMind(d);vitals(d);if(s.office62?.law)personalOrder62(d);needs(d)}
  careTick128();roadTick129();gatheringTick();House151.tick();FamilyMeals144.tick();prepareTalks();childhoodTick();routineTick();conversationTick();
  if(s.recall&&!s.enemies.length){if(s.living70)roster90();if(s.depths89?.run)delve89();recallCrew();for(const d of s.folk)behaviorStep122(d);casualties();if(s.t%120===0)dawn();settleFootTraffic();return}
- founding91();Camp160.tick();Supply161.tick();Growing.tick();Council133.tick();Unified134.tick();Delegation132.tick();survivalTick95();cityTick();
+ founding91();Camp160.tick();Supply161.tick();Growing.tick();Garden229.tick();Council133.tick();Unified134.tick();Delegation132.tick();survivalTick95();cityTick();
  if(s.shelters172?.length)shelterTick172()
  // Player-led camps still execute approved work, but do not commission districts.
  if(!s.frontier?.camp170){
@@ -8813,8 +8816,9 @@ function  passingLane(frame,d,path){
    const base=n===0?d.i:path.at(-n)
    if(base!==d.i+step*n||distance(d.i,base)!==n||distance(base,base+side)!==1||
       !'.,='.includes(s.map[base])||!laneOpen(frame,base+side))break
+   if(!Landscape228.allowed(bypass.at(-1)??d.i,base+side))break
    bypass.push(base+side)
-   if(n<2||!laneOpen(frame,base))continue
+   if(n<2||!laneOpen(frame,base)||!Landscape228.allowed(base+side,base))continue
    // The last bypass cell is beside the original route's rejoin point.
    path.splice(path.length-n+1,n-1,...bypass.reverse())
    return true
@@ -8825,10 +8829,16 @@ function  passingLane(frame,d,path){
 function walkStep(d,path=d.path){
  const frame=footTraffic.get(s)
  if(!path?.length)return
- if(!frame||frame.tick!==s.t){d.i=path.pop();return}
+ if(!Landscape228.allowed(d.i,path.at(-1))){
+  const detour=route(d.i,path[0])
+  if(!detour?.length){path.length=0;return}
+  path.splice(0,path.length,...detour)
+ }
+ if(!frame||frame.tick!==s.t){Landscape228.cross(d.i,path.at(-1));d.i=path.pop();return}
  if(frame.moved.has(d))return
  const {tiles,moved}=frame
  function advance(actor,to){
+  Landscape228.cross(actor.i,to)
   if(tiles.get(actor.i)===actor)tiles.delete(actor.i)
   actor.i=to;tiles.set(to,actor);moved.add(actor)
   delete actor.waitTile
@@ -8868,7 +8878,7 @@ function walkStep(d,path=d.path){
    if(guest&&(!other.visitor129||other.visit70||other.path?.length))return
    const busy=other.job!=null||other.load||other.visit70||other.path?.length
    if(busy&&d.waitTile!==next){d.waitTile=next;return}
-   const spare=around(next).find(j=>laneOpen(frame,j)&&j!==path.at(-2))
+   const spare=edges(next).find(j=>laneOpen(frame,j)&&j!==path.at(-2))
    if(spare==null&&(guest||other.visit70))return
    if(busy)other.path.push(next)
    advance(other,spare??d.i)
@@ -15569,10 +15579,12 @@ const Landscape228=(()=>{
      const corner=shift(bed[bed.length-1],-d)
      if(available(corner))result.set(corner,{...tone,kind:tone.garden,facing,border:false})
     }
+    let gate=false
     for(const j of bed){
      const next=shift(j,d)
      const border=tone.family!=='Market'&&next>=0&&!road(next)&&!reserved.has(next)&&!result.has(next)&&clear(next)
-     result.set(j,{...tone,kind:tone.garden,facing,border})
+     result.set(j,{...tone,kind:tone.garden,facing,border,gate:border&&!gate})
+     if(border)gate=true
     }
    }
   }
@@ -15590,16 +15602,36 @@ const Landscape228=(()=>{
   layouts.set(r,{site:data,mask:r.mask70,width:W,len:r.doors.length,style:r.stairStyle223,culture:r.culture})
   return data
  }
- function refresh(){
-  if(z!==0||!s?.rooms?.length)return none
+ function refresh(){return z===0?ground():none}
+ let checked,atTick,count,active=none,links=new Map()
+ const gates=new WeakMap()
+ function ground(){
+  if(checked===s&&atTick===s.t&&count===s.rooms?.length)return active
+  checked=s;atTick=s.t;count=s.rooms?.length
+  const next=layout()
+  if(active!==next){
+   active=next;links=new Map()
+   for(const [i,v] of active){
+    if(!v.border)continue
+    const j=i+[-W,1,W,-1][v.facing]
+    for(const [a,b] of [[i,j],[j,i]]){
+     if(!links.has(a))links.set(a,new Map())
+     links.get(a).set(b,i)
+    }
+   }
+  }
+  return active
+ }
+ function layout(){
+  if(!s?.rooms?.length||!s.piles||!s.orders||!s.items){lastKey=null;return none}
   const buildings=s.rooms.filter(r=>r.built&&r.ever70&&Z(r.i)===0)
   if(!buildings.length){lastKey=null;return none}
   const roads=s.city?.roads||{}
   const key=[W,Math.floor(s.t/12),Object.keys(roads).length,s.rooms.length,...buildings.map(r=>[r.i,r.rev72,r.doors.length,r.culture,r.stairStyle223].join('/'))].join(':')
   if(world!==s||key!==lastKey){
-   const taken=new Set(s.items.map(o=>o.i))
+   const taken=new Set(s.items.filter(o=>!o.crop229).map(o=>o.i))
    for(const r of s.rooms)if(Z(r.i)===0)for(const j of roomTiles(r))taken.add(j)
-   const free=i=>!taken.has(i)&&!roads[i]&&'.,'.includes(s.map[i])&&!s.orders[i]&&!s.piles[i]&&!s.yard91?.[i]&&
+   const free=i=>!taken.has(i)&&!roads[i]&&'.,'.includes(s.map[i])&&(!s.orders[i]||s.orders[i].bed229)&&!s.piles[i]&&!s.yard91?.[i]&&
     !s.hydro?.plants[i]&&!s.drive?.parts[i]&&!urbanReserved(i)&&!fireRing91(i)&&waterDepth(i)<10&&!parcelAt(i)&&!prisonAt(i)&&!atTrail88(i)
    tiles=plan(buildings.map(site),W,H,free,i=>!!roads[i]&&!taken.has(i)&&'.,='.includes(s.map[i]))
    world=s;lastKey=key
@@ -15608,9 +15640,25 @@ const Landscape228=(()=>{
  }
  function get(map,i){
   const v=map.get(i)
-  if(v&&'.,'.includes(s.map[i])&&!s.orders[i]&&!s.piles[i]&&!s.city?.roads[i]&&!s.yard91?.[i]&&!s.hydro?.plants[i]&&!s.drive?.parts[i]&&!urbanReserved(i)&&waterDepth(i)<10)return v
+  if(v&&'.,'.includes(s.map[i])&&(!s.orders[i]||s.orders[i].bed229)&&!s.piles[i]&&!s.city?.roads[i]&&!s.yard91?.[i]&&!s.hydro?.plants[i]&&!s.drive?.parts[i]&&!urbanReserved(i)&&waterDepth(i)<10){
+   if(v.kind!==v.garden)return v
+   const p=s.land?.beds229?.[i]
+   const stage=p?.kind!==v.kind?0:!p.tended?1:s.t<p.ready?2:3
+   return {...v,stage,opened:v.gate&&gates.get(v)>=s.t}
+  }
  }
- return {theme,plan,site,refresh,get}
+ function path(i){return checked===s&&active.get(i)?.kind==='path'&&!!get(active,i)}
+ function allowed(i,j){
+  if(checked!==s)return true
+  const k=links.get(i)?.get(j)
+  return k==null||active.get(k).gate||!get(active,k)
+ }
+ function neighbors(i,a){return checked===s&&links.has(i)?a.filter(j=>allowed(i,j)):a}
+ function cross(i,j){
+  const k=links.get(i)?.get(j)
+  if(k!=null&&active.get(k).gate)gates.set(active.get(k),s.t+2)
+ }
+ return {theme,plan,site,refresh,get,ground,path,neighbors,cross,allowed}
 })()
 function window55(r,i){
  if(r.ever70)return !!Windows221.get(r,i)
@@ -32881,7 +32929,57 @@ function fieldYield(p,motor=false,worker){
  forecastCrop(p,resident(p.rotationBy)||worker||resident(p.actor),p.rotation||p.receipt);p.rounds++;p.harvest=day();l.cycles++;if(motor)l.motor++;
  landNote((motor?harvestMachines[motor.kind]:worker.name)+' · '+(p.kind==='Grove'?'cut and replanted':p.kind==='Grain'?(p.crop||'Grain')+' harvested and resown':'excavated depth '+p.depth),i,p.receipt)
 }
+// Small perennial borders use local cuttings. Only a completed visit advances care.
+const Garden229=(()=>{
+ const names={herbs:'kitchen herbs',hedge:'berry hedge',flowers:'edible flowers',blossom:'orchard fruit'}
+ const action=v=>v?.stage===0?'Plant':v?.stage===1?'Tend':v?.stage===3?'Gather':null
+ function tick(){
+  if(s.t%6!==1)return
+  const map=Landscape228.ground(),beds=s.land?.beds229
+  if(beds)for(const key in beds)if(map.get(+key)?.kind!==beds[key].kind)delete beds[key]
+  let slots=Math.min(3,1+Math.ceil(s.folk.length/7))
+  for(const [key,o] of Object.entries(s.orders))if(o.bed229){
+   const v=Landscape228.get(map,+key)
+   if(v?.kind!==o.bed229||action(v)!==o.fieldWork)cancelCityJob(+key)
+   else slots--
+  }
+  if(slots<=0||!map.size||!cityRunning()||s.sealed||s.land?.auto===false)return
+  const queue=[[],[],[]]
+  for(const [i,raw] of map){
+   if(raw.kind!==raw.garden||s.orders[i])continue
+   const v=Landscape228.get(map,i),job=action(v)
+   if(job)queue[job==='Gather'?0:job==='Tend'?1:2].push([i,v.kind,job])
+  }
+  // Work near the settlement first. A distant job can span several shifts.
+  for(const tasks of queue)for(const [i,kind,job] of tasks.sort(([a],[b])=>distance(a,hub)-distance(b,hub))){
+   if(!route(hub,i))continue
+   const crop=(job==='Gather'?'Harvest':job)+' '+names[kind]
+   if(cityJob(i,landTool,{},job==='Tend'?2:3,{bed229:kind,fieldWork:job,crop})&&!--slots)return
+  }
+ }
+ function complete(d,i,o){
+  const v=Landscape228.get(Landscape228.ground(),i)
+  if(d.i!==i||v?.kind!==o.bed229||action(v)!==o.fieldWork){cancelCityJob(i);return false}
+  const l=landState(),beds=l.beds229??={}
+  if(!v.stage)beds[i]={kind:v.kind,planted:s.t}
+  else if(v.stage===1)Object.assign(beds[i],{tended:true,ready:Math.max(s.t+24,beds[i].planted+120)})
+  else{
+   const n=v.kind==='herbs'||v.kind==='hedge'?2:1
+   produce('Food',n,i)
+   for(const item of s.items.slice(-n))item.crop229=true
+   l.produced.Food=(l.produced.Food||0)+n
+   l.harvest229=(l.harvest229||0)+1
+   foodNote95('Farm',names[v.kind]+' · '+n+' food ready to haul',i,n)
+   delete beds[i]
+  }
+  practice(d,'Farmer')
+  landNote(d.name+' · '+o.crop,i)
+  return true
+ }
+ return {tick,complete}
+})()
 function finishField(d,i,o){
+ if(o.bed229)return Garden229.complete(d,i,o)
  if(o.food95&&foodBlock171(i,o)){holdFood171(i,o);return false}
  const kind=o.fieldWork,p=fieldAt(i);
  if(kind==='Tend'){
@@ -42807,7 +42905,7 @@ function walkInterval(d,from=d.i){
  if(d.load?.shelter172!=null||s.orders[d.job]?.shelter172!=null||s.frontier?.camp170&&(d.job!=null||campJob171(d))||s.orders[d.job]?.target171!=null)return 1
  // Clearing a blueprint shares the crew's travel pace from the first tree onward.
  if(d.load?.plot77!=null||s.orders[d.job]?.source77!=null||s.orders[d.job]?.team80||s.orders[d.job]?.plot75!=null||d.visit70&&site95(d.visit70.site)?.mask70?.[from]!=null)return 1;
- return roadAt(from)&&(s.city.roads[from].condition??100)>40?1:2
+ return Landscape228.path(from)||roadAt(from)&&(s.city.roads[from].condition??100)>40?1:2
 }
 function pauseForTalk(d){
  if(d.chatPause?.mode!=='stop'||d.chatPause.end<=s.t)return false;
@@ -46218,7 +46316,7 @@ function* resolveCampaign59(lost,gold){
 }
 function* tickLocal59(){
  if(s.over)return;
- {yield null;beginFootTraffic();}s.t++;{yield null;seaTick100();}{yield null;(yield* officeTick6259());}{yield null;(yield* waterTick59());}{yield null;(yield* natureTick59());}{yield null;(yield* pollTick59());}
+ {yield null;beginFootTraffic();}s.t++;Landscape228.ground();{yield null;seaTick100();}{yield null;(yield* officeTick6259());}{yield null;(yield* waterTick59());}{yield null;(yield* natureTick59());}{yield null;(yield* pollTick59());}
  if(s.t%120===54&&s.economy?.firms.some(f=>!f.closed&&f.inventory.length)){yield null;(yield* retailMorning59(true));}
  if(!s.mountain&&!s.sealed&&s.t%120===0){yield null;formMountain();}
  if(s.mountain?.climber!=null&&(s.recall||s.enemies.length||!resident(s.mountain.climber)||confined(resident(s.mountain.climber))))delete s.mountain.climber;
@@ -46226,7 +46324,7 @@ function* tickLocal59(){
  for(let d of s.folk){yield null;if(d.sailing100)continue;{yield null;lifeMind(d);}{yield null;vitals(d);}if(s.office62?.law){yield null;personalOrder62(d);}{yield null;(yield* needs59(d))}}
  {yield null;careTick128();}{yield null;(yield* roadTick12959());}{yield null;(yield* gatheringTick59());}House151.tick();FamilyMeals144.tick();{yield null;prepareTalks();}{yield null;childhoodTick();}{yield null;(yield* routineTick59());}{yield null;(yield* conversationTick59());}
  if(s.recall&&!s.enemies.length){if(s.living70){yield null;roster90();}if(s.depths89?.run){yield null;(yield* delve8959());}{yield null;recallCrew();}for(const d of s.folk){yield null;(yield* behaviorStep12259(d));}{yield null;(yield* casualties59());}if(s.t%120===0){yield null;(yield* dawn59());}{yield null;settleFootTraffic();}return}
- {yield null;founding91();}Camp160.tick();Supply161.tick();Growing.tick();Council133.tick();Unified134.tick();Delegation132.tick();{yield null;(yield* survivalTick9559());}{yield null;(yield* cityTick59());}
+ {yield null;founding91();}Camp160.tick();Supply161.tick();Growing.tick();Garden229.tick();Council133.tick();Unified134.tick();Delegation132.tick();{yield null;(yield* survivalTick9559());}{yield null;(yield* cityTick59());}
  if(s.shelters172?.length){yield null;shelterTick172()}
  // Player-led camps still execute approved work, but do not commission districts.
  if(!s.frontier?.camp170){
@@ -46357,10 +46455,11 @@ function* raid59(source=null){let scan216=0;
 function* route59(i,goal,hostile=false,occupied=null,maxSteps=Infinity){let scan216=0;if(asyncRouteScratch216?.heap.length!==3*N)asyncRouteScratch216=undefined;
  if(!Number.isInteger(i)||i<0||i>=3*N||!Number.isInteger(goal)||goal<0||goal>=3*N)return null;
  if(i===goal)return [];
- const {heap,pos,seen,back,cost,score,offset}=asyncRouteScratch216??={
+ const favor=Landscape228.ground().size&&!hostile
+ const {heap,pos,seen,back,cost,score,offset,paved}=asyncRouteScratch216??={
   heap:new Int32Array(3*N),pos:new Int32Array(3*N),seen:new Uint32Array(3*N),
   back:new Int32Array(3*N),cost:new Int32Array(3*N),score:new Int32Array(3*N),
-  offset:new Int32Array(3*N),epoch:0
+  offset:new Int32Array(3*N),paved:new Uint8Array(3*N),epoch:0
  };
  if(asyncRouteScratch216.epoch===0xffffffff){seen.fill(0);asyncRouteScratch216.epoch=0}
  const epoch=++asyncRouteScratch216.epoch;
@@ -46374,13 +46473,14 @@ function* route59(i,goal,hostile=false,occupied=null,maxSteps=Infinity){let scan
  // In traffic and reserved worksites retain the job search's first-step
  // preference so crews queue consistently at a shared approach.
  const queue=occupied||s.reserved172?.[i]||s.reserved172?.[goal]
- const before=(a,b)=>score[a]<score[b]||score[a]===score[b]&&(queue?
+ const before=(a,b)=>score[a]<score[b]||score[a]===score[b]&&(favor&&paved[a]!==paved[b]?paved[a]>paved[b]:queue?
   offset[a]<offset[b]||offset[a]===offset[b]&&cost[a]>cost[b]:
   cost[a]>cost[b]||cost[a]===cost[b]&&offset[a]<offset[b]);
  let size=0;
  function offer(j,g,parent,branch=0){
   let p=seen[j]===epoch?pos[j]:size++;
   seen[j]=epoch;back[j]=parent;cost[j]=g;score[j]=g+estimate(j);
+  if(favor)paved[j]=Number(Landscape228.path(j)||!!s.city?.roads?.[j])
   offset[j]=queue?branch:Math.abs(vx*(y-Y(j))-vy*(x-X(j)))
   while(p>0){
    const up=(p-1)>>1,other=heap[up];
@@ -50684,7 +50784,8 @@ const TileArt218=(()=>{
    put(g,road(v.mask,v.paving,i%4,v.corners),x,y,w)
    return
   }
-  const sprite=stamp(['grounds',style,form,kind,border,i%3].join('/'),(b,box,g)=>{
+  const {stage=3,gate,opened}=v
+  const sprite=stamp(['grounds',style,form,kind,border,stage,gate,opened,i%3].join('/'),(b,box,g)=>{
    const {base,cloth,gold,frame,edge}=Decor226.palette(form,style)
    box(2,11,29,17,'#22182461',5)
    if(kind==='bench'){
@@ -50711,16 +50812,28 @@ const TileArt218=(()=>{
    }else{
     box(0,4,32,23,'#593527',3);b(1,6,30,17,'#885332')
    }
-   for(let k=0;k<9;k++){
+   if(!stage)for(const y of [8,14,20]){b(2,y,28,2,'#633828');b(3,y-1,26,1,'#b37947')}
+   for(let k=0;stage&&k<9;k++){
     const a=kind==='urn'||kind==='basket',px=(a?7:1)+k%3*(a?6:10),py=(a?2:4)+Math.floor(k/3)*(a?3:6)+(k+i)%3
+    if(stage===1){b(px+3,py+4,2,4,'#465f2b');b(px+1,py+3,3,2,'#bccf60');continue}
     box(px,py,9,9,'#274737',3);box(px+1,py,7,6,kind==='herbs'?'#6f9c55':'#548744',2)
     b(px+2,py,4,2,'#a7c65e')
-    if(kind!=='hedge'&&(k+i)%2){
-     box(px+2,py,5,5,kind==='herbs'?'#ba9be4':kind==='blossom'?'#ff90ad':kind==='basket'?'#f47738':gold,1)
+    if(stage===3&&(k+i)%2){
+     box(px+2,py,5,5,kind==='herbs'?'#ba9be4':kind==='blossom'?'#ff90ad':kind==='basket'?'#f47738':kind==='hedge'?'#ca3e55':gold,1)
      b(px+4,py+1,2,2,'#fff9c2')
     }
    }
-   if(border){
+   if(gate){
+    for(const x of [0,26]){
+     box(x,19,6,12,ink);b(x+1,20,4,9,fence==='stone'?'#999393':frame);b(x+1,20,4,2,edge)
+     if(opened)b(x+1,12,4,8,timber[3])
+    }
+    if(!opened){
+     b(5,20,22,10,ink);b(5,21,22,7,timber[3])
+     for(let k=0;k<5;k++){b(6+2*k,21+k,3,2,edge);b(23-2*k,21+k,3,2,edge)}
+     b(15,21,2,7,ink);b(14,24,4,2,gold)
+    }
+   }else if(border){
     if(fence==='stone')for(let j=0;j<2;j++){box(j*16,21,16,10,ink);b(j*16+1,22,14,7,'#887b7b');b(j*16+1,22,14,3,'#c1b0a1')}
     else{
      b(0,23,32,5,ink);b(0,23,32,3,timber[3]);b(0,23,32,1,edge)
@@ -55263,7 +55376,7 @@ const HearthProps=(()=>{
    disc(x,y+h+.25,z,.09,.33,dark);flameAt(x,y+h+.45,z,1.36)
   }
   if(id.startsWith('yard228:')){
-   const [,kind,style,form,mask,border,fence]=id.split(':')
+   const [,kind,style,form,mask,border,fence,gate]=id.split(':')
    const palette=Decor226.palette(form,style),color=k=>parseInt(palette[k].slice(1),16)
    const rail=color('frame'),lip=color('edge'),gold=color('gold')
    if(kind==='path'){
@@ -55294,16 +55407,27 @@ const HearthProps=(()=>{
      box(0,0,0,15.94,1.31,12,heart)
      for(const side of sides)box(0,1,side*5.77,15.97,1.21,.86,oak)
     }
-    for(let j=0;j<6;j++){
+    if(+mask===0)for(const z of [-3,0,3])box(0,1.29,z,15,.48,1.6,oak)
+    for(let j=0;+mask&&j<6;j++){
      const x=(j%3-1)*(pot?2.62:5),z=(j<3?-1:1)*(pot?1.7:2.76)
      const y=pot?5.85:1.28,h=kind==='hedge'?5:2.54+j%3*.53
+     if(+mask===1){disc(x,y,z,1.23,1.96,0x9ac856);continue}
      lathe(x,y,z,pot?4.1:5.84,5.72,[[0,.71,-.72],[h*.56,1,.05],[h,.63,.84]],j%2?0x548445:0x699c4d,true)
-     if(kind!=='hedge'&&j%2){
-      const flower=kind==='herbs'?0xb68ddb:kind==='basket'?0xef6d2c:kind==='blossom'?0xf48ba6:gold
+     if(+mask===3&&j%2){
+      const flower=kind==='hedge'?0xce3951:kind==='herbs'?0xb68ddb:kind==='basket'?0xef6d2c:kind==='blossom'?0xf48ba6:gold
       disc(x,y+h-.34,z,1.52,1.33,flower,.99);disc(x,y+h+.89,z,.56,.36,linen)
      }
     }
-    if(+border){
+    if(+gate){
+     for(const side of sides){
+      box(side*6.99,0,6.5,2,7,2,fence==='stone'?stone:rail)
+      box(side*6.99,7,6.5,2.2,.79,2.2,lip)
+      const open=+gate===2,x=side*(open?6.99:3.05),z=open?3:6.5
+      for(const y of [2,5])box(x,y,z,open?.84:5.86,.9,open?5.86:.84,oak)
+      for(const k of [-2,0,2])box(x+(open?0:k),1,z+(open?k:0),1,5,1,rail)
+      if(!open)box(side*.64,3,7,1,1,1,gold)
+     }
+    }else if(+border){
      if(fence==='stone'){
       for(const side of sides){box(side*4,0,6.46,7.92,4.2,3.1,stone);box(side*4,4,6.46,7.94,1,3.24,0xb9aaa3)}
      }else{
@@ -62503,7 +62627,7 @@ window.ClayGame=(()=>{
       const {kind,style,form,fence,facing,border}=v
       const id=kind==='path'?'yard228:path:'+v.paving+':road:'+v.mask+':'+v.corners:
        kind==='bench'?'trim224:'+style+':bench':kind==='crate'||kind==='barrel'?kind:
-       ['yard228',kind,style,form,0,+!!border,fence].join(':')
+       ['yard228',kind,style,form,v.stage??3,+!!border,fence,v.gate?v.opened?2:1:0].join(':')
       stage.models.entries[id]??={id,category:'Props',states:['Still']}
       put(id,kind==='path'?0:(2-facing)*angle,kind==='bench'?[.94,1,.89]:1,.032)
       if(kind!=='path')stage.shadow(x,y,.89)
