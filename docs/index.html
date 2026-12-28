@@ -15076,8 +15076,7 @@ const Windows221=(()=>{
   }
   return panes
  }
- function get(r,i){
-  if(!r?.ever70||r.mask70?.[i]!=='#'||r.window55==='None'||Z(i)===1||r.court55)return
+ function planned(r){
   let c=cache.get(r)
   if(!c||c.mask!==r.mask70||c.doors!==r.doors?.length||c.style!==r.window55||c.plan!==r.plan142||c.rev!==r.rev72||c.width!==W){
    const p=planFor71(r)
@@ -15103,7 +15102,11 @@ const Windows221=(()=>{
    }
    cache.set(r,c={panes,mask:r.mask70,doors:r.doors?.length,style:r.window55,plan:r.plan142,rev:r.rev72,width:W})
   }
-  const v=c.panes.get(i)
+  return c.panes
+ }
+ function get(r,i){
+  if(!r?.ever70||r.mask70?.[i]!=='#'||r.window55==='None'||Z(i)===1||r.court55)return
+  const v=planned(r)?.get(i)
   if(!v)return
   // Recheck neighbors as construction proceeds, without changing the rhythm
   // of the rest of the facade or showing half a shared frame.
@@ -15122,7 +15125,91 @@ const Windows221=(()=>{
   const t=s.t%120,u=Math.max(0,Math.min(1,t/6,(76-t)/6))
   return u*u*(3-2*u)
  }
- return {design,get,aperture}
+ return {design,get,aperture,planned}
+})()
+// Sconces occupy the inside face of a wall. They never reserve a floor tile.
+const Lighting225=(()=>{
+ const cache=new WeakMap()
+ const reach={candle:2.85,lantern:4.1,torch:4.65}
+ function design(p,style,level,panes,core=[]){
+  const {w,g,rooms}=p,lamps=new Map(),reserved=new Set(core)
+  const areas=rooms.map(()=>({cells:[],faces:[],lit:[],focus:[]}))
+  const outdoor=!level&&!p.rev72&&!p.generated85?p.outdoor||'':''
+  const fixtures=new Map(p.places.map(q=>[q[0],q]))
+  const steps=[w,1,-1,-w],distance=(a,b)=>Math.hypot(a%w-b%w,Math.floor(a/w)-Math.floor(b/w))
+  for(let i=0;i<g.length;i++){
+   const item=fixtures.get(i),n=item?.[8]??g.charCodeAt(i)-65,a=areas[n]
+   if(!a||outdoor.includes(String.fromCharCode(65+n)))continue
+   a.cells.push(i)
+   if(item){
+    if(/^(lamp|lantern|candles?|candle stand|torch|brazier|hearth|forge|oven|furnace|kiln)$/.test(item[2]))a.lit.push(i)
+    if(/table|desk|bed|altar|counter|bench|lectern|range|anvil/.test(item[2]))a.focus.push(item[4])
+   }
+   if(reserved.has(i)||item&&/wardrobe|shelf|rack|locker|screen|shower|forge|range|oven|statue|hearth|banner/.test(item[2]))continue
+   for(const d of steps){
+    const j=i-d
+    if(g[j]!=='#'||distance(i,j)!==1||panes.has(j))continue
+    const side=Math.abs(d)===1?w:1
+    if(![j-side,j+side].every(t=>g[t]==='#'||g[t]==='+'))continue
+    const door=g[j-side]==='+'||g[j+side]==='+'
+    a.faces.push({j,i,d,door})
+   }
+  }
+  // Give tight rooms first choice of a shared partition.
+  const order=areas.map((a,n)=>n).sort((a,b)=>areas[a].faces.length-areas[b].faces.length)
+  for(const n of order){
+   const name=rooms[n],{cells,faces,lit,focus}=areas[n]
+   if(!faces.length||/yard|porch|terrace|garden|deck|bailey|court\b|walk|pasture|paddock|orchard|lane|plots|shore|square|field|lawn/i.test(name))continue
+   const quiet=/bed|guest|sleep|nursery|loft|chapel|choir|sanctuary|shrine|nave|oratory|temple|parlor|solar/i.test(name)
+   const bright=/study|read|library|school|class|office|desk|kitchen|work|smith|shop|assembly|loom|clinic|ward|archive|scriptor/i.test(name)
+   const enclosed=bright||/store|pantry|grain|barn|seed|hay|stable|stock|vault|bath|wash|provision|fuel|tavern|taproom|hearth/i.test(name)
+   const guard=/guard|gatehouse|tower|armory|keep|watch|barrack|crypt|dungeon|drill|rampart/i.test(name)
+   const kind=quiet?'candle':enclosed?'lantern':guard||style==='Keep'||style==='Stepped'?'torch':style==='Pavilion'&&!level?'candle':'lantern'
+   const budget=Math.min(8,Math.ceil(cells.length/(bright?17:quiet?22:27)))
+   for(let k=lit.length;k<budget;k++){
+    let best,score=-Infinity
+    for(const f of faces){
+     const {j,i,d,door}=f
+     if(lamps.has(j))continue
+     const gap=Math.min(10,...lit.map(t=>distance(t,i)))
+     if(gap<2.5)continue
+     const task=Math.min(6,...focus.map(t=>distance(t,i)))
+     const rank=gap*4-task*(bright?2:1)+(door?(guard?2:-3):0)+(d===w?1:0)-(fixtures.has(i)?1:0)
+     if(rank>score){best=f;score=rank}
+    }
+    if(!best)break
+    const {j,i,d}=best
+    lamps.set(j,{kind,style,room:n,inside:i,dx:Math.abs(d)===1?d:0,dy:Math.abs(d)===w?d/w:0})
+    lit.push(i)
+   }
+  }
+  return lamps
+ }
+ function layout(r){
+  const style=r.stairStyle223||r.roof55||'Gable'
+  let c=cache.get(r)
+  if(c&&c.mask===r.mask70&&c.stations===r.stations70?.length&&c.style===style&&c.window===r.window55&&c.doors===r.doors?.length&&c.width===W)return c.lamps
+  const p=planFor71(r),lamps=new Map()
+  if(!p)return lamps
+  const origin=r.i-p.entry%p.w-Math.floor(p.entry/p.w)*W
+  const tile=n=>origin+n%p.w+Math.floor(n/p.w)*W
+  const local=j=>p.entry+X(j)-X(r.i)+(Y(j)-Y(r.i))*p.w
+  const places=r.stations70.map(o=>[local(o.tile),o.id,o.k,null,local(o.at),null,null,null,o.room])
+  const g=Array.from(p.g,(_,i)=>r.mask70[tile(i)]||' ').join('')
+  const actual={...p,places,g}
+  const panes=new Set(Array.from(Windows221.planned(r)?.keys()||[],local))
+  for(const [j,v] of design(actual,style,r.floor71,panes,Object.keys(r.stairs||{}).map(i=>local(+i)))){
+   lamps.set(tile(j),{...v,inside:tile(v.inside)})
+  }
+  cache.set(r,{lamps,style,width:W,mask:r.mask70,doors:r.doors?.length,window:r.window55,stations:r.stations70?.length})
+  return lamps
+ }
+ function get(r,i){
+  if(!r?.ever70||r.mask70?.[i]!=='#'||s.map[i]!=='W'||!r.built&&r.laid80?.[i]!==2)return
+  const light=layout(r).get(i)
+  if(light&&!Windows221.get(r,i))return light
+ }
+ return {get,layout,design,reach}
 })()
 function window55(r,i){
  if(r.ever70)return !!Windows221.get(r,i)
@@ -23430,9 +23517,15 @@ function drawing70(p,sel,levels=1,floor=0,r=null){
   box(i,({'#':'#b8c4bc','+':'#efb762','*':'#825037'})[c]||['#254458','#345664','#344c55'][c.charCodeAt(0)%3],.024)
  }
  const panes=r?null:Windows221.design(p,style55().window,floor)
+ const lights=r?Lighting225.layout(r):Lighting225.design(p,stairStyle223(),floor,panes,levels>1?landings71(p).slice(0,levels-1):[])
  for(let i=0;i<p.g.length;i++)if(p.g[i]==='#'){
   const j=r?r.i+i%p.w-p.entry%p.w+(Math.floor(i/p.w)-Math.floor(p.entry/p.w))*W:i
   const pane=r?Windows221.get(r,j):panes.get(i)
+  const light=lights.get(j)
+  if(!pane&&light){
+   box(i,'#553528',.1)
+   box(i,({torch:'#ff7946',candle:'#fff2be',lantern:'#ffc449'})[light.kind],.24)
+  }
   if(pane?.start!==j)continue
   const dx=pane.vertical?1:pane.count,dy=pane.vertical?pane.count:1
   for(const [pad,color] of [[.08,'#184051'],[.21,'#84ecff']]){
@@ -42522,9 +42615,11 @@ function skyPhase(){
  return h<5||h>=21?'☾':h<8||h>=18?'◐':'☀'
 }
 let lightMask,lightTick,lightStart,lightSources=[];
+const litWalls225=[]
 function collectLights(){
  if(lightTick!==s.t){lightTick=s.t;lightStart=readingTime}
  const sources=new Map();
+ litWalls225.length=0
  if(s.frontier?.fire91!=null)sources.set(s.frontier.fire91,5);
  for(const v of s.depths89?.list||[])for(const r of v.rooms)if(r.open&&wildTile88(r.posts[0]))sources.set(r.posts[0],4);
  for(const a of members89())sources.set(a.i,4);
@@ -42535,13 +42630,18 @@ function collectLights(){
   if(!r.built&&r.laid80[i]!==2)continue;
   if(r.ever70){
    const pane=Windows221.get(r,i)
+   const lamp=!pane&&Lighting225.get(r,i)
+   if(lamp&&Z(i)===z){
+    sources.set(lamp.inside,Math.max(sources.get(lamp.inside)||0,Lighting225.reach[lamp.kind]))
+    litWalls225.push([i,lamp])
+   }
    if(pane){
     const light=Windows221.aperture(pane)
     if(light>0)sources.set(i,(pane.kind==='Slit'||pane.kind==='Frosted'?1.36:1.85)*light)
    }
   }else if(window55(r,i))sources.set(i,1.85);
   const f=furnitureAt(r,i);
-  if(f==='lamp'||f==='candle'||f==='candle stand')sources.set(i,f==='lamp'?3.6:f==='candle stand'?3:2.6)
+  if(f==='lamp'||f==='candle'||f==='candle stand')sources.set(i,Math.max(sources.get(i)||0,f==='lamp'?3.6:f==='candle stand'?3:2.6))
   if(['smith hearth','bread oven','cookstove'].includes(f))sources.set(i,3.6)
  }
  lightSources=[...sources].filter(([i])=>Z(i)===z)
@@ -42568,17 +42668,18 @@ function paintDaylight(g){
   const rad=size*reach*(.5+.015*Math.sin(motionTime*.006+i));
   if(x<-rad||y<-rad||x>w+rad||y>height+rad)return;
   m.save()
-  if(D20.on()&&!glass){
-   // Clip warm pools at the first opaque wall along each ray.
+  if(!glass&&s.map[i]!=='W'){
+   // Clip warm pools at the first opaque wall or closed door along each ray.
+   const turn=D20.on()?D20.yaw:0,cs=Math.cos(turn),sn=Math.sin(turn)
    m.beginPath()
    for(let k=0;k<40;k++){
     const a=k*Math.PI/20,c=Math.cos(a),b=Math.sin(a)
     let t=.4
     for(;t<reach;t+=.3){
      const j=at(Math.floor(X(i)+.5+c*t),Math.floor(Y(i)+.5+b*t),z)
-     if('W#ogr'.includes(s.map[j]))break
+     if('WH#ogr'.includes(s.map[j]))break
     }
-    const [dx,dy]=D20.rot(c*t,b*t)
+    const dx=(cs*c-sn*b)*t,dy=(sn*c+cs*b)*t
     m.lineTo(x+dx*size/2,y+dy*size*rowScale/2)
    }
    m.closePath();m.clip()
@@ -42591,6 +42692,21 @@ function paintDaylight(g){
   m.fillRect(x-rad,y-rad,rad*2,rad*2);m.restore();m.globalAlpha=1
  }
  for(const [i,reach] of lightSources)pool(i,reach);
+ // Keep the flame itself luminous above the wall, separate from the floor pool.
+ for(const [i,lamp] of litWalls225){
+  if(ClayGame.covered(i)||ClayGame.covered(lamp.inside))continue
+  const clay=D20.on(),d=clay?.48:.22
+  const [u,v]=D20.screen(ox+(X(i)+.5+lamp.dx*d)*size,(oy+(Y(i)+.5+lamp.dy*d)*size)*rowScale)
+  const lift=clay?(.54+(lamp.kind==='torch'?.52:lamp.kind==='candle'?.3:.24))*ClayRender.mapRise:lamp.kind==='lantern'?0:.18
+  const x=u/2,y=(v-lift*size)/2,rad=size*(lamp.kind==='torch'?.33:.25)
+  if(x<-rad||y<-rad||x>w+rad||y>height+rad)continue
+  const glow=m.createRadialGradient(x,y,0,x,y,rad)
+  glow.addColorStop(0,'#fff4af');glow.addColorStop(.32,'#ffbf53ae');glow.addColorStop(1,'#ff902000')
+  m.save();m.globalCompositeOperation='destination-out';m.fillStyle=glow
+  m.fillRect(x-rad,y-rad,rad*2,rad*2)
+  m.globalCompositeOperation='source-over';m.globalAlpha=alpha*(1+.07*Math.sin(motionTime*.009+i))
+  m.fillRect(x-rad,y-rad,rad*2,rad*2);m.restore()
+ }
  if(z===1)for(const d of s.folk)if(Z(d.i)===1&&d.job!=null&&s.orders[d.job]&&workKind(s.orders[d.job],d.job)==='Mine')pool(d.i,2);
  g.save();g.imageSmoothingEnabled=true;g.drawImage(lightMask,0,0,g.canvas.width,g.canvas.height);g.restore()
 }
@@ -50050,6 +50166,28 @@ const TileArt218=(()=>{
   const t=r?.floor52??r?.type??0
   return floor(t,hash(i)%5)
  }
+ function wallLight(g,v,x,y,w){
+  const {kind,style,dx,dy}=v
+  const sprite=stamp('light225/'+style+'/'+kind,(b,box)=>{
+   const [metal,rim]=trim224[style]||trim224.Gable
+   box(10,9,12,17,ink,2);b(11,10,10,14,metal)
+   b(10,23,12,2,rim);b(14,25,4,2,ink)
+   if(kind==='lantern'){
+    box(9,8,14,15,ink,1);b(10,10,12,11,rim);b(11,11,10,9,'#ffae33')
+    b(13,12,6,7,'#fffaca');b(15,10,2,11,metal)
+    b(8,8,16,2,ink);b(10,6,12,2,metal);b(13,4,6,2,rim)
+   }else{
+    if(kind==='torch'){
+     b(13,13,6,10,ink);b(14,14,4,8,'#bf7043');b(11,12,10,4,rim)
+     b(10,7,12,6,'#f3551d');b(12,4,8,8,'#ff8c22');b(16,1,3,7,'#ff8821')
+    }else{
+     b(13,12,6,10,'#e7ae64');b(13,12,4,9,'#fff3bd');b(11,21,10,2,rim)
+    }
+    b(13,7,6,6,'#ffd451');b(15,5,2,8,'#ffed74');b(14,9,4,4,'#ffffcd')
+   }
+  })
+  put(g,sprite,x+dx*w*.22,y+dy*w*.21,w)
+ }
  function structureAt(g,i,x,y,w,c,r=null,finish=s.finishes?.[i],proposed=null){
   const m=links(i,r,proposed),t=r?(r.wall52??r.type??0):finish==='Palisade'?0:5
   if(!r&&s.finishes){
@@ -50071,6 +50209,10 @@ const TileArt218=(()=>{
    const win=r&&!r.ever70&&window55(r,i)?({Slit:2,Round:3,Lattice:4}[r.window55]||1):0
    put(g,wall(t,m,hash(i)%3,win),x,y,w)
    if(pane)paintPane(g,pane,i,t,x,y,w)
+   else if(!proposed&&r?.ever70){
+    const light=Lighting225.get(r,i)
+    if(light)wallLight(g,light,x,y,w)
+   }
    if(r?.regional98&&[3,6,9,12].includes(m)){
     const design=houseDesign1223(r)
     if(design)stitch1223(design,(a,q,l,h,c)=>{g.fillStyle=c;g.fillRect(a,q,l,h)},x+w*11/32,y+w*6/32,w/16)
@@ -54275,7 +54417,7 @@ const HearthProps=(()=>{
        plum=0x594752,flame=0xff9a20,glow=0xffe187
  const sides=[-1,1],tau=Math.PI*2
  function mesh(id){
-  if(!names.has(id)&&!id.startsWith('trim224:')&&!id.startsWith('portal1223:')&&!id.startsWith('standard1223:')&&!id.startsWith('threshold220:')&&!id.startsWith('window221:')&&!id.startsWith('stair223:'))return
+  if(!names.has(id)&&!id.startsWith('light225:')&&!id.startsWith('trim224:')&&!id.startsWith('portal1223:')&&!id.startsWith('standard1223:')&&!id.startsWith('threshold220:')&&!id.startsWith('window221:')&&!id.startsWith('stair223:'))return
   if(built.has(id))return built.get(id)
   // Moving groups 21–23 turn about X/Y/Z, 24 slides, 25 pays out rope.
   let joint=id.startsWith('work-hand-')?21:0
@@ -54441,6 +54583,29 @@ const HearthProps=(()=>{
   function wax(x,y,z,h){
    disc(x,y,z,.85,.24,bronze);disc(x,y+.24,z,.52,h,linen)
    disc(x,y+h+.25,z,.09,.33,dark);flameAt(x,y+h+.45,z,1.36)
+  }
+  if(id.startsWith('light225:')){
+   const [,style,kind]=id.split(':')
+   const [metal,rim]=(trim224[style]||trim224.Gable).slice(0,2).map(c=>parseInt(c.slice(1),16))
+   box(0,0,-3.9,4.1,6.4,1.6,metal)
+   box(0,.5,-2.6,1.5,1.25,6.6,iron)
+   disc(0,1,0,3.1,.6,rim)
+   if(kind==='lantern'){
+    disc(0,1.5,0,2.25,5,glow)
+    for(const a of sides)for(const b of sides)box(a*1.65,1.5,b*1.65,.54,5.3,.54,metal)
+    disc(0,6.4,0,3.24,1.9,metal,style==='Pavilion'?.62:1.75)
+    disc(0,8.25,0,.92,.86,rim)
+   }else if(kind==='torch'){
+    disc(0,1.52,0,.94,5.3,heart)
+    disc(0,6.1,0,1.47,2.24,iron,2.38)
+    disc(0,8,0,2.45,.51,rim)
+    flameAt(0,8.32,0,4.91)
+   }else{
+    wax(0,1.62,0,3.64)
+    if(style==='Stepped'||style==='Keep')for(const a of sides)wax(a*1.86,1.62,0,2.09)
+   }
+   const out={data:new Float32Array(data),idx:new Uint32Array(idx)}
+   built.set(id,out);return out
   }
   function jug(x,y,z,c){
    lathe(x,y,z,1.96,1.96,[[0,.83,-.8],[.41,1,0],[2.15,.92,.16],[2.6,.41,.77],[3.38,.4,.14]],c)
@@ -61575,8 +61740,14 @@ window.ClayGame=(()=>{
        if(r?.built&&!door.gate&&span===1)portal1223(stage,r,dx,dy,turn,eye)
       }
      }
-     // A light on the left jamb marks working entrances, even with roofs cut away.
-     if(c==='W'&&!covered20.has(i)&&(m&2)&&'HJ'.includes(s.map[i+1])&&!pane&&!legacy){
+     const lamp=c==='W'&&!pane&&Lighting225.get(r,i)
+     if(lamp&&(eye||!covered20.has(lamp.inside)&&!covered20.has(i))){
+      const {style,kind,dx,dy}=lamp,id='light225:'+style+':'+kind
+      const px=x+dx*.48,py=y+dy*.48,h=eye?1.17:.54
+      stage.models.entries[id]??={id,category:'Props',states:['Still']}
+      stage.put(id,px,py,h,Math.atan2(dx,dy),eye?1.12:.86)
+      if(!eye)glows.push([px,py,kind,h+(kind==='torch'?.52:kind==='candle'?.3:.24)])
+     }else if(!r?.ever70&&c==='W'&&!covered20.has(i)&&(m&2)&&'HJ'.includes(s.map[i+1])&&!pane&&!legacy){
       const h=eye?1.5:.846
       stage.put('wall-lamp',x+.21,y+.046,h,0,eye?1.22:1)
       if(!eye&&(roof==='Cut'||!r||r===cut))glows.push([x+.21,y+.046,'sconce'])
@@ -61730,11 +61901,12 @@ window.ClayGame=(()=>{
    rowScale=depth;oy=originY/depth
    ctx.setTransform(1,0,0,rowScale,0,0);D20.apply(ctx)
    ctx.save()
-   for(let [x,y,piece] of glows){
+   for(let [x,y,piece,mount] of glows){
     const fire=/forge|hearth|oven|cook|campfire/.test(piece)
-    const height=piece==='sconce'?1.036:HearthProps.light[piece]||.46
+    const height=mount??(piece==='sconce'?1.036:HearthProps.light[piece]||.46)
     const lift=height*ClayRender.mapRise/depth,u=ox+(x-si*lift)*size,v=oy+(y-co*lift)*size
     let a=size*(fire?1.47:/candle/.test(piece)?.72:1.05)*(1+.051*Math.sin(motionTime*.007+x))
+    if(mount&&skyPhase()==='☀'&&z!==1)a*=.48
     let light=ctx.createRadialGradient(u,v,0,u,v,a)
     light.addColorStop(0,'#fff7a0f2');light.addColorStop(.09,'#ffbb37ab');light.addColorStop(.27,'#ff8d2359');light.addColorStop(.61,'#ff86241f');light.addColorStop(1,'#ff730000')
     ctx.fillStyle=light;ctx.fillRect(u-a,v-a,a*2,a*2)
