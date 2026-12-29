@@ -8876,6 +8876,116 @@ function  passingLane(frame,d,path){
  }
  return false
 }
+// Continuous world positions are saved with the actor. The tile index is
+// the spatial index for jobs, doors, floor changes and exclusive reservations.
+const Stride238=(()=>{
+ const legs=new WeakMap()
+ function point(d){
+  const p=d.stride238
+  return p?.i===d.i?p:{x:X(d.i),y:Y(d.i),phase:0}
+ }
+ function record(d,start,mid=null){
+  const p=point(d),via=mid==null?null:{x:X(mid),y:Y(mid)}
+  const len=(a,b)=>Math.hypot(b.x-a.x,b.y-a.y)
+  const first=len(start,via||p),length=first+(via?len(via,p):0)
+  if(!length)return
+  const end={i:d.i,x:p.x,y:p.y,phase:(start.phase+length)%1}
+  d.stride238=end
+  const previous=legs.get(d)
+  const incoming=previous?.world===s&&previous.end===start&&s.t-previous.tick<=3?previous.via||previous.start:null
+  legs.set(d,{world:s,tick:s.t,i:d.i,start,end,via,first,length,incoming})
+ }
+ // Cast a swept body through the route corridor. Both sides of a corner
+ // must be clear. Restrict smoothing to ordinary terrain and bare interiors.
+ function move(d,path,frame){
+  if(path.length<2||d.enemy||d.guardian89||d.visitor129||d.minor||d.care128||d.chatPause||
+     frame.line?.has(d.i)||s.enemies.length||!s.folk.includes(d))return false
+  const origin=d.i,z0=Z(origin),p=point(d),limit=Math.min(12,path.length)
+  const clear=i=>{
+   if(i===origin)return true
+   return '.,=u'.includes(s.map[i])&&!frame.tiles.has(i)&&!frame.line?.has(i)&&
+    !s.orders[i]&&!s.reserved172?.[i]&&!campReserved170(i)&&waterDepth(i)<6&&
+    !Landscape228.fixture(i)&&!(s.map[i]==='u'&&roomAt(i)?.furniture?.[i])
+  }
+  if(!'.,=u'.includes(s.map[origin]))return false
+  let count=0,last=origin,turn=false
+  for(let n=1;n<=limit;n++){
+   const i=path.at(-n)
+   if(distance(last,i)!==1||Z(i)!==z0||!clear(i))break
+   if(X(i)!==X(origin)&&Y(i)!==Y(origin))turn=true
+   last=i;count=n
+  }
+  if(!turn&&p.x===X(origin)&&p.y===Y(origin))return false
+  // Try the furthest visible waypoint first. The same ray is used for
+  // deciding travel distance and checking privacy, fences and corners.
+  for(let n=count;n>=1;n--){
+   const target=path.at(-n),dx=X(target)-p.x,dy=Y(target)-p.y,len=Math.hypot(dx,dy)
+   if(len<.001)continue
+   const steps=Math.ceil(len*5),seen=new Set([origin])
+   let valid=true
+   for(let k=1;k<=steps&&valid;k++){
+    const x=p.x+dx*k/steps,y=p.y+dy*k/steps
+    for(let a=Math.round(x-.24);a<=Math.round(x+.24)&&valid;a++)
+     for(let b=Math.round(y-.24);b<=Math.round(y+.24);b++){
+      if(a<0||a>=W||b<0||b>=H){valid=false;break}
+      const i=at(a,b,z0)
+      if(seen.has(i))continue
+      if(!clear(i)||!Privacy141.passage(d,i)){valid=false;break}
+      for(const j of [i-1,i+1,i-W,i+W])if(seen.has(j)&&!Landscape228.allowed(j,i))valid=false
+      seen.add(i)
+     }
+   }
+   if(!valid)continue
+   const stride=Math.min(len,1),x=p.x+dx*stride/len,y=p.y+dy*stride/len
+   const cell=at(Math.round(x),Math.round(y),z0)
+   if(cell===origin||!clear(cell))continue
+   // Reattach to the remaining corridor even if the ray crossed the
+   // opposite half of a diagonal. Never discard an interaction target.
+   let skip=0
+   for(let j=n;j>=1;j--){
+    const i=path.at(-j)
+    if(i===cell){skip=j;break}
+    if(distance(i,cell)===1&&Landscape228.allowed(cell,i)){skip=j-1;break}
+   }
+   if(!skip&&distance(cell,path.at(-1))!==1)continue
+   if(cell===path[0]&&len>1.48)continue
+   if(frame.tiles.get(origin)===d)frame.tiles.delete(origin)
+   frame.tiles.set(cell,d);frame.moved.add(d)
+   path.length-=skip
+   d.i=cell;delete d.waitTile
+   d.stride238=path.length?{i:cell,x,y,phase:p.phase}:{i:cell,x:X(cell),y:Y(cell),phase:p.phase}
+   record(d,p)
+   return true
+  }
+  return false
+ }
+ function pose(d,t){
+  const leg=legs.get(d)
+  if(!leg||leg.world!==s||leg.end!==d.stride238||leg.i!==d.i||leg.tick>s.t)return
+  const {start,end,via,first,length}=leg
+  if(!leg.span)leg.span=leg.tick===s.t?travelSpan(d):1
+  const progress=Math.min(1,(s.t-leg.tick+t)/leg.span),dist=progress*length
+  const second=via&&dist>first,a=second?via:start,b=second?end:via||end
+  const l=second?length-first:first,u=l?(second?dist-first:dist)/l:1
+  const dx=(b.x-a.x)/(l||1),dy=(b.y-a.y)/(l||1)
+  let x=a.x+(b.x-a.x)*u,y=a.y+(b.y-a.y)*u,vx=dx,vy=dy
+  // Ease away from the incoming tangent. Keep the curve inside the
+  // swept clearance margin and never overshoot a goal on a reversal.
+  const prev=second?start:leg.incoming
+  if(prev){
+   const mag=Math.hypot(a.x-prev.x,a.y-prev.y)||1
+   const ix=(a.x-prev.x)/mag,iy=(a.y-prev.y)/mag
+   if(ix*dx+iy*dy>-.1){
+    const bend=.48*u*(1-u)**2,slope=.48*(1-u)*(1-3*u)/(l||1)
+    x+=(ix-dx)*bend;y+=(iy-dy)*bend
+    vx+=(ix-dx)*slope;vy+=(iy-dy)*slope
+   }
+  }
+  const speed=Math.hypot(vx,vy)||1
+  return {x,y,dx:vx/speed,dy:vy/speed,progress,moving:progress<1,phase:(start.phase+dist)%1}
+ }
+ return {move,record,point,pose}
+})()
 function walkStep(d,path=d.path){
  const frame=footTraffic.get(s)
  if(!path?.length)return
@@ -8887,10 +8997,15 @@ function walkStep(d,path=d.path){
  if(!frame||frame.tick!==s.t){Landscape228.cross(d.i,path.at(-1));d.i=path.pop();return}
  if(frame.moved.has(d))return
  const {tiles,moved}=frame
+ const start238=Stride238.point(d),from238=d.i
  function advance(actor,to){
+  const prior=Stride238.point(actor),old=actor.i
   Landscape228.cross(actor.i,to)
   if(tiles.get(actor.i)===actor)tiles.delete(actor.i)
   actor.i=to;tiles.set(to,actor);moved.add(actor)
+  if(Z(old)===Z(to)&&distance(old,to)===1){
+   Stride238.record(actor,actor===d?start238:prior,actor===d&&old!==from238?old:null)
+  }else delete actor.stride238
   delete actor.waitTile
  }
  // Keep the reserved hearth clear while the fire crew is on site.
@@ -8901,6 +9016,7 @@ function walkStep(d,path=d.path){
   if(bypass?.length&&!bypass.some(i=>waterDepth(i)>=40))path.splice(0,path.length,...bypass)
  }
  passingLane(frame,d,path)
+ if(Stride238.move(d,path,frame))return
  let next=path.at(-1)
  // Pass around occupied service lanes, including the gap that opens when
  // the line advances. Never evict the seller or the shopper being served.
@@ -41743,7 +41859,7 @@ function drawResident(g,d,x,y,clock,pose,walk){
  const moving=walk?.moving??(d.path.length>0),hauling=pose?.kind==='Haul',busy=pose&&!hauling;
  const state=feeling58(d,pose);
  const dir=pose?.target??d.path.at(-1)??state.buddy?.i??d.i;
- const dx=X(dir)-X(d.i),dy=Y(dir)-Y(d.i),face=(walk?.moving?walk.dx:dx)<0?-1:1;
+ const dx=X(dir)-X(d.i),dy=Y(dir)-Y(d.i),face=walk?.moving&&walk.side?walk.side:dx<0?-1:1;
  const hurt=d.wounds?.leg||d.hp<36;
  const gait=moving?Math.sin(walk?(walk.phase??walk.progress)*Math.PI*4:clock*.018+d.id):0,bounce=Math.abs(gait)*(hurt&&gait<0?.3:2);
  const cycle=pose?.kind==='Fish'?1060:pose?.kind==='Build'?390:560;
@@ -41751,7 +41867,7 @@ function drawResident(g,d,x,y,clock,pose,walk){
  const lean=busy&&pose.kind!=='Fish'?Math.max(0,1-Math.abs(phase-.72)*4):0;
  const group=peopleOf(d),figure=expressiveArt(d,kinSprite(group,d,!!pose),clock,pose,state);
  const skin=palette(skinForm43(group,d),4)[d.attire?.skin??kinLook(d)%4];
- g.save();g.translate(x+size/2,y);g.scale(face*size/32,size/32);g.translate(-16,0);
+ g.save();g.translate(x+size/2,y);g.scale(face*(moving&&walk?(.87+.13*Math.abs(walk.dx)):1)*size/32,size/32);g.translate(-16,0);
  g.fillStyle='#14182166';g.beginPath();g.ellipse(16,30,12,2.5,0,0,Math.PI*2);g.fill();
  g.save();g.translate(16,30-bounce);g.rotate(lean*.2+(hauling?.095:0)+(hurt?.09+.06*gait:state.name==="Exhausted"?.12:state.name==="Irritated"?.07:state.name==="Confident"?-.045:0));g.scale(1,1+.014*Math.sin(clock*.0028+d.id));g.translate(-16,-30);
  if(moving){
@@ -41853,6 +41969,9 @@ function walkingStep(d,last){
   x,y,bx,by,endX,endY,dx,dy,startX:last.endX,startY:last.endY}
 }
 function travelPose(d){
+ const stride=Stride238.pose(d,walkFraction)
+ if(stride)return stride
+ if(d.stride238?.i===d.i)return {...d.stride238,dx:0,dy:0,progress:1,moving:false}
  let w=walkerMotion.get(d)
  if(!w||w.world!==s||w.i!==d.i||w.tick>s.t){
   const step=w&&w.world===s&&w.tick<=s.t&&distance(w.i,d.i)===1
@@ -41900,7 +42019,7 @@ const CrowdMotion=(()=>{
   if(left<0||right>=W||top<0||bottom>=H)return false
   for(let a=left;a<=right;a++)for(let b=top;b<=bottom;b++){
    const i=at(a,b,p.floor)
-   if(i!==p.i&&(!open(i)||waterDepth(i)>=40))return false
+   if(i!==p.i&&(!open(i)||waterDepth(i)>=40||!Landscape228.allowed(p.i,i)))return false
   }
   return true
  }
@@ -41945,9 +42064,9 @@ const CrowdMotion=(()=>{
    if(floor!==z)continue
    const prev=poses.get(d),walk=travelPose(d),{x,y}=walk
    const dt=prev?.world===s&&prev.floor===floor?time-prev.time:Infinity
-   const carry=dt>=0&&dt<1.1&&distance(d.i,prev.i)<=1
+   const carry=dt>=0&&dt<1.1&&distance(d.i,prev.i)<=2
    const mobility=!walk.moving?0:d.carrying ? .65:1
-   const p={world:s,time,i:d.i,floor,walk,x,y,mobility,radius:d.minor ? .29 : d.carrying ? .46:.41,
+   const p={lastHeading:carry?prev.heading:null,side:carry?prev.side:1,world:s,time,i:d.i,floor,walk,x,y,mobility,radius:d.minor ? .29 : d.carrying ? .46:.41,
     vx:walk.moving?walk.dx:0,vy:walk.moving?walk.dy:0,sx:0,sy:0,
     ox:carry?prev.walk.x-prev.x:0,oy:carry?prev.walk.y-prev.y:0,dt:carry?dt:1}
    const cell=Math.floor(x/2)+Math.floor(y/2)*W
@@ -41972,6 +42091,16 @@ const CrowdMotion=(()=>{
   // A second relaxation handles three-way bottlenecks and walls that
   // prevented one walker from taking their full share of a sidestep.
   for(let i=0;i<2;i++)for(let j=0;j<pairs.length;j+=2)separate(pairs[j],pairs[j+1])
+  for(const p of people){
+   const w=p.walk
+   if(!w.moving){p.heading=p.lastHeading;continue}
+   const target=Math.atan2(w.dx,w.dy),prev=p.lastHeading??target
+   const arc=Math.atan2(Math.sin(target-prev),Math.cos(target-prev))
+   p.heading=prev+arc*(1-Math.exp(-p.dt*8))
+   w.dx=Math.sin(p.heading);w.dy=Math.cos(p.heading)
+   w.side=Math.abs(w.dx)<.12?p.side:Math.sign(w.dx)
+   p.side=w.side
+  }
  }
  return {sample,pose}
 })()
@@ -63418,8 +63547,8 @@ window.ClayGame=(()=>{
    // and turn through the short arc at a bounded rate on sudden reversals.
    if(!walking&&!watching&&!seat&&!pose&&target==null)yaw=previous.yaw
    const delta=yaw-previous.yaw,arc=Math.atan2(Math.sin(delta),Math.cos(delta))
-   const limit=dt*(walking ? .008 : .006)
-   yaw=previous.yaw+bound(arc*(1-Math.exp(-dt/(walking?105:85))),-limit,limit)
+   const limit=dt*(walking ? .012 : .006)
+   yaw=previous.yaw+bound(arc*(1-Math.exp(-dt/(walking?65:85))),-limit,limit)
   }
   const gait=[1,15,17].includes(state),stand=state===0||state===16
   let phase=walk.phase??walk.progress
