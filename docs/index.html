@@ -6196,7 +6196,7 @@ function kinSprite(p,d={},working=false){
  const body=d.genes43?.body,form=kinForm(p,d),second=skinForm43(p,d),young=!!d.minor;
  const style=costume(d,form),stage=kinAge(d),armed=!working&&!!(d.warAxe||d.axe),kit=!working&&!!(d.kit||d.toolUse>0);
  const armorMetal=d.gear?.mail?.material??d.materials?.mail??2,weaponMetal=d.gear?.arm?.material??d.materials?.arm??2;
- const key=[form,second,body?.frame,body?.freckles,n%12,d.role,young,stage,!!d.armor,armed,kit,armorMetal,weaponMetal,...Object.values(style)].join('/');
+ const key=[form,second,body?.frame,body?.freckles,n%12,d.role,!!d.enemy,young,stage,!!d.armor,armed,kit,armorMetal,weaponMetal,...Object.values(style)].join('/');
  if(kinCache.has(key))return kinCache.get(key);
  const a=document.createElement('canvas');a.width=a.height=32;
  const g=a.getContext('2d'),ink='#191929',gold='#ffd071',light='#fff6d4',metal='#8797aa';
@@ -6354,24 +6354,42 @@ function kinSprite(p,d={},working=false){
  if(young){pair(10,y+7,3,1,'#e88876');if(stage===0){pair(11,y+4,2,2,ink);pair(11,y+4,1,1,light);r(13,24,6,2,trim)}}
  if(kit){box(5,24,5,4,'#875130');r(5,25,5,1,gold);r(6,21,1,4,metal);r(8,22,1,3,light)}
  if(garment)stitch98(garment,r,pair,b,y,w);
- // Broader trade colours stay visible in both portrait crops and map sprites.
- if(!young&&d.role&&form==='stone'){
-  const band=y-2
-  if(d.role==='Miner'){
-   box(8,band,16,2,'#966433');box(13,band-2,6,5,gold);r(14,band-1,4,3,light)
-  }else if(d.role==='Farmer'){
-   box(8,band-2,16,4,'#bd7836');box(4,band+1,24,2,'#edb958');r(9,band,14,1,'#754331')
-  }else if(d.role==='Smith'){
-   box(7,band,18,2,'#59444d');both(10,band-2,5,4,'#a75d30');pair(11,band-1,3,2,'#85d5de')
-  }else if(d.role==='Forester'){
-   for(let j=0;j<4;j++)r(9-j,band-j,3,3,'#76b450')
-   box(7,band+1,18,2,'#588849')
-  }else if(d.role==='Warden'){
-   box(14,band-5,5,5,'#4578b3');r(17,band-5,4,2,'#74c5ef');box(7,band,18,2,steel);r(15,band,2,3,gold)
-  }else if(d.role==='Builder'){
-   box(7,band,18,3,'#b25531');r(9,band,14,1,'#ffb16f');box(6,band-1,4,3,'#e27a43')
-  }else if(d.role==='Brewer'){
-   box(8,band-1,16,4,'#874f95');r(11,band-2,10,2,'#c699ed');r(9,band+1,14,1,gold)
+ // Keep headgear above the brow line, with room for ears and expression frames.
+ if(!young&&!d.enemy&&!d.armor&&style.extras3D!==false){
+  const t=y-1,job=d.role,blue='#3b7aba',pine='#336649',rust='#c85b2e'
+  switch(job){
+   case 'Miner':
+    box(9,t-4,14,5,'#475d79');box(6,t,20,2,'#879eae')
+    box(13,t-3,6,5,'#e59c33');r(14,t-2,4,3,'#fff7b1');r(15,t-2,2,2,'#fff')
+    break
+   case 'Farmer':
+    box(10,t-4,12,5,'#cc8b37');r(11,t-4,10,1,'#ffe397')
+    box(2,t+1,28,2,'#ad692e');r(4,t,24,2,'#f7c854');r(8,t-1,16,1,'#87472c')
+    break
+   case 'Smith':
+    box(7,t-2,18,4,'#873429');both(9,t-2,6,5,'#bd722c')
+    pair(10,t-1,4,3,'#23516c');pair(10,t-1,3,1,'#91f8fa');both(4,b-1,5,4,'#704046')
+    break
+   case 'Forester':
+    box(8,t-2,16,4,pine);box(9,t-4,10,3,pine);r(7,t-5,7,3,pine)
+    r(7,t+1,18,1,'#92bc66')
+    for(let j=0;j<5;j++)r(22+j,t-j,3,2,'#b5db57')
+    break
+   case 'Warden':case 'Guard':
+    box(8,t-3,16,5,steel);box(6,t,20,2,'#54718d')
+    both(4,b-1,6,5,'#395575');pair(4,b-1,6,1,gold)
+    box(14,Math.max(1,t-7),5,Math.min(t,7),job==='Guard'?rust:blue)
+    r(17,Math.max(1,t-7),6,2,job==='Guard'?'#ffa276':'#8ee7ff');r(15,t,2,3,gold)
+    break
+   case 'Builder':case 'Hauler':
+    box(8,t-3,16,5,job==='Builder'?rust:'#357475');box(5,t,21,2,job==='Builder'?'#ef8c44':'#66bab1')
+    box(4,t-2,4,4,'#8b5033');r(2,t+2,4,3,belt);r(8,t,14,1,gold)
+    break
+   case 'Brewer':case 'Healer':
+    box(9,t-3,17,5,job==='Brewer'?'#895299':light);box(13,t-5,10,3,job==='Brewer'?'#b67ac6':light)
+    box(7,t+1,18,2,job==='Brewer'?'#623363':'#35786d');r(9,t+1,14,1,gold)
+    if(job==='Healer'){r(15,t-3,2,5,rust);r(13,t-2,6,2,rust)}
+    break
   }
  }
  if(armed||kit){
@@ -42024,31 +42042,51 @@ function drawFootNames(g,people,anchors){
  footTargets234.length=0
  if(!people.length)return
  const font=bound(Math.round(size*.30),12,14),line=font+4
- const rows=new Map(),faces=new Map()
+ const rows=new Map(),faces=new Map(),density=new Map()
+ // Count in screen space, so a rotated street and a deep plaza use the same rules.
+ const cell=Math.max(60,Math.min(100,size*2)),stride=Math.ceil(g.canvas.width/cell)+12
  // At survey zoom the text can be as large as a sprite. Keep the front
  // row readable without putting the next row's names across their faces.
  for(const p of people){
   const row=Math.floor(p.face/line)
   if(!faces.has(row))faces.set(row,[])
   faces.get(row).push(p)
+  p.bin=Math.floor(p.x/cell)+stride*Math.floor(p.feet/cell)
+  density.set(p.bin,(density.get(p.bin)||0)+1)
  }
  g.save()
  g.font='700 '+font+'px "Segoe UI",sans-serif'
  g.textAlign='center';g.textBaseline='middle';g.lineJoin='round'
  g.strokeStyle='#101820';g.lineWidth=3
  // Prioritize selection and hover when there is no room for both names.
- people.sort((a,b)=>b.rank-a.rank)
+ for(const p of people){
+  let n=0
+  for(let j=-1;j<=1;j++)for(let k=-1;k<=1;k++)n+=density.get(p.bin+j*stride+k)||0
+  p.dense=n>=9
+  p.care=!p.d.minor&&!p.d.visitor129&&!!window.hud56?.critical162(p.d)
+  p.priority=p.rank*10+(p.care?6:p.d.favorite60?4:anchors.has(p.d)?3:p.d.visitor129?0:1)
+ }
+ people.sort((a,b)=>b.priority-a.priority||b.feet-a.feet||a.d.id-b.d.id)
  for(const p of people){
   const {d,rank}=p,y=Math.round(p.feet+font*.35)
   if(p.x<0||p.x>g.canvas.width||y<0||y>g.canvas.height)continue
   const text=d.name.trim().split(/\s+/,1)[0]
   if(!text)continue
-  const natural=Math.ceil(g.measureText(text).width)
+  const important=rank||p.care||d.favorite60||anchors.has(d)
+  // In a crowd reserve the front row of each group for readable labels.
+  if(p.dense&&!important&&footTargets234.length){
+   let crowded=false
+   for(let j=Math.floor(y/line)-2;j<=Math.floor(y/line)+2;j++)
+    if(rows.get(j)?.some(a=>Math.abs(a.x-p.x)<Math.max(60,size*1.3)&&Math.abs(a.y-y)<line*2.25)){crowded=true;break}
+   if(crowded)continue
+  }
+  const badge=rank===2||p.care||d.favorite60?16:0
+  const natural=Math.ceil(g.measureText(text).width)+badge
   let width=Math.min(natural,rank?100:Math.max(35,size*1.65))
   const inset=Math.ceil(width/2)+3,x=bound(Math.round(p.x),inset,g.canvas.width-inset)
   const row=Math.floor(y/line)
   for(let j=row-1;j<=row+1;j++){
-   if(!rank&&faces.get(j)?.some(f=>f!==p&&Math.abs(y-f.face)<line*.65&&Math.abs(x-f.x)<width/2+size*.22)){
+   if(!important&&faces.get(j)?.some(f=>f!==p&&Math.abs(y-f.face)<line*(p.dense?1.14:.65)&&Math.abs(x-f.x)<width/2+size*.22)){
     width=0;break
    }
    const strip=rows.get(j)
@@ -42058,23 +42096,44 @@ function drawFootNames(g,people,anchors){
     width=Math.min(width,room)
    }
   }
-  if(width<Math.min(natural*.66,32))continue
+  if(width<badge+Math.min((natural-badge)*.75,32))continue
   if(!rows.has(row))rows.set(row,[])
   rows.get(row).push({x,y,width})
   const pad=Math.ceil(width/2)+2,merchant=Caravan233.current()?.merchant===d
-  const ink=rank===2?'#ffe19c':rank===1?'#9affec':merchant?'#ffdb86':d.visitor129?'#b7e6ff':'#fffaf0'
+  const ink=rank===2?'#ffe19c':rank===1?'#9affec':p.care?'#ffb5a5':d.favorite60?'#ffe19c':merchant?'#ffdb86':d.visitor129?'#b7e6ff':'#fffaf0'
   g.beginPath();g.roundRect(x-pad,y-line/2,pad*2,line-1,4)
-  g.fillStyle=merchant?'#3a1e50ef':'#0c2028d9';g.fill()
+  g.fillStyle=rank===2?'#422d10f7':p.care?'#501f23f5':merchant?'#3a1e50ef':'#0c2028d9';g.fill()
   if(!rank&&!d.visitor129&&jobColors235[d.role]&&size>=25){
    g.fillStyle=jobColors235[d.role];g.fillRect(x-pad+2,y+line/2-2,pad*2-4,2)
   }
-  if(rank){g.strokeStyle=ink;g.lineWidth=1.5;g.stroke()}
+  if(rank||p.care||d.favorite60){g.strokeStyle=ink;g.lineWidth=1.5;g.stroke()}
   footTargets234.push({x,y,w:pad,h:line/2,d})
+  if(badge)p.badge={x:x-pad+10,y:y+4}
   g.strokeStyle='#0c1820';g.lineWidth=2
   g.fillStyle=ink
-  g.strokeText(text,x,y,width);g.fillText(text,x,y,width)
+  g.strokeText(text,x+badge/2,y,width-badge);g.fillText(text,x+badge/2,y,width-badge)
   const a=anchors.get(d)
   if(a)a.bottom=Math.max(a.bottom,y+line/2)
+ }
+ // Paint the locator last, including when the subject is lost behind a crowd.
+ for(const p of people){
+  const selected=p.rank===2
+  if(!selected&&!p.care&&!p.d.favorite60)continue
+  const x=p.badge?.x??Math.round(p.x+size*.29),y=p.badge?.y??Math.round(p.face+3)
+  if(!p.badge&&footTargets234.some(t=>Math.abs(t.x-x)<t.w+7&&Math.abs(t.y-y+4)<t.h+6))continue
+  g.beginPath()
+  if(selected){
+   g.moveTo(x-6,y-8);g.lineTo(x,y-6);g.lineTo(x+6,y-8);g.lineTo(x,y)
+  }else if(p.care){
+   g.rect(x-2,y-9,4,10);g.rect(x-5,y-6,10,4)
+  }else{
+   for(let j=0;j<10;j++){
+    const a=j*Math.PI/5,r=j%2?3:6
+    g.lineTo(x+Math.sin(a)*r,y-5-Math.cos(a)*r)
+   }
+  }
+  g.closePath();g.strokeStyle='#101922';g.lineWidth=3;g.stroke()
+  g.fillStyle=selected?'#ffda74':p.care?'#ff897d':'#ffdf99';g.fill()
  }
  g.restore()
 }
@@ -42175,6 +42234,21 @@ function drawActors(){
   const w=g.measureText(text).width+18
   g.fillStyle='#171522ee';g.fillRect(x-w/2,y-15,w,22)
   g.fillStyle='#ffda91';g.fillText(text,x,y);g.restore()
+ }
+ if(showNames){
+  // Frame the focused silhouette above occluders without outlining the whole crowd.
+  const p=names.find(v=>v.rank===2)??names.find(v=>v.rank===1)
+  if(p){
+   const radius=bound(size*.48,11,46),top=p.face-size*.31,bottom=p.feet-4
+   g.save();g.beginPath()
+   for(const s of [-1,1]){
+    const x=p.x+radius*s
+    g.moveTo(x-s*5,top);g.lineTo(x,top);g.lineTo(x,top+7)
+    g.moveTo(x-s*4,bottom);g.lineTo(x,bottom);g.lineTo(x,bottom-6)
+   }
+   g.strokeStyle='#14202b';g.lineWidth=4;g.stroke()
+   g.strokeStyle=p.rank===2?'#ffda74':'#9affec';g.lineWidth=2;g.stroke();g.restore()
+  }
  }
  drawFootNames(g,names,anchors)
  drawWords(g,anchors);
@@ -54074,6 +54148,8 @@ window.DwarfSelection=(()=>{
   ctx.beginPath();ctx.ellipse(x,(y+(clay?0:.06)*size)*rowScale,size*.53,size*rowScale*(clay?.31:.56),0,0,Math.PI*2)
   ctx.strokeStyle='#10212b';ctx.lineWidth=5;ctx.stroke()
   ctx.strokeStyle='#ffda89';ctx.lineWidth=2;ctx.stroke()
+  // Keep the overhead fallback only when the projected foot label is unavailable.
+  if(footTargets234.some(t=>t.d===d)){ctx.restore();return}
   ctx.beginPath();ctx.roundRect(x-w/2,top-26,w,20,5)
   ctx.fillStyle='#14242d';ctx.fill();ctx.lineWidth=1;ctx.stroke()
   ctx.beginPath();ctx.moveTo(x-5,top-6);ctx.lineTo(x,top);ctx.lineTo(x+5,top-6)
@@ -59650,12 +59726,15 @@ const Grooming=(()=>{
   const facial=f?0:r==='D'?[3,1,4,5,2][seed%5]:seed%3===1?1+(seed>>>2)%5:0
   return [choose(suit.coif3D,6,cut??auto),d.minor?0:choose(suit.whiskers3D,5,whisker??facial)]
  }
- function apply(colors,code,d,suit){
+ function apply(colors,code,d,suit,job=null){
   const [cut,style]=pick(code,d,suit)
   const prefix='dd-fit-'+code+':'
   colors[1]=tone(suit.hairTint3D,colors[1])
   colors.fit.beardTint=tone(suit.beardTint3D,colors[1])
-  if(cut)colors.layers.push(prefix+'Hair'+cut)
+  if(job&&suit.extras3D!==false&&(suit.coif3D==null||suit.coif3D===-1)&&!d.minor&&!d.enemy&&
+     ['Farmer','Forester','Miner','Builder','Warden','Guard','Smith','Brewer','Hauler','Healer'].includes(job))
+   colors.layers.push(prefix+'Trade'+job)
+  else if(cut)colors.layers.push(prefix+'Hair'+cut)
   if(style)colors.layers.push(prefix+'Beard'+style)
  }
  function controls(host,prefix,suit,onchange){
@@ -59984,7 +60063,58 @@ const Grooming=(()=>{
     case 'G5':cheeks(48,.71);braid(0,lip+11,z-24,lip+85,29,0,24,2);break
    }
   }
-  if(facial)beardStyle();else hairStyle()
+  // Low-poly workwear, in the same skull coordinates as the hair. All
+  // sections share the head joint and animate with the existing pose atlas.
+  function workwear(job){
+   const leather=[.38,.19,.115],steel=[.26,.37,.48],straw=[.94,.64,.25],cream=[1,.94,.74]
+   const green=[.18,.48,.29],plum=[.54,.24,.53],blue=[.17,.45,.78],rust=[.8,.29,.12]
+   const cz=female?39:50
+   // Keep the nape, sideburns and ears visible beneath the fitted crown.
+   for(const s of sides){
+    lock(mirror(s,[[103,40,48,35],[122,99,58,31],[123,165,71,6]]),.88)
+    lock(mirror(s,[[67,17,-43,45],[93,125,-61,51],[74,241,-52,11]]),.8)
+   }
+   lock([[0,20,-44,92,52],[0,135,-86,115,55],[0,237,-61,80,36],[0,253,-56,13,10]],.83)
+   function turn(profile){
+    let last
+    for(const [drop,w,col,dx=0,dz=0] of profile){
+     const ring=Array.from({length:12},(_,i)=>[dx+w*Math.sin(tau*i/12),drop,cz+dz+w*1.14*Math.cos(tau*i/12)])
+     if(last)join(last,ring,col)
+     last=ring
+    }
+   }
+   const rim=[83,173,leather]
+   if(job==='Farmer'){
+    turn([[-117,0],[-66,116,straw],[13,148,straw],[42,156,leather],[78,319,straw],[95,316,brass],[78,145,leather]])
+   }else if(job==='Forester'){
+    turn([[-143,0,null,-80,-80],[-70,106,green,-44,-38],[32,166,green],[57,183,band],rim])
+    lock([[104,52,123,21], [165,-51,52,45,16],[215,-166,-31,2]], [.63,.87,.32],[.85,.45,0])
+   }else if(job==='Warden'||job==='Guard'){
+    turn([[-81,0],[-47,114,steel],[34,171,steel],[60,184,brass],[81,177,steel]])
+    lock([[0,5,192,20,30],[0,-98,122,39,52],[0,-141,-12,50,66],[0,-93,-153,33,42],[0,59,-233,5]],job==='Guard'?rust:blue)
+   }else if(job==='Brewer'||job==='Healer'){
+    const dye=job==='Healer'?cream:plum
+    turn([[-117,0],[-99,119,dye,41],[-28,212,dye,29],[35,174,dye],[59,175,job==='Healer'?green:brass],rim])
+    if(job==='Healer'){
+     lock([[0,-78,254,15],[0,14,254,15]],rust)
+     lock([[-50,-32,254,15],[50,-32,254,15]],rust,[0,1,0])
+    }else cuff(66,-124,cz,39,brass)
+   }else if(job==='Builder'||job==='Hauler'){
+    const dye=job==='Builder'?rust:green
+    turn([[-84,0],[-63,122,dye],[30,166,dye],[53,172,leather],[59,194,dye,0,48],[75,187,leather,0,48],rim])
+    lock([[-126,47,92,30],[-212,31,51,49],[-255,120,-4,6]],dye)
+   }else{
+    const smith=job==='Smith'
+    turn([[-64,0],[-43,108,smith?leather:steel],[16,156,smith?rust:steel],[49,175,leather],[65,188,brass],rim])
+    for(const x of smith?[-76,76]:[0]){
+     const lens=smith?54:72
+     lock([[x,19,182,lens],[x,19,236,lens],[x,19,243,lens*.8]],brass)
+     lock([[x,19,243,lens*.78],[x,19,253,lens*.73]],smith?[.17,.79,.87]:[1,.97,.6])
+    }
+   }
+  }
+  if(slot.startsWith('Trade'))workwear(slot.slice(5))
+  else if(facial)beardStyle();else hairStyle()
   return {origin:code,female,anchors:base.anchors,scale:base.scale,facial,
    data:new Float32Array(data),idx:new Uint32Array(idx),morph:new Float32Array(morph),
    regions:new Uint8Array(regions),skin:new Uint8Array(skin)}
@@ -60047,7 +60177,7 @@ const FantasyFit=(()=>{
   colors.fit={code,lining:lining[slots.Top],arm:arm?tags[arm.type]:0,weapon:suit.weapon3D||0,material:arm?.material,job,
    linerDye:cut===17?0x694433:cut>=14||cut===9||cut===12?0x3f3940:0}
   if(preset&&!suit.dye)colors[2]=0
-  Grooming.apply(colors,code,d,suit)
+  Grooming.apply(colors,code,d,suit,mail||preset||custom?null:job)
  }
  function weaponFor(fit,tool){
   const {code,weapon,material,job}=fit
@@ -60396,7 +60526,7 @@ const FantasyFit=(()=>{
   const [code,slot]=key.slice(7).split(':')
   if(slot==='Under'||slot==='Liner')return underwear(code,slot==='Liner')
   if(slot.startsWith('Work'))return Tailoring.make(code,+slot.slice(4),bind,result)
-  if(/^(Hair[1-6]|Beard[1-5])$/.test(slot))return Grooming.mesh(code,slot)
+  if(slot.startsWith('Trade')||/^(Hair[1-6]|Beard[1-5])$/.test(slot))return Grooming.mesh(code,slot)
   return slot.startsWith('W')?weapon(code,Number(slot.slice(1))):assemble(code,slot.split('+'))
  }
  return {dress,weaponFor,mesh,supported,list,tags}
@@ -63845,7 +63975,17 @@ window.ClayGame=(()=>{
  }
  function pickActor(x,y){
   if(!active||tool!==0||frontierCursor||driveCursor||fieldCursor||waterCursor||districtBrush||brush78||surveying===s||jailSite===s)return
-  return hits.findLast(p=>{const [dx,dy]=D20.rot(x-p.x,y-p.y);return Math.hypot(dx/(.33*p.scale),(dy+p.lift)/(.56*p.height))<1})?.i
+  // Resolve overlaps by distance to the projected body, with the nearer
+  // resident winning ties independently of roster order.
+  let best=1,front=-Infinity,tile
+  for(const p of hits){
+   const [dx,dy]=D20.rot(x-p.x,y-p.y)
+   const score=(dx/(.35*p.scale))**2+((dy+p.lift)/(.56*p.height))**2
+   if(score<1&&(score<best-.015||Math.abs(score-best)<=.015&&-dy>front)){
+    tile=p.i;best=score;front=-dy
+   }
+  }
+  return tile
  }
  function labels(){
   $('clayToggle').setAttribute('aria-pressed',String(enabled))
@@ -65669,7 +65809,7 @@ window.hud56=(()=>{
  }
  if(s)update();
  requestAnimationFrame(draw);
- return {update,compact,inbox110(){open(bell)},firstPage(){offset=0;portraits()},rosterVisible:()=>active===fort&&!roster.hidden}
+ return {critical162,update,compact,inbox110(){open(bell)},firstPage(){offset=0;portraits()},rosterVisible:()=>active===fort&&!roster.hidden}
 })();
 
 </script><script>
