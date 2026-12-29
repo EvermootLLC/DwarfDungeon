@@ -8781,7 +8781,7 @@ function expeditionWorld(seed){
 // A path is a stack with the next step at the end. Keep destinations intact
 // when a doorway is busy, including jobs with a reserved pickup or work tile.
 function mapPeople(){
- return [...s.folk,...childrenOf(),...visitors129(),...s.enemies,...guardians89()].filter(a=>!a.sailing100&&Number.isInteger(a.i))
+ return [...s.folk,...childrenOf(),...visitors129(),...Caravan233.people(),...Caravan233.animals(),...s.enemies,...guardians89()].filter(a=>!a.sailing100&&Number.isInteger(a.i))
 }
 const footTraffic=new WeakMap(),passingStep=new WeakMap()
 function beginFootTraffic(){
@@ -28648,13 +28648,17 @@ function beastArt(g,a,x,y,unit,time){
   }
   box(14,h,7,6,ink);box(15,h+1,5,4,fur);box(18,h+2,2,2,ink);
   box(19,h+4,4,2,light);box(22,h+3,2,2,ink)
+  if(a.pack233){
+   box(2,6,12,11,ink);box(3,7,10,9,'#743e9a');box(3,5,10,4,'#dc8341')
+   box(7,5,2,11,'#ffcd57');box(3,11,10,1,'#ffcd57')
+  }
  }
  g.restore()
 }
 const wildlifeMotion=new WeakMap();
 function wildLayer(g){
  const e=nature();pastureArt45(g,e);
- for(const a of e.animals){
+ for(const a of [...e.animals,...Caravan233.animals()]){
   if(Z(a.i)!==z||concealed(a.i))continue;
   let motion=wildlifeMotion.get(a);
   if(!motion||motion.step!==a.moved){
@@ -28833,6 +28837,149 @@ function bookCounter(f,o,d,price,need){
 }
 // A frontage is a temporary point of sale for one licensed business.
 // Goods stay in the firm's inventory until the normal paid exchange.
+// Visiting merchants share the market clock, foot traffic and household ledger.
+// Keep guests and their stock outside local payroll, wildlife and shop rosters.
+const Caravan233=(()=>{
+ const current=()=>s?.economy?.caravan233
+ const people=()=>current()?.merchant?[current().merchant]:[]
+ const animals=()=>current()?.herd||[]
+ const stalls=()=>current()?[...s.economy.firms,current()]:s?.economy?.firms||[]
+ const towns=()=>neighbors().filter(t=>t.name&&t.name!==s.title&&t.pact!=='War')
+ const cargo=[
+  [['Meal','Saffron cakes'],['Ale','Pear brandy'],['Tools','Damascus shears']],
+  [['Ale','Juniper mead'],['Tools','Obsidian knives'],['Meal','Honeyed figs']],
+  [['Tools','Star iron chisels'],['Meal','Salted dates'],['Ale','Rose cider']]
+ ]
+ function invite(m,anchor){
+  const e=s.economy,origins=towns()
+  if(!origins.length||current()||!e.rules.open)return
+  const seed=(s.world.seed+Math.floor(day()/3)+s.slot*73)>>>0
+  const town=origins[seed%origins.length]
+  const busy=new Set(e.firms.flatMap(f=>[f.stall231?.stand,f.stall231?.face,f.stall231?.display]))
+  const site=StreetMarket231.annex(anchor,busy,{i:anchor.stand},{start:0,end:30})
+  if(!site)return
+  for(const i of [site.stand,site.face,site.display])busy.add(i)
+  const posts=[]
+  for(let y=-3;y<=3;y++)for(let x=-3;x<=3;x++){
+   const i=site.stand+x+y*W
+   if(!busy.has(i)&&StreetMarket231.clear(i)&&distance(i,site.stand)>=2&&distance(i,site.display)>1&&distance(i,site.face)>1&&!around(i).some(j=>'HJ'.includes(s.map[j])))posts.push(i)
+  }
+  const pickets=posts.sort((a,b)=>distance(a,site.stand)-distance(b,site.stand)).filter(i=>route(site.stand,i)?.length<=5).slice(0,2)
+  if(pickets.length<2)return
+  const inventory=cargo[(town.i>>>0)%cargo.length].filter(([k])=>e.prices[k]&&!e.rules.bans[k]).map(([k,exotic233])=>({
+   k,exotic233,from233:town.name,origin:s.slot,serial:++s.serial
+  }))
+  if(!inventory.length)return
+  e.caravan233={foreign233:true,id:4,kind:town.name,home:town.i,seed,people:town.people,inventory,pickets,
+   stall231:{...site,sign:site.display,start:m.start,end:m.end,setup:0,fair:m.day}}
+  m.caravan={town:town.name,phase:'Expected',sold:0}
+ }
+ function arrive(c){
+  const v=c.stall231,occupied=new Set(mapPeople().map(d=>d.i))
+  const radius=Math.min(10,Math.max(3,v.end-s.t-5))
+  for(let j=0;j<16;j++){
+   const angle=(c.seed+j*5)*Math.PI/8
+   const i=v.stand+Math.round(radius*Math.cos(angle))+W*Math.round(radius*Math.sin(angle))
+   if(i<0||i>=N||distance(i,v.stand)>16||occupied.has(i)||s.map[i]!=='.'||waterDepth(i)>6)continue
+   const starts=[i,...edges(i).filter(k=>Z(k)===0&&!occupied.has(k)&&s.map[k]==='.'&&waterDepth(k)<6)].slice(0,3)
+   if(starts.length!==3||!starts.every((k,n)=>route(k,n?c.pickets[n-1]:v.stand)?.length<v.end-s.t-2))continue
+   const people=s.world.peoples[c.people]?c.people:0
+   const merchant=c.merchant={id:98000000+s.slot,visitor129:true,role:'Trader',name:kinName(s.world.peoples[people],c.seed%8)+' Farroad',
+    seed:c.seed,age:31+c.seed%29,people,hp:100,i,path:[],start:i,phase:'Arriving',home1215:c.kind,attire:{outfit:1,dye:3}}
+   initPerson(merchant)
+   c.herd=c.pickets.map((goal,n)=>({id:merchant.id+n+1,pack233:true,i:starts[n+1],start:starts[n+1],goal,kind:'Ibex',born:day()-8,moved:0}))
+   const frame=footTraffic.get(s)
+   if(frame?.tick===s.t)for(const a of [merchant,...c.herd])frame.tiles.set(a.i,a)
+   log(merchant.name+' arrived from '+c.kind+' with two pack ibex and '+c.inventory.map(o=>o.exotic233.toLowerCase()).join(', ')+'.')
+   return
+  }
+ }
+ function move(a,i){
+  a.prev=a.i
+  if(a.i!==i){
+   const path=route(a.i,i,false,footTraffic.get(s)?.tiles,28)??route(a.i,i)
+   if(path?.length&&waterDepth(path.at(-1))<40)walkStep(a,path)
+  }
+  if(a.pack233&&a.prev!==a.i)a.moved++
+ }
+ function tick(){
+  const c=current()
+  if(!c)return
+  const e=s.economy,m=e.fair232,v=c.stall231
+  if(!m?.caravan||s.t>=v.end+20){if(m?.caravan)m.caravan.phase='Departed';delete e.caravan233;return}
+  if(!e.rules.open||s.recall||!StreetMarket231.valid(c)||!towns().some(t=>t.i===c.home&&t.name===c.kind)){
+   c.leaving=true;v.setup=0;v.ready=false;delete c.customer
+  }
+  if(!c.merchant){
+   if(c.leaving||s.t>=v.end-3){m.caravan.phase='Cancelled';delete e.caravan233;return}
+   if(s.t<v.start-13)return
+   arrive(c)
+   if(!c.merchant)return
+  }
+  const d=c.merchant
+  if(c.customer&&(s.t>c.customer.until||s.t-c.customer.last>1))delete c.customer
+  move(d,c.leaving?d.start:v.stand)
+  for(const a of c.herd)move(a,c.leaving?a.start:a.goal)
+  if(c.leaving){
+   d.phase=m.caravan.phase='Leaving'
+   if(d.i===d.start&&c.herd.every(a=>a.i===a.start)){m.caravan.phase='Departed';delete e.caravan233}
+   return
+  }
+  if(d.i!==v.stand){v.ready=false;d.phase=m.caravan.phase='Arriving';return}
+  v.setup=Math.min(2,v.setup+1)
+  v.ready=v.setup===2&&s.t>=v.start&&c.herd.some(a=>distance(a.i,d.i)<=4)
+  d.phase=m.caravan.phase=v.ready?'Trading':'Unpacking'
+ }
+ function price(o){return Math.min(Math.max(2,marketQuote(o.k)+1),s.economy.rules.caps[o.k]??Infinity)}
+ function shop(d){
+  const c=current()
+  if(!c||!StreetMarket231.active(c)||c.customer&&c.customer.id!==d.id||d.errand||d.plan||d.visit70||d.domestic144||d.carrying||
+   d.hp<=0||d.hunger>95||d.thirst>95||d.fatigue>105||d.importDay233===day()||confined(d)||dutyActive(d)||StreetMarket231.vendor(d))return false
+  const v=c.stall231,e=s.economy
+  if(distance(d.i,v.face)>22)return false
+  const tiles=footTraffic.get(s)?.tiles
+  const access=[v.face,...edges(v.display).filter(i=>i!==v.stand&&i!==v.face&&StreetMarket231.clear(i))]
+  const path=access.filter(i=>i===d.i||!tiles?.has(i)).map(i=>route(d.i,i,false,tiles,25)).filter(Boolean).sort((a,b)=>a.length-b.length)[0]
+  if(!path||path.length+1>=Math.min(v.end-s.t,blockLeft(d)))return false
+  const available=spendingPlan(d).available
+  if(!c.customer){
+   const goods=StreetMarket231.wares(c).filter(o=>price(o)>0&&price(o)-1<=available&&retailWant(d,o)>0)
+   const o=goods.sort((a,b)=>retailWant(d,b)-retailWant(d,a)||price(a)-price(b))[0]
+   if(!o||civicChoice(d,'market',{buyGoods:56+retailWant(d,o),wait:42},{origin:c.kind,good:o.exotic233,price:price(o),available},k=>k+' · caravan')!=='buyGoods')return false
+   c.customer={id:d.id,item:o.serial,until:s.t+path.length+5}
+  }
+  const a=c.customer
+  a.last=s.t
+  if(path.length){
+   if(!Privacy141.passage(d,path.at(-1))||waterDepth(path.at(-1))>=40)return false
+   d.action='Visiting '+c.kind+' caravan';walkStep(d,path);return true
+  }
+  const o=StreetMarket231.wares(c).find(o=>o.serial===a.item)
+  if(!o){delete c.customer;return false}
+  if(!a.ask){
+   a.ask=price(o);d.action='Haggling · '+o.exotic233
+   return true
+  }
+  delete c.customer
+  const ask=Math.min(price(o),Math.max(1,a.ask-1))
+  if(!Number.isSafeInteger(ask)||ask<1||ask>available||!e.rules.open||!transfer(account(d),'caravan-'+c.home,ask,'Caravan sale',propertyKey(o)))return false
+  const tax=Math.min(ask,Math.round(ask*e.tax/100))
+  if(tax){transfer('caravan-'+c.home,treasury(),tax,'Import duty');e.taxes+=tax}
+  c.inventory.splice(c.inventory.indexOf(o),1);d.property.push(o);o.boughtDay=day()
+  if(d.purseDay!==day()){d.purseDay=day();d.retailSpent=0}
+  d.retailSpent+=ask;d.importDay233=day()
+  e.prices[o.k].volume++;noteTurnover(e,ask)
+  e.market.unshift({day:day(),seller:c.merchant.id,buyer:d.id,k:o.k,item:propertyKey(o),ask,bid:ask,tax:e.tax,from233:c.kind,exotic233:o.exotic233,deal:{ask:a.ask}})
+  e.market.length=Math.min(e.market.length,120)
+  const m=e.fair232
+  m.sales++;m.marks+=ask;m.caravan.sold++
+  d.action='Bought '+o.exotic233;remember(d,d.action+' from '+c.kind+' for '+ask+' marks',3)
+  log(d.name+' bought '+o.exotic233.toLowerCase()+' from '+c.merchant.name+' for '+ask+' marks.')
+  return true
+ }
+ return {current,people,animals,stalls,invite,tick,shop,price}
+})()
+
 const StreetMarket231=(()=>{
  const types={Bakery:['Food Production','Tavern'],Cellar:['Tavern','Food Production'],Foundry:['Workshop','Artisan'],Kiln:['Artisan','Workshop']}
  function clear(i){
@@ -28843,6 +28990,7 @@ const StreetMarket231=(()=>{
  function wares(f){return f.inventory.filter(o=>!o.lien&&!s.economy.rules.bans[o.k])}
  function valid(f){
   const v=f?.stall231
+  if(f?.foreign233)return v.end>s.t&&s.autonomy&&!s.sealed&&wares(f).length>0&&[v.stand,v.face,v.display].every(clear)&&roomAt(v.wall)?.i===v.site&&edges(v.display).includes(v.stand)&&edges(v.display).includes(v.face)
   if(!v||v.end<=s.t||!s.autonomy||s.sealed||!counterOpen(f)||(!wares(f).length&&!v.run&&!(v.pack>s.t)))return false
   const r=roomAt(v.wall)
   return (v.display==null||clear(v.display))&&r?.i===v.site&&Frontage227.get(r,v.wall)?.kind==='awning'&&Frontage227.get(r,v.sign)?.kind==='sign'&&
@@ -28850,6 +28998,7 @@ const StreetMarket231=(()=>{
  }
  function active(f){
   const v=f?.stall231
+  if(f?.foreign233)return v.ready&&f.merchant?.i===v.stand&&valid(f)
   return v?.ready&&!v.pack&&!v.run&&!v.carry&&valid(f)&&resident(f.owner)?.i===v.stand&&s.t-v.last<=1
  }
  function close(f){
@@ -28883,6 +29032,7 @@ const StreetMarket231=(()=>{
    f.stall231.start=fair.start
    f.stall231.end=fair.end
   }
+  Caravan233.invite(fair,roster[0].stall231)
   log(host.name+' organized market day · '+roster.length+' stalls. Bring marks and an implausible opening offer.')
  }
  function annex(anchor,busy,d,window){
@@ -28975,6 +29125,7 @@ const StreetMarket231=(()=>{
   if(!m)return ''
   const n=m.shops.filter(id=>active(e.firms[id-1])).length
   return '<p><b>Market day '+m.day+'</b> · '+sheetText(memberName(m.host))+' · '+(s.t<m.start?m.shops.length+' stalls planned':s.t<m.end?n+' of '+m.shops.length+' open':'Closed')+
+   (m.caravan?'<br>'+sheetText(m.caravan.town)+' caravan · '+m.caravan.phase+' · '+m.caravan.sold+' imports':'')+
    '<br>'+m.sales+' sold · '+m.marks+' marks · '+m.restocked+' restocked <button data-cart="'+m.site+'">Locate</button></p>'
  }
  function plan(f,anchor=null,allowRestock=false){
@@ -28983,7 +29134,8 @@ const StreetMarket231=(()=>{
   if(!s.rooms?.length)return
   const d=resident(f.owner),window=counterWindow(d)
   if(s.sealed||!window||window.end-window.start<6||d.errand||!allowRestock&&!wares(f).length)return
-  const busy=new Set(),used=new Set()
+  const visiting=Caravan233.current()?.stall231
+  const busy=new Set(visiting?[visiting.stand,visiting.face,visiting.display]:[]),used=new Set()
   for(const other of s.economy.firms){
    const v=other.stall231
    if(!v||v.end<=s.t)continue
@@ -29031,7 +29183,7 @@ const StreetMarket231=(()=>{
   if(s.folk.some(d=>d.errand?.firm===f.id&&d.errand.outdoor&&d.errand.until>s.t))return
   const offers=[]
   for(const d of s.folk){
-   if(d.id===f.owner||d.errand||d.hp<=0||confined(d)||dutyActive(d)||d.plan||activityAt(d)!=='Leisure'||vendor(d)||distance(d.i,v.sign)>(v.fair?20:14))continue
+   if(d.id===Caravan233.current()?.customer?.id||d.id===f.owner||d.errand||d.hp<=0||confined(d)||dutyActive(d)||d.plan||activityAt(d)!=='Leisure'||vendor(d)||distance(d.i,v.sign)>(v.fair?20:14))continue
    const path=route(d.i,v.face)
    if(!path||path.length+3>Math.min(blockLeft(d),v.end-s.t))continue
    for(const o of wares(f)){
@@ -29053,6 +29205,7 @@ const StreetMarket231=(()=>{
  function vendor(d){return s.economy?.firms.find(f=>f.owner===d.id&&f.stall231?.end>s.t)}
  function tick(){
   for(const f of s.economy?.firms||[])if(f.stall231&&!valid(f))close(f)
+  Caravan233.tick()
  }
  function step(d){
   const f=vendor(d),v=f?.stall231
@@ -29083,6 +29236,9 @@ const StreetMarket231=(()=>{
   return true
  }
  function label(i){
+  const c=Caravan233.current()
+  if(c?.herd?.some(a=>a.i===i))return c.kind+' · Pack ibex'
+  if(c&&[c.stall231.display,c.stall231.face,c.merchant?.i].includes(i))return c.kind+' caravan · '+s.economy.fair232.caravan.phase+' · '+wares(c).map(o=>o.exotic233+' '+Caravan233.price(o)+'m').join(', ')
   const f=s.economy?.firms.find(f=>f.stall231&&[f.stall231.sign,f.stall231.wall,f.stall231.stand,f.stall231.face,f.stall231.display].includes(i))
   if(!f||!valid(f))return ''
   return f.kind+' · '+(f.stall231.pack?'Sold out':f.stall231.run||f.stall231.carry?'Restocking':active(f)?'Open':f.stall231.setup?'Setting up':'Planned')+' · '+wares(f).map(o=>{
@@ -29090,7 +29246,7 @@ const StreetMarket231=(()=>{
    return o.k+' '+Math.min(bid??Infinity,marketQuote(o.k),s.economy.rules.caps[o.k]??Infinity)+'m'
   }).join(', ')
  }
- return {plan,active,valid,tick,step,vendor,wares,label,organize,negotiate,request,summary}
+ return {annex,clear,plan,active,valid,tick,step,vendor,wares,label,organize,negotiate,request,summary}
 })()
 function retailTile(f){
  return counter54(f)?.i??(f.cart?.day===day()?f.cart.tile:s.economy.parcels[f.plot-1].tiles[2])
@@ -29253,7 +29409,7 @@ function tradeDashboard(e,table){
  '<h3>Households · '+heads.length+'</h3><details><summary>How budgets work</summary><p>Partners share a budget and pay separately. Automatic spending follows personal values. Essentials can use emergency funds.</p></details>'+
  '<div class="moneyGrid">'+heads.map(budgetCard).join('')+'</div>'+
  '<h3>Goods at dawn</h3>'+table(['Good','Price','In','Out','Demand','Stock','14 days'],Object.entries(e.prices).map(([k,p])=>[k,e.rules.bans[k]?'Banned':marketQuote(k),p.received||0,p.spent||0,p.demand,p.stock,priceLine(p)]))+
- '<h3>Latest purchases</h3>'+table(['Day','Buyer','Source','Good','Marks'],e.market.slice(0,12).map(v=>[v.day,sheetText(memberName(v.buyer)),v.outdoor?'Street stall':v.counter?'Counter':v.firm?'Shop offer':'Private',v.k,v.deal?v.deal.ask+' → '+v.ask:v.ask]))+'</section>'
+ '<h3>Latest purchases</h3>'+table(['Day','Buyer','Source','Good','Marks'],e.market.slice(0,12).map(v=>[v.day,sheetText(memberName(v.buyer)),v.from233?sheetText(v.from233):v.outdoor?'Street stall':v.counter?'Counter':v.firm?'Shop offer':'Private',v.exotic233||v.k,v.deal?v.deal.ask+' → '+v.ask:v.ask]))+'</section>'
 }
 function wireTradeDesk(){
  for(const el of $('panel').querySelectorAll('[data-cart]'))el.onclick=()=>locate(+el.dataset.cart);
@@ -41736,7 +41892,7 @@ const HatchMotion=(()=>{
    }
    previous.set(d,i)
   }
-  for(const group of [s.folk,s.enemies,childrenOf(),guardians89(),visitors129()])group.forEach(track)
+  for(const group of [s.folk,s.enemies,childrenOf(),guardians89(),visitors129(),Caravan233.people()])group.forEach(track)
  }
  function lift(i){
   const a=lids.get(i),b=manual.get(i)
@@ -41850,7 +42006,7 @@ function drawActors(){
  const g=layer.getContext('2d');g.clearRect(0,0,layer.width,layer.height);g.imageSmoothingEnabled=false;
  if(!window.ClayGame?.active)Doorways220.paint(g)
  g.save();g.scale(1,rowScale);if(D20.on())D20.apply(g);HatchMotion.paint(g);wildLayer(g);g.restore();
- for(const d of [...s.folk,...s.enemies,...childrenOf(),...guardians89(),...visitors129()]){
+ for(const d of [...s.folk,...s.enemies,...childrenOf(),...guardians89(),...visitors129(),...Caravan233.people()]){
   if(d.sailing100||Z(d.i)!==z)continue;
   if(ClayGame.covered(d.i))continue
   const spot=clay?ClayGame.actorSpot(d):null
@@ -43245,6 +43401,7 @@ function shiftStep(d){
  if(block==='Leisure'&&s.community?.active?.personal195&&!d.chatPause&&attendActivity(d))return true;
  if(block==='Leisure'&&StreetMarket231.step(d))return true
  if(block==='Leisure'&&d.errand&&shoppingStep(d,block))return true;
+ if(block==='Leisure'&&Caravan233.shop(d))return true;
  if(personalTime(d))return true;
  if(block==='Leisure'&&turfVisit(d))return true;
  if(block==='Leisure'&&libraryVisit(d))return true;
@@ -47657,6 +47814,7 @@ function* shiftStep59(d){
  if(block==='Leisure'&&s.community?.active?.personal195&&!d.chatPause&&attendActivity(d))return true;
  if(block==='Leisure'&&StreetMarket231.step(d))return true
  if(block==='Leisure'&&d.errand&&shoppingStep(d,block))return true;
+ if(block==='Leisure'&&Caravan233.shop(d))return true;
  if(personalTime(d))return true;
  if(block==='Leisure'&&turfVisit(d))return true;
  if(block==='Leisure'&&libraryVisit(d))return true;
@@ -51852,17 +52010,17 @@ for(const [i,n] of stored230){
 const seen=new Set();for(let o of s.items){let i=o.i;if(o.stored&&stored230.has(i)&&YardStores230.bin(i))continue;if(Z(i)!=z||seen.has(i)||o.owner!=null&&s.folk.find(d=>d.id==o.owner)?.carrying)continue;seen.add(i);let x=ox+X(i)*size,y=oy+Y(i)*size;ctx.drawImage(sprite(o.k),x+size*.22,y+size*.22,size*.56,size*.56)}
 cityRoofs()
 for(const [v,x,y] of street227)TileArt218.frontage(ctx,v,x,y,size)
-if(z===0)for(const f of s.economy?.firms||[]){
+if(z===0)for(const f of Caravan233.stalls()){
  const v=f.stall231
  if(!v?.setup||!StreetMarket231.valid(f))continue
  const selling=StreetMarket231.active(f),dx=X(v.face)-X(v.stand),dy=Y(v.face)-Y(v.stand)
  const x=ox+(X(v.stand)+.5+dx*.5)*size,y=oy+(Y(v.stand)+.5+dy*.5)*size
  ctx.save();ctx.translate(x,y);ctx.rotate(v.display!=null?0:Math.atan2(-dx,dy));ctx.scale(size/32,size/32)
  if(v.fair){
-  const cloth=['#bd4b39','#338d88','#8269ae','#cb8737'][f.id%4]
+  const cloth=f.foreign233?'#442276':['#bd4b39','#338d88','#8269ae','#cb8737'][f.id%4]
   ctx.fillStyle='#663722';ctx.fillRect(-16,-22,2,24);ctx.fillRect(14,-22,2,24)
   for(let n=0;n<6;n++){
-   ctx.fillStyle=n%2?'#ffe7ad':cloth
+   ctx.fillStyle=n%2?(f.foreign233?'#ffbd3a':'#ffe7ad'):cloth
    ctx.fillRect(-18+n*6,-24,6,v.portable?10:4);ctx.fillRect(-17+n*6,v.portable?-14:-20,4,2)
   }
  }
@@ -51872,7 +52030,13 @@ if(z===0)for(const f of s.economy?.firms||[]){
  ctx.fillStyle='#823f2a';ctx.fillRect(-12,4,24,3)
  if(selling)StreetMarket231.wares(f).slice(0,3).forEach((o,j)=>{
   const x=-15+j*10,box=(a,b,w,h,c)=>{ctx.fillStyle=c;ctx.fillRect(x+a,b,w,h)}
-  if(o.k==='Meal'){
+  if(f.foreign233&&o.k==='Ale'){
+   box(3,-10,4,5,'#ffcb49');box(1,-6,8,7,'#9a43bb');box(3,-5,2,4,'#fad7ff')
+  }else if(f.foreign233&&o.k==='Meal'){
+   box(0,-5,10,6,'#ffd264');box(2,-7,6,3,'#cc3865')
+  }else if(f.foreign233&&o.k==='Tools'){
+   box(4,-11,3,12,'#9ffaff');box(1,-4,9,2,'#ffc457')
+  }else if(o.k==='Meal'){
    box(0,-5,10,7,'#542c21');box(1,-6,8,6,'#ee993b');box(2,-7,6,2,'#ffe4a0')
    for(const a of [3,6])box(a,-5,1,3,'#ffd696')
   }else if(o.k==='Ale'){
@@ -55928,11 +56092,18 @@ const HearthProps=(()=>{
     }
     idx.push(n,n+1,n+2,n,n+2,n+3)
    }
-   if(kind==='fair'){
-    const stripe=[0xbd4b39,0x338d88,0x8269ae,0xcb8737][+icon[0]]
+   if(kind==='pack'){
+    for(const side of [-1,1]){
+     box(4*side,6,0,4,5,7,0x5d3186)
+     box(4*side,10,0,4.4,1.5,7.4,0xc97737)
+     box(4*side,6,0,4.6,5.6,1.2,0xffc450)
+    }
+    box(0,11,0,8,1,6,0x713d28)
+   }else if(kind==='fair'){
+    const stripe=[0xbd4b39,0x338d88,0x8269ae,0xcb8737,0x542389][+icon[0]]
     for(const side of [-1,1])box(side*7.4,0,-3.3,.85,16,.85,wood)
     for(let n=0;n<6;n++){
-     const c=n%2?0xffe7ad:stripe,x=n*3-7.5
+     const c=n%2?(icon[0]==='4'?0xffbd3a:0xffe7ad):stripe,x=n*3-7.5
      box(x,15,-3,3,1,icon.endsWith('p')?6:1.4,c)
      box(x,13.7,icon.endsWith('p')?-.4:-2.6,2.85,1.6,.85,c)
     }
@@ -55944,7 +56115,13 @@ const HearthProps=(()=>{
     box(0,4,2.2,14,.75,.6,honey)
     if(icon)icon.split('-').forEach((k,j)=>{
      const x=(j-1)*4.7
-     if(k==='Ale'){
+     if(k==='rareAle'){
+      disc(x,6.3,0,1.7,3.2,0x8c309a,.82);disc(x,9.4,0,.8,1.6,honey)
+     }else if(k==='rareMeal'){
+      disc(x,6.3,0,2,1.5,0xf2a32a);disc(x,7.8,0,1.15,.8,0xad385a)
+     }else if(k==='rareTools'){
+      box(x,6.3,0,1,3,1,heart);box(x,8,0,3,1,.9,honey);box(x,9,0,1.6,3,.7,0x76ecfa)
+     }else if(k==='Ale'){
       disc(x,6.3,0,1.55,3.6,0x388866,.92);disc(x,9.8,0,.65,1.3,honey)
       disc(x,7.4,0,1.61,.9,0xffdf98)
      }else if(k==='Meal'){
@@ -63044,7 +63221,7 @@ window.ClayGame=(()=>{
     return dx*dx+dy*dy<=306&&depth>=-2&&Math.abs(dx*fy-dy*fx)<2.3+slope59*(Math.max(0,depth)+Math.abs(Math.sin(eye.pitch))*3)
    }
    const visible=i=>(!eye||inView59(X(i)+.5-eye.x,Y(i)+.5-eye.y))&&Z(i)===z&&X(i)>=left&&X(i)<right&&Y(i)>=top&&Y(i)<bottom
-   const crowd=[...s.folk,...childrenOf(),...s.enemies,...guardians89(),...visitors129()].filter(d=>!d.sailing100&&visible(d.i))
+   const crowd=[...s.folk,...childrenOf(),...s.enemies,...guardians89(),...visitors129(),...Caravan233.people()].filter(d=>!d.sailing100&&visible(d.i))
    const occupied=new Set(crowd.map(d=>d.i)),inside=new Set(crowd.map(d=>lookup.get(d.i)))
    const focus211=focusResident211()
    // Project the foreground along the actual camera bearing, including
@@ -63360,19 +63537,19 @@ window.ClayGame=(()=>{
     stage.put('work-'+model,X(i)+.5,Y(i)+.5,.035,0,scale)
    }
    for(const cell of s.economy?.justice?.cells||[])civic(cell.tile,'cell-bars')
-   if(z===0)for(const f of s.economy?.firms||[]){
+   if(z===0)for(const f of Caravan233.stalls()){
     const v=f.stall231
     if(!v?.setup||!visible(v.stand)||!StreetMarket231.valid(f))continue
     const selling=StreetMarket231.active(f),dx=X(v.face)-X(v.stand),dy=Y(v.face)-Y(v.stand)
-    const id='street227:display:Gable:human:'+(selling?StreetMarket231.wares(f).slice(0,3).map(o=>o.k).join('-'):'')
+    const id='street227:display:Gable:human:'+(selling?StreetMarket231.wares(f).slice(0,3).map(o=>f.foreign233?'rare'+o.k:o.k).join('-'):'')
     stage.models.entries[id]??={id,category:'Props',states:['Still']}
     stage.put(id,X(v.stand)+.5+dx*.5,Y(v.stand)+.5+dy*.5,.035,v.display!=null?Math.atan2(X(v.display)-X(v.wall),Y(v.display)-Y(v.wall)):Math.atan2(dx,dy),1)
     if(v.fair){
-     const fairId='street227:fair:Gable:human:'+f.id%4+(v.portable?'p':'')
+     const fairId='street227:fair:Gable:human:'+(f.foreign233?4:f.id%4)+(v.portable?'p':'')
      stage.models.entries[fairId]??={id:fairId,category:'Props',states:['Still']}
      stage.put(fairId,X(v.stand)+.5+dx*.5,Y(v.stand)+.5+dy*.5,.035,v.portable?(dx?0:Math.PI/2):Math.atan2(X(v.display??v.stand)-X(v.wall),Y(v.display??v.stand)-Y(v.wall)),1)
     }
-    if(selling){
+    if(selling&&!f.foreign233){
      const lamp='street227:open:Gable:human:lit'
      stage.models.entries[lamp]??={id:lamp,category:'Props',states:['Still']}
      const {dx:a,dy:b}=Frontage227.get(roomAt(v.sign),v.sign)
@@ -63417,13 +63594,18 @@ window.ClayGame=(()=>{
     const count=Math.min(3,Math.ceil(v.n/2))
     stage.put(pile||k+'-pile-'+count,X(i)+.5,Y(i)+.5,.064,0,pile?.42+.14*count:.85)
    }
-   for(let a of s.ecology?.animals||[]){
+   for(let a of [...(s.ecology?.animals||[]),...Caravan233.animals()]){
     if(!visible(a.i)||concealed(a.i))continue
     const m=wildlifeMotion.get(a),from=m&&m.step===a.moved?m.from:a.i,t=m?Math.min(1,(motionTime-m.at)/Math.max(350,2600*Math.min(1,2.5/(speed||1)))):1
     const dx=X(a.i)-X(from),dy=Y(a.i)-Y(from),x=X(from)+dx*t+.5,y=Y(from)+dy*t+.5
     const k=(day()-a.born<4?.65:1)*(['Fox','Hare'].includes(a.kind)?.61:.95)
     const flying=a.kind==='Finch'||a.kind==='Moth'
     stage.shadow(x,y,k*.65)
+    if(a.pack233){
+     const pack='street227:pack:Gable:human:ibex'
+     stage.models.entries[pack]??={id:pack,category:'Props',states:['Still']}
+     stage.put(pack,x,y,.032+t*(1-t)*.32,dx||dy?Math.atan2(dx,dy):a.id*2.4,k)
+    }
     stage.put('wild-'+a.kind,x,y,flying?.32+Math.sin(motionTime*.007+a.id)*.1:.032+t*(1-t)*.32,dx||dy?Math.atan2(dx,dy):a.id*2.4,k)
    }
    const ambient=z===0?weatherAt().temp:14
