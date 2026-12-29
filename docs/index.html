@@ -8698,7 +8698,7 @@ function casualties(){
 function tickLocal(){
  if(s.over)return;
  beginFootTraffic();s.t++;Landscape228.ground();YardStores230.tick();StreetMarket231.tick();seaTick100();officeTick62();waterTick();natureTick();pollTick();
- if(s.t%120===54&&s.economy?.firms.some(f=>!f.closed&&f.inventory.length))retailMorning(true);
+ if(s.t%120===54&&s.economy?.firms.some(f=>!f.closed&&(f.inventory.length||s.rooms?.length&&s.economy.firms.length>1)))retailMorning(true);
  if(!s.mountain&&!s.sealed&&s.t%120===0)formMountain();
  if(s.mountain?.climber!=null&&(s.recall||s.enemies.length||!resident(s.mountain.climber)||confined(resident(s.mountain.climber))))delete s.mountain.climber;
  if(s.autoClose&&s.t%12===0)provisionHold();
@@ -28843,25 +28843,146 @@ const StreetMarket231=(()=>{
  function wares(f){return f.inventory.filter(o=>!o.lien&&!s.economy.rules.bans[o.k])}
  function valid(f){
   const v=f?.stall231
-  if(!v||v.end<=s.t||!s.autonomy||s.sealed||!counterOpen(f)||!wares(f).length)return false
+  if(!v||v.end<=s.t||!s.autonomy||s.sealed||!counterOpen(f)||(!wares(f).length&&!v.run&&!(v.pack>s.t)))return false
   const r=roomAt(v.wall)
   return (v.display==null||clear(v.display))&&r?.i===v.site&&Frontage227.get(r,v.wall)?.kind==='awning'&&Frontage227.get(r,v.sign)?.kind==='sign'&&
    clear(v.stand)&&clear(v.face)&&Landscape228.allowed(v.stand,v.display??v.face)&&Landscape228.allowed(v.display??v.stand,v.face)
  }
  function active(f){
   const v=f?.stall231
-  return v?.ready&&valid(f)&&resident(f.owner)?.i===v.stand&&s.t-v.last<=1
+  return v?.ready&&!v.pack&&!v.run&&!v.carry&&valid(f)&&resident(f.owner)?.i===v.stand&&s.t-v.last<=1
  }
  function close(f){
   delete f.stall231
   for(const d of s.folk)if(d.errand?.outdoor&&d.errand.firm===f.id)releaseErrand(d)
  }
- function plan(f){
+ // Form the merchant roster before assigning shoppers, so owners cannot
+ // accidentally book one another as customers for the same shift.
+ function organize(e){
+  if(!s.rooms?.length||s.sealed||e.fair232?.day+3>day())return
+  const shops=e.firms.filter(f=>counterOpen(f)&&!resident(f.owner).errand)
+  if(shops.length<2)return
+  Landscape228.ground()
+  const eligible=shops.filter(f=>wares(f).length||s.items.some(o=>surplus(f,o)))
+  if(eligible.length<2)return
+  const roster=[]
+  for(const f of eligible.sort((a,b)=>b.inventory.length-a.inventory.length)){
+   const v=plan(f,roster[0]?.stall231,true)
+   if(!v)continue
+   if(Math.min(v.end,...roster.map(g=>g.stall231.end))-Math.max(v.start,...roster.map(g=>g.stall231.start))>=7)roster.push(f)
+   else if(v.portable)close(f)
+   if(roster.length===5)break
+  }
+  if(roster.length<2)return
+  const host=resident(roster[0].owner)
+  if(civicChoice(host,'enterprise',{runShop:72+roster.length*4,wait:35},{place:'Market day',merchants:roster.length,customers:s.folk.length-roster.length},k=>k+' · organize market day')!=='runShop')return
+  const fair=e.fair232={day:day(),host:host.id,site:roster[0].stall231.sign,shops:roster.map(f=>f.id),
+   start:Math.max(...roster.map(f=>f.stall231.start)),end:Math.min(...roster.map(f=>f.stall231.end)),sales:0,marks:0,restocked:0}
+  for(const f of roster){
+   f.stall231.fair=day()
+   f.stall231.start=fair.start
+   f.stall231.end=fair.end
+  }
+  log(host.name+' organized market day · '+roster.length+' stalls. Bring marks and an implausible opening offer.')
+ }
+ function annex(anchor,busy,d,window){
+  const candidates=[]
+  for(let y=-5;y<=5;y++)for(let x=-5;x<=5;x++){
+   const j=anchor.stand+x+y*W
+   if(Math.abs(x)+Math.abs(y)>6||distance(anchor.stand,j)<3||!clear(j))continue
+   for(const side of [1,W]){
+    const cells=[j-side,j,j+side]
+    if(!cells.every(i=>!busy.has(i)&&clear(i)&&!around(i).some(k=>'HJ'.includes(s.map[k])))||
+     !edges(j).includes(j-side)||!edges(j).includes(j+side))continue
+    const stand=distance(d.i,j-side)<=distance(d.i,j+side)?j-side:j+side
+    candidates.push({site:anchor.site,sign:anchor.sign,wall:anchor.wall,portable:true,display:j,stand,face:2*j-stand,
+     cost:distance(j,anchor.stand)*3+distance(d.i,stand)+(side===1?0:2)})
+   }
+  }
+  return candidates.sort((a,b)=>a.cost-b.cost).find(v=>route(d.i,v.stand)?.length+6<=window.end-window.start)
+ }
+ function surplus(f,o){
+  if(!o?.stored||o.offsite||o.freight||o.owner!=null||o.lien||o.site185!=null||s.economy.rules.bans[o.k]||
+   !(s.piles[o.i]||YardStores230.bin(o.i))||!open(o.i)||waterDepth(o.i)>10)return false
+  const k=o.k,n=residents(s)
+  if(k!==crafts[f.kind].output&&k!==(['Foundry','Kiln'].includes(f.kind)?'Tools':'Fiber'))return false
+  return s.stock[k]>0&&marketQuote(k)>1&&(k==='Meal'?foodCount95()>Math.max(n*s.economy.reserve,Supply161.target()):
+   k==='Ale'?s.stock.Ale>n:s.stock[k]>1)
+ }
+ function request(f){
+  const v=f.stall231
+  if(!v||v.run||v.carry||v.trips>=2||wares(f).length>=3||v.end-s.t<5)return
+  const reserved=new Set(s.economy.firms.map(g=>g.stall231?.run?.id))
+  const candidates=s.items.filter(o=>distance(o.i,v.stand)<=8&&!reserved.has(o.id)&&surplus(f,o))
+  candidates.sort((a,b)=>distance(a.i,v.stand)-distance(b.i,v.stand))
+  for(const o of candidates){
+   const cost=Math.max(1,Math.floor(marketQuote(o.k)*.65))
+   if(balance(firmKey(f))<cost)continue
+   const path=route(v.stand,o.i)
+   if(!path||path.length>8||2*path.length+5>v.end-s.t)continue
+   v.run={id:o.id,from:o.i,good:o.k,cost}
+   v.trips=(v.trips||0)+1
+   return true
+  }
+ }
+ function replenish(d,f,v){
+  const run=v.run
+  if(!run)return false
+  const item=s.items.find(o=>o.id===run.id)
+  if(!item||marketQuote(run.good)<=run.cost||item.i!==run.from||item.k!==run.good||!surplus(f,item)){delete v.run;return false}
+  if(d.i!==run.from){
+   const path=route(d.i,run.from)
+   if(!path?.length||path.length+distance(run.from,v.stand)+3>=v.end-s.t||waterDepth(path.at(-1))>=40||!Privacy141.passage(d,path.at(-1))){delete v.run;return false}
+   d.action='Restocking · '+item.k;walkStep(d,path);return true
+  }
+  delete v.run
+  if(!transfer(firmKey(f),treasury(),run.cost,'Market restock',f.id))return false
+  // Transfer the precise stored unit, never an arbitrary unit of the same kind.
+  s.items.splice(s.items.indexOf(item),1);s.stock[item.k]--;recordFlow(item.k,-1)
+  if(item.i===hub&&s.supply161?.overflow>0)s.supply161.overflow--
+  f.expenses+=run.cost
+  const good={k:item.k,origin:item.origin??s.slot,serial:item.serial??item.id}
+  f.inventory.push(good);v.carry=propertyKey(good)
+  d.action='Collecting '+item.k
+  return true
+ }
+ function negotiate(f,d,a,o){
+  const seller=resident(f.owner),ask=Math.min(a.price,marketQuote(o.k))
+  if(ask<2)return true
+  if(!a.deal){
+   const loyal=Math.min(3,f.clients?.[d.id]||0),trust=Math.max(-4,Math.min(4,affinity(d,seller)))
+   const thrifty=spendingPlan(d).style==='Thrifty'||leadingValue(d)==='Security'
+   const bid=Math.max(1,ask-Math.ceil(ask*(thrifty?.28:.16)))
+   const discount=Math.max(0,Math.round(ask*(.07+trust*.022+loyal*.04+Math.min(3,wares(f).length)*.03-(leadingValue(seller)==='Security'?.09:0))))
+   const counter=Math.max(bid,ask-discount)
+   a.deal={ask,bid,counter}
+   d.action='Offering '+bid+' marks';converse(d,seller)
+   f.stall231.offer={speaker:d.id,text:bid+' marks for the '+o.k.toLowerCase()+'?',until:s.t+1}
+   return false
+  }
+  if(!a.deal.reply){
+   const deal=a.deal
+   deal.reply=true
+   seller.action='Asking '+deal.counter+' marks'
+   f.stall231.offer={speaker:seller.id,text:deal.counter===deal.bid?'Done. '+deal.counter+' marks.':deal.counter+' marks. I have mouths to feed.',until:s.t+3}
+   d.action='Haggling · '+o.k;converse(seller,d)
+   return false
+  }
+  return true
+ }
+ function summary(e){
+  const m=e.fair232
+  if(!m)return ''
+  const n=m.shops.filter(id=>active(e.firms[id-1])).length
+  return '<p><b>Market day '+m.day+'</b> · '+sheetText(memberName(m.host))+' · '+(s.t<m.start?m.shops.length+' stalls planned':s.t<m.end?n+' of '+m.shops.length+' open':'Closed')+
+   '<br>'+m.sales+' sold · '+m.marks+' marks · '+m.restocked+' restocked <button data-cart="'+m.site+'">Locate</button></p>'
+ }
+ function plan(f,anchor=null,allowRestock=false){
   if(f.stall231&&valid(f))return f.stall231
   if(f.stall231)close(f)
   if(!s.rooms?.length)return
   const d=resident(f.owner),window=counterWindow(d)
-  if(s.sealed||!window||window.end-window.start<6||d.errand||!wares(f).length)return
+  if(s.sealed||!window||window.end-window.start<6||d.errand||!allowRestock&&!wares(f).length)return
   const busy=new Set(),used=new Set()
   for(const other of s.economy.firms){
    const v=other.stall231
@@ -28897,17 +29018,20 @@ const StreetMarket231=(()=>{
     }
    }
   }
-  const site=choices.sort((a,b)=>a.cost-b.cost).find(v=>route(d.i,v.stand)?.length+6<=window.end-window.start)
+  const site=choices.sort((a,b)=>a.cost-b.cost).find(v=>(!anchor||distance(anchor.stand,v.stand)<=10)&&route(d.i,v.stand)?.length+6<=window.end-window.start)
+   ??(anchor&&annex(anchor,busy,d,window))
   if(!site||civicChoice(d,'enterprise',{runShop:78,wait:34},{place:'Street market',goods:wares(f).length,sign:site.sign},k=>k+' · outdoor stall')!=='runShop')return
   delete f.cart
-  return f.stall231={...site,start:window.start,end:window.end,setup:0}
+  f.stall231={...site,start:window.start,end:window.end,setup:0}
+  if(!wares(f).length&&!request(f)){delete f.stall231;return}
+  return f.stall231
  }
  function invite(f){
   const v=f.stall231
-  if(s.folk.some(d=>d.errand?.firm===f.id&&d.errand.outdoor))return
+  if(s.folk.some(d=>d.errand?.firm===f.id&&d.errand.outdoor&&d.errand.until>s.t))return
   const offers=[]
   for(const d of s.folk){
-   if(d.id===f.owner||d.errand||d.hp<=0||confined(d)||dutyActive(d)||d.plan||activityAt(d)!=='Leisure'||vendor(d)||distance(d.i,v.sign)>14)continue
+   if(d.id===f.owner||d.errand||d.hp<=0||confined(d)||dutyActive(d)||d.plan||activityAt(d)!=='Leisure'||vendor(d)||distance(d.i,v.sign)>(v.fair?20:14))continue
    const path=route(d.i,v.face)
    if(!path||path.length+3>Math.min(blockLeft(d),v.end-s.t))continue
    for(const o of wares(f)){
@@ -28915,7 +29039,7 @@ const StreetMarket231=(()=>{
     const need=retailWant(d,o)
     if(!need)continue
     const price=Math.min(marketQuote(o.k),s.economy.rules.caps[o.k]??Infinity)
-    const pull=Math.max(1,15-distance(d.i,v.sign))
+    const pull=Math.max(1,(v.fair?23:15)-distance(d.i,v.sign))
     if(price>=1&&balance(account(d))>=price)offers.push({o,d,price,need:need+pull,score:need+pull-path.length})
    }
   }
@@ -28934,11 +29058,19 @@ const StreetMarket231=(()=>{
   const f=vendor(d),v=f?.stall231
   if(!v||s.t<v.start||d.plan||d.errand||d.visit70||d.domestic144||d.hunger>95||d.thirst>95||d.fatigue>105)return false
   if(!valid(f)){close(f);return false}
+  if(v.pack){d.action='Packing up · '+f.kind;return true}
+  if(v.run&&replenish(d,f,v))return true
   if(d.i!==v.stand){
    const path=route(d.i,v.stand)
    if(!path||s.t+path.length+2>=v.end){close(f);return false}
-   d.action='Opening market · '+f.kind;walkStep(d,path);return true
+   if(waterDepth(path.at(-1))>=40||!Privacy141.passage(d,path.at(-1)))return false
+   d.action=v.carry?'Bringing stock · '+f.kind:'Opening market · '+f.kind;walkStep(d,path);return true
   }
+  if(v.carry){
+   if(v.fair===day()&&s.economy.fair232)s.economy.fair232.restocked++
+   delete v.carry
+  }
+  if(!v.setup&&!v.trips&&v.fair&&request(f)&&replenish(d,f,v))return true
   v.last=s.t
   if(!v.ready){
    d.action='Setting up · '+f.kind
@@ -28953,12 +29085,12 @@ const StreetMarket231=(()=>{
  function label(i){
   const f=s.economy?.firms.find(f=>f.stall231&&[f.stall231.sign,f.stall231.wall,f.stall231.stand,f.stall231.face,f.stall231.display].includes(i))
   if(!f||!valid(f))return ''
-  return f.kind+' · '+(active(f)?'Open':f.stall231.setup?'Setting up':'Planned')+' · '+wares(f).map(o=>{
+  return f.kind+' · '+(f.stall231.pack?'Sold out':f.stall231.run||f.stall231.carry?'Restocking':active(f)?'Open':f.stall231.setup?'Setting up':'Planned')+' · '+wares(f).map(o=>{
    const bid=o.hold&&resident(o.hold.buyer)?.errand?.price
    return o.k+' '+Math.min(bid??Infinity,marketQuote(o.k),s.economy.rules.caps[o.k]??Infinity)+'m'
   }).join(', ')
  }
- return {plan,active,valid,tick,step,vendor,wares,label}
+ return {plan,active,valid,tick,step,vendor,wares,label,organize,negotiate,request,summary}
 })()
 function retailTile(f){
  return counter54(f)?.i??(f.cart?.day===day()?f.cart.tile:s.economy.parcels[f.plot-1].tiles[2])
@@ -28985,6 +29117,7 @@ function retailMorning(evening=false,travel=marketDistance215()){
  if(s.stock.Food+s.stock.Meal<residents(s)*e.reserve||s.stock.Ale<residents(s))return;
  // Preserve founding labor for shelter. Direct market clearing remains available.
  if(!count('B'))return;
+ StreetMarket231.organize(e)
  const windows=new Map();
  for(const f of e.firms){
   if(!counterOpen(f)||!f.inventory.length)continue;
@@ -29037,8 +29170,13 @@ function shoppingStep(d,block){
  }
  if(a.outdoor&&!StreetMarket231.active(f)){d.action='Waiting for '+f.kind;return true}
  if(f.served===s.t){d.action='Waiting at '+f.kind;return true}
- if((a.browse=(a.browse||0)+1)<3){d.action='Browsing '+o.k;return true}
- const price=Math.min(a.price,marketQuote(o.k));
+ if(a.outdoor&&!StreetMarket231.negotiate(f,d,a,o))return true
+ if(!a.deal&&(a.browse=(a.browse||0)+1)<3){d.action='Browsing '+o.k;return true}
+ const price=Math.min(a.deal?.counter??a.price,marketQuote(o.k))
+ if(a.deal&&price>a.deal.bid&&civicChoice(d,'market',{buyGoods:Math.round(48+retailWant(d,o)*.45-(price-a.deal.bid)*6),wait:44},
+  {good:o.k,offer:a.deal.bid,counter:price,seller:f.owner},k=>k+' · counteroffer')!=='buyGoods'){
+  d.action='Walked away · '+o.k;releaseErrand(d);return true
+ }
  if(price<1||spendingPlan(d).available<price||!sellFromFirm(f,d,o,price,a.price)){releaseErrand(d);return false}
  const venue=counter54(f);if(venue&&venue.i===tile)record54(venue,"Sales");
  delete o.hold;o.boughtDay=day();f.served=s.t;
@@ -29049,6 +29187,9 @@ function shoppingStep(d,block){
  Object.assign(e.market[0],{tick:s.t,offer:a.offer,acceptance:a.acceptance,counter:true,outdoor:!!a.outdoor});
  if(a.outdoor){
   const owner=resident(f.owner)
+  e.market[0].deal=a.deal
+  if(f.stall231.fair===day()&&e.fair232){e.fair232.sales++;e.fair232.marks+=price}
+  if(StreetMarket231.wares(f).length<=1&&!StreetMarket231.request(f)&&!StreetMarket231.wares(f).length)f.stall231.pack=s.t+3
   owner.action='Sold '+o.k+' to '+d.name
   converse(owner,d)
   remember(owner,'Sold '+o.k+' to '+d.name+' at the street market',2)
@@ -29108,11 +29249,11 @@ function tradeDashboard(e,table){
  const pickup=!s.autonomy?'Autonomous shopping is paused.':!e.rules.open?'Market closed by law.':!count('B')?'Counter pickups begin after the first bed is built.':s.stock.Food+s.stock.Meal<residents(s)*e.reserve||s.stock.Ale<residents(s)?'Low provisions. Shops are keeping goods available for immediate sale.':s.folk.filter(d=>d.errand?.until>s.t).length+' pickups planned · Customers visit during leisure hours.';
  const metrics=[[history.count,'Sales today'],[history.total,'Marks traded'],[firms.length,'Shops'],[balance(treasury()),'Treasury']];
  return '<section id="tradeDesk"><div class="moneyMetrics">'+metrics.map(([n,k])=>'<div><strong>'+n+'</strong>'+k+'</div>').join('')+'</div>'+
- '<h3>Market street</h3><p>'+pickup+'</p><div class="moneyGrid">'+(firms.map(shopCard).join('')||'<p>Opening a shop requires accessible land, a license and 12 marks. <button data-econ="Land">Survey land</button></p>')+'</div>'+
+ '<h3>Market street</h3>'+StreetMarket231.summary(e)+'<p>'+pickup+'</p><div class="moneyGrid">'+(firms.map(shopCard).join('')||'<p>Opening a shop requires accessible land, a license and 12 marks. <button data-econ="Land">Survey land</button></p>')+'</div>'+
  '<h3>Households · '+heads.length+'</h3><details><summary>How budgets work</summary><p>Partners share a budget and pay separately. Automatic spending follows personal values. Essentials can use emergency funds.</p></details>'+
  '<div class="moneyGrid">'+heads.map(budgetCard).join('')+'</div>'+
  '<h3>Goods at dawn</h3>'+table(['Good','Price','In','Out','Demand','Stock','14 days'],Object.entries(e.prices).map(([k,p])=>[k,e.rules.bans[k]?'Banned':marketQuote(k),p.received||0,p.spent||0,p.demand,p.stock,priceLine(p)]))+
- '<h3>Latest purchases</h3>'+table(['Day','Buyer','Source','Good','Marks'],e.market.slice(0,12).map(v=>[v.day,sheetText(memberName(v.buyer)),v.outdoor?'Street stall':v.counter?'Counter':v.firm?'Shop offer':'Private',v.k,v.ask]))+'</section>'
+ '<h3>Latest purchases</h3>'+table(['Day','Buyer','Source','Good','Marks'],e.market.slice(0,12).map(v=>[v.day,sheetText(memberName(v.buyer)),v.outdoor?'Street stall':v.counter?'Counter':v.firm?'Shop offer':'Private',v.k,v.deal?v.deal.ask+' → '+v.ask:v.ask]))+'</section>'
 }
 function wireTradeDesk(){
  for(const el of $('panel').querySelectorAll('[data-cart]'))el.onclick=()=>locate(+el.dataset.cart);
@@ -41698,6 +41839,11 @@ function drawActors(){
  if(!s)return;
  updateWords();
  const anchors=new Map(),words=liveWords.get(s),focus211=focusResident211();
+ const sellers232=new Set()
+ for(const f of s.economy?.firms||[]){
+  const p=f.stall231?.offer
+  if(p?.until>s.t)sellers232.add(resident(p.speaker))
+ }
  const names=[],clay=D20.on(),showNames=!window.avatar56?.eye&&(!clay||D20.mode!==2)
  const layer=$('actors');
  if(layer.width!==map.width||layer.height!==map.height){layer.width=map.width;layer.height=map.height}
@@ -41724,7 +41870,7 @@ function drawActors(){
    const face=feet-size*(spot?rowScale*(spot.height*.8+.16):.49)
    names.push({d,x:nx,feet,face,rank})
   }
-  if(focus211===d||words.chat?.a===d||words.chat?.b===d||words.quip170?.d===d&&words.quip170.until>readingTime){
+  if(focus211===d||sellers232.has(d)||words.chat?.a===d||words.chat?.b===d||words.quip170?.d===d&&words.quip170.until>readingTime){
    const top=window.ClayGame?.active?y-size*rowScale*(ClayGame.height(d)-.5):y
    anchors.set(d,{x:x+size/2,y:top,bottom:y+size*rowScale})
   }
@@ -42668,7 +42814,7 @@ function speechMood(d,line,bold){
 // Only spoken dialogue is rendered on the map.
 function drawWords(g,anchors){
  if(window.Court18?.active())return;
- const v=liveWords.get(s);if(!v||map.width<150||map.height<135)return;
+ const v=liveWords.get(s)||{};if(map.width<150||map.height<135)return;
  function balloon(d,text,source){
   const point=anchors.get(d);if(!point)return;
   const bottom=point.bottom??point.y+size*rowScale;
@@ -42677,7 +42823,7 @@ function drawWords(g,anchors){
   if(!frame.width||!frame.height)return;
   const sx=map.width/frame.width,sy=map.height/frame.height;
   const compact=frame.width<600||frame.height<475;
-  const chat=source==='Camp'?null:v.chat,listener=chat&&(chat.turn%2?chat.a:chat.b)
+  const chat=source==='Camp'||source==='Market'?null:v.chat,listener=chat&&(chat.turn%2?chat.a:chat.b)
   const boxes=[];
   // Use canvas coordinates even when the HUD is scaled. Never fall back to
   // drawing over an open control or the other half of the conversation.
@@ -42695,7 +42841,7 @@ function drawWords(g,anchors){
   const other=listener&&anchors.get(listener)
   if(other)boxes.push({x:other.x-size*.45,y:other.y,w:size*.9,h:(other.bottom??other.y+size)-other.y})
   const ink='600 13px "Segoe UI", sans-serif',label='bold 11px "Segoe UI",sans-serif';
-  const name=compact?d.name.split(' ')[0]:chat?d.name+' → '+listener.name:d.name+' · Camp gossip';
+  const name=compact?d.name.split(' ')[0]:chat?d.name+' → '+listener.name:d.name+(source==='Market'?' · Market':' · Camp gossip');
   // Only shorten the on-map preview. Story entries and chat lines stay intact.
   function clip(line,max){
    if(g.measureText(line).width<=max)return line
@@ -42750,7 +42896,12 @@ function drawWords(g,anchors){
  }
  g.save();
  const gossip=v.quip170
- if(gossip?.until>readingTime&&anchors.has(gossip.d)&&bubbleMode()!=='Off'&&!s.community?.pauseChats&&!s.enemies.length&&!s.recall&&!s.front){
+ const offer=bubbleMode()!=='Off'&&!s.community?.pauseChats&&s.economy?.firms.find(f=>{
+  const p=f.stall231?.offer
+  return p?.until>s.t&&anchors.has(resident(p.speaker))&&StreetMarket231.valid(f)
+ })?.stall231.offer
+ if(offer)balloon(resident(offer.speaker),offer.text,'Market')
+ else if(gossip?.until>readingTime&&anchors.has(gossip.d)&&bubbleMode()!=='Off'&&!s.community?.pauseChats&&!s.enemies.length&&!s.recall&&!s.front){
   balloon(gossip.d,gossip.line,'Camp')
  }else if(v.chat){
   const line=v.chat.lines[v.chat.turn];
@@ -46581,7 +46732,7 @@ function* resolveCampaign59(lost,gold){
 function* tickLocal59(){
  if(s.over)return;
  {yield null;beginFootTraffic();}s.t++;Landscape228.ground();YardStores230.tick();StreetMarket231.tick();{yield null;seaTick100();}{yield null;(yield* officeTick6259());}{yield null;(yield* waterTick59());}{yield null;(yield* natureTick59());}{yield null;(yield* pollTick59());}
- if(s.t%120===54&&s.economy?.firms.some(f=>!f.closed&&f.inventory.length)){yield null;(yield* retailMorning59(true));}
+ if(s.t%120===54&&s.economy?.firms.some(f=>!f.closed&&(f.inventory.length||s.rooms?.length&&s.economy.firms.length>1))){yield null;(yield* retailMorning59(true));}
  if(!s.mountain&&!s.sealed&&s.t%120===0){yield null;formMountain();}
  if(s.mountain?.climber!=null&&(s.recall||s.enemies.length||!resident(s.mountain.climber)||confined(resident(s.mountain.climber))))delete s.mountain.climber;
  if(s.autoClose&&s.t%12===0){yield null;provisionHold();}
@@ -49805,6 +49956,7 @@ function* retailMorning59(evening=false,travel=marketDistance215()){
  if(s.stock.Food+s.stock.Meal<residents(s)*e.reserve||s.stock.Ale<residents(s))return;
  // Preserve founding labor for shelter. Direct market clearing remains available.
  if(!count('B'))return;
+ StreetMarket231.organize(e)
  const windows=new Map();
  for(const f of e.firms){yield null;
   if(!counterOpen(f)||!f.inventory.length)continue;
@@ -51706,6 +51858,14 @@ if(z===0)for(const f of s.economy?.firms||[]){
  const selling=StreetMarket231.active(f),dx=X(v.face)-X(v.stand),dy=Y(v.face)-Y(v.stand)
  const x=ox+(X(v.stand)+.5+dx*.5)*size,y=oy+(Y(v.stand)+.5+dy*.5)*size
  ctx.save();ctx.translate(x,y);ctx.rotate(v.display!=null?0:Math.atan2(-dx,dy));ctx.scale(size/32,size/32)
+ if(v.fair){
+  const cloth=['#bd4b39','#338d88','#8269ae','#cb8737'][f.id%4]
+  ctx.fillStyle='#663722';ctx.fillRect(-16,-22,2,24);ctx.fillRect(14,-22,2,24)
+  for(let n=0;n<6;n++){
+   ctx.fillStyle=n%2?'#ffe7ad':cloth
+   ctx.fillRect(-18+n*6,-24,6,v.portable?10:4);ctx.fillRect(-17+n*6,v.portable?-14:-20,4,2)
+  }
+ }
  ctx.fillStyle='#332124';ctx.fillRect(-16,-6,32,15)
  ctx.fillStyle='#b67139';ctx.fillRect(-15,-5,30,12)
  ctx.fillStyle='#ffcd7d';ctx.fillRect(-15,2,30,2)
@@ -55768,7 +55928,15 @@ const HearthProps=(()=>{
     }
     idx.push(n,n+1,n+2,n,n+2,n+3)
    }
-   if(kind==='open'){
+   if(kind==='fair'){
+    const stripe=[0xbd4b39,0x338d88,0x8269ae,0xcb8737][+icon[0]]
+    for(const side of [-1,1])box(side*7.4,0,-3.3,.85,16,.85,wood)
+    for(let n=0;n<6;n++){
+     const c=n%2?0xffe7ad:stripe,x=n*3-7.5
+     box(x,15,-3,3,1,icon.endsWith('p')?6:1.4,c)
+     box(x,13.7,icon.endsWith('p')?-.4:-2.6,2.85,1.6,.85,c)
+    }
+   }else if(kind==='open'){
     box(0,0,0,10,2.3,1.6,heart);box(0,.45,.9,8,1.4,.75,0x84ffbc)
    }else if(kind==='display'){
     for(const x of [-6,6])box(x,0,0,1.6,6,5,heart)
@@ -63199,6 +63367,11 @@ window.ClayGame=(()=>{
     const id='street227:display:Gable:human:'+(selling?StreetMarket231.wares(f).slice(0,3).map(o=>o.k).join('-'):'')
     stage.models.entries[id]??={id,category:'Props',states:['Still']}
     stage.put(id,X(v.stand)+.5+dx*.5,Y(v.stand)+.5+dy*.5,.035,v.display!=null?Math.atan2(X(v.display)-X(v.wall),Y(v.display)-Y(v.wall)):Math.atan2(dx,dy),1)
+    if(v.fair){
+     const fairId='street227:fair:Gable:human:'+f.id%4+(v.portable?'p':'')
+     stage.models.entries[fairId]??={id:fairId,category:'Props',states:['Still']}
+     stage.put(fairId,X(v.stand)+.5+dx*.5,Y(v.stand)+.5+dy*.5,.035,v.portable?(dx?0:Math.PI/2):Math.atan2(X(v.display??v.stand)-X(v.wall),Y(v.display??v.stand)-Y(v.wall)),1)
+    }
     if(selling){
      const lamp='street227:open:Gable:human:lit'
      stage.models.entries[lamp]??={id:lamp,category:'Props',states:['Still']}
