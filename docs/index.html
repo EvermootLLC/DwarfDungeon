@@ -2739,6 +2739,30 @@ body:has(#commands:not([hidden])) #field :is(#miniBox,#miniPin213){display:none!
  #field:has(#miniBox:not([hidden])) #audience18{display:none!important}
  #field #miniBox small{display:none}
 }
+
+/* The order card takes over routine HUD space while an order is in focus. */
+#field #residents59 #faces59 button:not(.attention162){box-shadow:inset 3px 0 var(--job235)}
+#field #sites84 #lead21{position:relative}
+#field #sites84 #lead21::after{content:"";position:absolute;bottom:0;left:0;height:3px;width:var(--done235,0%);background:#83e5c6}
+#field #sites84.folded21 #fold84[data-pending]:not([data-pending="0"]){
+ display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:18px;padding:2px 4px
+}
+#field #sites84.folded21 #fold84[data-pending]:not([data-pending="0"])::before{
+ content:attr(data-pending);font:bold 12px/17px system-ui;color:#b6eee1;background:#25464b;border-radius:5px;padding:0 5px
+}
+#field #focus171{--status235:#ffda92;border-left:3px solid var(--status235)}
+#field #focus171[data-work=blocked]{--status235:#ff9e83}
+#field #focus171:is([data-work=working],[data-work=finished]){--status235:#91edcb}
+#field #focus171[data-work] strong{color:var(--status235)}
+#field #focus171 progress{accent-color:var(--status235);height:7px;width:100%}
+#field:has(#focus171,#draft172,#zoneBar78,#tileCard:not([hidden])) #audience18,
+#field:has(#focus171) #sites84[id]:not([data-tone=urgent]){display:none!important}
+@media(max-width:920px),(pointer:coarse) and (max-width:1180px){
+ #field:has(#miniBox:not([hidden])) #audience18,
+ #field:has(#sites84:not([hidden]):not(.folded21)) :is(#audience18,#miniBox,#miniPin213){display:none!important}
+ #field:has(#miniBox:not([hidden])) #diorama20:not([hidden]){bottom:9px}
+ #field:has(#diorama20:not([hidden])):has(#miniBox:not([hidden])) #miniBox{bottom:68px}
+}
 </style><style>
 #commands #creative193[aria-pressed=true]{background:#183e39;border-color:#84dec4}
 #commands #creative193[aria-pressed=true] b{color:#a8f1d6}
@@ -6165,6 +6189,7 @@ const kinColors={
  goblin:['#b2ce59','#699347','#733c2a','#ffd359','#ab4330'],
  orc:['#77af83','#41715d','#382638','#ffe1ad','#663442']
 };
+const jobColors235={Miner:'#4785b1',Forester:'#54965c',Builder:'#c36c32',Farmer:'#cc9631',Smith:'#ac4746',Brewer:'#975ba7',Warden:'#326692',Healer:'#5bbcab',Hauler:'#358e8a'}
 function kinSprite(p,d={},working=false){
  const n=kinLook(d);
 
@@ -6181,6 +6206,7 @@ function kinSprite(p,d={},working=false){
  coat=[kinColors[form][4],'#93405a','#436c46','#a76333','#4f598c','#256d86'][style.dye];
  const garment=garment98(style.weave98);
  if(garment)coat=garment.base;
+ else if(!style.dye&&jobColors235[d.role])coat=jobColors235[d.role];
  const belt=({Miner:'#ffbc4b',Forester:'#9fe46f',Builder:'#ff8d50',Farmer:'#f5db7b',Smith:'#fa6050',Brewer:'#c699ed',Warden:'#72bafe',Healer:'#eefff2',Hauler:'#57d8ce'})[d.role]||glow;
  const r=(x,y,w,h,c)=>{g.fillStyle=c;g.fillRect(x,y,w,h)};
  const pair=(x,y,w,h,c)=>{r(x,y,w,h,c);r(32-x-w,y,w,h,c)};
@@ -41497,13 +41523,51 @@ function drawOrder(i,x,y){
  }
  ctx.restore()
 }
+// Keep all progress text horizontal. Route diagnostics run on inspection only.
 function drawWorkMeters(){
- for(const [j,o] of Object.entries(s.orders)){
-  const i=+j;if(Z(i)!==z||!o.initialWork)continue;
-  const x=ox+X(i)*size,y=oy+Y(i)*size;
-  ctx.fillStyle='#181d20';ctx.fillRect(x,y+size-4,size,4);
-  ctx.fillStyle='#ffd276';ctx.fillRect(x+1,y+size-3,(size-2)*jobProgress(o),2)
+ if(window.avatar56?.eye||D20.on()&&D20.mode===2)return
+ for(const j in s.orders){
+  const i=+j,o=s.orders[j]
+  if(Z(i)!==z||!o||o.shelter172&&o.need172||concealed(i)||ClayGame.covered(i))continue
+  const [x,y]=D20.screen(ox+(X(i)+.5)*size,(oy+(Y(i)+.5)*size)*rowScale)
+  if(x<-size||y<-size||x>map.width+size||y>map.height+size)continue
+  const team=o.team80,active=team?Object.keys(team.workers).length>0:o.owner!=null
+  const missing=o.wait160&&Object.entries(o.wait160).some(([k,n])=>s.stock[k]<n)
+  const ink=missing?'#ff8976':active?'#66f2ce':'#ffd17b'
+  const p=bound(jobProgress(o)||0,0,1)
+  if(!active&&!team&&!missing&&!p&&o.shelter172)continue
+  const w=Math.min(66,size*(team?1.52:.83)),h=team?7:4
+  ctx.save();ctx.resetTransform();ctx.translate(Math.round(x),Math.round(y+size*rowScale*.34))
+  ctx.fillStyle='#101e25';ctx.fillRect(-w/2-1,-1,w+2,h+2)
+  ctx.fillStyle='#485359';ctx.fillRect(-w/2,0,w,h)
+  ctx.fillStyle=ink;ctx.fillRect(-w/2,0,Math.max(2,p*w),h)
+  if(missing||team&&size>=26){
+   const text=missing?'!':Math.floor(p*100)+'%'
+   ctx.font='bold 12px system-ui';ctx.textAlign='center';ctx.textBaseline='alphabetic'
+   const width=ctx.measureText(text).width+8
+   ctx.fillStyle='#101e25';ctx.fillRect(-width/2,-16,width,16)
+   ctx.fillStyle=ink;ctx.fillText(text,0,-4)
+  }
+  ctx.restore()
  }
+}
+// Trace the selected resident's actual route in ground space up to stairs.
+function drawRoute235(){
+ const d=focusResident211()
+ if(!d?.path?.length||Z(d.i)!==z||window.avatar56?.eye||D20.on()&&D20.mode===2||ClayGame.covered(d.i))return
+ let i=d.i
+ ctx.save();ctx.beginPath();ctx.moveTo(ox+(X(i)+.5)*size,oy+(Y(i)+.5)*size)
+ for(let n=d.path.length-1;n>=Math.max(0,d.path.length-64);n--){
+  const j=d.path[n]
+  if(!Number.isInteger(j)||Z(j)!==z||distance(i,j)>1||concealed(j)||ClayGame.covered(j))break
+  i=j;ctx.lineTo(ox+(X(i)+.5)*size,oy+(Y(i)+.5)*size)
+ }
+ ctx.lineJoin='round';ctx.strokeStyle='#0b2834bd';ctx.lineWidth=4;ctx.stroke()
+ ctx.strokeStyle='#94f4dc';ctx.lineWidth=2;ctx.setLineDash([6,5]);ctx.stroke()
+ if(i===d.path[0]){
+  ctx.setLineDash([]);ctx.beginPath();ctx.arc(ox+(X(i)+.5)*size,oy+(Y(i)+.5)*size,size*.25,0,Math.PI*2);ctx.stroke()
+ }
+ ctx.restore()
 }
 // Coordinates below are in native 32-pixel sprite units.
 function strokeTool(g,x,y,u,v,w,color){
@@ -42001,6 +42065,9 @@ function drawFootNames(g,people,anchors){
   const ink=rank===2?'#ffe19c':rank===1?'#9affec':merchant?'#ffdb86':d.visitor129?'#b7e6ff':'#fffaf0'
   g.beginPath();g.roundRect(x-pad,y-line/2,pad*2,line-1,4)
   g.fillStyle=merchant?'#3a1e50ef':'#0c2028d9';g.fill()
+  if(!rank&&!d.visitor129&&jobColors235[d.role]&&size>=25){
+   g.fillStyle=jobColors235[d.role];g.fillRect(x-pad+2,y+line/2-2,pad*2-4,2)
+  }
   if(rank){g.strokeStyle=ink;g.lineWidth=1.5;g.stroke()}
   footTargets234.push({x,y,w:pad,h:line/2,d})
   g.strokeStyle='#0c1820';g.lineWidth=2
@@ -43216,7 +43283,11 @@ function orderStatus171(i,pendingItems){
  if(d&&(cargo&&d.load||c||d.job===i)){
   const activity=activityAt(d)
   if(d.care128||d.helping128!=null)return status('Interrupted','Medical care takes priority.',d)
-  if(activity==='Lunch'||activity!=='Work'&&!d.load&&step!=='haul')return status('Off shift',activity+' · resumes at '+clockText(nextDutyTick(d)),d)
+  if(activity==='Lunch'||activity!=='Work'&&!d.load&&step!=='haul'){
+   const next=nextDutyTick(d)
+   return next>s.t?status('Off shift',activity+' · resumes at '+clockText(next),d):
+    status('No work hours','Add a Work hour to '+d.name+'’s schedule.',d)
+  }
   if(cargo&&d.load){
    const h=d.load
    const dest=h.shelter172!=null?'shelter':h.plot77!=null?'building site':h.feed?'machine':h.to===hub?'landing cache':'stockpile'
@@ -43249,6 +43320,7 @@ function orderStatus171(i,pendingItems){
  if(!stops.some(t=>open(t)&&enabled.some(a=>directRoute171(a,t))))return status('Path blocked','Clear a route or choose another target.')
  const held=o&&reservation171(o)
  if(held&&enabled.includes(held)){
+  if(activityAt(held)!=='Work'&&nextDutyTick(held)<=s.t)return status('No work hours','Add a Work hour to '+held.name+'’s schedule.',held)
   const reason=activityAt(held)==='Work'?'First claim until '+clockText(o.returnBy>s.t?o.returnBy:o.offerUntil):
    'Off shift · next Work at '+clockText(nextDutyTick(held))
   return status('Reserved',reason,held)
@@ -43257,7 +43329,7 @@ function orderStatus171(i,pendingItems){
  if(!shift.length){
   const next=Math.min(...enabled.map(nextDutyTick).filter(t=>t>s.t))
   const reason=Number.isFinite(next)?'Next shift at '+clockText(next):'Schedule a Work hour for '+trade+'.'
-  return status('Off shift',o?.shortShift171?reason+' · Shift ended '+o.shortShift171+' steps short. Extend Work hours or choose a closer worker.':reason)
+  return status(Number.isFinite(next)?'Off shift':'No work hours',o?.shortShift171?reason+' · Shift ended '+o.shortShift171+' steps short. Extend Work hours or choose a closer worker.':reason)
  }
  if(o?.interrupted171)return status('Interrupted',o.interrupted171+' · awaiting reassignment.')
  const free=shift.filter(a=>!occupied171(a))
@@ -43852,7 +43924,8 @@ function paintDaylight(g){
  const h=(6+(s.t+Math.min(1,(readingTime-lightStart)*speed/tickMillis))/5)%24;
  const j=skyStops.findIndex(p=>p[0]>h),a=skyStops[j-1],b=skyStops[j];
  const [_,r,v,u,opacity]=z===1?[0,10,12,34,.47]:a.map((c,i)=>c+(b[i]-c)*(h-a[0])/(b[0]-a[0]));
- const alpha=D20.on()?opacity*.81:opacity;
+ // Retain shadow detail on the strategy map while preserving the walk camera.
+ const alpha=window.avatar56?.eye?opacity*.81:Math.min(opacity*(D20.on()?.77:.9),z===1?.39:.46);
  if(alpha<.01)return;
  lightMask??=document.createElement('canvas');
  const w=Math.ceil(g.canvas.width/2),height=Math.ceil(g.canvas.height/2);
@@ -43886,10 +43959,10 @@ function paintDaylight(g){
    m.closePath();m.clip()
   }
   const halo=m.createRadialGradient(x,y,0,x,y,rad);
-  halo.addColorStop(0,'#ffda83');halo.addColorStop(.35,'#ffac48ad');halo.addColorStop(1,'#ff851200');
+  halo.addColorStop(0,'#ffda83');halo.addColorStop(.44,'#ffbc68d6');halo.addColorStop(1,'#ff851200');
   m.fillStyle=halo;m.globalCompositeOperation='destination-out';
   m.fillRect(x-rad,y-rad,rad*2,rad*2);
-  m.globalCompositeOperation='source-over';m.globalAlpha=alpha*.5;
+  m.globalCompositeOperation='source-over';m.globalAlpha=alpha*.32;
   m.fillRect(x-rad,y-rad,rad*2,rad*2);m.restore();m.globalAlpha=1
  }
  for(const [i,reach] of lightSources)pool(i,reach);
@@ -51001,12 +51074,12 @@ const TileArt218=(()=>{
   return stamp('g'+t+'/'+v,(b,box)=>{
    const p=fields[t]||fields[0]
    b(0,0,32,32,p[1])
-   for(let k=0;k<13;k++){
+   for(let k=0;k<6;k++){
     const h=hash(k*81+v),x=h%34-3,y=(h>>>10)%32
     box(x,y,4+h%6,2+(h>>>6)%3,p[k%2?0:2],1)
     if(k%3===2)b(x+4,y-2,2,1,p[0])
    }
-   if(v<9||t===8||t===7)return
+   if(v<12||t===8||t===7)return
    const x=4+hash(v)%22,y=9+hash(v*113)%19
    b(x-2,y,7,2,p[4]);b(x-1,y-2,1,3,p[3]);b(x-2,y-3,1,2,p[3])
    b(x+1,y-4,1,5,p[2]);b(x+2,y-5,1,3,p[3]);b(x+4,y-1,2,1,p[3])
@@ -51112,8 +51185,13 @@ const TileArt218=(()=>{
      b(x,y,w,2,'#988596');b(x+1,y-1,w-3,1,'#827785')
     }
    }
-   if(ore){
-    const p=ore==='r'?['#316b79','#43d9d0','#d2ffff']:ore==='g'?['#9d5127','#ffb02f','#fff29a']:['#753c36','#df8155','#ffccb0']
+   if(ore==='r'){
+    for(const [x,y,w,h] of [[5,13,6,9],[20,9,7,11],[11,4,10,17]]){
+     box(x-1,y,w+2,h+1,'#162c43');box(x,y,w,h-1,'#146080')
+     b(x+1,y+1,2,h-3,'#3ee2d8');b(x+3,y+2,w-4,3,'#9cfff6');b(x+2,y-1,w-4,2,'#deffff')
+    }
+   }else if(ore){
+    const p=ore==='g'?['#9d5127','#ffb02f','#fff29a']:['#77322b','#de7051','#ffe2c1']
     for(const [x,y] of [[5,10],[13,6],[18,14],[10,17]]){
      box(x-2,y,10,9,'#3e3441');box(x-1,y,8,7,p[0]);box(x,y-1,6,6,p[1],1);b(x+1,y-1,4,2,p[2]);b(x,y+1,1,2,p[2])
     }
@@ -51663,6 +51741,10 @@ const TileArt218=(()=>{
  }
  function furnishing(g,key,station,x,y,w,h,v){
   const k=station?.k||key,a=prop(k,v,station?.trim224)
+  if(station&&w>=16&&h>=16&&!/rug|carpet|stairs|hatch|counter|barrier|bench|pew/i.test(k)){
+   const gap=Math.max(1,Math.round(Math.min(w,h)*.055))
+   x+=gap;y+=gap;w-=gap*2;h-=gap*2
+  }
   if(a){
    const turn=(k==='bed'||k==='cot')?w>h:h>w&&['table','bench','pew','desk','feast table','rug'].includes(k)
    if(h>w&&!turn&&k!=='bed'&&k!=='cot'&&['forge','smith hearth','brewing vat'].includes(k)){
@@ -52104,7 +52186,7 @@ if(gather?.bundles&&gather.stage!=='Shelter'&&Z(gather.fire)===z){
  ctx.fillText('♨',x,y+size*.21);ctx.restore()
 }
 }
-if(!clayView||!D20.mode){drawTrails88(clayView);drawVaults89(clayView)}else trailHits88.length=0;collectLights();if(!clayView)drawWorkMeters();drawActors();
+if(!clayView||!D20.mode){drawTrails88(clayView);drawVaults89(clayView)}else trailHits88.length=0;collectLights();drawRoute235();drawWorkMeters();drawActors();
 if(clayView&&D20.mode===2){ctx.resetTransform();return}
 const quest=s.hall47?.active;
 if(quest){
@@ -52514,7 +52596,11 @@ window.commandHUD=(()=>{
   const added=plot?[[plot.i,plot]]:Object.entries(s.orders).filter(([,o])=>!prior.has(o)).map(([j,o])=>[+j,o]);
   if(added.length){
    rememberBatch171(added)
-   tell(added.length+' order'+(added.length===1?'':'s')+' placed · Undo while pending')
+   const [tile,order]=added[0]
+   const status=!plot&&s.orders[tile]===order?orderStatus171(tile):null
+   const task=status?label171(order):'Construction'
+   const state=status?(status.worker?status.worker.name+' · ':'')+status.state:'Planned'
+   tell(added.length===1?task+' · '+state:added.length+' orders · Track in Orders')
   }
  }
  function undo(){
@@ -52757,6 +52843,11 @@ function inspect122(d){
    if(DwarfSelection.active())return DwarfSelection.target(i,MapOrders.kind())
    const site=Shelter172.projectAt(i)
    if(site)return OrderBoard171.watchProject(site)
+   const room=roomAt(i)
+   if(room&&!room.built&&room.laid80?.[i]!==2&&!s.orders[i]){
+    const siteOrder=constructionOrder(room)
+    if(siteOrder?.team80&&s.orders[siteOrder.i]===siteOrder)return OrderBoard171.watch(siteOrder.i)
+   }
    if(s.orders[i]||s.frontier?.opening91?.fire===i)return OrderBoard171.watch(i)
    const guest=visitors129().find(v=>v.i===i&&v.phase==='Visiting');if(guest)return visit129(guest);
    const d=childrenOf().find(a=>a.i===i);
@@ -53061,7 +53152,12 @@ window.OrderBoard171=(()=>{
    const fire=s.frontier?.opening91?.fire
    const n=Object.values(s.orders).filter(o=>!o.shelter172).length+activeProjects().length+Number(fire!=null&&!!opener(fire))+(s.receipts171?.length?batches().size:0)
    b.hidden=s.over||(!n&&!s.receipts171?.length&&!s.shelters172?.length)
-   const label='Track'+(n?' · '+n:' orders')
+   const fold=$('fold84')
+   if(fold&&fold.dataset.pending!==String(n)){
+    fold.dataset.pending=String(n)
+    fold.setAttribute('aria-description',n+' pending orders')
+   }
+   const label=n?n+' pending order'+(n===1?'':'s'):'Order history'
    if(b.textContent!==label)b.textContent=label
   }
   const ui=watching
@@ -53073,22 +53169,26 @@ window.OrderBoard171=(()=>{
    if(s.t-ui.finishedAt>=10){close();return}
   }
   const info=ui.info=describe(row)
+  const blocked=/blocked|disabled|^No |lost|depleted|occupied|interrupt|shortage|need |missing/i.test(info.state)
+  const tone=blocked?'blocked':/Off shift|Reserved/.test(info.state)?'queued':info.worker?'working':info.active?'queued':'finished'
+  ui.line.closest('#focus171').dataset.work=tone
   if(ui.follow!=null&&commandHUD.following()){
    if(!info.active&&!info.items)commandHUD.detach()
    else if(info.worker&&ui.follow!==info.worker.id)commandHUD.follow(ui.follow=info.worker.id,true)
   }
   ui.title.textContent=row.title+(row.project?'':' · '+location(i))+(speed?'':'  /  Paused')
-  ui.line.textContent=row.project?info.state:line(info)
+  ui.line.textContent=(blocked?'!  ':'')+(row.project?info.state:line(info))
   ui.note.textContent=info.reason||''
   if(row.project&&info.active&&foodCount95()<s.folk.length)ui.note.textContent+=' · Low food'
-  if(info.progress){
+  const progress=info.progress??(info.active&&o&&(o.initialWork||o.team80)?{total:100,built:Math.round(bound(jobProgress(o)||0,0,1)*100)}:null)
+  if(progress){
    if(!ui.meter){
-    ui.meter=document.createElement('progress');ui.meter.id='built172';ui.meter.setAttribute('aria-label','Construction progress')
+    ui.meter=document.createElement('progress');ui.meter.id='built172';ui.meter.setAttribute('aria-label','Order progress')
     ui.line.after(ui.meter)
    }
-   ui.meter.max=info.progress.total;ui.meter.value=info.progress.built
-  }else ui.meter?.remove()
-  const key=[info.advice?.i,info.advice?.work,shiftRun190?.town===s,s.t%120<10,info.active,info.worker?.id,info.to,info.state==='No storage',!!info.items,row.project&&!speed,row.project&&foodCount95()<s.folk.length,row.project&&/disabled|chedule|shift|ork hour/.test(info.reason)].join('|')
+   ui.meter.max=progress.total;ui.meter.value=progress.built
+  }else{ui.meter?.remove();ui.meter=null}
+  const key=[info.advice?.i,info.advice?.work,shiftRun190?.town===s,s.t%120<10,info.active,info.worker?.id,info.to,row.project?null:info.state,!!info.items,row.project&&!speed,row.project&&foodCount95()<s.folk.length,row.project&&/disabled|chedule|shift|ork hour/.test(info.reason)].join('|')
   if(key===ui.key)return
   ui.key=key;ui.buttons.replaceChildren()
   const current=()=>o&&s.orders[i]===o&&!o.receipt171
@@ -53120,6 +53220,11 @@ window.OrderBoard171=(()=>{
    ui.follow=d.id;commandHUD.follow(d.id,true)
   })
   if(info.to!=null)add(ui,'destination171','Destination',()=>{commandHUD.detach();center(info.to);draw()})
+  if(info.active&&['No work hours','Off shift'].includes(info.state))add(ui,'hours235','Schedule',()=>{
+   if(info.worker)editHours(info.worker.id)
+   else showSchedule()
+  })
+  if(info.active&&info.state==='No materials')add(ui,'supplies235','Supplies',()=>stores())
   if(info.state==='No storage')add(ui,'store171','Draw stockpile',()=>{filter='All';select(12);draw()})
   if(info.active&&o&&(!info.worker||info.state==='Reserved')&&!o.team80&&!o.lead132&&!o.crates&&!o.route73&&!o.need172)add(ui,'assign171','Assign',()=>{if(current())assign(row)})
   if(info.active&&o?.food95&&!o.lead132)add(ui,'move171','Retarget',()=>{if(current())pick(o.food95,undefined,i)})
@@ -58291,7 +58396,7 @@ if(typeof module!=='undefined'&&module.exports)module.exports=ClayRegistry
 </script><script>
 // Local meshes shared by all sites. A new profile is read from live map cells on each draw.
 const Terrain57=(()=>{
- const materials={'quilt58':0,'ground57':6,'ridge57':6,'stream57':7,'ore57':0,'nugget57':0,'scree57':0,'reed57':0,'twig57':0,'wall-lamp':0};
+ const materials={'quilt58':0,'ground57':6,'ridge57':6,'stream57':7,'ore57':0,'nugget57':0,'rune235':0,'scree57':0,'reed57':0,'twig57':0,'wall-lamp':0};
  // Hand-shaped scenery for the strategy map. Use the same placement, collision
  // footprint and door masks as the world generator, including in first person.
  function sculpt(id,small){
@@ -58417,6 +58522,15 @@ const Terrain57=(()=>{
     const a=[x,0,z-r],b=[x,2*r,z],c=[x,0,z+r],d=[x+dx,.034,z+dz],t=[.41,.248,.135];
     face(a,b,d,t);face(b,c,d,t)
    }
+  }else if(id==='rune235'){
+   for(const [x,z,w,h] of [[-.18,.03,.105,.27],[.17,-.06,.12,.34],[0,.04,.136,.53]]){
+    const ring=(j,y)=>[x+w*Math.cos(j*Math.PI/3),y,z+w*Math.sin(j*Math.PI/3)]
+    for(let j=0;j<6;j++){
+     const a=ring(j,-.04),b=ring(j+1,-.04),c=ring(j,h*.69),d=ring(j+1,h*.69)
+     const tint=j%2?[.16,.85,.84]:[.06,.46,.61]
+     face(a,c,b,tint);face(c,d,b,tint);face(c,[x+.03,h,z],d,[.67,1,.98])
+    }
+   }
   }else{
    const gold=id==='nugget57',tone=gold?[1,.655,.092]:id==='ore57'?[.92,.405,.221]:[.535,.49,.435];
    for(const [x,z,w,h] of [[-.13,.01,.174,.19],[.13,.105,.117,.151],[.11,-.12,.08,.113],[-.24,.165,.058,.076]])
@@ -58527,11 +58641,11 @@ const Wildlands87=(()=>{
   else if(glade)kind=pick(gladeTrees,n>>>7)
   else if(grove<.3&&n%3===0)kind='skeleton'
   const k=.77+grove*.29+(n>>>6)%19*.012,dx=(n%19-9)*.016,dy=((n>>>5)%19-9)*.016
-  const width=k*(eye?1.27:1)*(kind==='oak'?.86:1),height=k*(eye?1.63:near?.55:1)*(kind==='oak'?1.22:1)
+  const width=k*(eye?1.27:1)*(kind==='oak'?.86:1),height=k*(eye?1.63:near?.38:1)*(kind==='oak'?1.22:1)
   const tint=glade?90:season===2&&!frost?88+n%2:87
   stage.shadow(x+dx,y+dy,1.26*k)
   stage.put('land87-'+kind,x+dx,y+dy,-.018,(n>>>16)*.003,[width,height,width],.94+(n>>>2)%13*.012,tint)
-  if(!frost&&n%5===1&&size>=24)stage.put('land87-'+(glade?'cap':b===1?'sage':'fern'),x-.26,y+.18,.01,n%8,.66)
+  if(!frost&&!near&&n%11===1&&size>=28)stage.put('land87-'+(glade?'cap':b===1?'sage':'fern'),x-.26,y+.18,.01,n%8,.66)
  }
  function stone(stage,x,y,n,v,top){
   let id,scale=.75
@@ -62903,8 +63017,8 @@ window.ClayGame=(()=>{
   if(!suit.dye)colors[2]=0
   if(OriginsDD.races[form]&&FantasyFit.supported(suit.kit3D)){
    colors[5]='dd-origins-'+OriginsDD.races[form]+(female?'F':'M')
-   const jobDye={Miner:0x426581,Forester:0x637147,Builder:0x995b36,Farmer:0xa77637,Smith:0x694753,Brewer:0x7c4053,Warden:0x405562}
-   colors[2]=!suit.dye&&jobDye[d.role]||parseInt(choices.dye[1][suit.dye]?.slice(1)||'6d8499',16)
+   const jobDye=jobColors235[d.role]
+   colors[2]=!suit.dye&&jobDye&&parseInt(jobDye.slice(1),16)||parseInt(choices.dye[1][suit.dye]?.slice(1)||'6d8499',16)
    colors[4]=d.attire?.[female?'figureF':'figureM']??0
    if(typeof FANTASY_DATA!=='undefined')FantasyFit.dress(colors,d,form,suit,group)
   }else if(!d.enemy&&suit.kit3D==='dawnwatch'){
@@ -63432,7 +63546,7 @@ window.ClayGame=(()=>{
     }
     if(solid){
      const top=Terrain57.height(x,y,eye,wild.phase)
-     if(c!=='#')put(c==='o'?'ore57':'nugget57',n%7,1.25,top-.02)
+     if(c!=='#')put(c==='o'?'ore57':c==='r'?'rune235':'nugget57',n%7,c==='r'?1.1:1.41,top-.02)
      else if(!r&&!s.orders[i])Wildlands87.stone(stage,x,y,n,wild,top)
      continue
     }
@@ -63603,18 +63717,19 @@ window.ClayGame=(()=>{
        for(const j of cells)stage.shadow(X(j)+.5,Y(j)+.5,1.05);
        const along=piece==='bed'||piece==='work-cot'?w>h:h>w;
        const yaw=along?Math.PI*.5:0;
-       stage.put(finish224(piece),left+w/2,top+h/2,.041,yaw,[along?h:w,1.14,along?w:h])
+       const inset=station?.k&&!/rug|bench|pew|counter/.test(station.k) ? .91 : 1
+       stage.put(finish224(piece),left+w/2,top+h/2,.041,yaw,[(along?h:w)*inset,1.14,(along?w:h)*inset])
       }else{
        if(!field&&c!=='F')stage.shadow(x,y,.96)
        if(piece==='work-hatch'){
         const angle=HatchMotion.lift(i)*1.49
         const pivot=[0,1.78,-6];pivot.held=true
         stage.put(piece,x,y,.041,0,1,1,91,-angle,0,1,pivot)
-       }else put(finish224(piece),piece==='bed'||piece==='work-cot'?0:r?.yaw70?.[i]??seatYaw.get(i)??0,occupied.has(i)&&!['bed','work-cot','work-couch','stairs','work-hatch','rug','chair','bench','stool','pew','throne'].includes(piece)?.68:occupied.has(i-W)&&piece==='forge'?[1,.48,1]:1,.041)
+       }else put(finish224(piece),piece==='bed'||piece==='work-cot'?0:r?.yaw70?.[i]??seatYaw.get(i)??0,occupied.has(i)&&!['bed','work-cot','work-couch','stairs','work-hatch','rug','chair','bench','stool','pew','throne'].includes(piece)?.68:occupied.has(i-W)&&piece==='forge'?[1,.48,1]:station&&!/stairs|rug|bench|pew|counter|hatch/.test(piece)?[.9,1,.9]:1,.041)
       }
      }else if(natural&&(c==='.'||c===',')&&!r&&!f&&!s.piles[i]&&!s.orders[i]&&!occupied.has(i)&&!s.drive?.parts[i]&&!s.hydro?.plants[i]&&!waterDepth(i)){
      const grove=Math.sin(x*.49+y*.29)+Math.cos(y*.63-x*.23)+Math.sin(.18*x-.51*y)
-     if((eye||!paths20.has(i)&&(grove>.36||n%13===0)&&!around(i).some(j=>lookup.has(j)||roadAt(j)))&&!sheltered21.has(i))Wildlands87.scatter(stage,x,y,n,wild,stream,rock,eye)
+     if((eye||!paths20.has(i)&&n%3!==0&&(grove>.68||n%23===0)&&!around(i).some(j=>lookup.has(j)||roadAt(j)))&&!sheltered21.has(i))Wildlands87.scatter(stage,x,y,n,wild,stream,rock,eye)
      }
     }
    }
@@ -64666,7 +64781,8 @@ function overview84(){
   tracker.scrollTop=0
  }
  foldButton.onclick=()=>{folded=!folded;fold()};fold();
- function summarize(title,hint,target,tone='normal'){
+ function summarize(title,hint,target,tone='normal',progress=0){
+  lead.style.setProperty('--done235',Math.max(0,Math.min(100,progress||0))+'%')
   lead.hidden=false
   if(lead.firstChild.textContent!==title)lead.firstChild.textContent=title
   if(lead.lastChild.textContent!==hint)lead.lastChild.textContent=hint
@@ -64753,14 +64869,17 @@ function overview84(){
   else if(manual170&&!shelter)summarize('Plan shelter',s.folk.length+' residents','campButton170','goal')
   else if(manual170&&!shelter.done){
    const v=progress172(shelter)
-   summarize('Bunkhouse · '+v.built+'/'+v.total,v.state,'campButton170','goal')
+   summarize('Bunkhouse · '+v.built+'/'+v.total,v.state,'campButton170','goal',100*v.built/v.total)
   }
   else if(manual170&&shelter.done&&!shelter.moved180&&fire)summarize('Unpack beds','Light campfire','all84','goal')
   else if(sites.length){
    const p=sites.find(v=>v.short.length)||sites[0]
-   summarize(sites.length===1?p.name:sites.length+' sites',p.short.length?'Need '+p.short.join(', '):sites.length===1?p.stage+' · '+p.progress+'%':'View construction','all84',p.short.length?'goal':'normal')
+   summarize(sites.length===1?p.name:sites.length+' sites',p.short.length?'Need '+p.short.join(', '):sites.length===1?p.stage+' · '+p.progress+'%':'View construction','all84',p.short.length?'goal':'normal',p.progress)
   }else if(fire)summarize('Campfire',camp.stage==='Building'?'Lighting fire':'Deliver supplies','all84')
-  else if(!jobs.hidden)summarize('Orders',jobs.textContent,'queue171')
+  else if(!jobs.hidden){
+   const active=s.folk.filter(d=>d.job!=null&&s.orders[d.job]).length
+   summarize(jobs.textContent,active?active+' on task':'Review orders','queue171')
+  }
   else if(!food.hidden)summarize('Food reserve',stock+' stored','foodTracker95')
   else summarize('Camp','Manage camp','campButton170')
   tracker.firstElementChild.hidden=!sites.length&&!fire;
@@ -65450,6 +65569,8 @@ window.hud56=(()=>{
     if(old)old.replaceWith(b);else faces.append(b)
    }
    b.classList.toggle('pinned60',!!d.favorite60);
+   const accent=jobColors235[d.role]||'#88a4a6'
+   if(b.accent235!==accent){b.accent235=accent;b.style.setProperty('--job235',accent)}
    const [glyph,label,tone]=status61(d),status=b.children[2];
    if(status.title!==label){
     status.hidden=!glyph;status.title=label;status.textContent=glyph;status.className=tone
