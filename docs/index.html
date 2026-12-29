@@ -2708,6 +2708,12 @@ html.large190 #field :is(#lead21,#faces59,#desk62) small{font-size:var(--txt190)
 #field #miniTitle{flex:1;white-space:nowrap;font:650 12px system-ui;color:#f5dfb9}
 #field #miniBox button,#field #miniPin213{padding:0;display:grid;place-items:center;min-width:34px;min-height:34px;color:#ffda92}
 #field #miniBox button{background:transparent;border:0}
+#field #miniBox #findMarket234{width:100%;margin-block:4px;border-radius:5px;background:#453652;color:#ffe19f;font-size:13px;font-weight:700}
+#field #miniBox #findMarket234[hidden]{display:none}
+#field #miniBox #findMarket234:not([hidden])+small{display:none}
+#field #tileCard #tileDetail.prices234{white-space:pre-line;line-height:1.7;font-size:14px;color:#edf4ea;font-variant-numeric:tabular-nums}
+#field #tileCard #tileDetail.prices234::first-line{color:#96dfcc;font-weight:700}
+#field #miniBox #findMarket234:hover{background:#634877}
 #field #miniPin213{width:44px;height:44px}
 #field #miniBox svg,#field #miniPin213 svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linejoin:round}
 #field #miniMap{height:auto;box-sizing:border-box;border-color:#60797a;border-radius:4px;cursor:crosshair}
@@ -41943,13 +41949,21 @@ function focusResident211(){
 }
 // Render in screen pixels after the lighting pass. Names stay horizontal
 // during camera rotation and follow the same interpolated step as the feet.
+const footTargets234=[]
+function footHit234(x,y){
+ for(const t of footTargets234){
+  if(Math.abs(x-t.x)<=t.w&&Math.abs(y-t.y)<=t.h&&Z(t.d.i)===z&&
+   (s.folk.includes(t.d)||Caravan233.current()?.merchant===t.d))return t.d.i
+ }
+}
 function drawFootNames(g,people,anchors){
+ footTargets234.length=0
  if(!people.length)return
- const font=bound(Math.round(size*.32),11,14),line=font+3
+ const font=bound(Math.round(size*.30),12,14),line=font+4
  const rows=new Map(),faces=new Map()
  // At survey zoom the text can be as large as a sprite. Keep the front
  // row readable without putting the next row's names across their faces.
- if(size<26)for(const p of people){
+ for(const p of people){
   const row=Math.floor(p.face/line)
   if(!faces.has(row))faces.set(row,[])
   faces.get(row).push(p)
@@ -41961,29 +41975,36 @@ function drawFootNames(g,people,anchors){
  // Prioritize selection and hover when there is no room for both names.
  people.sort((a,b)=>b.rank-a.rank)
  for(const p of people){
-  const {d,rank}=p,y=Math.round(p.feet+font*.55)
+  const {d,rank}=p,y=Math.round(p.feet+font*.35)
   if(p.x<0||p.x>g.canvas.width||y<0||y>g.canvas.height)continue
   const text=d.name.trim().split(/\s+/,1)[0]
   if(!text)continue
   const natural=Math.ceil(g.measureText(text).width)
   let width=Math.min(natural,rank?100:Math.max(35,size*1.65))
-  const pad=Math.ceil(width/2)+3,x=bound(Math.round(p.x),pad,g.canvas.width-pad)
+  const inset=Math.ceil(width/2)+3,x=bound(Math.round(p.x),inset,g.canvas.width-inset)
   const row=Math.floor(y/line)
   for(let j=row-1;j<=row+1;j++){
-   if(!rank&&faces.get(j)?.some(f=>f!==p&&Math.abs(y-f.face)<line*.75&&Math.abs(x-f.x)<width/2+size*.22)){
+   if(!rank&&faces.get(j)?.some(f=>f!==p&&Math.abs(y-f.face)<line*.65&&Math.abs(x-f.x)<width/2+size*.22)){
     width=0;break
    }
    const strip=rows.get(j)
    if(!strip)continue
    for(const other of strip)if(Math.abs(y-other.y)<line){
-    const room=2*Math.abs(x-other.x)-other.width-7
+    const room=2*Math.abs(x-other.x)-other.width-10
     width=Math.min(width,room)
    }
   }
   if(width<Math.min(natural*.66,32))continue
   if(!rows.has(row))rows.set(row,[])
   rows.get(row).push({x,y,width})
-  g.fillStyle=rank===2?'#ffda86':rank===1?'#a3fff4':d.visitor129?'#c0eaff':'#fff9eb'
+  const pad=Math.ceil(width/2)+2,merchant=Caravan233.current()?.merchant===d
+  const ink=rank===2?'#ffe19c':rank===1?'#9affec':merchant?'#ffdb86':d.visitor129?'#b7e6ff':'#fffaf0'
+  g.beginPath();g.roundRect(x-pad,y-line/2,pad*2,line-1,4)
+  g.fillStyle=merchant?'#3a1e50ef':'#0c2028d9';g.fill()
+  if(rank){g.strokeStyle=ink;g.lineWidth=1.5;g.stroke()}
+  footTargets234.push({x,y,w:pad,h:line/2,d})
+  g.strokeStyle='#0c1820';g.lineWidth=2
+  g.fillStyle=ink
   g.strokeText(text,x,y,width);g.fillText(text,x,y,width)
   const a=anchors.get(d)
   if(a)a.bottom=Math.max(a.bottom,y+line/2)
@@ -51881,7 +51902,22 @@ function select(k){
 }
 dockSetup();select(0);
 function level(d){window.Court18?.close();window.DwarfSelection?.close();window.commandHUD?.detach();z=floorOrder[Math.max(0,Math.min(2,floorOrder.indexOf(z)+d))];drag=null;hover=-1;draw()}
-function home(){window.commandHUD?.detach();cx=s.frontier?X(hub)+.5:30;cy=s.frontier?Y(hub)+.5:20.5;size=32;draw()}
+function home(){
+ window.commandHUD?.detach()
+ cx=s.frontier?X(hub)+.5:30;cy=s.frontier?Y(hub)+.5:20.5;size=32
+ // Fit the founders and their hearth inside the usable play area at landing.
+ if(s.frontier&&s.t===0&&z===0){
+  const camp=s.frontier.fire91??hub
+  const cells=[camp,...s.folk.filter(d=>Z(d.i)===0&&distance(d.i,camp)<=14).map(d=>d.i)]
+  const xs=cells.map(X),ys=cells.map(Y),w=map.clientWidth||innerWidth,h=map.clientHeight||innerHeight
+  const l=Math.min(...xs),r=Math.max(...xs),t=Math.min(...ys),b=Math.max(...ys)
+  const inset=w<920?0:410,vertical=h>450?(w<600?258:210):96
+  const fit=Math.min((w-inset)/(r-l+4),(h-vertical)/(b-t+4),w<600?36:44)
+  size=bound(4*Math.floor(fit/4),16,44)
+  cx=(l+r+1)/2;cy=(t+b+1)/2-(w<600&&h>450?12/size:0)
+ }
+ draw()
+}
 function zoom(d){size=Math.max(16,Math.min(window.ClayGame?.active?120:64,size+d*4));draw()}
 function region(i,j){let a=[];if(i<0||j<0)return a;for(let x=Math.min(X(i),X(j));x<=Math.max(X(i),X(j));x++)for(let y=Math.min(Y(i),Y(j));y<=Math.max(Y(i),Y(j));y++)a.push(at(x,y,z));return a}
 function draw(){
@@ -52153,7 +52189,7 @@ function guide(){modal('Field guide',`
 function actorHit(x,y){
  if(window.ClayGame?.active)return ClayGame.pickActor(x,y)
  if(tool||frontierCursor||driveCursor||fieldCursor||waterCursor||districtBrush||brush78||surveying===s||jailSite===s)return
- for(const d of [...s.folk,...childrenOf(),...visitors129()]){
+ for(const d of [...s.folk,...childrenOf(),...visitors129(),...Caravan233.people()]){
   if(d.sailing100||Z(d.i)!==z||Math.abs(X(d.i)-x)>2||Math.abs(Y(d.i)-y)>2)continue
   const p=walkerPose(d)
   if(Math.hypot(x-p.x-.5,y-p.y-.5)<.43)return d.i
@@ -52172,6 +52208,10 @@ function point(e){
   return i
  }
  if(choosing170()||OrderBoard171.picking()||Shelter172.active()||tool||frontierCursor||fieldCursor||driveCursor||waterCursor)return a>=0&&a<W&&b>=0&&b<H?at(a,b,z):-1
+ if(!districtBrush&&!brush78&&surveying!==s&&jailSite!==s&&!Court18.active()){
+  const hit=footHit234(e.clientX-r.left,e.clientY-r.top)
+  if(hit!=null)return hit
+ }
  return trailHit88(e.clientX-r.left,e.clientY-r.top)??actorHit(tx,ty)??(a>=0&&a<W&&b>=0&&b<H?at(a,b,z):-1)
 }
 map.oncontextmenu=e=>e.preventDefault();
@@ -52273,6 +52313,7 @@ window.commandHUD=(()=>{
  <section id="miniBox" aria-label="Minimap" hidden>
   <div><b id="miniTitle"></b><button id="miniHome213" title="Center on camp" aria-label="Center on camp"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m2 11 10-9 10 9M5 9v12h5v-7h4v7h5V9"/></svg></button><button id="miniClose" title="Collapse minimap (M)" aria-label="Close minimap">−</button></div>
   <canvas id="miniMap" width="360" height="240" aria-label="Navigate this level. Click, drag or use the arrow keys." tabindex="0"></canvas>
+  <button id="findMarket234" hidden type="button"></button>
   <small><span>● People</span> <span>● Foes</span> <span>◆ Stairs</span></small>
  </section>
  <section id="tileCard" hidden aria-label="Tile actions">
@@ -52281,9 +52322,10 @@ window.commandHUD=(()=>{
  </section>`);
  const mini=$('miniMap'),box=$('miniBox'),card=$('tileCard'),pen=mini.getContext('2d');
  const histories=new WeakMap();
- let current,following,plan,anchor=-1,selected91,updated91;
+ let current,following,plan,anchor=-1,selected91,updated91,viewingStall234;
  function resetCard91(){
-  selected91=null;updated91=null;
+  selected91=null;updated91=null;viewingStall234=null
+  $('tileDetail').classList.remove('prices234')
   card.classList.remove('person91','context91');card.style.left=card.style.top='';
   $('profile91')?.remove();$('face122')?.remove()
  }
@@ -52377,10 +52419,37 @@ window.commandHUD=(()=>{
    pen.fillStyle='#160e1b';pen.fillRect(X(i)*4+2-k,Y(i)*4+2-k,2*k,2*k);
    pen.fillStyle=v.done?'#79e0ac':'#fc876a';pen.fillRect(X(i)*4+2-k*.7,Y(i)*4+2-k*.7,k*1.4,k*1.4)
   }
+  const stall=market234(),jump=$('findMarket234')
+  jump.hidden=!stall
+  if(stall){
+   const i=stall.stall231.display??stall.stall231.stand
+   const title=stall.foreign233?'Caravan':'Market'
+   const label=title+' · '+(StreetMarket231.active(stall)?'Open':'Setting up')+'  ›'
+   if(jump.textContent!==label)jump.textContent=label
+   if(z===0){
+    const x=X(i)*4+2,y=Y(i)*4+2,r=W/13
+    pen.fillStyle='#2b153e';pen.fillRect(x-r,y-r,r*2,r*2)
+    pen.fillStyle='#ffd16c';pen.fillRect(x-r*.75,y-r*.75,r*1.5,r*.65)
+    pen.fillRect(x-r*.6,y+r*.25,r*1.2,r*.42)
+   }
+  }
   const w=map.width/size*4,h=map.height/(size*rowScale)*4;
   pen.save();pen.translate(cx*4,cy*4);if(D20.on())pen.rotate(-D20.yaw)
   pen.strokeStyle='#172636';pen.lineWidth=W/18;pen.strokeRect(-w/2,-h/2,w,h)
   pen.strokeStyle='#fff5d0';pen.lineWidth=W/36;pen.strokeRect(-w/2,-h/2,w,h);pen.restore()
+ }
+ function market234(){
+  if(!s?.economy)return
+  const c=Caravan233.current()
+  if(c?.stall231.setup&&StreetMarket231.valid(c))return c
+  return s.economy.firms.find(f=>f.stall231?.setup&&StreetMarket231.active(f))
+ }
+ $('findMarket234').onclick=()=>{
+  const f=market234()
+  if(!f)return
+  const i=f.stall231.display??f.stall231.stand
+  detach();z=0;cx=X(i)+.5;cy=Y(i)+.5;size=Math.max(size,40)
+  hover=-1;inspect(i);draw()
  }
  let moving=null;
  function navigate(e){
@@ -52557,7 +52626,17 @@ function inspect122(d){
    card.style.top=Math.max(6,Math.min(y+10,fieldRect.height-card.offsetHeight-8))+'px'
   }
  }
- function inspect(i){
+ function priceCard234(){
+  const f=viewingStall234
+  if(!f||card.hidden)return
+  const stock=StreetMarket231.valid(f)?StreetMarket231.wares(f):[]
+  const text=!stock.length?'Closed':(StreetMarket231.active(f)?'Open':'Preparing')+' · '+(f.foreign233?f.merchant.name:memberName(f.owner))+'\n'+stock.map(o=>{
+   const price=f.foreign233?Caravan233.price(o):marketQuote(o.k)
+   return (o.exotic233||o.k)+'   '+price+' marks'
+  }).join('\n')
+  if($('tileDetail').textContent!==text)$('tileDetail').textContent=text
+ }
+ function inspect(i,ground=false){
   window.DwarfSelection?.close()
   OrderBoard171.close()
   detach();i=anchor91(i);const tile=s.map[i],r=roomAt(i),o=s.orders[i];
@@ -52565,6 +52644,19 @@ function inspect122(d){
   show(i,name+' · '+X(i)+', '+Y(i),floorTitles[z]+(o?' · Pending '+(tools[o.k]?.[0]||'work'):'')+
    (s.piles[i]?' · '+s.piles[i]+' stockpile':'')+fieldLabel(i)+waterLabel(i)+driveLabel(i)+finishLabel(i));
   function go(label,fn){button(label,()=>{dismiss();fn();draw()})}
+  const stall=Caravan233.stalls().find(f=>{
+   const v=f.stall231
+   return v?.setup&&[v.stand,v.display,v.face,f.merchant?.i].includes(i)&&StreetMarket231.valid(f)
+  })
+  if(stall&&!ground){
+   show(i,stall.kind+(stall.foreign233?' caravan':' stall'),'')
+   viewingStall234=stall
+   $('tileDetail').classList.add('prices234')
+   priceCard234()
+   go('Trade ledger',()=>economicPanel('Dashboard'))
+   go('Tile actions',()=>inspect(i,true))
+   return
+  }
   if(o||s.frontier?.opening91?.fire===i){
    const status=orderStatus171(i)
    if(status)$('tileDetail').textContent+=' · '+(status.worker?status.worker.name+' · ':'')+status.state+' · '+status.reason
@@ -52782,7 +52874,7 @@ function inspect122(d){
   ctx.fillStyle=color+'42';ctx.fillRect(x,y,size,size);ctx.strokeStyle=color;ctx.strokeRect(x+.5,y+.5,size-1,size-1)
  }
  function paint(){
-  refreshPerson91();
+  refreshPerson91();priceCard234()
   if(!box.hidden)renderMini();
   $('undoOrder').disabled=!latest()&&!window.Shelter172?.active();
   if(plan&&!validPlan()||anchor>=0&&Z(anchor)!==z)dismiss();
@@ -65370,7 +65462,8 @@ window.hud56=(()=>{
    const hp=Math.max(0,Math.min(100,Math.round(d.hp))),mood=Math.round(d.mood);
    const task=d.action||(d.path.length?'Walking':tools[s.orders[d.job]?.k]?.[0]||d.role),issue=needs(d)
    b.classList.toggle('attention162',!!critical162(d))
-   const short=issue||routine194(d)
+   const routine=routine194(d)
+   const short=issue||(wide162()&&routine===dayBlock()[2]?d.role:routine)
    if(b.children[3].textContent!==short)b.children[3].textContent=short
    const title=d.name+' · '+d.role+' · '+task+' · '+(issue||label)+' · Health '+hp+' · Morale '+mood;
    if(b.title!==title){
